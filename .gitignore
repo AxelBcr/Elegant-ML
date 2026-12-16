@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+.idea/
+.vscode/
+# Datasets are fetched by each case's script and never committed.
+cases/*/data/
+# Scratch space of skill-creator iterations and plugin eval runs.
+*-workspace/
+evals/results/

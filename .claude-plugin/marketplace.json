@@ -1,0 +1,14 @@
+{
+  "name": "elegant-ml-solution",
+  "description": "Plugins that help agents recognise, find, judge and reproduce elegant solutions to ML, optimisation and AI problems",
+  "owner": {
+    "name": "AxelBcr"
+  },
+  "plugins": [
+    {
+      "name": "elegant-ml",
+      "source": "./plugins/elegant-ml",
+      "description": "Five skills and three agents: what an elegant solution is (a 7-criteria rubric), a wide search of arXiv, theory, Kaggle top write-ups and GitHub with every candidate verified, an independent judge, runnable reproductions and case write-ups"
+    }
+  ]
+}
