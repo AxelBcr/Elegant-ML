@@ -6,8 +6,8 @@ description: Score how elegant a solution to an ML, optimisation or AI problem i
 # Judging elegance
 
 An elegant solution solves the real problem with the least machinery, and its structure comes from understanding the
-problem. The rubric turns that into seven checkable criteria. Read `references/rubric.md` before scoring: it holds the
-0/1/2 anchors, the scoring bands, the gates and the scorecard format.
+problem. The rubric turns that into seven checkable criteria. Read `references/rubric.md` (in this skill's folder)
+before scoring: it holds the 0/1/2 anchors, the scoring bands, the gates and the scorecard format.
 
 ## Why independence matters
 

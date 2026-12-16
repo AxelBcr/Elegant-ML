@@ -22,10 +22,10 @@ angles (skill `find-elegant`), and to recognise what makes a candidate elegant (
 - **Shape**: optimise the decision's cost directly; or prove that a specific forecast
   (a quantile, an expectation) is exactly what the cost-optimal decision needs.
 - **Classic results**: the newsvendor critical fractile, order up to $F^{-1}\big(b/(b+h)\big)$ with $b$ the
-  underage and $h$ the overage cost (Arrow, Harris, Marschak 1951); base-stock and $(s,S)$ optimality for
-  multi-period inventory (Scarf 1960); Smart Predict-then-Optimize and its SPO+ loss (Elmachtoub and Grigas,
-  arXiv:1710.08005); task-based end-to-end learning (Donti, Amos, Kolter, arXiv:1703.04529); from predictive to
-  prescriptive analytics (Bertsimas and Kallus, arXiv:1402.5481).
+  underage and $h$ the overage cost (Arrow, Harris, Marschak 1951); base-stock optimality without a fixed order cost
+  (Bellman, Glicksberg, Gross 1955) and $(s,S)$ optimality with one (Scarf 1960); Smart Predict-then-Optimize and its
+  SPO+ loss (Elmachtoub and Grigas, arXiv:1710.08005); task-based end-to-end learning (Donti, Amos, Kolter,
+  arXiv:1703.04529); from predictive to prescriptive analytics (Bertsimas and Kallus, arXiv:1402.5481).
 - **Calls for**: a downstream decision with asymmetric costs, constraints or a horizon; a forecast loss that differs
   from the decision cost.
 - **Trap**: a better forecast loss taken as evidence of better decisions. Policy search over a few interpretable

@@ -43,8 +43,8 @@ Python 3.12 and uv for every case; each case pins its own dependencies in its `u
 - Give each rule its reason, so an agent can apply it to cases the rule does not name.
 - Skills are generic: the founding example and other cases appear as labelled examples, and the rules hold for any
   ML, optimisation or AI problem.
-- Agent files set `model: inherit`, a `tools` list (read-only agents get no Bash, Write or Edit) and the `skills`
-  they preload.
+- Agent files set `model: inherit`, a `tools` list for read-only agents (no Bash, Write or Edit; the reproducer
+  inherits every tool) and the `skills` they preload.
 - Bump `version` in `plugins/elegant-ml/.claude-plugin/plugin.json` and the README badge for every change that
   ships, and keep the README skill and agent tables in step.
 

@@ -21,10 +21,14 @@ Write two lines first: the loss or objective the method trains or tunes on, and 
 - **0**: a proxy (accuracy, MSE, likelihood) with no link shown to the judged metric, and evaluation on the proxy only.
 - **1**: a proxy, evaluated on the judged metric; or a proxy linked to it by an argument without proof.
 - **2**: the judged metric itself is optimised (decision-focused learning, policy search on cost, direct metric
-  optimisation), or a theorem makes the proxy equivalent (the newsvendor critical-fractile quantile is the
-  cost-optimal order; a proper scoring rule for a probabilistic forecast that feeds an expected-cost decision).
+  optimisation), or a theorem makes the proxy equivalent: the proxy is the scoring rule induced by the decision's own
+  cost (for a one-period newsvendor, the pinball loss at the critical fractile, whose minimiser is the cost-optimal
+  order).
 
-Trap: a pipeline that forecasts well and then decides separately scores 1 at most, however good the forecast is.
+Trap: a pipeline that forecasts and then decides separately scores 1 at most, unless its training loss is the
+cost-induced scoring rule above. A generic proper scoring rule (log score, CRPS, mean pinball over many levels) ranks
+whole distributions, and with a misspecified model it can rank forecasts differently from the decision cost: it
+scores 1.
 
 ## THEORY: theory-grounded
 
@@ -43,7 +47,8 @@ Count the fitted parameters p (for tree ensembles and nets, also report the effe
 number of leaves and weights) and the number of independent observations n.
 
 - **0**: p is large against n and only heavy regularisation or early stopping keeps it in check, or nobody counted.
-- **1**: moderate p; estimates are stable but several parameters have no meaning of their own.
+- **1**: moderate p; estimates are stable but several parameters have no meaning of their own; or each parameter has
+  a meaning while the stability of the estimates is unreported.
 - **2**: each parameter has a meaning and units, and the estimates are stable: narrow confidence intervals, or small
   spread across bootstrap resamples or time folds.
 
@@ -95,8 +100,10 @@ N/A when the problem has no uncertainty to report (a deterministic combinatorial
   percentage. A criterion is N/A only with a one-line reason.
 - **Bands** (rules of thumb): 80 % and above exemplary; 60 to 79 % elegant; 40 to 59 % partly elegant; under 40 %
   not elegant.
-- **Gate BASE**: BASE = 0 makes the verdict "simplification" whatever the total. Elegance is the least machinery
-  that still solves the problem; a method that loses to a strong baseline has dropped part of the problem.
+- **Gate BASE**: in a verified pass, or in a claimed pass whose source shows the method losing, BASE = 0 makes the
+  verdict "simplification" whatever the total. Elegance is the least machinery that still solves the problem; a
+  method that loses to a strong baseline has dropped part of the problem. In a claimed pass where BASE = 0 for want
+  of located numbers or of a strong baseline, the verdict is "unverified": the source has yet to show the comparison.
 - **Flag GOAL**: GOAL = 0 adds the flag "proxy-optimised" to the verdict.
 
 ## Two passes
@@ -136,7 +143,7 @@ Each red flag found goes in the scorecard's "Red flags" line with its evidence, 
 | COST | | |
 | UNC | | |
 
-Score: x / max (pp %). Verdict: exemplary | elegant | partly elegant | not elegant | simplification. Flags: <proxy-optimised, red flags>.
+Score: x / max (pp %). Verdict: exemplary | elegant | partly elegant | not elegant | simplification | unverified. Flags: <proxy-optimised, red flags>.
 Red flags: <each with evidence, or "none found">.
 Open checks: <what would change a score, and how to run it>.
 ```

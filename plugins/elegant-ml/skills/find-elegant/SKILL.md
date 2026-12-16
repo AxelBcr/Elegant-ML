@@ -27,9 +27,9 @@ Write it before searching; it is the brief for every finder and the yardstick fo
 
 A wide scan comes from many angles, decided before searching:
 
-- **Patterns**: go through the `elegant-ml` skill's `references/patterns.md` and keep each pattern that fits the
-  card; each kept pattern gives queries (for a decision with asymmetric costs: "decision-focused learning", "predict
-  then optimize", "newsvendor quantile").
+- **Patterns**: go through the `elegant-ml` skill's patterns (`../elegant-ml/references/patterns.md` from this
+  skill's folder) and keep each pattern that fits the card; each kept pattern gives queries (for a decision with
+  asymmetric costs: "decision-focused learning", "predict then optimize", "newsvendor quantile").
 - **Vocabulary across fields**: the same problem has names in ML, statistics, operations research, econometrics and
   control (inventory: "replenishment", "stock control", "newsvendor", "lot sizing", "base-stock"). Use each.
 - **The judged metric**: search by the metric itself ("expected cost", "CRPS", "quadratic weighted kappa").
@@ -73,8 +73,8 @@ Problem card: <the card>
 Angles: <per family>
 Counts: scanned <n>, shortlisted <n>, dropped <n> (<reasons>)
 
-| # | Candidate | Family | Primary source | Core idea | Claimed result (location) | Baseline (tuned?) | Verification | Patterns |
-|---|---|---|---|---|---|---|---|---|
+| # | Candidate | Family | Primary source | Core idea | Claimed result (location) | Baseline (tuned?) | Verification | Patterns | Red flags |
+|---|---|---|---|---|---|---|---|---|---|
 
 Gaps: <angles or sources that found nothing or could not be reached>
 Next: score the candidates with judge-elegance (case-judge agent), claimed pass.

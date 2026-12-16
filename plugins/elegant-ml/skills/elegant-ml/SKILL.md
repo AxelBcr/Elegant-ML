@@ -21,7 +21,8 @@ that matters. This plugin turns that idea into checks, a search method and repro
 | COST | Cheap to reproduce | Public inputs, one command, modest hardware |
 | UNC | Calibrated uncertainty | It says how sure it is, and the coverage is checked |
 
-Scoring anchors, bands, gates and the scorecard format are in the `judge-elegance` skill (`references/rubric.md`).
+Scoring anchors, bands, gates and the scorecard format are in the `judge-elegance` skill's rubric
+(`../judge-elegance/references/rubric.md` from this skill's folder).
 
 ## Principles
 
@@ -39,16 +40,16 @@ Scoring anchors, bands, gates and the scorecard format are in the `judge-eleganc
 
 ## Patterns worth looking for
 
-`references/patterns.md` lists recurring shapes of elegant solutions (decide on the cost directly, mechanistic
-models with few parameters, shrinkage and pooling, invariances, calibration wrappers, reformulated targets, closed
-forms), each with the classic result behind it and the problem features that call for it. Use it to generate search
-angles and to recognise elegance in a candidate.
+`references/patterns.md` (in this skill's folder) lists recurring shapes of elegant solutions (decide on the cost
+directly, mechanistic models with few parameters, shrinkage and pooling, invariances, calibration wrappers,
+reformulated targets, closed forms), each with the classic result behind it and the problem features that call for
+it. Use it to generate search angles and to recognise elegance in a candidate.
 
 ## Workflow and who does what
 
 | Step | Skill | Agent (when available) | Output |
 |---|---|---|---|
-| 1. Frame the problem | `find-elegant` (problem card) | | decision, judged metric, data size, known mechanisms, constraints |
+| 1. Frame the problem | `find-elegant` (problem card) | | decision, judged metric, data size, known mechanisms, constraints, strong baseline |
 | 2. Search wide, verify every candidate | `find-elegant` | `case-finder`, one per source family | candidate table with verification notes |
 | 3. Score the candidates (claimed) | `judge-elegance` | `case-judge` | scorecards, ranked |
 | 4. Write the case, plan the reproduction | `write-case` | | `cases/<slug>/README.md`, status `planned` |
@@ -67,9 +68,11 @@ permission. Datasets are fetched by script and never committed.
 
 ## The founding example
 
-The first case of this plugin's repository (`cases/inventory-sde-vs-xgboost-cqr/README.md`) is the pattern in
-miniature: for a coupled inventory, demand and supply problem, the repository's author reports that an XGBoost
-quantile model with conformal calibration (CQR) beats a seasonal Ornstein-Uhlenbeck SDE on forecast loss, while the
-SDE, whose parameters read as domain quantities, gives the lower total cost once the same Bellman decision step acts
-on either forecast. Its write-up separates the explanations (temporal dependence of the scenarios, the quantile
-levels the decision needs, the mechanism's structure) and plans the ablations that test each.
+The first case lives in the plugin's source repository (AxelBcr/Elegant-ML-Solution,
+`cases/inventory-sde-vs-xgboost-cqr/README.md`); installed copies of the plugin carry this summary only. It is the
+pattern in miniature: for a coupled inventory, demand and supply problem, the repository's author reports that an
+XGBoost quantile model with conformal calibration (CQR) beats a seasonal Ornstein-Uhlenbeck SDE on forecast loss,
+while the SDE, whose parameters read as domain quantities, gives the lower total cost once the same Bellman decision
+step acts on either forecast. Its write-up separates the explanations (temporal dependence of the scenarios, the
+quantile levels the decision needs, the mechanism's structure, the supply information each side gets) and plans the
+ablations that test each.

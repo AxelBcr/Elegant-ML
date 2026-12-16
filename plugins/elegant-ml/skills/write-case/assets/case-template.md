@@ -1,9 +1,9 @@
 ---
-title: <one line naming the problem and the elegant idea>
+title: "<one line naming the problem and the elegant idea>"
 slug: <kebab-case, same as the folder>
 status: planned            # planned | reproduced | partly-reproduced | not-reproduced
 domain: <forecasting, inventory control, ranking, scheduling, ...>
-problem: <one line: the decision or prediction, and the metric it is judged on>
+problem: "<one line naming the decision or prediction and the metric it is judged on>"
 sources:
   - <primary source: arXiv id, DOI, write-up URL, repo URL>
 data:

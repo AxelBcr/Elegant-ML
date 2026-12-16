@@ -24,7 +24,8 @@ Public data and the user's own data are fine. Everything else waits for an expli
 Fill the "Reproduction" section of `cases/<slug>/README.md` (skill `write-case`) with:
 
 - **Targets**: each claimed number to reproduce, its location in the source, and the tolerance that counts as a
-  match. Set tolerances now; afterwards they would bend to the result.
+  match. Set tolerances now; afterwards they would bend to the result. Name the key claim, the one the case stands
+  on, and the statistic that decides it (with how per-unit results are combined: sums, scaled means, ratios).
 - **Data**: URL, licence, what is real and what is simulated (and the simulator's generating process).
 - **Protocol**: splits (time-ordered for time series: rolling origin, no shuffling), the judged metric, proxy
   metrics, the uncertainty estimate (seeds, folds, bootstrap).
@@ -68,7 +69,7 @@ Commands every case supports: `uv sync`, `uv run python -m <pkg>.fetch`, `uv run
 
 - `fetch.py` downloads to `data/`, computes the sha256, and on the first run prints it so it goes into the write-up's
   front matter; later runs refuse a mismatch.
-- Clean in code, never by hand, and log what was dropped (rows, items, dates) with counts.
+- Clean in code and log what was dropped (rows, items, dates) with counts.
 - Look at the data before modelling: missing periods, outliers, units, the share of zeros. Small surprises here
   explain most failed reproductions.
 
@@ -89,8 +90,9 @@ Fix seeds, log library versions (uv.lock does it) and hardware, and time the ful
 Compare each target with its tolerance and set the case's `status`:
 
 - `reproduced`: every target within tolerance.
-- `partly-reproduced`: some targets match, or the ranking holds while the magnitudes differ.
-- `not-reproduced`: the key claim fails. Record what differed and what was tried.
+- `partly-reproduced`: some targets match and the key claim is not contradicted, or the ranking holds while the
+  magnitudes differ.
+- `not-reproduced`: the key claim is contradicted, or no target matches. Record what differed and what was tried.
 
 Then have the verified pass scored (skill `judge-elegance`, ideally by the `case-judge` agent) and update the write-up
 and the cases index (skill `write-case`).

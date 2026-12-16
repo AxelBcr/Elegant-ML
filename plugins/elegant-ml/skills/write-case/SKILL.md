@@ -21,8 +21,8 @@ rerun it. It lives in `cases/<slug>/` of the project: the write-up in `README.md
 
 - **Numbers carry their source**: a paper's number cites its table or page; a reproduced number names the command
   and output file that produced it.
-- **The judged metric comes first.** State it before the method; every result row reports it, and proxy metrics
-  appear beside it, never alone.
+- **The judged metric comes first.** State it before the method; every result row reports it, with proxy metrics
+  beside it.
 - **Equations in LaTeX** (`$...$`, `$$...$$`), with every symbol defined once, with units.
 - **Real versus simulated**: say which parts of the data are real and which are simulated, and the generating
   process of the simulated parts, because a simulation drawn from the winning model's own family favours it.

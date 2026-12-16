@@ -3,7 +3,7 @@
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8A63D2)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)
 ![uv](https://img.shields.io/badge/deps-uv-DE5FE9)
-![Version 0.1.0](https://img.shields.io/badge/version-0.1.0-informational)
+![Version 0.1.1](https://img.shields.io/badge/version-0.1.1-informational)
 
 A Claude Code plugin marketplace with one plugin, `elegant-ml`: skills and agents that teach an agent what an
 elegant solution to an ML, optimisation or AI problem is, how to find one, how to judge it and how to reproduce it.
@@ -75,8 +75,9 @@ Each criterion scores 0, 1 or 2 with evidence; the anchors, bands and red flags 
 2. Search wide with one `case-finder` per source family; verify every candidate.
 3. Score the candidates with `case-judge` (claimed pass) and pick one.
 4. Write the case and its reproduction plan (`cases/<slug>/README.md`, status `planned`).
-5. Reproduce it with `case-reproducer`; score it again (verified pass).
-6. Finish the write-up and the cases index.
+5. Reproduce it with `case-reproducer`.
+6. Score it again with `case-judge` (verified pass).
+7. Finish the write-up and the cases index.
 
 ## Cases
 
@@ -103,5 +104,5 @@ rental, paid APIs) and before touching private data that belongs to other people
 
 ## Status
 
-Version 0.1.0: the five skills, the three agents and case 1 as a write-up with its reproduction plan. Next: case 1's
+Version 0.1.1: the five skills, the three agents and case 1 as a write-up with its reproduction plan. Next: case 1's
 reproduction code and results, then more cases.

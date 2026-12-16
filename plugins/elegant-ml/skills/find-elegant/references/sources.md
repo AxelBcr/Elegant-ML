@@ -36,9 +36,11 @@ no forecasting or operations-research category: search those by keyword across `
 `math.OC`.
 
 Reading a paper: `https://arxiv.org/abs/<id>` (metadata, versions, withdrawal notices),
-`https://arxiv.org/html/<id>v<N>` (HTML, missing for some papers), `https://arxiv.org/pdf/<id>`, or clean Markdown at
-`https://huggingface.co/papers/<id>.md`. Recency scans: `https://arxiv.org/list/<cat>/recent`. Quote numbers from the
-paper itself, never from an abstract page summary.
+`https://arxiv.org/html/<id>v<N>` (HTML, missing for some papers), `https://arxiv.org/pdf/<id>`, or Markdown at
+`https://huggingface.co/papers/<id>.md` when Hugging Face holds the paper's text (404 for some, such as 1905.03222).
+Recency scans: `https://arxiv.org/list/<cat>/recent`. Quote numbers from the paper's own text and tables. A page
+read through a fetch helper can come back summarised: ask for the exact sentence or table row holding each number,
+quoted verbatim, and treat a number that only appears in a summary as unlocated.
 
 ## 2. Citation graphs
 
@@ -132,7 +134,8 @@ Classic results that often make a solution elegant (the shapes they produce are 
 - **Signals that a repository reproduces a paper**: it is the one linked from the paper or its Hugging Face page and
   belongs to the authors; dependencies pinned in a lock file; tests or CI; a results table that matches the paper's,
   with the command and seeds; "cannot reproduce" issues absent or answered; independent reimplementations agree.
-  The ML code completeness checklist of [Pineau et al.](https://jmlr.org/papers/v22/20-303.html) lists what a
+  The ML Reproducibility Checklist of [Pineau et al.](https://jmlr.org/papers/v22/20-303.html) and the ML Code
+  Completeness Checklist of Papers with Code (https://github.com/paperswithcode/releasing-research-code) list what a
   release should contain.
 
 ## 7. Verification

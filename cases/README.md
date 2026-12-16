@@ -5,4 +5,4 @@ beside it is the reproduction (`reproduce-case` skill). Scores come from the `ju
 
 | Case | Domain | Status | Claimed | Verified | Updated |
 |---|---|---|---|---|---|
-| [Forecast accuracy versus decision cost: XGBoost + CQR against a seasonal OU SDE](inventory-sde-vs-xgboost-cqr/README.md) | inventory control | planned | 8/14 | n/a | 2026-12-16 |
+| [Forecast accuracy versus decision cost: XGBoost + CQR against a seasonal OU SDE](inventory-sde-vs-xgboost-cqr/README.md) | inventory control | planned | 6/14 | n/a | 2026-12-16 |
