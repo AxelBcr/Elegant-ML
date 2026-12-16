@@ -1,0 +1,615 @@
+---
+title: "In-season batting averages: James-Stein shrinkage against the per-player MLE, nonparametric empirical Bayes and boosted trees"
+slug: james-stein-batting-averages
+status: planned
+domain: sports analytics (empirical Bayes estimation of many binomial rates)
+problem: "predict each 2005 major-league batter's second-half batting ability from his first-half hits and at-bats, judged on Brown's noise-corrected total squared prediction error on the arcsine scale (TSE*)"
+sources:
+  - arXiv:0803.3697 (Brown 2008, Annals of Applied Statistics 2(1), doi:10.1214/07-AOAS138), Tables 1 to 6
+  - doi:10.1080/01621459.1975.10479864 (Efron and Morris 1975), Table 1
+  - doi:10.1080/01621459.2012.728154 (Xie, Kou, Brown 2012), Table 2
+  - arXiv:1503.08503 (Weinstein, Ma, Brown, Zhang 2018, doi:10.1080/01621459.2017.1280406), Table 2
+data:
+  name: Retrosheet game-level batting lines, seasons 1996 to 2019 (batting.zip; companion file allplayers.zip, see Reproduction > Data)
+  url: https://retrosheet.org/downloads/batting.zip
+  licence: Retrosheet notice (free use, redistribution included, provided the attribution statement appears; https://www.retrosheet.org/notice.txt)
+  sha256: c503fc782cb79817b4609aa6c9d14fba2a3cb3ef4bec0510f955a893c2b35431
+  # allplayers.zip sha256: 623863b59089eb66d41f165fc8eaf8730512e58dc10904a9248d85d06c4dfa71
+score_claimed: 8/14
+score_verified: n/a
+updated: 2026-12-16
+---
+
+# In-season batting averages: James-Stein shrinkage against the per-player MLE, nonparametric empirical Bayes and boosted trees
+
+## In one paragraph
+
+Brown (2008) predicted the second-half batting ability of the 2005 major-league batters from their first-half hits and
+at-bats, and judged each rule by a noise-corrected total squared prediction error on an arcsine scale, normalised so
+that the per-player average (the MLE) scores 1. Positive-part James-Stein shrinkage toward a precision-weighted mean,
+with two estimated quantities, scores 0.525 against 0.852 for predicting every batter at the overall mean, and a
+kernel nonparametric empirical Bayes rule scores 0.508 (Table 2). The reproduction rebuilds Brown's data from
+Retrosheet (equal to his file in all twelve monthly cells for 822 of 823 name-matched batters), reruns his seven
+predictors against tolerances fixed here, and adds the two checks his paper leaves open: a gradient-boosted tree model
+trained on the nine previous seasons, and a replication over the seasons 1996 to 2019. Ablations separate the
+candidate sources of any gap: the pitcher flag (Brown's Tables 3 and 6 imply that splitting by pitcher status brings
+every rule to between 0.29 and 0.32 on all batters), the link between at-bats and ability, the shape of the ability
+distribution, the transformation and the split. The lesson to confirm: when each unit's sampling noise is as large as
+the spread of true abilities, a shrinkage rule with a handful of readable quantities captures most of the attainable
+gain, and the grouping it shrinks toward matters more than the choice of shrinkage rule.
+
+## The problem
+
+Page numbers for Brown (2008) refer to the arXiv reprint (pages 1 to 42; journal pages 113 to 152).
+
+- **Prediction**: for each batter $i$ with at least 11 at-bats in the first half of the regular season (games through
+  30 June: Brown's "first three months, April through June", p. 5), predict his latent ability on the arcsine scale,
+  $\theta_i = \arcsin\sqrt{p_i}$, from his first-half record. The prediction is scored on the batters who also have at
+  least 11 at-bats in the second half (1 July to the last regular-season game; playoffs excluded). Season 2005 for the
+  published targets; seasons 1996 to 2019 for the replication.
+- **Judged metric**: Brown's normalised total squared error $\mathrm{TSE}^*$ (eqs. 3.1 to 3.5, pp. 13 to 15). With
+  $H_{ji}$ hits and $N_{ji}$ at-bats of batter $i$ in half $j \in \{1, 2\}$,
+
+  $$X_{ji} = \arcsin\sqrt{\frac{H_{ji} + 1/4}{N_{ji} + 1/2}}, \qquad X_{ji} \approx \mathcal{N}\big(\theta_i,\ \sigma^2_{ji}\big), \qquad \sigma^2_{ji} = \frac{1}{4N_{ji}},$$
+
+  with $X$ and $\theta$ in radians ($\sin^2\theta$ is a batting average) and $\sigma^2$ in squared radians. Let
+  $S_j = \{i : N_{ji} \ge 11\}$, $P_1 = |S_1|$, and $V = S_1 \cap S_2$ the validation set. A predictor
+  $\delta = (\delta_i)_{i \in S_1}$ built from first-half data only is scored by
+
+  $$\mathrm{SSPE}[\delta] = \sum_{i \in V} (X_{2i} - \delta_i)^2, \qquad \widehat{\mathrm{TSE}}[\delta] = \mathrm{SSPE}[\delta] - \sum_{i \in V} \frac{1}{4N_{2i}}, \qquad \mathrm{TSE}^*[\delta] = \frac{\widehat{\mathrm{TSE}}[\delta]}{\widehat{\mathrm{TSE}}[\delta_0]},$$
+
+  where $\delta_0 = X_1$ is the per-player MLE (Brown's "naive" rule). Since
+  $E[\mathrm{SSPE}[\delta] \mid X_1] = \sum_{i \in V} (\delta_i - \theta_i)^2 + \sum_{i \in V} 1/(4N_{2i})$,
+  $\widehat{\mathrm{TSE}}$ estimates the total squared estimation error of $\theta$ over $V$. Every batter weighs 1;
+  lower is better; $\mathrm{TSE}^* < 1$ beats the MLE.
+- **Side metrics** (Brown's other columns): on the batting-average scale,
+  $\widehat{\mathrm{TSE}}_R[\tilde R] = \sum_{V} (R_{2i} - \tilde R_i)^2 - \sum_{V} R_{2i}(1 - R_{2i})/N_{2i}$ with
+  $R = H/N$, $\tilde R_i = \sin^2 \delta_i$ (the naive rule uses $R_{1i}$, the overall mean the mean of the $R_{1i}$),
+  normalised by the naive rule ($\mathrm{TSE}^*_R$, eq. 3.6); and the at-bats-weighted
+  $\widehat{\mathrm{TWSE}}[\delta] = \sum_V N_{1i}(X_{2i} - \delta_i)^2 - \sum_V N_{1i}/(4N_{2i})$, normalised the same
+  way ($\mathrm{TWSE}^*$, eq. 5.1).
+- **Data**: real. Per-game batting lines from Retrosheet, aggregated per batter, season and month; 567 batters in
+  $S_1$ and 499 in $V$ for 2005; about 480 to 515 validation batters per season for 1996 to 2019 (Screen). The
+  comparison uses real data only; simulations appear in the tests alone, and the permutation replicates reshuffle real
+  hits between the two halves.
+- **Constraints**: the information available on 30 June: each batter's first-half hits and at-bats (also per month)
+  and his pitcher status, Brown's ground rules (p. 4). The boosted-tree baseline also learns from earlier seasons'
+  first-half and second-half pairs, information Brown's rules leave out; every comparison that turns on it says so.
+
+## The elegant solution
+
+**Model.** Hits are binomial with a constant ability over the season, independent across batters and halves:
+$H_{ji} \sim \mathrm{Bin}(N_{ji}, p_i)$ (eqs. 2.1 and 3.3). The transformation with the constant $1/4$ in
+$(H + c)/(N + 2c)$ removes the $O(1/N)$ bias of the arcsine transform: $\sin^2 E[X] = p + O(1/N^2)$ only for
+$c = 1/4$ (eqs. 2.3 to 2.6), so $X_{1i}$ is close to normal with known variance $\sigma^2_{1i} = 1/(4N_{1i})$ for
+$N \ge 11$ (Figs. 1 and 2).
+
+**James-Stein (the key method).** The positive-part estimator shrinking toward a precision-weighted mean (eq. 4.17):
+
+$$\delta^{JS}_i = \hat\mu_1 + \left(1 - \hat B\right)_+ (X_{1i} - \hat\mu_1), \qquad \hat B = \frac{P_1 - 3}{\sum_{k \in S_1} (X_{1k} - \hat\mu_1)^2/\sigma^2_{1k}}, \qquad \hat\mu_1 = \frac{\sum_{k \in S_1} X_{1k}/\sigma^2_{1k}}{\sum_{k \in S_1} 1/\sigma^2_{1k}}.$$
+
+Two estimated quantities: $\hat\mu_1$, the league's ability in radians ($\sin^2 \hat\mu_1$ is a batting average), and
+$\hat B$, the share of every batter's deviation attributed to noise. The rule is one straight line in $X_{1i}$ (Fig. 5),
+with the same factor for every batter.
+
+**Grouped James-Stein (JS-G).** The same formula applied separately to the pitchers and to the nonpitchers of $S_1$
+(Brown's Table 3): four estimated quantities. It uses the pitcher flag that the boosted-tree baseline also receives,
+so it is the arm compared with that baseline (claim C8).
+
+**EB(MM), the parametric empirical Bayes sibling.** Under the prior $\theta_i \sim \mathcal{N}(\mu, \tau^2)$ the Bayes
+rule is $\mu + \tau^2/(\tau^2 + \sigma^2_{1i})\,(X_{1i} - \mu)$ (eq. 4.4); EB(MM) plugs in the method-of-moments
+solution of eq. 4.6, found by fixed-point iteration from $\tilde\mu = \bar X_1$:
+
+$$\tilde\mu = \frac{\sum_k X_{1k}/(\tilde\tau^2 + \sigma^2_{1k})}{\sum_k 1/(\tilde\tau^2 + \sigma^2_{1k})}, \qquad \tilde\tau^2 = \frac{\Big(\sum_k (X_{1k} - \tilde\mu)^2 - \frac{P_1 - 1}{P_1}\sum_k \sigma^2_{1k}\Big)_+}{P_1 - 1}, \qquad \delta^{MM}_i = \tilde\mu + \frac{\tilde\tau^2}{\tilde\tau^2 + \sigma^2_{1i}}(X_{1i} - \tilde\mu).$$
+
+Its shrinkage grows as at-bats fall; $\tilde\tau^2$ is the variance of true abilities in squared radians. Brown's
+simulation uses $\tau^2 = 0.0011$ for the nonpitchers (p. 29).
+
+**Theory it rests on.**
+
+- James and Stein (1961): for $k \ge 3$ normal means with a common known variance, the shrinkage rule has lower total
+  squared-error risk than the MLE for every $\theta$; shrinking toward the estimated mean costs one dimension, hence the
+  constant $k - 3$ (Lindley 1962; Stein 1962; Efron and Morris 1975, eq. 2.3), and the positive part lowers the risk
+  further.
+- Empirical Bayes reading (Efron and Morris 1973): under $\theta_i \sim \mathcal{N}(\mu, \tau^2)$ with unit variances
+  and $V = \sum_k (X_k - \bar X)^2$, $(k - 3)/V$ is unbiased for the Bayes shrinkage factor $1/(1 + \tau^2)$, so
+  James-Stein estimates the Bayes rule with $\mu$ and $\tau^2$ unknown; its advantage over the MLE holds for any fixed
+  $\theta$.
+- Unequal variances: (4.17) is minimax for the $\sigma^{-2}$-weighted loss that $\mathrm{TWSE}^*$ scores. For the
+  unweighted loss Brown states that minimaxity holds for the 2005 arrays of $N_{1i}$ (pp. 20 to 21, citing Brown 1975,
+  Theorem 3; Berger 1985, Theorem 5.20; Lehmann and Casella 1998, Theorem 5.7) and shows no computation.
+- Assumptions and their status in the source: binomial counts with constant ability within the season, checked (§7:
+  the two-halves $Z$ statistics give a Kolmogorov-Smirnov $p = 0.046$ and no Benjamini-Hochberg discoveries at
+  $q^* = 0.05$; the monthly test gives a family-wise $P^* = 0.055$, p. 36); the normal approximation with known
+  variance, checked for $N \ge 11$ (Figs. 1 and 2); independence across batters, assumed. The empirical Bayes
+  optimality of EB(MM) further assumes a normal prior independent of $N$; both fail in 2005 (Fig. 3: the histogram of
+  $X_1$ is "better modeled as a mixture of two distinct normal distributions", p. 22; Fig. 4: $R^2 = 0.18$ between $X_1$
+  and $N_1$ for nonpitchers, 0.247 for all, p. 23).
+
+## Baselines
+
+Every rule predicts from the season's first-half data (the boosted model also learns from earlier seasons); the pooled
+rules ignore the pitcher flag, the grouped rules and the boosted model use it.
+
+| Arm | What it is | Tuning | Why it is here |
+|---|---|---|---|
+| Naive (MLE) | $\delta_i = X_{1i}$ | none | the per-player estimate; the denominator of $\mathrm{TSE}^*$ |
+| Overall mean | $\bar X_1$, the unweighted mean over $S_1$ (eq. 4.2) | none | Brown's "group's mean" in Table 2; ignores individual records |
+| Group mean | the unweighted mean of $X_1$ over the batter's group (pitchers or nonpitchers) in $S_1$ | none | Brown's Table 3 rule applied to all batters; two numbers, zero shrinkage parameters |
+| EB(ML) | eq. 4.8 to 4.9: $(\hat\mu, \hat\tau^2)$ by maximum likelihood under eq. 4.5 | none | Efron and Morris's heteroscedastic proposal, as Brown runs it |
+| Harmonic-prior Bayes (HB) | formal Bayes with flat priors on $\mu$ and $\gamma = \tau^2$ (eq. 4.16); for fixed $\gamma$ the posterior of $\mu$ is normal, so $\delta_i$ is a one-dimensional integral over $\gamma$, computed on a grid | grid size set by a convergence test | the hierarchical-Bayes member of Brown's set |
+| NPEB | Brown and Greenshtein's kernel rule, eqs. 4.13 and 4.14, $h = 0.25$ for $P > 200$ and $h = 0.30$ for $P = 81$ (Brown's settings, $h \approx 1/\log P$, p. 19) | none | the best rule in Brown's Table 2; allows a prior of any shape |
+| Grouped rules (EB(MM)-G, EB(ML)-G, HB-G, NPEB-G) | each rule fitted within pitchers and within nonpitchers (Table 3) | none | the pitcher flag given to every family |
+| Boosted trees (GBM) | scikit-learn `HistGradientBoostingRegressor`, squared-error loss on $X_2$ with equal weights over $V$ (the judged loss up to a constant), trained on the validation batters of the nine previous seasons (1996 to 2004 for 2005: 4,455 rows), 13 first-half features (Protocol) | 40 random-search configurations scored by leave-one-season-out $\mathrm{TSE}^*$; refit with 5 seeds, predictions averaged | the tuned, supervised, high-capacity alternative Brown's ground rules exclude (p. 4); it learns the shrinkage function from history and optimises the judged loss directly |
+| Published references (fixed) | later shrinkage rules on the same 2005 data, all batters, some with at-bats as a covariate, some with a nonparametric prior: binomial mixture 0.588, weighted least squares with at-bats 0.537, weighted GMLE 0.306 (null) and 0.301 (at-bats), SURE $\hat\theta^G$ 0.505, $\hat\theta^M$ 0.422, SPSURE $\hat\theta^{SG}$ 0.409, $\hat\theta^{SM}$ 0.419 (Xie, Kou, Brown 2012, Table 2); group-linear 0.302, dynamic 0.288 (Weinstein et al. 2018, Table 2) | as published | the level the shrinkage family reaches with at-bats or a nonparametric prior; reported beside the results without tolerances |
+
+**Budget.** The shrinkage rules have no tuned constants (NPEB's bandwidth follows Brown's rule; the HB grid follows a
+convergence test), so the boosted model's 40-configuration search is more tuning than the method gets. This favours
+the baseline and is stated as such.
+
+## Why it is elegant
+
+Scorecard of James-Stein shrinkage from the sources alone. It was scored by an independent judge (claimed-pass report
+of batch C, candidate C6: 9/14, "elegant") and re-checked here against the rubric's current anchors and gates. Two
+changes: PARAMS from 2 to 1, because the source reports neither the estimates nor their stability and the rubric's
+anchor 1 covers "each parameter has a meaning while the stability of the estimates is unreported"; and the READ
+evidence, corrected (the judge's "players with fewer at-bats shrink more" describes EB(MM), EB(ML) and NPEB, while
+eq. 4.17 shrinks every batter by one common factor, p. 20). BASE stays at 1, with the later literature on the same
+data added to its evidence.
+
+### Scorecard: James-Stein shrinkage for batting averages (pass: claimed)
+
+| Code | Score | Evidence |
+|---|---|---|
+| GOAL | 2 | Judged: $\mathrm{TSE}^*$, a squared prediction error whose conditional expectation is the squared estimation error of $\theta$ plus a constant (Brown §3, pp. 14 to 15). The rule has the posterior-mean form (eq. 4.4), the Bayes rule for squared error, and $(k-3)/V$ estimates its shrinkage factor without bias (Efron and Morris 1975, §2). Caveat: the constant of eq. 4.17 is set for the $\sigma^{-2}$-weighted loss (p. 21), a gap the $\mathrm{TWSE}^*$ column displays |
+| THEORY | 1 | Named results: James-Stein (1961) with Lindley's shift, the Efron-Morris empirical Bayes reading. Checked on the data: the binomial model (§7, KS $p = 0.046$, no BH discoveries at $q^* = 0.05$) and the transformation (Figs. 1 and 2). Failing: the normal prior (Fig. 3, p. 22) and independence of ability and at-bats (Fig. 4, $R^2 = 0.18$, remark 3b). Unweighted-loss minimaxity asserted without the computation (p. 21) |
+| PARAMS | 1 | Two estimated quantities, $\hat\mu_1$ and $\hat B$, for 567 batters, each with a meaning (league ability; noise share). The source reports neither value nor any interval (adjusted from the judge's 2) |
+| READ | 2 | $\delta_i = \hat\mu_1 + (1 - \hat B)(X_{1i} - \hat\mu_1)$: one straight line (Fig. 5). An expert predicts the move: a change in a batter's first-half value moves his prediction by $(1 - \hat B)$ times as much, toward a centre whose $\sin^2$ is a batting average |
+| BASE | 1 | Table 2: James-Stein 0.525 against the overall mean 0.852 and the MLE 1, margins above Brown's simulated standard deviations of pairwise differences (0.05 to 0.20, p. 29); against NPEB 0.508, a tie within them. Table 3, with the pitcher split: nonpitchers 0.359 against the group mean 0.378 (difference 0.019; simulated SD 0.09, p. 29); pitchers 0.164 against EB(ML) 0.117 and the group mean 0.127. Absent: a tuned boosted model (ground rules, p. 4). Later papers on the same data report shrinkage rules that use at-bats or a nonparametric prior (group-linear, weighted GMLE, SURE) at 0.288 to 0.422 on all batters (Xie, Kou, Brown 2012, Table 2; Weinstein et al. 2018, Table 2) without intervals, which leaves the comparison with the strongest alternatives open |
+| COST | 1 | Public data: the supplement sits behind a bot check, and a Retrosheet rebuild reproduces it (Screen). Formulas complete (Section 4); no code from the source; seconds of compute once the game logs are aggregated |
+| UNC | 0 | Point predictions only; no intervals and no coverage |
+
+Score: 8 / 14 (57 %). Verdict: partly elegant. Flags: none (GOAL 2).
+Red flags: single season and single split (Brown, p. 29: the standard deviations "cast doubt on whether the relations
+among the entries ... would be stable across different baseball seasons"); a weak baseline set in the pooled
+comparison (Table 2 holds untuned closed-form rules only, and the pitcher split, which Brown's own Tables 3 and 6 show
+to carry most of the gain, appears in the separate Table 3 alone); validation set selected on second-half playing time
+($N_2 \ge 11$ drops 68 of the 567, Screen).
+Open checks: claim C8 decides BASE; the bootstrap spread of $\hat\mu_1$ and $\hat B$ decides PARAMS; the minimaxity
+condition and the §7 checks over 24 seasons decide THEORY; predictive-interval coverage decides UNC; the one-command
+run time decides COST.
+
+For contrast, the boosted model on the same rubric: GOAL 2 (trained on the judged squared error), PARAMS 0 (hundreds
+of leaves for 4,455 training rows), READ 0 (1 with post-hoc explanations), UNC 0 until the conformal intervals of the
+UNC check are added.
+
+## Results
+
+Targets and tolerances, fixed before any run. All "Reproduced" and "Match" cells stay "pending" until the code runs.
+
+**Claims.**
+
+- **C1** (Table 2, $\mathrm{TSE}^*$, all batters, pooled rules, $P_1 = 567$, $|V| = 499$): the seven published values
+  and the ranking: the naive rule is the worst; NPEB, James-Stein and EB(MM) are the three best (remarks 1 and 2,
+  pp. 21 to 22).
+- **C2** (Table 2, $\mathrm{TSE}^*_R$ and $\mathrm{TWSE}^*$): the two other columns; James-Stein has the lowest
+  $\mathrm{TWSE}^*$ (p. 26).
+- **C3** (Table 3, subgroups; nonpitchers 486/435, pitchers 81/64): the four columns, plus the all-batters scores of
+  the grouped rules, derived from Table 3's ratios.
+- **C4** (Tables 4 and 5): first month predicting the rest (all batters), and five months predicting the last
+  (nonpitchers with $N_1 > 25$).
+- **C5** (Efron and Morris 1975, Table 1 and p. 313): the 18 batters of 1970 after 45 at-bats.
+- **C6** (Weinstein et al. 2018, Table 2): James-Stein under within-batter hypergeometric reshuffles of hits between
+  the halves.
+- **C7** (stability, extension): Brown's "inferiority of the naive estimator" (p. 29) and his prediction
+  $\mathrm{TSE}^*[\text{mean}] < 1$ (eq. 6.2) in every season 1996 to 2019.
+- **C8** (BASE, extension; no source number): JS-G against the strongest of the group mean, NPEB-G and the boosted
+  model.
+
+**Key claim: C1, the James-Stein row.** Positive-part James-Stein roughly halves the MLE's error and beats the overall
+mean on all batters of 2005: $\mathrm{TSE}^*[\mathrm{JS}] = 0.525$ against 1 and 0.852. Statistic:
+$\mathrm{TSE}^*[\mathrm{JS}]$ with two paired differences, $D_{\mathrm{naive}} = 1 - \mathrm{TSE}^*[\mathrm{JS}]$ and
+$D_{\mathrm{mean}} = \mathrm{TSE}^*[\mathrm{mean}] - \mathrm{TSE}^*[\mathrm{JS}]$, each with a 90 % interval from the
+paired batter bootstrap (U1). Match: $|\mathrm{TSE}^*[\mathrm{JS}] - 0.525| \le 0.015$ and both intervals above 0.
+Direction only (partial): both intervals above 0 with the value outside the tolerance. Contradicted: either interval
+below 0. Any other outcome leaves the key claim open.
+
+**How per-batter results are combined.** Within a season, sums over the batters of $V$ with equal weights, then the
+ratio to the naive rule's $\widehat{\mathrm{TSE}}$ (so $\mathrm{TSE}^*$ is a ratio of sums). Across seasons, the
+equal-weight mean of per-season $\mathrm{TSE}^*$ values and of per-season paired differences.
+
+**Uncertainty.**
+
+- **U1, paired batter bootstrap (2005)**: resample the 567 batters of $S_1$ with replacement, 2,000 times (seed 0);
+  refit every first-half rule on each resample; score on the resampled batters that belong to $V$; the boosted model's
+  predictions stay fixed per batter (it is trained on other seasons). Percentile 90 % intervals for each
+  $\mathrm{TSE}^*$ and each paired difference.
+- **U2, hypergeometric reshuffles (Weinstein et al. 2018, §5)**: for each batter draw
+  $H^*_{1i} \sim \mathrm{Hypergeometric}(N_{1i} + N_{2i},\ H_{1i} + H_{2i},\ N_{1i})$ and set
+  $H^*_{2i} = H_{1i} + H_{2i} - H^*_{1i}$; 1,000 rounds (seed 0); mean and standard deviation of every
+  $\mathrm{TSE}^*$ and paired difference. The reshuffle keeps each batter's season and at-bats and removes any drift
+  within the season. It applies to the rules that use half-season totals; the boosted model, which uses monthly
+  features, enters U1 and U3 only.
+- **U3, seasons**: the full analysis on every season 1996 to 2019; the mean and a 90 % $t$-interval of per-season
+  paired differences, and the count of seasons each rule wins.
+
+**Tolerance classes** (for every published entry):
+
+- **D, fully determined** (overall mean, group mean, weighted mean): $\pm 0.002$. The values follow from the data
+  alone; the slack covers rounding to three decimals and the one at-bat that separates the Retrosheet rebuild from
+  Brown's file (Screen).
+- **C, closed form with documented variants** (James-Stein, EB(MM), EB(ML)): $\pm 0.015$. Two published computations
+  of James-Stein on the same data differ by 0.010 (0.525 in Brown and in Xie, Kou, Brown; 0.535 in Weinstein et al.);
+  EB(MM) has a one-step and a converged version (p. 17); EB(ML) can sit on the boundary $\hat\tau^2 = 0$.
+- **N, numerical integration** (HB): $\pm 0.015$.
+- **K, kernel with a tuning constant** (NPEB): $\pm 0.030$. Brown reports results "moderately robust" to $h$ within
+  $\pm 0.05$ (p. 19), and eq. 4.13 leaves room in the neighbour set and the kernel variance (Risks).
+
+A multi-entry row matches when every entry lies within its class tolerance; `results/targets.csv` keeps the
+per-entry results.
+
+| Claim | Metric | Source's claim | Reproduced | Tolerance (match when) | Match |
+|---|---|---|---|---|---|
+| C1 | $\mathrm{TSE}^*$, overall mean | 0.852 (Table 2, p. 22) | pending | $\pm 0.002$ | pending |
+| C1 | $\mathrm{TSE}^*$, EB(MM) | 0.593 (Table 2) | pending | $\pm 0.015$ | pending |
+| C1 | $\mathrm{TSE}^*$, EB(ML) | 0.902 (Table 2) | pending | $\pm 0.015$ | pending |
+| C1 | $\mathrm{TSE}^*$, NPEB | 0.508 (Table 2) | pending | $\pm 0.030$ | pending |
+| C1 | $\mathrm{TSE}^*$, harmonic prior | 0.884 (Table 2) | pending | $\pm 0.015$ | pending |
+| C1 key | $\mathrm{TSE}^*$, James-Stein | 0.525 (Table 2; recomputed as 0.535 in Weinstein et al., Table 2) | pending | $\pm 0.015$ | pending |
+| C1 key | $D_{\mathrm{naive}}$ and $D_{\mathrm{mean}}$ | 0.475 and 0.327 (implied by Table 2) | pending | both U1 90 % intervals above 0 | pending |
+| C1 | ranking | naive worst; best three are NPEB, James-Stein, EB(MM) (pp. 21 to 22) | pending | holds as a set | pending |
+| C2 | $\mathrm{TSE}^*_R$: mean, EB(MM), EB(ML), NPEB, HB, JS | 0.887, 0.606, 0.925, 0.509, 0.905, 0.540 (Table 2) | pending | class tolerances | pending |
+| C2 | $\mathrm{TWSE}^*$: mean, weighted mean, EB(MM), EB(ML), NPEB, HB, JS | 1.120, 0.741, 0.626, 0.607, 0.560, 0.600, 0.502 (Table 2) | pending | class tolerances, and James-Stein lowest | pending |
+| C3 | nonpitchers $\mathrm{TSE}^*$: mean, EB(MM), EB(ML), NPEB, HB, JS | 0.378, 0.387, 0.398, 0.372, 0.391, 0.359 (Table 3, p. 28) | pending | class tolerances | pending |
+| C3 | nonpitchers $\mathrm{TWSE}^*$: mean, weighted mean, EB(MM), EB(ML), NPEB, HB, JS | 0.607, 0.561, 0.494, 0.477, 0.527, 0.473, 0.469 (Table 3) | pending | class tolerances | pending |
+| C3 | pitchers $\mathrm{TSE}^*$ ($h = 0.30$): mean, EB(MM), EB(ML), NPEB, HB, JS | 0.127, 0.129, 0.117, 0.212, 0.128, 0.164 (Table 3) | pending | class tolerances | pending |
+| C3 | pitchers $\mathrm{TWSE}^*$: mean, weighted mean, EB(MM), EB(ML), NPEB, HB, JS | 0.262, 0.262, 0.191, 0.180, 0.266, 0.190, 0.226 (Table 3; the naive entry is printed 0.982) | pending | class tolerances; the naive entry is 1 by definition | pending |
+| C3 | all batters, grouped rules: group mean, EB(MM)-G, EB(ML)-G, NPEB-G, HB-G, JS-G | derived: each rule's Table 3 ratios weighted by the realised naive $\widehat{\mathrm{TSE}}$ of each group (about 0.288, 0.294, 0.297, 0.315, 0.297, 0.289 with Table 6's expected weights 1.154 and 0.646) | pending | class tolerances around the derived value | pending |
+| C4 | first month, all batters: mean, EB(MM), NPEB, JS | 0.250, 0.240, 0.169, 0.218 (Table 4, p. 30) | pending | class tolerances | pending |
+| C4 | five months, nonpitchers with $N_1 > 25$: mean, EB(MM), NPEB, JS | 0.955, 0.904, 0.944, 0.808 (Table 5, p. 31) | pending | class tolerances | pending |
+| C5 | 18 batters, total squared prediction error on Efron and Morris's scale: MLE, James-Stein | 17.56, 5.01 (p. 313) | pending | $\pm 0.05$ each | pending |
+| C5 | efficiency; batters closer under James-Stein | 3.50; 15 of 18, worse for Clemente, Swoboda, E. Rodriguez (p. 313) | pending | $\pm 0.05$; exact | pending |
+| C5 | grand mean and shrinkage factor | $\bar X = -3.275$, $(k - 3)/V = 0.791$ (eq. 2.5, p. 312) | pending | $\pm 0.005$, $\pm 0.003$ | pending |
+| C6 | James-Stein, mean $\mathrm{TSE}^*$ over 1,000 reshuffles: all, pitchers, nonpitchers | 0.543, 0.239, 0.234 (Weinstein et al., Table 2) | pending | $\pm 0.020$ each | pending |
+| C7 | the naive rule has the highest $\mathrm{TSE}^*$ of Brown's seven pooled rules | every season 1996 to 2019 ("absolutely confirmed" for 2005, p. 29) | pending | holds in all 24 seasons | pending |
+| C7 | $\mathrm{TSE}^*[\text{overall mean}] < 1$ | every season 1996 to 2019 (eq. 6.2, from Table 6 for 2005) | pending | holds in all 24 seasons | pending |
+| C8 | mean over 2005 to 2019 of $\mathrm{TSE}^*[B] - \mathrm{TSE}^*[\text{JS-G}]$, $B$ the strongest of group mean, NPEB-G, GBM | no source claim | pending | 90 % $t$-interval (14 df): above 0, JS-G beats; contains 0, tie; below 0, JS-G loses | pending |
+| C8 | the same difference in 2005 alone | no source claim | pending | U1 90 % interval, read the same way | pending |
+
+C1 to C6 decide the reproduction status: `reproduced` when every row matches; `partly-reproduced` when the key claim
+holds in direction and some rows miss; `not-reproduced` when the key claim is contradicted or most C1 rows miss. C7 and
+C8 are extensions: they feed the verified scorecard and the lessons. In C8 the strongest baseline $B$ is the one with
+the lowest mean $\mathrm{TSE}^*$ over the 15 test seasons, a choice that can only favour the baseline. The verified
+BASE score follows C8: 2 when the interval lies above 0, 1 when it contains 0, 0 when it lies below 0 (gate:
+simplification). The pooled James-Stein against pooled NPEB is reported with the same statistic as a secondary row.
+
+## Reproduction
+
+Status: planned. The code is the next pass (skill `reproduce-case`, agent `case-reproducer`).
+
+### Data
+
+Brown's supplement (doi:10.1214/07-AOAS138SUPP) resolves to
+`https://projecteuclid.org/journals/supplementalcontent/10.1214/07-AOAS138/supzip_1.zip`, which answers scripted
+requests with a 1,166-byte Incapsula bot-check page (checked 2026-12-16). The data are rebuilt from Retrosheet, whose
+notice allows any use provided this statement appears prominently:
+
+> The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may
+> contact Retrosheet at "www.retrosheet.org".
+
+| File | URL | Bytes | sha256 (downloaded 2026-12-16) | Licence | Role |
+|---|---|---|---|---|---|
+| `batting.zip` (`batting.csv`, 696,970,500 bytes) | https://retrosheet.org/downloads/batting.zip | 67,886,338 | `c503fc782cb79817b4609aa6c9d14fba2a3cb3ef4bec0510f955a893c2b35431` | Retrosheet notice | one row per batter and game, all seasons |
+| `allplayers.zip` (`allplayers.csv`, 11,726,988 bytes) | https://retrosheet.org/downloads/allplayers.zip | 2,857,968 | `623863b59089eb66d41f165fc8eaf8730512e58dc10904a9248d85d06c4dfa71` | Retrosheet notice | games by position per batter, team and season (pitcher flag) |
+| `2005csvs.zip` (optional) | https://www.retrosheet.org/downloads/2005/2005csvs.zip | 9,993,514 | `37008aaf6a7ede712b8bbf80e146583b671094e3c4334c2ac52cba29c4882b1f` | Retrosheet notice | the 2005 files alone (`2005batting.csv`, `2005allplayers.csv`); enough for C1 to C4 and C6 |
+| `Brown_batting_data.txt` (optional) | https://raw.githubusercontent.com/MaZhuang/grouplinear/ac21179b2bc6e797d76b5d8d6a11dab685f5fe24/Brown_batting_data.txt | 44,671 | `74d3fe43d342d30e04a60927fa88b1dae9e67e84631ae51790bc4db653d35a89` | none stated; a copy of Brown's supplement in the code repository of Weinstein et al. (2018) | read by the identity test alone |
+
+- **Download**: Retrosheet served about 21.6 KB/s per connection on 2026-12-16 and answers HTTP range requests
+  (status 206). `fetch.py` downloads each file in 4 parallel ranges with retries, checks the zip CRCs
+  (`zipfile.ZipFile.testzip`) and the sha256, and refuses a mismatch.
+- **Republication**: Retrosheet republishes its files (both zips: Last-Modified 2026-12-11; members dated
+  2026-12-09). On a zip hash mismatch, `fetch.py` stops and prints both hashes; the hash of the derived table (step 6
+  below) then shows whether the case's inputs changed.
+- **Efron and Morris data**: the 18 rows of their Table 1 (hits in the first 45 at-bats: 18, 17, 16, 15, 14, 14, 13,
+  12, 11, 11, 10, 10, 10, 10, 10, 9, 8, 7; remainder averages and at-bats, columns 2 and 3) are transcribed as
+  constants in `efron_morris.py` with the page reference; remainder hits are the rounded products of average and
+  at-bats. The copy in the Stan example models (`efron-morris-75-data.tsv`) carries a wrong row 12: Billy Williams of
+  the Cubs (591 remaining at-bats, 0.330), where the paper lists Williams of the White Sox (270 at-bats, 0.256).
+
+**Cleaning** (in code; every drop logged with counts):
+
+1. `batting.csv`: keep `gametype == "regular"` and `stattype == "value"`; season = `date // 10000`; keep the seasons
+   1996 to 2019. Dropped seasons: 1994 (ended 11 August) and 1995 (began 25 April), shortened by the strike; 2020
+   (began 23 July: no first half); 2021 (no 2020 season before it); 2022 to 2025 (universal designated hitter: no
+   pitcher in $S_1$, Screen).
+2. Halves: games dated up to 30 June form the first half, later games the second. Month bins: through 30 April
+   (March openers included), May, June, July, August, September with October.
+3. Sum `b_ab` (at-bats) and `b_h` (hits) per season, batter `id` and month bin.
+4. Pitcher flag per season and batter, from `allplayers.csv`: sum `g_p` and each of `g_c`, `g_1b`, `g_2b`, `g_3b`,
+   `g_ss`, `g_lf`, `g_cf`, `g_rf`, `g_dh` over the batter's team rows; pitcher when `g_p` exceeds every other sum.
+5. Sets: $S_1$ = first-half at-bats $\ge 11$; $V = S_1 \cap \{$second-half at-bats $\ge 11\}$; the same within each
+   group for Table 3. Table 4: $N_1$ = the April bin, $N_2$ = May to October. Table 5: $N_1$ = April to August,
+   $N_2$ = September with October, nonpitchers with $N_1 \ge 26$ ("$N_{1i} > 25$", p. 30).
+6. Write `data/derived/monthly_1996_2019.csv` (columns `season,id,pitcher,AB4,AB5,AB6,AB7,AB8,AB9,H4,H5,H6,H7,H8,H9`,
+   sorted by season and id, Unix newlines, no index); print its sha256 on the first run and store it in `results/`.
+
+### Screen
+
+Run on 2026-12-16 with a throwaway script. The statistics below are counts, means, sums and the binomial-model check
+that Brown reports in §7, all computed before any model fit.
+
+- **Brown's file (mirror)**: 929 batters, 16 columns (first and last name, pitcher flag, season at-bats, at-bats and
+  hits for months 4, 5, 6, 7, 8 and 9 to 10); no missing value; season at-bats equal the monthly sum in every row; no
+  hits above at-bats; 628 nonpitchers and 301 pitchers; two repeated names (Alex Gonzalez, Luis Gonzalez), two
+  batters each.
+- **It reproduces every data statistic the paper prints**: $P_1 = 567$ and $|V| = 499$; nonpitchers 486 and 435;
+  pitchers 81 and 64; Table 1 means 0.255 and 0.252 (nonpitchers), 0.153 and 0.145 (pitchers), 0.240 and 0.237
+  (all); Table 6 sums 1.800, 1.766, 3.255 (all), 1.154, 1.189, 1.569 (nonpitchers), 0.646, 0.577, 0.672 (pitchers);
+  $\bar X_1 = 0.509$ (Fig. 5); pitchers $\bar X_1 = 0.396$ and $\bar N_1 = 25.1$, nonpitchers 0.528 and 157.9 (paper
+  157.8); $R^2$ of $X_1$ on $N_1$: 0.247 for all (paper 0.247), 0.189 for nonpitchers (paper 0.18 and 0.19), 0.0006
+  for pitchers (paper 0.0001).
+- **Inclusion rule**: p. 14 prints $S_j = \{i : H_{ji} \ge 11\}$; the at-bats rule gives 567 batters and the hits rule
+  402, so the paper's counts and its text ("more than 10 first stage at-bats", p. 3) fix the at-bats rule.
+- **Sizes**: first-half at-bats in $S_1$: minimum 11, 10th percentile 22, quartiles 38 and 232, median 128, 90th
+  percentile 279, maximum 338; pitchers 11 to 44 (paper: "from 11 to 44", p. 27). Second-half at-bats in $V$: 11 to
+  362, median 154. 68 batters of $S_1$ miss $V$, 17 of them pitchers.
+- **Binomial check (§7)**: 496 batters with at least 12 at-bats in both halves (paper 496); their $Z_i$ have mean
+  0.090 and standard deviation 0.997; Kolmogorov-Smirnov $p = 0.044$ with scipy's default (paper 0.046). Monthly test:
+  516 batters with at least two months of 12 or more at-bats, 38 of them pitchers (paper 514 and 36).
+- **Other splits**: first month: 421 batters in $S_1$ (23 pitchers), 409 in $V$. Five months: 102 pitchers and 532
+  nonpitchers in $S_1$, 39 and 409 in $V$ (paper: the same four counts, p. 30); with $N_1 \ge 26$, 498 nonpitchers and
+  401 in $V$. All-Star break split (games through 10 July against games from 14 July): 579 and 495.
+- **Retrosheet rebuild of 2005**: 935 batters with at least one at-bat (Brown: 929); totals 166,335 at-bats and
+  43,991 hits (Brown's file: 166,300 and 43,986). 823 batters match by unique name; 822 of them are equal in all
+  twelve monthly cells, and Sal Fasano differs by one July at-bat (52 against 51). The other names differ in spelling
+  (legal first names such as Christopher or Bradley); of Brown's 929 rows, 928 have their twelve-cell vector in the
+  rebuild. The rebuild's extra batters (Paul Maholm, Scott McClain) have no first-half at-bats. The pitcher rule agrees
+  with Brown's flag for all 823 matched batters.
+- **The rebuild reproduces the paper's statistics**: $S_1$ 567, $V$ 499, nonpitchers 486 and 435, pitchers 81 and 64;
+  Table 1 and Table 6 to the third decimal ($\mathrm{SSE}(X_2) = 3.256$ against 3.255, from Fasano's at-bat). The
+  targets stay comparable within about $10^{-4}$ in $\mathrm{TSE}^*$.
+- **Seasons** (master file, regular season): 1996 to 2019 hold 1,655,270 batter-game rows, all with
+  `stattype == "value"`, no missing at-bats or hits, no hits above at-bats, no tie in the pitcher rule. Per season:
+  $S_1$ from 538 (1997) to 588 (2018), $V$ from 482 (1996) to 515 (2004), pitchers in $S_1$ from 73 to 87 and in $V$
+  from 54 to 68; at-bats from 155,438 (1997) to 167,683 (2007); share of at-bats in the first half 0.472 to 0.515.
+  The master file gives the same 2005 counts as the per-season file. 2020 has no first half; 2022 to 2025 have no
+  pitcher in $S_1$.
+- **Efron and Morris transcription**: $\sqrt{45}\,\arcsin(2y - 1)$ with $y$ = hits / 45 gives their Table 1 column 4
+  for all 18 batters to two decimals.
+- **Download**: 21.6 KB/s per connection; `batting.zip` took 233 s with 16 range connections, `allplayers.zip` 21 s
+  with 8; all zip CRCs pass. Reading the 697 MB `batting.csv` in chunks of 2 million rows (7 columns) took 12 s.
+
+### Protocol
+
+**Main comparison (2005).**
+
+1. Build $S_1$, $V$ and the groups from the derived table.
+2. Fit every pooled rule on the first-half data of $S_1$ (naive, overall mean, EB(MM) converged, EB(ML), HB, NPEB with
+   $h = 0.25$, James-Stein) and every grouped rule within pitchers ($P = 81$, NPEB $h = 0.30$) and nonpitchers
+   ($P = 486$). Score on $V$: $\mathrm{TSE}^*$, $\mathrm{TSE}^*_R$, $\mathrm{TWSE}^*$; per group for Table 3, and over
+   all 499 batters for the grouped rules (C3 derived row, C8).
+3. Boosted model. Features of batter $i$ in season $s$, all known on 30 June: (1) $N_{1i}$; (2) $X_{1i}$; (3)
+   $R_{1i} = H_{1i}/N_{1i}$; (4) pitcher flag; (5 to 7) at-bats in the April, May and June bins; (8 to 10) $X$ per bin
+   (missing when the bin has no at-bat); (11) the season's mean of $X_1$ over $S_1$; (12) the season's mean of $X_1$
+   over the batter's group in $S_1$; (13) $X_{1i}$ minus feature 12. Target $X_{2i}$; rows: the $V$ batters of the
+   training seasons (4,455 for 1996 to 2004). Search space: `learning_rate` log-uniform on [0.01, 0.3];
+   `max_iter` in {100, 200, 400, 800}; `max_leaf_nodes` in {4, 8, 16, 31}; `min_samples_leaf` in {20, 50, 100, 200};
+   `l2_regularization` log-uniform on [0.001, 10]; `max_features` in {0.5, 0.8, 1.0}; no early stopping. 40
+   configurations (seed 0), each scored by the mean of per-season $\mathrm{TSE}^*$ over the nine leave-one-season-out
+   folds; refit the best on all nine seasons with seeds 0 to 4 and average the predictions; report the seed spread.
+4. Uncertainty U1 and U2 for 2005.
+
+**Across seasons (C7, C8).** Repeat steps 1 and 2 for every season 1996 to 2019. For each test season 2005 to 2019 the
+boosted model is refit on all seasons from 1996 to the season before, with the hyperparameters chosen in step 3 (5
+seeds). Uncertainty U3.
+
+**Proxy and diagnostic outputs.** Raw $\mathrm{SSPE}$; the count of batters each rule predicts closer than the naive
+rule; per-season estimates of $\hat\mu_1$, $\hat B$, $\tilde\mu$, $\tilde\tau^2$.
+
+**Checks for the verified scorecard** (set now, run with the main comparison):
+
+- **PARAMS**: U1 90 % intervals of $\hat\mu_1$ and $\hat B$ (pooled) and of the four JS-G quantities; stable when the
+  interval of $\hat B$ is narrower than 0.10 and that of $\hat\mu_1$ narrower than 0.02 rad (about 0.017 in batting
+  average); the spread across seasons reported beside.
+- **THEORY**: the §7 two-halves test (KS and Benjamini-Hochberg at $q^* = 0.05$) and the monthly test in every
+  season; the minimaxity condition Brown cites (Berger 1985, Theorem 5.20, for the estimator centred on
+  $\hat\mu_1$) evaluated on each season's $N_{1i}$. Score 2 when the binomial checks show no BH discovery at
+  $q^* = 0.05$ in at least 90 % of the seasons and the condition holds for 2005.
+- **UNC**: 80 % and 90 % predictive intervals for $X_{2i}$:
+  $\delta_i \pm z\sqrt{v_i + 1/(4N_{2i})}$ with $v_i = \tilde\tau^2\sigma^2_{1i}/(\tilde\tau^2 + \sigma^2_{1i})$ for
+  EB(MM) and $v_i = (1 - \hat B)\,\sigma^2_{1i}$ for James-Stein (pooled and grouped); for the boosted model, split
+  conformal intervals from the absolute residuals on the last training season. Coverage on $V$ in 2005 and in each
+  season 2005 to 2019. Score 2 when the 2005 coverage lies inside the binomial 95 % band around the nominal level
+  (about $\pm 0.026$ at 90 % and $\pm 0.035$ at 80 % for 499 batters) and the mean coverage over seasons lies within
+  $\pm 0.02$ of nominal.
+- **COST**: one command from a clean clone, wall time and hardware logged.
+
+### Ablations: one per explanation of why shrinkage wins or loses
+
+| # | Explanation | Arm |
+|---|---|---|
+| 0 | Noise: one season, one split | U1, U2 and U3 themselves; they decide whether there is an effect to explain |
+| 1 | The pitcher split carries the all-batters gain (Brown's answer A3, p. 7; the C3 derived row) | every rule pooled and grouped; James-Stein toward the two group means in one fit (constant $P_1 - 4$); the boosted model without the pitcher flag |
+| 2 | At-bats signal ability (remark 3b, Fig. 4) | Fay-Herriot shrinkage toward a regression on (1, pitcher, $\log N_{1i}$), and James-Stein toward the same regression (constant $P_1 - 5$); the boosted model without features 1 and 5 to 7; the published rules with at-bats (weighted GMLE 0.301, group-linear 0.288 and 0.302) as fixed references |
+| 3 | The ability distribution is a two-group mixture (remark 3a, Fig. 3) | NPEB with $h \in \{0.20, 0.25, 0.30\}$; the Kiefer-Wolfowitz NPMLE of the prior on a 300-point grid fitted by EM, posterior means; both against EB(MM) |
+| 4 | The arcsine transformation does the work | James-Stein and EB(MM) on raw averages with plug-in binomial variances $\bar R(1 - \bar R)/N_{1i}$, scored by $\mathrm{TSE}^*_R$; transforms with $c = 0$ and $c = 3/8$ (§2) |
+| 5 | The split | first month (Table 4), five months (Table 5), the All-Star break split (Brown checked that it leaves the conclusions unchanged, p. 5) |
+| 6 | Selection of the validation set on second-half playing time | thresholds $N_2 \ge 1$, $\ge 11$, $\ge 30$, with the same noise correction |
+| 7 | Loss weighting (eq. 4.17 is built for the weighted loss) | the $\mathrm{TWSE}^*$ columns of Tables 2 and 3 |
+| 8 | History: the boosted model learns from earlier seasons | boosted model with the previous season's at-bats, hits and $X$ (by Retrosheet id; missing for newcomers); EB(MM)-G with $(\mu, \tau^2)$ per group pooled from the training seasons; boosted model trained on 3 seasons against 9 |
+| 9 | Trees against supervision | ridge regression on the same 13 features plus $1/N_{1i}$ and $X_{1i}/N_{1i}$ (penalty from 20 values, same folds); the boosted model cross-fitted within 2005 over 10 folds of batters, which uses other batters' 2005 second-half results (information unavailable on 30 June; flagged) |
+| 10 | EB(MM) iteration (p. 17) | one-step against converged |
+
+The pooled-versus-grouped contrast (ablation 1) is expected to dominate: Tables 3 and 6 put every grouped rule between
+0.29 and 0.32 on all batters against 0.51 to 0.90 for the pooled rules. If JS-G ties the boosted model while the
+boosted model without the pitcher flag loses, the lesson is the grouping; if the boosted model beats JS-G and loses
+its edge without the at-bats features, the lesson is the at-bats covariate (ablation 2), which the covariate-aware
+shrinkage rules capture with a few more parameters.
+
+### Tests (pytest, before the full run)
+
+- **Transformation** (exact sums over the binomial distribution): for $c = 1/4$,
+  $|\sin^2 E[X] - p| \le 0.0025$ for $N \ge 11$ and $0.10 \le p \le 0.35$, and $4N\,\mathrm{Var}(X) \in [0.95, 1.05]$
+  for $N \ge 12$ and $0.15 \le p \le 0.35$; for $c = 0$ the bias exceeds 0.015 in absolute value at $N = 11$,
+  $p = 0.25$. Expected values (computed while writing this plan): largest bias 0.0020 for $c = 1/4$, variance ratios
+  0.983 to 1.029, bias $-0.0175$ for $c = 0$.
+- **$\widehat{\mathrm{TSE}}$ is unbiased** for the squared estimation error. Simulator (known truth): the real 2005
+  $N_{1i}$ and $N_{2i}$ of $S_1$; $\theta_i \sim \mathcal{N}(0.53, 0.0011)$ for nonpitchers (Brown's $\tau^2$) and
+  $\mathcal{N}(0.40, 0.0040)$ for pitchers (set by hand, wider as Brown reports); $H_{ji} \sim
+  \mathrm{Bin}(N_{ji}, \sin^2\theta_i)$. Over 2,000 draws, the mean of
+  $\widehat{\mathrm{TSE}}[\delta] - \sum_V (\delta_i - \theta_i)^2$ lies within 3 Monte Carlo standard errors of 0 for
+  the naive rule, the overall mean and James-Stein.
+- **James-Stein risk**: with $X \sim \mathcal{N}(\theta, I_{18})$, the non-truncated rule toward the mean has risk 3 at
+  $\theta = c\mathbf{1}$ (within 5 % over 20,000 draws); at Efron and Morris's $\theta_i$ (Table 1, column 5) its risk
+  is below 18 by more than 3 Monte Carlo standard errors.
+- **EB(MM) and EB(ML)** recover $\mu = 0.53$ and $\tau^2 = 0.0011$ from the simulator (nonpitchers only, real $N_{1i}$)
+  within 3 Monte Carlo standard errors over 1,000 draws; their solutions satisfy eqs. 4.6 and 4.8 to $10^{-10}$.
+- **NPEB**: equal variances and a two-point prior; its total squared error is within 10 % of the oracle Bayes risk
+  (computed with the true prior) at $P = 5000$, and closer at $P = 5000$ than at $P = 500$.
+- **HB**: doubling the $\gamma$ grid changes every $\delta_i$ by less than $10^{-6}$.
+- **Boosted pipeline**: ten seasons from the simulator; trained on nine, scored on the tenth, its $\mathrm{TSE}^*$ lies
+  below the overall mean's and within 0.10 of the oracle posterior mean's. The simulator comes from the
+  normal-mixture family that favours the empirical Bayes rules, so this test checks the code alone; every method
+  comparison runs on the real seasons.
+- **Reshuffles** keep each batter's season hits and at-bats, and the mean of $H^*_{1i}$ over draws matches
+  $N_{1i}(H_{1i} + H_{2i})/(N_{1i} + N_{2i})$.
+- **Data identity** (skipped when the mirror is absent): the 2005 derived table equals Brown's file for at least 822
+  batters on the unique-name join; the counts 567, 499, 486, 435, 81, 64; Table 1 and Table 6 to the third decimal
+  ($\pm 0.002$).
+- **Efron and Morris transcription**: column 4 of their Table 1 reproduced within 0.005.
+
+### Project and commands
+
+A uv project in this folder (Python 3.12), package `james_stein_batting_averages`. Dependencies (latest on PyPI,
+checked 2026-12-16): numpy 2.5.5, pandas 3.1.2, scipy 1.18.1, scikit-learn 1.10.0; dev: pytest 9.2.0. Modules:
+`fetch` (download, CRC and sha256 checks), `data` (cleaning and the derived table), `transform`, `estimators` (naive,
+means, James-Stein and its grouped and regression forms, EB(MM), EB(ML), HB, NPEB, NPMLE, Fay-Herriot), `metrics`
+($\mathrm{TSE}^*$, $\mathrm{TSE}^*_R$, $\mathrm{TWSE}^*$), `gbm`, `uncertainty` (U1, U2, U3), `efron_morris`, `run`.
+
+```bash
+uv sync
+uv run python -m james_stein_batting_averages.fetch   # downloads data/, checks CRCs and sha256
+uv run python -m james_stein_batting_averages.run     # all claims and ablations, writes results/
+uv run pytest
+```
+
+### Compute budget
+
+CPU only; estimates, since the screen timed the data steps alone. Fetch: about 15 minutes for the 71 MB
+with 4 connections at the measured speed. Derived table: under a minute (the chunked read took 12 s). Main comparison
+(all 2005 rules, U1 with 2,000 resamples, U2 with 1,000 rounds, the boosted model's 40 configurations times 9 folds and
+its refits): about 20 minutes on an 8-core laptop. Across seasons: about 10 minutes. Ablations: about 20 minutes, the
+NPMLE and the extra boosted variants dominating.
+
+### Risks
+
+- **NPEB definition**: eq. 4.13 is hard to read in the published layout. The plan implements it as follows: batter $k$
+  enters the sum for $i$ when $\sigma^2_{1k} < (1 + h)\,\sigma^2_{1i}$, with kernel variance
+  $v_{ik} = (1 + h)\max(\sigma^2_{1k}, \sigma^2_{1i}) - \sigma^2_{1k}$ and the derivative taken analytically. The
+  $\pm 0.030$ tolerance and ablation 3 cover the remaining room.
+- **Two published James-Stein values** (0.525 and 0.535) on the same data; the C1 tolerance covers both, and the run
+  records which one it meets.
+- **Source anomalies**: the inclusion rule printed with $H$ (resolved in the Screen); the naive pitchers' $\mathrm{TWSE}^*$
+  printed 0.982 where the definition gives 1; Fig. 6 prints $\bar X_1 = 0.544$ for nonpitchers against 0.528 in remark
+  3b (the screen gives 0.528); small count differences in §7 (516 against 514).
+- **Bootstrap duplicates** enter NPEB's kernel sum as near neighbours and can shift its interval; a half-sampling run
+  without replacement (283 of 567) checks it.
+- **Republished data**: Retrosheet corrections could move a few cells (the rebuild already differs from Brown's file by
+  one at-bat); the derived-table hash tracks it.
+- **The pitcher rule** matches Brown's flag in 2005 only; other seasons rely on the same games-by-position rule.
+- **Season-level shifts**: the league's hitting level can move from season to season, which changes what earlier
+  seasons teach the boosted model; features 11 and 12 give it each season's first-half level.
+- **Seasons share batters**: the C8 $t$-interval treats 15 seasons as independent although abilities persist across
+  years; U1 for 2005 is reported beside it.
+- **Many arms**: the key claim and C8 are the pre-specified decisions; every other comparison is descriptive.
+
+## Lessons
+
+To be confirmed by the reproduction; derived facts so far:
+
+- When a unit's sampling noise exceeds the spread of true values, the unit's own estimate loses even to the grand
+  mean: Brown's Table 6 gives an expected squared prediction error of 3.566 for the MLE against about 3.255 for the
+  overall mean (all batters, 2005), and 2.343 against 1.569 for nonpitchers.
+- With Brown's $\tau^2 = 0.0011$ for nonpitchers and $\sigma^2 = 1/(4N_1)$, a nonpitcher with the group's mean of 158
+  first-half at-bats has $\sigma^2 \approx 0.0016$, so the normal-normal Bayes rule keeps about 41 % of his deviation
+  from the group mean. On the batting-average scale ($\sin 2\theta \approx 0.87$ at $\theta = 0.53$) the spread of
+  abilities is about 0.029 and the half-season noise about 0.035.
+- The data needed for the MLE to catch up with the group mean (Brown §6): about 3.6 months for all batters, 1.5
+  seasons for nonpitchers and 3.4 seasons for pitchers.
+- The grouping can matter more than the rule: Tables 3 and 6 imply all-batters scores of 0.29 to 0.32 for every rule
+  applied within pitcher groups, against 0.51 to 0.90 for the pooled rules of Table 2.
+- Problem features that call for this pattern: many parallel units; a count outcome with a known sampling variance per
+  unit; small samples per unit against the spread of true rates; a loss summed over units with equal weights; a known
+  grouping variable.
+- Where the pooled rule falls short: a multimodal population and a unit size linked to the true rate (Fig. 4). The
+  shrinkage target then needs the grouping or the covariate; the later published rules that use at-bats or a
+  nonparametric prior reach 0.29 to 0.42 on all batters.
+
+## Limits and open checks
+
+- The published targets come from one season and one split; the replication over 1996 to 2019 applies the same rules
+  to 23 more seasons.
+- The data are a Retrosheet rebuild; one batter differs from Brown's file by one at-bat.
+- The boosted model learns from earlier seasons, more information than Brown's ground rules allow; the cross-fitted
+  2005 model (ablation 9) and the history-informed EB (ablation 8) bracket the effect.
+- The covariate-aware rules of the later literature (SURE, group-linear, GMLEB, binomial mixture) enter as fixed
+  published numbers; rerunning them is open.
+- The checks that can change the verdict: C8 (BASE), the bootstrap spread of $\hat\mu_1$ and $\hat B$ (PARAMS), the
+  §7 checks and the minimaxity condition across seasons (THEORY), interval coverage (UNC).
+- Lahman's database holds season totals only, too coarse for in-season splits; its licence stays unchecked here.
+
+## Sources
+
+1. Brown, In-season prediction of batting averages: a field test of empirical Bayes and Bayes methodologies, Annals of
+   Applied Statistics 2(1), 113 to 152, 2008, [arXiv:0803.3697](https://arxiv.org/abs/0803.3697),
+   doi:10.1214/07-AOAS138: model and transformation (eqs. 2.1 to 3.6), estimators (eqs. 4.1 to 4.17, bandwidths p. 19),
+   Tables 1 to 6, remarks 1 to 3c, the simulation standard deviations (pp. 28 to 29), the §7 binomial checks, the
+   ground rules (p. 4).
+2. Brown, Supplement: major league batting records for 2005,
+   [doi:10.1214/07-AOAS138SUPP](https://doi.org/10.1214/07-AOAS138SUPP): the original data; out of reach of a script
+   (bot check, 2026-12-16).
+3. Efron, Morris, Data analysis using Stein's estimator and its generalizations, JASA 70, 311 to 319, 1975,
+   [doi:10.1080/01621459.1975.10479864](https://doi.org/10.1080/01621459.1975.10479864),
+   [PDF copy](https://faculty.ucmerced.edu/jvevea/classes/290_21/readings/week%204/Efron%20and%20Morris.pdf): Table 1,
+   eqs. 2.3 and 2.5, the errors 17.56 and 5.01 and the efficiency 3.50 (p. 313).
+4. Efron, Morris, Stein's estimation rule and its competitors: an empirical Bayes approach, JASA 68, 117 to 130, 1973,
+   [doi:10.1080/01621459.1973.10481350](https://doi.org/10.1080/01621459.1973.10481350): the empirical Bayes reading.
+5. James, Stein, Estimation with quadratic loss, Proceedings of the Fourth Berkeley Symposium on Mathematical
+   Statistics and Probability, volume 1, 1961: dominance of the MLE for $k \ge 3$.
+6. Stein, Confidence sets for the mean of a multivariate normal distribution (with discussion, including Lindley),
+   JRSS B 24, 265 to 296, 1962: shrinkage toward the mean, constant $k - 3$.
+7. Stein, Estimation of the mean of a multivariate normal distribution, Annals of Statistics 9, 1135 to 1151, 1981,
+   [doi:10.1214/aos/1176345632](https://doi.org/10.1214/aos/1176345632): unbiased risk estimation behind the James-Stein
+   constant.
+8. Brown, Estimation with incompletely specified loss functions, JASA 70, 417 to 427, 1975 (Theorem 3); Berger,
+   Statistical Decision Theory and Bayesian Analysis, 2nd ed., Springer 1985 (Theorem 5.20); Lehmann, Casella, Theory
+   of Point Estimation, 2nd ed., Springer 1998 (Theorem 5.7): the minimaxity results Brown cites for unequal variances.
+9. Brown, Greenshtein, Nonparametric empirical Bayes and compound decision approaches to estimation of a
+   high-dimensional vector of normal means, Annals of Statistics 37, 1685 to 1704, 2009,
+   [doi:10.1214/08-AOS630](https://doi.org/10.1214/08-AOS630): the NPEB rule.
+10. Xie, Kou, Brown, SURE estimates for a heteroscedastic hierarchical model, JASA 107, 1465 to 1479, 2012,
+    [doi:10.1080/01621459.2012.728154](https://doi.org/10.1080/01621459.2012.728154): Table 2 (§8.1), Brown's values
+    for the six of his rules it repeats, and the later shrinkage references.
+11. Weinstein, Ma, Brown, Zhang, Group-linear empirical Bayes estimates for a heteroscedastic normal mean, JASA 113,
+    698 to 710, 2018, [arXiv:1503.08503](https://arxiv.org/abs/1503.08503): Table 2 (§5), James-Stein recomputed
+    (0.535, 0.165, 0.348) and under reshuffles (0.543, 0.239, 0.234), the reshuffle design, group-linear references;
+    code repository [MaZhuang/grouplinear](https://github.com/MaZhuang/grouplinear), commit `ac21179`, holding the copy
+    of Brown's data used in the identity test.
+12. Jiang, Zhang, Empirical Bayes in-season prediction of baseball batting averages, IMS Collections 6, 263 to 273,
+    2010, [doi:10.1214/10-IMSCOLL618](https://doi.org/10.1214/10-IMSCOLL618): the GMLEB references (via source 10).
+13. Fay, Herriot, Estimates of income for small places: an application of James-Stein procedures to census data, JASA
+    74, 269 to 277, 1979, [doi:10.1080/01621459.1979.10482505](https://doi.org/10.1080/01621459.1979.10482505): shrinkage
+    toward a regression with unequal variances (ablation 2).
+14. Koenker, Mizera, Convex optimization, shape constraints, compound decisions, and empirical Bayes rules, JASA 109,
+    674 to 685, 2014, [doi:10.1080/01621459.2013.869224](https://doi.org/10.1080/01621459.2013.869224): the
+    Kiefer-Wolfowitz NPMLE (ablation 3).
+15. Retrosheet, [CSV downloads](https://www.retrosheet.org/downloads/csvdownloads.html) and
+    [notice](https://www.retrosheet.org/notice.txt): the data, the file layout and the licence terms.
+16. Gu, Koenker, Empirical Bayesball remixed: empirical Bayes methods for longitudinal data, Journal of Applied
+    Econometrics 32, 575 to 599, 2017, [doi:10.1002/jae.2530](https://doi.org/10.1002/jae.2530); data `bball` in the
+    [REBayes](https://cran.r-project.org/package=REBayes) package (2002 to 2012 half seasons from ESPN, batters with more
+    than three half seasons): a multi-season alternative, left aside because its selection differs from Brown's.
+17. scikit-learn, [HistGradientBoostingRegressor](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingRegressor.html);
+    versions from [PyPI](https://pypi.org): numpy 2.5.5, pandas 3.1.2, scipy 1.18.1, scikit-learn 1.10.0, pytest 9.2.0.
+18. Stan example models, [efron-morris-75-data.tsv](https://raw.githubusercontent.com/stan-dev/example-models/master/knitr/pool-binary-trials/efron-morris-75-data.tsv):
+    the copy with the wrong row 12, left aside.
