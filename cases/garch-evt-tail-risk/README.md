@@ -312,6 +312,11 @@ Case owner's note on red flag 1: the power figure holds at Holm's first step ove
 single-unit cell exceeds about 0.30 against 1.3 times nominal; at the unadjusted 0.05 level R-SP at 0.99 has power
 0.66 (Reproduction, Screen). The flag's conclusion stands.
 
+Case owner's note on the GARCH-skt PARAMS cell: since this pass, `results/metrics_shape.json` (`run --part shape`)
+holds the skewed t's degrees of freedom per unit with their 5th and 95th percentiles (medians 4.6 to 8.8; the 95th
+percentile reaches 69 to 258 in R-SP, H-Mkt and H-GBP, where some windows are close to normal) and the placement of
+the 1987 tail index among the R-SP windows.
+
 #### Open checks
 
 - **BASE and UNC:** run a9 (14 more units) with a pre-registered 0.999 level and a Holm family restricted to pooled
@@ -333,8 +338,8 @@ pre-declared Holm family.
 Reworded for the writing rules, meaning unchanged: one phrase of contrastive negation each in the BASE row (now "a
 weak ML arm"), the COST row ("desktop; no laptop timing"), the GARCH-skt UNC cell of the contrast table ("outside the
 plan's tests"), red flag 1 ("by the rule alone, and the pooled data lean against it") and red flag 8 ("standing in for
-the S&P 500"). The judge's headings sit one level down under this subsection; the "Case owner's note" is the only
-added text.
+the S&P 500"). The judge's headings sit one level down under this subsection; the two "Case owner's notes" are the
+only added text.
 
 ## Results
 
@@ -732,6 +737,7 @@ uv run python -m garch_evt_tail_risk.fetch                 # downloads data/, re
 uv run pytest                                              # 14 tests (62 s)
 uv run python -m garch_evt_tail_risk.run --part base       # main comparison: results/metrics.json, CSVs, figures (593 s)
 uv run python -m garch_evt_tail_risk.run --part a5         # one ablation: results/metrics_a5.json (a3 ... a9)
+uv run python -m garch_evt_tail_risk.run --part shape      # tail shapes from the base cache: results/metrics_shape.json
 bash pod/run_on_pod.sh                                     # a3, a4, a7, a9 on a rented CPU pod, resumable
 ```
 
@@ -746,6 +752,7 @@ Wall times, all on the shared desktop (AMD Ryzen 7 7700, 8 logical CPUs visible 
 | `run --part a5` (GARCH-FZ) | 373 s | loaded machine, upper bound, 8 processes |
 | `run --part a6` (refit every 20 days) | 133 s | loaded machine, upper bound, 8 processes |
 | `run --part a8` (scaled GBM) | 619 s | loaded machine, upper bound, 4 processes |
+| `run --part shape` (reads the base cache) | 2 s | loaded machine, upper bound, 1 thread |
 | `run --part a3`, `a4`, `a7`, `a9` | pending | moved to a rented CPU pod by the Lead's rule (all compute off this shared PC) |
 
 ### Compute budget
@@ -825,9 +832,9 @@ From the run (numbers in Results of the run):
   kept 0.999 violations near nominal (28 against 23.9 pooled for the market) where EVT's ran at 1.7 to 1.9 times
   nominal. The tail index from 100 exceedances is noisy (median standard error 0.10; 5th to 95th percentiles between
   -0.33 and 0.30 across units) and centred near 0, while the skewed t's median degrees of freedom (4.6 to 8.8 by unit)
-  imply $\xi$ of 0.11 to 0.22.
+  imply $\xi$ of 0.11 to 0.22 (`results/metrics_shape.json`).
 - The 1987 window that the source shows is atypical: its median $\hat\xi$ of 0.26 sits at the 90th percentile of the
-  R-SP windows (median -0.07).
+  R-SP windows (median -0.07; 89.7 % of R-SP windows lie below it, `results/metrics_shape.json`).
 - A tree model without a volatility filter cannot follow volatility into a crisis: raw GBM had 1.5 to 2.7 times the
   nominal violations at 0.99 in three of four units. Dividing the target by an EWMA volatility cut its held-out FZ0 by
   0.05 at 0.99 and brought it level with EVT, while its counts stayed too high; the filter carries the result more

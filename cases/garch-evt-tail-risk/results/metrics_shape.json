@@ -1,0 +1,75 @@
+{
+ "shape": {
+  "R-SP": {
+   "skt_eta_q05_q50_q95": [
+    3.91818966068658,
+    8.338554900115923,
+    258.3653081651249
+   ],
+   "skt_xi_implied_by_median_eta": 0.11992485652233313,
+   "skt_lambda_median": 0.0842687041252086,
+   "t_nu_median": 8.775877890846292
+  },
+  "H-Mkt": {
+   "skt_eta_q05_q50_q95": [
+    4.711017431598651,
+    7.416550252013667,
+    82.60467253697604
+   ],
+   "skt_xi_implied_by_median_eta": 0.13483357707021404,
+   "skt_lambda_median": 0.1522481435160871,
+   "t_nu_median": 7.279116967799089
+  },
+  "P-Mkt": {
+   "skt_eta_q05_q50_q95": [
+    2.8728697128901177,
+    4.553739920743057,
+    7.280606640038561
+   ],
+   "skt_xi_implied_by_median_eta": 0.219599717464063,
+   "skt_lambda_median": 0.1608756268802172,
+   "t_nu_median": 4.680904831505359
+  },
+  "R-GBP": {
+   "skt_eta_q05_q50_q95": [
+    4.998038639862578,
+    6.34222525191392,
+    10.255266771327781
+   ],
+   "skt_xi_implied_by_median_eta": 0.1576733654639948,
+   "skt_lambda_median": 0.049410745803052325,
+   "t_nu_median": 6.364755849767983
+  },
+  "H-GBP": {
+   "skt_eta_q05_q50_q95": [
+    4.06419206585311,
+    8.786774404511501,
+    69.50209793306756
+   ],
+   "skt_xi_implied_by_median_eta": 0.11380740576275154,
+   "skt_lambda_median": 0.04575636619027226,
+   "t_nu_median": 8.770271582249421
+  },
+  "C6_1987": {
+   "loss_xi_median_1987_windows": 0.25672475468023187,
+   "R-SP_loss_xi_median": -0.07374138780554795,
+   "R-SP_share_of_windows_below": 0.8971459343026387
+  }
+ },
+ "meta": {
+  "seed": 20001,
+  "python": "3.12.4",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+  "cpu_count": 8,
+  "workers": 1,
+  "versions": {
+   "numpy": "2.5.5",
+   "pandas": "3.1.2",
+   "scipy": "1.18.1",
+   "arch": "9.0.0",
+   "lightgbm": "4.7.0",
+   "matplotlib": "3.11.2"
+  }
+ }
+}

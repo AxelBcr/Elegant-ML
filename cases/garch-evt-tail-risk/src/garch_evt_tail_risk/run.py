@@ -134,6 +134,12 @@ def unit_mask(dates, unit, expect=True):
     return np.asarray(m)
 
 
+def windows_1987(origins, loss_dates):
+    """C6: the 1,000 origins from 1987-10-19 on, each window holding the crash."""
+    i87 = loss_dates.get_loc(pd.Timestamp("1987-10-19"))
+    return (origins >= i87) & (origins <= i87 + 999)
+
+
 def bundle(loss, out, gbm_fc=None, n=1000, arms=None):
     """Per-day forecasts by arm, clipped (VaR >= 0.01, ES >= VaR), with the volatility used to standardise."""
     origins, dates, x = test_frame(loss, n)
@@ -376,8 +382,7 @@ def claims(cells, bundles, comp, c7):
 
     b = bundles["mkt"]
     loss_dates = fetch.load_market().index
-    i87 = loss_dates.get_loc(pd.Timestamp("1987-10-19"))
-    sel = (b["origins"] >= i87) & (b["origins"] <= i87 + 999)
+    sel = windows_1987(b["origins"], loss_dates)
     xi_l, xi_g = b["out"]["evt"][sel, 0], b["out"]["evt"][sel, 5]
     C["C6"] = {"windows": int(sel.sum()), "first_origin": str(loss_dates[b["origins"][sel][0]].date()),
                "last_origin": str(loss_dates[b["origins"][sel][-1]].date()),
@@ -803,6 +808,33 @@ def part_a9(force=False):
     return res
 
 
+def part_shape(force=False):
+    """Tail shapes read from the cached base forecasts: skewed t and t degrees of freedom per unit, and where the 1987
+    windows' median tail index falls among the R-SP windows."""
+    series = load_series()
+    eng, _ = base_rolling(series)
+    res = {}
+    for s, loss in series.items():
+        _, dates, _ = test_frame(loss)
+        p = eng[s]["params"]
+        for u, (ser, *_rest) in UNITS.items():
+            if ser != s:
+                continue
+            m = unit_mask(dates, u)
+            eta = p["skt"][m, 4]
+            res[u] = {"skt_eta_q05_q50_q95": np.quantile(eta, [0.05, 0.5, 0.95]),
+                      "skt_xi_implied_by_median_eta": 1 / np.median(eta),
+                      "skt_lambda_median": np.median(p["skt"][m, 5]), "t_nu_median": np.median(p["t"][m, 4])}
+    origins, dates, _ = test_frame(series["mkt"])
+    xi = eng["mkt"]["evt"][:, 0]
+    med87 = np.median(xi[windows_1987(origins, series["mkt"].index)])
+    rsp = xi[unit_mask(dates, "R-SP")]
+    res["C6_1987"] = {"loss_xi_median_1987_windows": med87, "R-SP_loss_xi_median": np.median(rsp),
+                      "R-SP_share_of_windows_below": np.mean(rsp < med87)}
+    write_metrics("shape", res)
+    print(json.dumps(res, indent=1, default=_json))
+
+
 def part_smoke(force=False):
     """Forty sterling forecasts through the parallel engine; checks an install, writes nothing to results/."""
     x = fetch.load_fx("DEXUSUK").to_numpy()[-1042:]
@@ -813,7 +845,7 @@ def part_smoke(force=False):
 
 
 PARTS = {"base": part_base, "a3": part_a3, "a4": part_a4, "a5": part_a5, "a6": part_a6, "a7": part_a7,
-         "a8": part_a8, "a9": part_a9, "smoke": part_smoke}
+         "a8": part_a8, "a9": part_a9, "shape": part_shape, "smoke": part_smoke}
 
 
 def main():
