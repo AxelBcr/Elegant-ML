@@ -1,7 +1,8 @@
 import numpy as np
 from scipy.stats import binom
 
-from naive_diversification.inference import block_indices, ceq_delta, hac_tests, jk_memmel
+from naive_diversification.inference import (block_indices, ceq_delta, hac_qs_prewhitened, hac_tests, jk_memmel,
+                                             studentised_bootstrap_sharpe)
 
 T, REPS = 377, 4000
 
@@ -50,13 +51,22 @@ def test_ceq_delta_variance_and_size():
 
 
 def test_hac_size():
-    counts = {"sharpe": [0, 0], "ceq": [0, 0]}
+    counts = {f"{k}_{lr}": [0, 0] for k in ("sharpe", "ceq") for lr in ("bartlett", "qs")}
     for ri, rn in null_pairs(11):
-        h = hac_tests(ri, rn)
-        for k in counts:
-            if h[f"p_{k}"] < 0.05:
-                counts[k][h[f"z_{k}"] < 0] += 1
+        for lr, f in (("bartlett", None), ("qs", hac_qs_prewhitened)):
+            h = hac_tests(ri, rn, lrcov=f)
+            for k in ("sharpe", "ceq"):
+                if h[f"p_{k}"] < 0.05:
+                    counts[f"{k}_{lr}"][h[f"z_{k}"] < 0] += 1
     assert all(inside_99(c) for v in counts.values() for c in v)
+
+
+def test_studentised_bootstrap_size():
+    reps, pairs = 200, null_pairs(12)
+    rejections = sum(studentised_bootstrap_sharpe(*next(pairs), block=6, n_boot=499)["p_two"] < 0.05
+                     for _ in range(reps))
+    lo, hi = binom.ppf([0.005, 0.995], reps, 0.05)
+    assert lo <= rejections <= hi
 
 
 def test_block_indices_circular_blocks():

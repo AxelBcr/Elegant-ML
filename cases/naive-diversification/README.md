@@ -86,7 +86,7 @@ data:
       sha256: ea83a1f0152077a624330ebe273e38b7e2c817c51950acf5365fd299b25ac60b
       release: 202610 CRSP database (CIZ format), data to 2026-10; replaced monthly by the library
 score_claimed: 8/14
-score_verified: n/a
+score_verified: 9/14
 updated: 2026-12-17
 ---
 
@@ -294,6 +294,140 @@ For contrast, min-c, the source's best optimiser, estimates $N(N+1)/2$ covarianc
 Industry, 300 for FF-4-factor) from 120 months and trades 1.1 to 3.9 times as much as 1/N (Table 5); it would score
 PARAMS 1 at best.
 
+### Verified pass (independent judge, 2026-12-17)
+
+The independent judge's verified pass, quoted from its report. Two sentences of the HAC red flag are reworded to this
+repository's writing rules; the rest is verbatim.
+
+#### Scorecard: naive-diversification, 1/N (pass: claimed and verified)
+
+I judged this case without having built or run it. I read the README, `results/` and `src/` and compared the numbers against them. I had no way to execute code, so I did not re-run anything. Run times come from the committed logs.
+
+**Problem.** Monthly weights on N equity portfolios from a rolling 120-month window, judged on out-of-sample Sharpe ratio. CEQ and turnover are reported beside it.
+
+**Objective lines.** The rule optimises nothing and ignores the data. It is judged on out-of-sample Sharpe ratio against 1/N, with the one-sided Jobson-Korkie test with Memmel's correction (JK-Memmel) plus Ledoit-Wolf HAC tests and a block bootstrap.
+
+**Pre-set rules.** The plan's targets, the mv-c convention rule and the verified-BASE rule were committed before the run (commits `0cd1550` and `e2192ff`, run commit `9d85472`). The diff `e2192ff..9d85472` adds results only and changes no rule. I applied the plan's BASE rule as written.
+
+| Code | Claimed | Verified | Evidence for the verified score |
+|---|---|---|---|
+| GOAL | 1 | 1 | 1/N optimises nothing. Proposition 1 links it to expected CEQ under i.i.d. normal returns (`theory.py`), an argument for the judged metric. |
+| THEORY | 1 | 1 | **Prop. 1:** C5 gives 13 of 13 critical windows (`metrics.json` 2230-2338: 320, 633, 1260, 270, 534, 1061, 947, 1888, 1540, 3239, 6470, 1669, 3331). **Simulation:** the pattern reproduces (C6a 97 of 99 cells), and `test_critical_window_simulated_crossing` passes. **Data:** the assumptions fail (Jarque-Bera rejects normality for 33 of 33 series; lag-1 autocorrelation median 0.114). **Windows:** mv trails 1/N at M = 120 on all four datasets, FF-1-factor flips to +0.357 at M = 240, and FF-4-factor does not hold the flip (-0.114 at 360). |
+| PARAMS | 2 | 2 | Zero fitted parameters (`strategies.py`: `out["1/N"] = one / n`). The window M = 120 and the asset menu are inputs, and the menu moves the ranking (ablation 5). |
+| READ | 2 | 2 | Equal weights, known in advance. |
+| BASE | 1 | 1 | **Plan rule (C7a, HAC, against min-c and lw-min):** `metrics.json` 13900-13915 gives BASE = 1. lw-min beats 1/N on FF-1-factor only (0.2403 against 0.151, HAC p = 0.00068). 1/N beats both on MKT/SMB/HML (lw-min HAC p = 0.0373). The gate stays off. See Open checks for how close it is. |
+| COST | 1 | 2 | Code, 21 tests (18 s) and the sha256-pinned fetch are in the repo. `uv.lock` and exact pins in `pyproject.toml` fix the dependencies. `log_main.txt` records the main run at 10 min 6 s on a loaded desktop, and the ablations took 4 min 14 s. No manual step. Two scripted commands (`fetch`, then `run`) fill the "one command" anchor. The Internet Archive supplies the 2005 vintage. |
+| UNC | 0 | 0 | Point weights. The JK, HAC and bootstrap rows belong to BASE. No coverage was checked on held-out data. Only the size of the tests was checked, on i.i.d. normal simulations. |
+
+**Score.** Claimed 8 / 14 (57 %), partly elegant. Verified 9 / 14 (64 %), the lower edge of the "elegant" band. The gap is COST alone, from the code existing. The key claim did not move any score.
+
+**Flags.** None from GOAL. The verdict depends on two boundary calls (BASE and COST).
+
+#### Red flags found in the code and write-up
+
+- **Timing and splits are clean.** `metrics.backtest` estimates month s on `ds.R[s-m:s]` and earns `ds.R[s]`. Nothing leaks. The in-sample mv and the "min oracle" rows are labelled reference only.
+- **Convention B was chosen after seeing the targets.** The README discloses it as a sensitivity. That is the largest forking-paths item in the case.
+- **The BASE gate is nearly triggered.** lw-min on C7a FF-4-factor has HAC p = 0.0506 and JK p = 0.0569. A p below 0.05 gives lw-min two wins, BASE = 0 and the "simplification" gate.
+- **The baseline set in the BASE rule is narrow.** vt is outside it, yet vt beats 1/N on FF-1-factor (HAC p about 0.002) and on FF-4-factor in C7a by JK (p = 0.041; HAC 0.092). On the paper sample lw-min wins two datasets by every test, so the same rule applied there gives 0.
+- **No multiplicity correction and overlapping datasets.** K_max counts one-sided p < 0.05 across 36 tests. The four datasets cover the same months. The README says both.
+- **The HAC test is the plan's simple version.** It uses a Bartlett kernel with 5 lags, where the Ledoit-Wolf 2008 recommendation is a prewhitened quadratic-spectral kernel. The bootstrap is a percentile bootstrap, where they recommend a studentised one. Both are listed as open.
+- **The screen has no committed code.** The normality, kurtosis and condition-number figures came from a deleted throwaway script. Only README text carries them. THEORY stays 1 either way.
+- **C6b is noise-sensitive.** The A-convention "failure" at (10, 6000) is mv-c 0.1383 against 1/N 0.1325, a gap of 0.0058 against a Monte Carlo SE up to 0.0084.
+- **ew-min in the simulation is unresolved.** It misses Table 6 at N = 25 and 50, M = 120 (0.1062 against 0.081, 0.1191 against 0.0496), while matching Table 3. The README lists it as open.
+- **The C1d explanation is post hoc.** "The misses track the vintage" rests on one V2024 point (mv 0.148).
+
+#### Status: follow the pre-set convention
+
+Keep `status: not-reproduced`, and keep the sensitivity in the headline.
+
+- **The rule was fixed first.** It fell through to its default, A, and the status rule then gave "contradicted".
+- **The outcome does not depend on the tolerance.** A lands on MKT/SMB/HML at 0.2739 against 0.27391 and misses Industry by 0.0059 against the 0.005 limit. A looser tolerance would still choose A.
+- **The out-of-sample fit of B is a post-hoc fit.** It matches Table 3 within 0.008 in 8 of 8 cells and Table 5 in 24 of 24, but it was selected after the targets were known.
+- **Both conventions are open.** The working paper's in-sample panel follows A and its out-of-sample tables follow B. The article's text gives A.
+- **The convention flips only C4 and C7a.** No further correction changes the status. The mv-c, bs-c, C1c, C3b, C6b and C7a rows all depend on it.
+- **The label should carry both readings.** Use "not-reproduced (pre-set mv-c convention A); partly-reproduced under convention B, the source's own out-of-sample form". The README's Results status already says this. The cases index should show both.
+
+#### Contrast rows: Ledoit-Wolf minimum variance (verified pass)
+
+I picked lw-min. It beats 1/N beyond noise on the paper sample on 2 of 4 datasets by JK, HAC and bootstrap, and on 1 of 4 over 1973-2024 and over 2005-2024. min-c wins only on FF-4-factor (paper sample) and nowhere in C7a. mv-c wins twice under A but is not a minimum-variance rule.
+
+| Code | 1/N | lw-min | Evidence for lw-min |
+|---|---|---|---|
+| GOAL | 1 | 1 | It minimises variance and is judged on Sharpe ratio, a proxy evaluated on the judged metric. |
+| THEORY | 1 | 1 | Ledoit-Wolf 2004 shrinkage with a scaled-identity target. Its i.i.d. and moment assumptions fail on these returns. |
+| PARAMS | 2 | 0 | It estimates N(N+1)/2 covariance entries (66 to 300) from 120 months and relies on one shrinkage intensity per window. The intensity's spread is unreported. `test_lw_min_identity` only checks the Σ = I case. |
+| READ | 2 | 1 | The tilt toward low-variance, low-correlation assets reads clearly. The signs and sizes of individual weights do not. |
+| BASE | 1 | 1 | Beats 1/N on 2 of 4 paper-sample datasets: FF-1-factor 0.2724 against 0.1622 and FF-4-factor 0.3480 against 0.1755. In C7a it wins 1 of 4 (FF-4-factor HAC p = 0.0506). It loses CEQ at γ = 1 on FF-4-factor (0.00243 against 0.00718, p = 0.020; p = 0.0037 in C7a). Turnover is 17.2 times 1/N's on FF-1-factor and 4.7 times on FF-4-factor. At 50 basis points the return-loss is still negative (-0.0028 and -0.0008). |
+| COST | 2 | 2 | `LedoitWolf().fit(window)` costs seconds. |
+| UNC | 0 | 0 | Point weights. |
+
+lw-min scores 6 / 14 (43 %), partly elegant, against 1/N's 9 / 14. The gap comes from PARAMS and READ. For one contrast, min-c scores PARAMS 1 at best and its Sharpe wins are confined to FF-4-factor.
+
+#### Verdict
+
+1. **Verdict:** elegant at the lower edge of the band (9 / 14). It becomes "simplification" if one HAC p-value on lw-min drops from 0.0506 below 0.05. The status stays `not-reproduced` under pre-set convention A, with the convention-B result reported beside it.
+2. **Weakest evidence:** BASE. The rule counts C7a only, and the verdict sits one HAC p-value from the gate.
+3. **Check that would settle it:** re-run the C7a Sharpe-difference tests for lw-min and vt with the Ledoit-Wolf 2008 recommended HAC kernel and a studentised bootstrap, and count the datasets where 1/N loses.
+
+### Checks after the verified pass
+
+The judge's open checks for BASE and COST, run on 2026-12-17 after the verified pass. They leave the status and the
+verified score as they are.
+
+**1, BASE: C7a with the inference Ledoit and Wolf (2008) recommend** (`check_lw2008`, `results/check_lw2008.json`).
+Same 618 months (1973-07 to 2024-12, V2024) and the same returns as C7a; the plan's Bartlett p-values come out equal
+to `metrics.json`. Two further tests of the Sharpe-ratio difference: the HAC test with VAR(1) prewhitening (Andrews and
+Monahan 1992, singular values capped at 0.97), the quadratic-spectral kernel with Andrews' (1991) AR(1) plug-in
+bandwidth and the $T/(T-4)$ factor of Ledoit and Wolf's code; and their studentised circular block bootstrap (4,999
+resamples, the original-world standard error from that HAC, the bootstrap-world one from the resampled blocks).
+Ledoit and Wolf choose the block length by calibration; this check reports block lengths of 4, 6, 8, 10 and 12 months.
+p-values are one-sided in the direction of the difference, as the BASE rule reads them; size tests on simulated null
+pairs cover both new tests (`tests/test_inference.py`).
+
+| Dataset | Arm | Sharpe ratio (1/N) | HAC, Bartlett (plan) | HAC, prewhitened QS | Studentised bootstrap, blocks 4 to 12 |
+| --- | --- | --- | --- | --- | --- |
+| Industry | min-c | 0.167 (0.155) | 0.283 | 0.296 | 0.293 to 0.300 |
+| Industry | lw-min | 0.171 (0.155) | 0.270 | 0.289 | 0.284 to 0.292 |
+| Industry | vt | 0.162 (0.155) | 0.066 | 0.076 | 0.073 to 0.081 |
+| MKT/SMB/HML | min-c | 0.126 (0.172) | 0.031 | 0.028 | 0.029 to 0.047 |
+| MKT/SMB/HML | lw-min | 0.133 (0.172) | 0.037 | 0.034 | 0.035 to 0.055 |
+| MKT/SMB/HML | vt | 0.133 (0.172) | 0.016 | 0.015 | 0.014 to 0.028 |
+| FF-1-factor | min-c | 0.161 (0.151) | 0.267 | 0.256 | 0.258 to 0.266 |
+| FF-1-factor | lw-min | 0.240 (0.151) | < 0.001 | < 0.001 | < 0.001 to 0.001 |
+| FF-1-factor | vt | 0.160 (0.151) | 0.002 | 0.012 | 0.004 to 0.005 |
+| FF-4-factor | min-c | 0.220 (0.159) | 0.072 | 0.064 | 0.059 to 0.070 |
+| FF-4-factor | lw-min | 0.230 (0.159) | 0.051 | 0.055 | 0.053 to 0.067 |
+| FF-4-factor | vt | 0.169 (0.159) | 0.092 | 0.077 | 0.079 to 0.091 |
+
+- 1/N loses beyond noise on one dataset of four, FF-1-factor, to lw-min and to vt, under all three tests and every
+  block length; min-c beats it on none.
+- The cell next to the gate moves away from 0.05: lw-min on FF-4-factor goes from 0.0506 (Bartlett) to 0.055
+  (prewhitened QS) and 0.053 to 0.067 (bootstrap). vt on FF-4-factor stays between 0.077 and 0.092.
+- 1/N beats min-c and lw-min on MKT/SMB/HML under the prewhitened QS test and the bootstrap with blocks up to 8
+  months; with 10- and 12-month blocks lw-min's p-value reaches 0.050 and 0.055.
+- BASE by the plan's rule is 1 under each test, and 1 again with vt added to the rule's baseline set; the gate stays
+  off. With two-sided p-values, Ledoit and Wolf's form (twice the HAC values; `p_two` for the bootstrap), 1/N still
+  loses on FF-1-factor only, and its MKT/SMB/HML wins over min-c and lw-min rise above 0.05; BASE stays 1.
+- The judge's point on the paper sample stands: there lw-min beats 1/N on FF-1-factor and FF-4-factor by every test in
+  Results, so the same rule applied to 1963-2004 gives 0. The plan fixed C7a as the BASE sample.
+
+**2, COST: a fresh copy.** The case folder copied to a temporary folder without `data/`, `results/` and `.venv/`,
+then `uv sync` and the two documented commands, on the shared desktop with 6 worker processes, the default (loaded
+machine, upper bound):
+
+| Command | Wall time | Notes |
+| --- | --- | --- |
+| `uv sync` | 3.6 s | warm uv cache |
+| `fetch` | 33 s | ten fixed files, byte counts and sha256 equal to the front matter; four live files, release 202610, hashes equal to the front matter |
+| `run` | 22 min 47 s | parts base 30.4, base_B 6.7, c6 259.1, c6_B 201.9, c7 58.3 s (9 min 16 s); start-up and the final step (targets, tables, figures) took the other 13 min 31 s while four other cases' runs saturated the machine, and 25 s when repeated alone |
+
+`targets.json` and the four CSV tables came out byte-identical to the committed `results/`, and every part of
+`metrics.json` equal apart from wall times. Part c7 of `run` reads `data/live/`, which `fetch` used to skip
+(`fetch --live` was listed as optional), so a fresh copy needed `fetch --live` as a third command; `fetch` now
+downloads the live files when `data/live/` lacks them, and the fresh copy above ran that version. Once the library
+publishes its next monthly release, a fresh copy gets new live files and the live rows (reported without targets)
+change; every target uses the fixed vintages.
+
 ## Results
 
 Status: not reproduced under the plan's fixed rules (run 2026-12-17); partly reproduced with the source's own form of
@@ -387,8 +521,9 @@ contradiction. The mv-c convention rule, fixed before the run, found neither con
 working-paper in-sample values (A: 0.1659 and 0.2739 on the 377 months, 0.1524 and 0.2501 on all $T$; B: 0.1626 and
 0.2218, 0.1496 and 0.2256; targets 0.15995 and 0.27391) and fell to its default, A, the long-only tangency portfolio.
 Under A, mv-c and bs-c beat 1/N beyond noise on FF-1-factor (Sharpe ratio 0.2085 and 0.2083 against 0.1622,
-JK-Memmel $p = 0.003$, HAC $p \le 0.005$, 90 % bootstrap interval of the difference 0.017 to 0.080) and on
-FF-4-factor (0.3497 and 0.3476 against 0.1755, $p = 0.002$, interval 0.094 to 0.259), so $K_{max} = 2$.
+JK-Memmel $p = 0.003$, HAC $p \le 0.005$, 90 % bootstrap intervals of the difference 0.017 to 0.080 for mv-c and
+0.018 to 0.080 for bs-c) and on FF-4-factor (0.3497 and 0.3476 against 0.1755, $p = 0.002$, intervals 0.096 to
+0.259 for mv-c and 0.094 to 0.256 for bs-c), so $K_{max} = 2$.
 
 The source's out-of-sample tables follow convention B, the working paper's constraint "that prohibits short sales
 and/or borrowing" ($x \ge 0$, $\mathbf{1}^\top x \le 1$, $\gamma = 1$): with B, mv-c and bs-c land within 0.008 of
@@ -916,18 +1051,20 @@ uv add numpy==2.5.5 pandas==3.1.2 scipy==1.18.1 scikit-learn==1.10.0 quadprog==0
 uv add --dev pytest==9.2.0
 
 uv sync
-uv run python -m naive_diversification.fetch          # V2005, V2005-alt, V2024; checks bytes and sha256
+uv run python -m naive_diversification.fetch          # V2005, V2005-alt, V2024 (bytes and sha256 checked); live files when missing
 uv run python -m naive_diversification.fetch --live   # optional: replaces the live CIZ files, records their hashes
 uv run python -m naive_diversification.run            # C1-C7 and the mv-c convention B rows, writes results/
 uv run python -m naive_diversification.run --ablations
 uv run python -m naive_diversification.run --part base --part abl3   # any subset: base, base_B, c6, c6_B, c7, abl1-abl5
+uv run python -m naive_diversification.check_lw2008   # after the verified pass: C7a with Ledoit-Wolf (2008) inference
 uv run pytest
 ```
 
 Modules: `fetch.py`, `data.py` (parsers, dataset assembly), `strategies.py` (every arm's weights from one window),
 `metrics.py` (rolling backtest, Sharpe, CEQ, turnover, return-loss), `inference.py` (JK-Memmel, delta method, HAC,
 bootstrap), `theory.py` (Proposition 1), `simulate.py` (market model), `source.py` (the published values),
-`run.py` (parts, targets, tables, figures). Each run updates `results/metrics.json` part by part (with hardware and
+`run.py` (parts, targets, tables, figures), `check_lw2008.py` (the check after the verified pass, written to
+`results/check_lw2008.json`). Each run updates `results/metrics.json` part by part (with hardware and
 wall times) and rewrites `results/targets.json` (every target with its reproduced value, match flag and misses, plus
 the convention B rows), four CSV tables (published against reproduced, per cell), `fig_sharpe.png` (Table 3 against
 the reproduction) and `fig_windows.png` (ablation 1); `results/log_*.txt` keep the console output with wall times.
@@ -942,7 +1079,8 @@ on a loaded machine (`results/log_*.txt`):
 | `fetch` | hash check of the 10 fixed files (already present) | about 1 s |
 | `run` | base 23.0, base_B 14.6, c6 284.7, c6_B 178.9, c7 44.2 | 10 min 6 s |
 | `run --ablations` | abl1 2.2, abl2 0.9, abl3 0.5, abl4 184.4, abl5 52.7 | 4 min 14 s |
-| `pytest` | 21 tests | 20 s |
+| `pytest` | 21 tests; 22 after the verified pass | 20 s; 3 min 35 s for the 22 (one BLAS thread, saturated machine) |
+| `check_lw2008` (after the verified pass) | C7a with Ledoit-Wolf (2008) inference | 20 s |
 
 An earlier run of the same code that held the machine-wide CPU lock took 3 min 38 s for base, c6 and c7 (parts 7.4,
 189.1 and 15.5 s) and 1 min 51 s for the ablations; its logs were replaced by the committed run.
@@ -1070,9 +1208,10 @@ From the reproduction (V2005 paper sample unless named; numbers in Results):
   eq. A29) and matches Table 3 within 0.002 on Industry, MKT/SMB/HML and FF-1-factor, yet keeps more weight on 1/N at
   $M = 120$ than Table 6 shows (C6a misses at $N = 25$ and 50). The source's simulation may build ew-min's inputs
   differently; open.
-- HAC: Bartlett kernel with the plan's bandwidth (5 lags at 377 months). Ledoit and Wolf (2008) recommend a
-  prewhitened quadratic-spectral kernel and a studentised bootstrap; both remain open. The bootstrap intervals are
-  percentile intervals.
+- HAC: the targets and the verified BASE use the plan's Bartlett kernel (5 lags at 377 months), and the bootstrap
+  intervals are percentile intervals. The prewhitened quadratic-spectral kernel and the studentised bootstrap that
+  Ledoit and Wolf (2008) recommend were run on C7a after the verified pass and change no count (Checks after the
+  verified pass); the paper sample keeps the plan's tests.
 - Verified BASE uses the HAC test of the Sharpe ratio, the judged metric; the rule's text names no metric.
 - Ablation 1's $M^*$ use in-sample Sharpe ratios, which overstate $S_*$, so they are lower bounds; the window sweep also
   changes the evaluation months.
@@ -1085,8 +1224,8 @@ From the reproduction (V2005 paper sample unless named; numbers in Results):
   separate robustness appendix; they are reported without targets (`results/metrics.json`, ablation 1).
 - Tu and Zhou (2011) combination rules and Kritzman, Page and Turkington's (2010) long-run mean inputs are left for a
   later pass; either could move BASE.
-- The verified scorecard is left to the independent judge; the claimed scorecard above stands as written before the
-  run.
+- The verified scorecard comes from the independent judge (Verified pass); the claimed scorecard above stands as
+  written before the run.
 
 ## Sources
 

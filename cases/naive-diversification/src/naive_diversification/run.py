@@ -180,15 +180,15 @@ def part_c7(_workers: int) -> dict:
     return out
 
 
-def verified_base(res: dict) -> dict:
-    """Plan rule: from C7a with HAC p-values (Sharpe ratio) against min-c and lw-min."""
+def verified_base(res: dict, baselines=("min-c", "lw-min")) -> dict:
+    """Plan rule: from C7a with HAC p-values (Sharpe ratio) against the baselines (the plan's: min-c and lw-min)."""
     beats_1n, loses_to = {}, {}
     for name in PUBLIC:
         cls = {a: sig_class(res[name]["arms"][a]["hac_z_sharpe"], res[name]["arms"][a]["hac_p_sharpe"])
-               for a in ("min-c", "lw-min")}
+               for a in baselines}
         beats_1n[name] = all(c == "below" for c in cls.values())
         loses_to[name] = [a for a, c in cls.items() if c == "above"]
-    either_wins = max(sum(a in loses_to[n] for n in PUBLIC) for a in ("min-c", "lw-min"))
+    either_wins = max(sum(a in loses_to[n] for n in PUBLIC) for a in baselines)
     if either_wins >= 2:
         score = 0
     elif sum(beats_1n.values()) >= 2 and not any(loses_to.values()):

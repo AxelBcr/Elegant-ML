@@ -1,8 +1,9 @@
 """Download the Fama-French files listed in the write-up's front matter into data/ and check them.
 
 Default: the V2005, V2005-alt and V2024 files; bytes and sha256 must equal the front matter, a mismatch stops the
-script. `--live`: the four live files of the library, which French replaces every month; their hashes and CRSP
-release are recorded in results/live_vintage.json and every live result is labelled with that release.
+script. The four live files of the library, which French replaces every month, are fetched when data/live/ lacks them
+(the C7 live rows need them) or on `--live`, which replaces them; their hashes and CRSP release are recorded in
+results/live_vintage.json and every live result is labelled with that release.
 """
 
 import argparse
@@ -77,7 +78,8 @@ def main() -> None:
                 sys.exit(f"{f['path']}: {size} bytes, sha256 {got}; the write-up expects {f['bytes']} bytes, "
                          f"{f['sha256']}. File removed; the source changed or the download failed.")
             print(f"ok {f['path']} ({size} bytes, release {crsp_release(dest)})")
-        return
+        if all((CASE / f["path"]).exists() for f in live):
+            return
 
     record = {}
     for f in live:

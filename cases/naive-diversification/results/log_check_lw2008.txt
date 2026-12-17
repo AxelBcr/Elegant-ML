@@ -1,0 +1,11 @@
+hac_bartlett (plan)          1/N loses: min-c 0 []; lw-min 1 ['FF-1-factor']; vt 1 ['FF-1-factor'] | BASE plan 1, with vt 1
+hac_qs_prewhitened           1/N loses: min-c 0 []; lw-min 1 ['FF-1-factor']; vt 1 ['FF-1-factor'] | BASE plan 1, with vt 1
+studentised_bootstrap_b4     1/N loses: min-c 0 []; lw-min 1 ['FF-1-factor']; vt 1 ['FF-1-factor'] | BASE plan 1, with vt 1
+studentised_bootstrap_b6     1/N loses: min-c 0 []; lw-min 1 ['FF-1-factor']; vt 1 ['FF-1-factor'] | BASE plan 1, with vt 1
+studentised_bootstrap_b8     1/N loses: min-c 0 []; lw-min 1 ['FF-1-factor']; vt 1 ['FF-1-factor'] | BASE plan 1, with vt 1
+studentised_bootstrap_b10    1/N loses: min-c 0 []; lw-min 1 ['FF-1-factor']; vt 1 ['FF-1-factor'] | BASE plan 1, with vt 1
+studentised_bootstrap_b12    1/N loses: min-c 0 []; lw-min 1 ['FF-1-factor']; vt 1 ['FF-1-factor'] | BASE plan 1, with vt 1
+
+real	0m20.249s
+user	0m0.000s
+sys	0m0.000s
