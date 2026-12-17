@@ -77,8 +77,10 @@ filtered historical simulation, gradient-boosted quantiles) scored by the joint 
 Table 2 counts fall within tolerance, none of the method's 19 calibration tests at 0.99 and above (1929 to 2024) is
 rejected after Holm, and the conditional normal fails every cell at 0.99 and above. On the joint score the GPD tail
 beats the empirical residual tail at 0.995 and 0.999 and stays within 0.0013 of it below, while Hansen's skewed t,
-fitted to all 1,000 residuals, ties the method up to 0.995 and beats it at 0.999: the volatility filter does most of
-the work, and the theorem's tail is one good way, among others, to extrapolate past the window's largest residuals.
+fitted to all 1,000 residuals, ties the method up to 0.995 and beats it at 0.999. On 14 more units the skewed t beats
+the method from 0.975 up and passes every calibration test, where the method fails seven cells at 0.999; with a
+2,000-day window the empirical tail ties the GPD at every level. The volatility filter does most of the work, and the
+theorem's tail is one way, among others, to extrapolate past the window's largest residuals.
 
 ## The problem
 
@@ -242,8 +244,8 @@ For contrast, the GBM arm on the same rubric scores 0 on PARAMS (hundreds of tre
 ### Verified pass (independent judge, 2026-12-17)
 
 The independent judge's pass on this case's code and results, inserted as written; five phrases were reworded for the
-repository's writing rules (listed at the end of this subsection). The score is provisional until ablations 3, 4, 7
-and 9 land.
+repository's writing rules (listed at the end of this subsection). The score stays provisional: ablations 3, 4, 7 and
+9 have landed since this pass (Results of the run) and await the judge's reading.
 
 #### Scorecard: GARCH filter + GPD tail, McNeil and Frey (pass: claimed beside verified)
 
@@ -517,21 +519,25 @@ clipped.
 | 2 | EVT minus GARCH-skt | +0.0001 / +0.0026 / +0.0054 [-0.0014, +0.0129] / +0.011 [-0.001, +0.024] / +0.096 [+0.030, +0.165] | the skewed t ties EVT up to 0.995 and beats it at 0.999 |
 | 2 | EVT minus GARCH-t | -0.0024 / -0.0062 [-0.0111, -0.0011] / -0.0079 / -0.0078 / +0.071 [+0.020, +0.120] | EVT ahead of the symmetric t up to 0.995, behind at 0.999 |
 | 3 | $k$ = 50, 150, 200 minus $k$ = 100 | all intervals contain 0 except $k$ = 50 at 0.95 (+0.0013, where its threshold sits at the 0.95 quantile); at 0.999, $k$ = 200 gives -0.021 [-0.043, +0.001] | no sign of tuning to the source's $k$ |
-| 3 | window $n$ = 500 and 2,000 | pending (pod run, see Reproduction) | |
+| 3 | window $n$ = 500 and 2,000 minus $n$ = 1,000, same $k$ = 100 (four units; P-Mkt lacks 2,000 days of history) | EVT, $n$ = 500: +0.008 / +0.010 / +0.021 / +0.042 / +0.159, every interval above 0; $n$ = 2,000: -0.0001 / -0.0018 / -0.0046 / -0.0086 / -0.060 [-0.115, +0.007], every interval contains 0. EVT 0.999 violations: 70 / 47 / 35 at $n$ = 500 / 1,000 / 2,000 against 25.7 (p < 0.0001 / 0.0001 / 0.074) | a shorter window hurts at every level; a longer one helps at 0.999 without reaching significance |
+| 3 | EVT minus FHS at the same window | $n$ = 500: -0.0010 / -0.0012 / -0.0074 [-0.0144, -0.0016] / -0.0052 [-0.0163, +0.0054] / -0.094 [-0.145, -0.047]; $n$ = 2,000: +0.00004 [+0.00001, +0.00008] / +0.0004 / -0.0012 / -0.0044 [-0.0099, +0.0007] / -0.0064 [-0.0265, +0.0165]; on the same four units at $n$ = 1,000 the point estimates are -0.0012 / -0.0008 / -0.0008 / -0.0122 / -0.060 | at $n$ = 2,000 FHS ties EVT at every level from 0.975: the GPD's gain over the empirical tail is a short-window gain |
 | 4 | EVT on the GARCH-t residuals minus EVT | +0.0000 / +0.0002 / +0.0020 / +0.0050 [-0.0008, +0.0105] / +0.010 | the heavy-tailed filter of Kuester et al. changes nothing here |
-| 4 | GJR filter | pending (pod run) | |
+| 4 | GJR filter minus symmetric filter, same tail | EVT -0.018 / -0.022 / -0.017 [-0.030, -0.003] / -0.004 / +0.033; FHS -0.019 / -0.021 / -0.013 [-0.027, +0.001] / -0.008 / +0.017; GARCH-skt -0.022 / -0.023 / -0.019 [-0.032, -0.005] / -0.010 / +0.010; intervals below 0 at 0.95 and 0.975 for all three, every interval contains 0 at 0.995 and 0.999 | leverage improves the filter up to 0.99 and changes nothing further out; the market's leverage term has median -0.17 on the gain side (a loss raises next-day variance more than a gain of the same size), sterling's -0.02; the GJR persistence bound binds in 6.3 % of market and 2.3 % of sterling windows |
+| 4 | under the GJR filter, EVT minus FHS and EVT minus GARCH-skt | EVT-FHS -0.0007 / -0.0007 / -0.0042 [-0.0081, -0.0006] / -0.0082 [-0.0144, -0.0020] / -0.057 [-0.082, -0.031]; EVT-skt +0.0040 [+0.0013, +0.0069] / +0.0041 [+0.0003, +0.0080] / +0.0081 [+0.0014, +0.0151] / +0.019 [+0.006, +0.031] / +0.124 [+0.055, +0.193]; 0.999 violations over five units: EVT 66, GARCH-skt 41 against 34.2 | EVT keeps its lead over FHS at 0.995 and 0.999; the skewed t leads EVT at every level |
 | 5 | EVT minus GARCH-FZ, held out | -0.0016 / +0.0031 / +0.0095 [-0.0101, +0.0279] / +0.0083 [-0.0241, +0.0393] / +0.153 [-0.016, +0.307]; over five units -0.0225 and -0.0133 at 0.95 and 0.975 (intervals below 0) | optimising FZ0 directly ties EVT at 0.99 and 0.995 and loses at 0.95 and 0.975; its counts are off (R-SP 47 against 74 at 0.99, H-GBP 49 against 72) |
 | 6 | parameters refitted every 20 days minus daily, EVT | +0.0010 / +0.0013 / +0.0025 / +0.0038 / +0.0127, every interval contains 0 | daily re-estimation buys nothing measurable |
-| 7 | data choices | see below | |
+| 7 | current factor file (release 202610, cut at 2024-12-31) minus archived file, three market units | EVT-FHS at 0.99 / 0.995: -0.0001 / -0.0132 (archived -0.0001 / -0.0127); EVT-skt +0.0108 / +0.0206 (archived +0.0111 / +0.0218); every EVT count within 3 of the archived file's | the newer vintage revises some daily losses (largest change 0.86 percentage points) and moves nothing; on these three units the skewed t leads EVT at 0.99 and 0.995 with either file (intervals above 0) |
+| 7 | sterling with the sign reversed (a holder of dollars), R-GBP and H-GBP | EVT-FHS -0.0077 [-0.0169, +0.0002] / -0.0131 [-0.0318, +0.0032]; EVT-skt +0.0083 [-0.0030, +0.0226] / +0.0142 [-0.0061, +0.0399]; R-GBP EVT at 0.999: 9 violations against 3.1 (p = 0.01) | both comparisons stay ties; the quote direction moves single 0.999 cells |
+| 7 | P-Mkt with each Saturday compounded into the next trading day (7,382 test days to 1960-01-31) | EVT-FHS +0.0014 / -0.0203 [-0.0420, -0.0004]; EVT-skt +0.0253 [+0.0002, +0.0561] / +0.0402 [+0.0043, +0.0890] (six-day weeks: +0.0173 / +0.0321, intervals containing 0); EVT 78, 46, 10 violations against 73.8, 36.9, 7.4 | EVT stays calibrated; five-day weeks move the score towards the skewed t (different test days, so compared side by side only) |
 | 8 | GBM on $x/\hat s$ minus GBM, held out | -0.013 / -0.019 / -0.050 [-0.084, -0.020] / -0.048 [-0.104, +0.003] | dividing by the EWMA volatility fixes most of the ML arm's loss |
 | 8 | EVT minus scaled GBM, held out | +0.005 / +0.007 / +0.005 [-0.018, +0.022] / +0.007 [-0.027, +0.034] | a tie on the score, while its counts stay high (H-Mkt 113 against 79 at 0.99, R-SP 109 against 74) |
-| 9 | 14 more units | pending (pod run) | |
+| 9 | 14 more units (10 industry portfolios from 1929-11-13, yen and Swiss franc from 1977, Canadian dollar from 1975, Australian dollar from 1987), refits every 5 days, combined like C7 | EVT-FHS -0.0007 / -0.0010 / -0.0040 [-0.0061, -0.0019] / -0.0098 [-0.0140, -0.0059] / -0.065 [-0.086, -0.045], every interval below 0; EVT-skt +0.0020 [+0.0000, +0.0044] / +0.0038 [+0.0010, +0.0067] / +0.0077 [+0.0030, +0.0131] / +0.0145 [+0.0055, +0.0249] / +0.089 [+0.043, +0.144], intervals above 0 from 0.975 | C7's pre-set rule on these units: competitor FHS at 0.99 (EVT ahead), competitor GARCH-skt at 0.995 (interval above 0), so the outcome is contradicted, which maps to BASE 0 |
+| 9 | calibration on the 14 units: Holm over 42 per-unit binomial cells at 0.99, 0.995, 0.999 | EVT: 7 cells rejected, all at 0.999 (Durables, Energy, HiTec, Telecom, Health, yen, Canadian dollar); 0.999 counts 1.5 to 2.4 times nominal in every unit (517 against 294.8 summed); 3,167 against 2,948 at 0.99 and 1,663 against 1,474 at 0.995, none rejected. GARCH-skt: none rejected (3,009, 1,491, 360). FHS: 33 rejected; GARCH-N: 42 | on new data the GPD tail under-predicts 0.999 losses and the skewed t does not |
 
-Ablation 7 (data choices: the current factor file, sterling seen by a holder of dollars, Saturdays compounded):
-pending (pod run).
-
-Readings fixed in the plan: the **theorem reading** holds in part. EVT beats FHS beyond noise at 0.995 and 0.999, by
-9 and 56 times its margin at 0.95; at 0.95 the two differ by 0.0013, small though outside the interval. The **filter
+Readings fixed in the plan: the **theorem reading** fails its precondition. EVT beats FHS beyond noise at 0.995 and
+0.999 with the base window (9 and 56 times its margin at 0.95; at 0.95 the two differ by 0.0013, small though outside
+the interval), under the GJR filter (ablation 4) and on 14 more units (ablation 9); with a 2,000-day window
+(ablation 3) the two tie at every level from 0.975, so ablation 3 does not leave the pattern in place. The **filter
 reading** fails as stated (EVT and FHS differ at 0.995 and 0.999), though the filter's gain over HS is 5 times the
 GPD's gain over FHS at 0.999 and at least 25 times at every lower level. The **direct-score reading** fails: GARCH-FZ
 does not beat EVT beyond noise at any level.
@@ -753,7 +759,18 @@ Wall times, all on the shared desktop (AMD Ryzen 7 7700, 8 logical CPUs visible 
 | `run --part a6` (refit every 20 days) | 133 s | loaded machine, upper bound, 8 processes |
 | `run --part a8` (scaled GBM) | 619 s | loaded machine, upper bound, 4 processes |
 | `run --part shape` (reads the base cache) | 2 s | loaded machine, upper bound, 1 thread |
-| `run --part a3`, `a4`, `a7`, `a9` | pending | moved to a rented CPU pod by the Lead's rule (all compute off this shared PC) |
+
+Ablations 3, 4, 7 and 9 ran on a rented RunPod CPU pod (cpu5c, 16 vCPU; Linux 6.8, Python 3.12.3, the same package
+versions from `uv.lock`; 16 worker processes) through `bash pod/run_on_pod.sh`, with the raw data files copied from
+this PC because FRED requests time out from the pod (the fetch still checked every sha256):
+
+| Step | Wall time | Inside the part |
+|---|---|---|
+| `uv sync --frozen` / `fetch` | 4 s / 1 s | |
+| `run --part a3` (window $n$) | 197 s | 29 s per window length |
+| `run --part a4` (GJR filter) | 127 s | rolling engine 123 s |
+| `run --part a7` (data choices) | 152 s | 83 s current file, 42 s sterling reversed, 24 s Saturdays compounded |
+| `run --part a9` (14 more units) | 134 s | rolling engine 127 s |
 
 ### Compute budget
 
@@ -824,15 +841,32 @@ From the run (numbers in Results of the run):
   0.995 and 0.999 fall below 0.05), and the 1987 window gives $\hat\xi$ = 0.26 against the printed 0.224.
 - The volatility filter does most of the work. Filtering cut the mean FZ0 by 0.16 to 0.40 at every level (FHS against
   HS, EVT against unconditional EVT); the GPD on top of the filter changed it by 0.0013 or less up to 0.99.
-- The theorem pays where the window's order statistics run out: EVT beat FHS by 0.012 at 0.995 and 0.073 at 0.999 on
-  all five units, and FHS failed the binomial test at 0.995 in four of five units. At 0.999 with $n = 1000$, FHS sets
-  the VaR at the second-largest residual and the ES at the largest.
+- The theorem pays where the window's order statistics run out, and a longer window buys the same: EVT beat FHS by
+  0.012 at 0.995 and 0.073 at 0.999 on all five units with $n$ = 1,000, and by 0.010 and 0.065 on 14 more units; with
+  $n$ = 2,000 the two tie at every level from 0.975 (four units). At 0.999 with $n$ = 1,000, FHS sets the VaR at the
+  second-largest residual and the ES at the largest; at $n$ = 2,000 it has twice as many order statistics, and the
+  gap closes. A 500-day window hurts both at every level.
 - A heavy-tailed likelihood on all 1,000 residuals did as well or better than the GPD on 100 of them. Hansen's skewed
   t tied EVT up to 0.995, beat it at 0.999 (+0.096 [+0.030, +0.165]), passed every binomial cell at 0.99 and 0.995, and
   kept 0.999 violations near nominal (28 against 23.9 pooled for the market) where EVT's ran at 1.7 to 1.9 times
   nominal. The tail index from 100 exceedances is noisy (median standard error 0.10; 5th to 95th percentiles between
   -0.33 and 0.30 across units) and centred near 0, while the skewed t's median degrees of freedom (4.6 to 8.8 by unit)
   imply $\xi$ of 0.11 to 0.22 (`results/metrics_shape.json`).
+- The 14 units of ablation 9 confirm it out of sample. There the skewed t beat EVT beyond noise from 0.975 up (+0.0145
+  [+0.0055, +0.0249] at 0.995, +0.089 [+0.043, +0.144] at 0.999), so C7's pre-set rule applied to these units reads
+  contradicted at 0.995; and after Holm over 42 per-unit calibration cells EVT is rejected in seven, all at 0.999
+  (counts 1.5 to 2.4 times nominal in every unit), the skewed t in none. Under the GJR filter the skewed t also led EVT
+  at every level on the five main units. C2 holds on the method's five units; on the 14 new units its 0.999 tail
+  under-predicts losses.
+- A 2,000-day window brought EVT's 0.999 count on four units from 47 to 35 against 25.7 expected (p from 0.0001 to
+  0.074): part of the far-tail miss comes from estimating the GPD and the filter on 1,000 days.
+- Asymmetry belongs in the filter: the GJR filter lowered every arm's score by about 0.02 at 0.95 and 0.975 and by
+  0.013 to 0.019 at 0.99, and changed nothing at 0.995 and 0.999; on the market a loss raises next-day variance more
+  than a gain of the same size.
+- The data choices held: the 202610 factor file (which revises some daily losses by up to 0.86 percentage points),
+  sterling seen by a holder of dollars and Saturdays compounded into the next trading day moved counts by a few
+  violations and left every comparison of EVT with FHS where it was; compounding Saturdays moved P-Mkt's score
+  towards the skewed t.
 - The 1987 window that the source shows is atypical: its median $\hat\xi$ of 0.26 sits at the 90th percentile of the
   R-SP windows (median -0.07; 89.7 % of R-SP windows lie below it, `results/metrics_shape.json`).
 - A tree model without a volatility filter cannot follow volatility into a crisis: raw GBM had 1.5 to 2.7 times the
@@ -867,10 +901,19 @@ From the run (numbers in Results of the run):
   GARCH-FZ and FHS at $\alpha$ = 0.01 in their Table 10), regression-based ES backtests, and a neural quantile arm.
 - A check that would change the verdict: EVT losing to FHS or GARCH-skt beyond noise on the joint score at 0.99 and
   0.995 (C7), or rejected after Holm in any of the 19 cells (C2). After the run: C2's closest cell is the pooled
-  market at 0.999 (Holm p = 0.061), and C7 at 0.995 leans towards GARCH-skt (upper end +0.032).
-- Pending: ablations 3 (window $n$), 4 (GJR filter), 7 (data choices) and 9 (14 more units) run on a rented CPU pod
-  (`bash pod/run_on_pod.sh`, archive `/workspace/garch-evt-tail-risk_out.tgz`), because the shared PC is reserved for
-  editing and smoke runs. Their rows stay pending until the archive is pulled; none of them enters C1 to C8.
+  market at 0.999 (Holm p = 0.061), and C7 at 0.995 leans towards GARCH-skt (upper end +0.032). Ablation 9 runs that
+  check on 14 more units and it goes against EVT: C7's rule reads contradicted at 0.995 there (EVT-skt +0.0145
+  [+0.0055, +0.0249]), and seven of its 42 calibration cells fail after Holm, all at 0.999. The verdict stays
+  reproduced because C1 to C8 are defined on the five units of the main comparison; the scores that read the
+  ablations (BASE, UNC, THEORY) are the judge's to revise.
+- Ablation 9's ten industries share one calendar, so their violations cluster on the same crash days; the 42-cell Holm
+  family treats them as separate tests, and a pooled binomial count over the 14 units would overstate the evidence.
+- Ablation 9's four extra exchange rates have their first returns on 1973-03-20 (yen, Swiss franc), 1971-01-05
+  (Canadian dollar, floating since 1970) and 1983-12-13 (Australian dollar), each after its float; with 1,000 days of
+  history their test days start in 1975 to 1987, so no pegged period enters the scores.
+- Ablations 3, 4, 7 and 9 ran on a rented CPU pod (`bash pod/run_on_pod.sh`, archive
+  `/workspace/garch-evt-tail-risk_out.tgz`) from raw data copied from this PC, because FRED requests time out from the
+  pod; the fetch checked the copies' sha256 against the front matter.
 
 Deviations from the plan, and what they change:
 
@@ -889,8 +932,9 @@ Deviations from the plan, and what they change:
 - **C5's GARCH-N p-values** sit at the test's floor, 1/10,000, in all six cells.
 - **C4** matches at its threshold (4 of 6 against the source's 5 of 6); the source's two unmatched cells here are
   GARCH-t closest at R-SP 0.95 and unconditional EVT at R-GBP 0.95.
-- **Timings**: the main run's 593 s was measured under the machine-wide lock; the ablation times were measured with
-  other cases running and are upper bounds.
+- **Timings**: the main run's 593 s was measured under the machine-wide lock; the local ablation times (a5, a6, a8)
+  were measured with other cases running and are upper bounds; a3, a4, a7 and a9 were timed on the pod.
+- **Ablation 9** refits every 5 test days as planned; ablation 6 shows refits every 20 days change nothing measurable.
 
 ## Sources
 
