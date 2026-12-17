@@ -55,6 +55,42 @@ def sure(sp) -> dict:
     return {"mle": float(sp.s2.sum()), "js": est.sure_js(sp.X1, sp.s2), "js_g": float(js_g)}
 
 
+def mc_risk(sp, draws: int, seed: int) -> dict:
+    """Monte Carlo unweighted risk sum (delta_i - theta_i)^2 over S1 of JS-G and pooled James-Stein against the MLE
+    X1, at the season's N1. theta comes from the two-group prior N(mu_g, tau2_g) of EB(MM) fitted within each pitcher
+    group; X1 comes from binomial hits through the transformation ("binomial") or from N(theta, 1 / (4 N1))
+    ("normal")."""
+    rng = np.random.default_rng(seed)
+    g = sp.pitcher
+    mu, sd = np.empty(len(sp)), np.empty(len(sp))
+    for k in (False, True):
+        m = g == k
+        _, mu[m], t2 = est.eb_mm(sp.X1[m], sp.s2[m])
+        sd[m] = np.sqrt(t2)
+    out = {}
+    for noise in ("binomial", "normal"):
+        loss = np.empty((draws, 3))
+        for r in range(draws):
+            th = np.clip(mu + sd * rng.standard_normal(len(sp)), 0.0, np.pi / 2)
+            if noise == "binomial":
+                x = arcsine(rng.binomial(sp.N1, np.sin(th) ** 2), sp.N1)
+            else:
+                x = th + np.sqrt(sp.s2) * rng.standard_normal(len(sp))
+            dg = np.empty(len(sp))
+            for k in (False, True):
+                m = g == k
+                dg[m] = est.js(x[m], sp.s2[m])[0]
+            loss[r] = [np.sum((x - th) ** 2), np.sum((dg - th) ** 2), np.sum((est.js(x, sp.s2)[0] - th) ** 2)]
+        mle = float(loss[:, 0].mean())
+        out[noise] = {"mle": mle}
+        for j, rule in ((1, "js_g"), (2, "js")):
+            gain = loss[:, 0] - loss[:, j]
+            out[noise][rule] = {"risk": float(loss[:, j].mean()), "ratio": float(loss[:, j].mean()) / mle,
+                                "gain_mean": float(gain.mean()), "gain_se": float(gain.std(ddof=1) / np.sqrt(draws)),
+                                "share_draws_losing": float(np.mean(gain < 0))}
+    return out
+
+
 def coverage(sp, centre, var_post, levels=(0.8, 0.9)) -> dict:
     """Coverage on V of delta +- z sqrt(v + 1 / (4 N2)) for X2."""
     out = {}

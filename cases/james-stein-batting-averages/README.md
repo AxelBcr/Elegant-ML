@@ -18,7 +18,7 @@ data:
   # derived monthly_1996_2019.csv sha256: d1342013316c9ad68c791c9498489f9f538686c60319e583e90f4a277c0a2448
   # derived allstar_2005.csv sha256: b7e9211492754855040d21a035354fbcae260f37a614539eec4d37b68530c7e5
 score_claimed: 7/14
-score_verified: n/a
+score_verified: 9/14
 updated: 2026-12-17
 ---
 
@@ -192,6 +192,69 @@ the one-command run time decides COST.
 For contrast, the boosted model on the same rubric: GOAL 2 (trained on the judged squared error), PARAMS 0 (hundreds
 of leaves for 4,455 training rows), READ 0 (1 with post-hoc explanations), UNC 0 until the conformal intervals of the
 UNC check are added.
+
+### Verified pass (independent judge, 2026-12-17)
+
+The judge's report, verbatim from the scorecard to its three closing lines (its 14 spot-checks, all matching, are
+left out). The checks it left open are run under Results > Checks after the verified pass.
+
+#### Scorecard: JS-G, James-Stein within pitcher groups (Brown eq. 4.17 per group)  (pass: verified, beside claimed)
+
+I read the README, the code in `src/` and the files in `results/`. I ran no code. The numbers below were checked against `results/seasons.csv`, `metrics.json` and `targets.csv`. Where I recomputed a figure by hand from `seasons.csv`, it is marked "by hand".
+
+**Objective lines.**
+- JS-G minimises an unbiased risk for the σ⁻²-weighted squared loss, and Brown built eq. 4.17 for that loss.
+- The judged metric is TSE\*, which is unweighted and noise-corrected on the arcsine scale, with the naive MLE scoring 1.
+
+| Code | Claimed | Verified | Evidence for the verified row |
+|---|---|---|---|
+| GOAL | 1 | 1 | The rule is a proxy for the weighted loss and is evaluated on TSE\* (`metrics.py`, `run.py`). SURE of the unweighted risk (`estimators.sure_js`) lies below the MLE's risk in all 24 seasons (ratio 0.19 to 0.43). The rule never optimises the judged metric itself. |
+| THEORY | 1 | 2 | Named results: James-Stein 1961, Lindley's shift, Efron-Morris. The plan's pre-set rule is met (`metrics.json` `seasons.theory`, `theory_2 = true`). 22 of 24 seasons show no Benjamini-Hochberg discovery in either binomial test (91.7 % against the 90 % bar). SURE for JS-G is below the MLE's risk in all 24 seasons. Bock's sufficient condition fails for nonpitchers in all 24 seasons and holds for pitchers in 5, so the theorem is not what is checked. In-sample SURE is the substitute check. |
+| PARAMS | 1 | 1 | There are four quantities for 567 batters, each with a meaning (`js_g` in `base_2005.params`). Stability fails the pre-set bar for 3 of 4 (`params_check`, U1 90 % widths). Nonpitchers: μ̂ 0.0066 rad, B̂ 0.181. Pitchers: μ̂ 0.046 rad, B̂ 0.310. Season SD of B̂ is 0.052 (nonpitchers) and 0.120 (pitchers). Anchor 1 applies: meaningful parameters, stability reported and poor. |
+| READ | 2 | 2 | The rule is one line per group, δ = μ̂\_g + (1 − B̂\_g)(X₁ − μ̂\_g). sin²μ̂ is a batting average and B̂ is the noise share (nonpitchers 0.78, pitchers 0.61 in 2005). An expert can say in advance how a prediction moves. The common factor ignores at-bats, which is a real limit: EB(MM)-G, EB(ML)-G and HB-G beat JS-G in 13 to 14 of 15 seasons. |
+| BASE | 1 | **0** | Pre-set rule (C8): the baseline B is fixed on 1996 to 2004, and B is the boosted model (LOSO mean 0.241; Fay-Herriot 0.304, EB(MM)-G 0.312). Mean of TSE\*[GBM] − TSE\*[JS-G] over 2005 to 2019 is −0.0666, 90 % t-interval [−0.0789, −0.0543]. JS-G loses in all 15 seasons (by hand from `seasons.csv`). In 2005 the figures are 0.174 against 0.271 (difference −0.097), and the U1 interval is [−0.190, −0.030]. The gate applies: BASE = 0 gives "simplification". |
+| COST | 1 | 1 | Public Retrosheet data with pinned hashes, `uv.lock`, and a 2 min 11 s run on 6 processes. The README lists three separate commands (`uv sync`, `fetch`, `run`), and `run` was timed after `fetch` with data present (`fetch` 7.4 s "files present"), so no clean-clone run was timed. Retrosheet republished its zips on 2026-12-11, and a hash mismatch makes `fetch` stop. Lower score taken on hesitation (see Open checks). |
+| UNC | 0 | 2 | The pre-set UNC-2 rule is met (`seasons.unc`). 2005 coverage is 0.818 (80 %) and 0.906 (90 %), inside the ±0.035 and ±0.026 bands. The 2005 to 2019 mean is 0.785 and 0.886, within ±0.02 (seasons 0.747 to 0.819 and 0.854 to 0.909). The intervals are δ ± z√((1 − B̂)s² + 1/(4N₂)) from `checks.rule_intervals`. The mean sits 0.015 below nominal, so it is slightly narrow. |
+
+Score: claimed 7 / 14 (50 %), verified 9 / 14 (64 %). The total would sit in the "elegant" band, but the BASE gate fires.
+**Verdict: simplification.** Flags: none (GOAL is 1, so no proxy-optimised flag).
+
+**Contrast rows (same rubric, same pass).**
+
+| Code | Pooled James-Stein | Boosted model (strongest baseline) |
+|---|---|---|
+| GOAL | 1 | 2 (squared error on X₂ with equal weights, the judged loss up to a constant) |
+| THEORY | 2, same pre-set rule. Bock fails in all 24 seasons, SURE ratio 0.44 to 0.69. | 0 (generic capacity; the features are hand-made) |
+| PARAMS | 1 (μ̂ width 0.007, B̂ width 0.136) | 0 (100 trees of 8 leaves on 4,455 rows; no effective degrees of freedom reported) |
+| READ | 2 | 0 (no explanation in the case) |
+| BASE | 0 | 1 (see below) |
+| COST | 1 | 1 |
+| UNC | 2 (2005 coverage 0.822 and 0.918, mean 0.789 and 0.891) | 2 (split conformal; mean coverage 0.802 and 0.902). 2005 over-covers at 0.858 and 0.932, outside the 2005 bands, so the mean over seasons carries the score. |
+| Score | 9 / 14 (64 %), simplification | 6 / 14 (43 %), partly elegant |
+
+- **Pooled JS on BASE:** it trails JS-G by 0.231 on average over 24 seasons (24 of 24; by hand 0.2313). It trails the boosted model by 0.30 (0.578 against 0.281). It also trails pooled NPEB: NPEB minus JS is −0.019 [−0.036, −0.003] over 2005 to 2019.
+- **Boosted model on BASE:** it beats every closed-form arm. Against EB(MM)-G, the best of those, it wins 14 of 15 seasons with a mean gap of 0.043 (by hand from `seasons.csv`). It scores 1 because ridge regression on the same history scores 0.183 against its 0.174 in 2005. Ridge was run in 2005 only, and its leave-one-season-out score (0.251) is near the boosted model's (0.241). Taking the lower score on hesitation, as the rubric requires.
+
+**Red flags in the code.**
+1. **Pitcher flag uses full-season games by position.** `data._pitcher_flag` sums `allplayers` over the whole season, so second-half roles leak into the grouping. Brown's own flag works the same way. JS-G and the boosted model both receive it, so the comparison is unaffected. The 2005 flag was checked only against Brown's file (it agrees on 823 matched batters).
+2. **Validation set picked on second-half playing time.** `Split.V = N2 >= 11` drops 68 of 567 batters. The README flags this itself. Ablation 6 shows the sensitivity: JS-G scores 0.313 at N2 ≥ 30, against 0.271 at N2 ≥ 11.
+3. **Seasons are not independent.** The 15-season t-interval ignores shared batters. The result survives: the boosted model wins 15 of 15 seasons and the 2005 bootstrap interval lies below 0.
+4. **Boosted-model tuning is not leaky.** The 40 configurations were scored by leave-one-season-out on 1996 to 2004 only (`run.gbm_search`, `TRAIN`). Each test season trains on the nine seasons before it (`_gbm_season_task`), and all features are first-half or pitcher-flag information. The tuned score is optimistic, which the README says, and it can only favour the baseline.
+5. **The UNC target is dominated by noise.** Coverage is measured on the observed X₂. The second-half noise 1/(4N₂) is about 80 % of the interval variance, and the shrinkage uncertainty (1 − B̂)s² is the rest. The test is only moderately sensitive to the part that matters.
+6. **TSE-hat carries a small upward bias that differs by rule.** The gaps are about 0.012 (naive), 0.022 (JS) and 0.030 (overall mean), recorded as strict xfail tests. The pooled rules are therefore scored slightly low. The sizes are well under the 0.067 gap against the boosted model.
+7. **Minor.** `targets.csv` stores bootstrap means (0.4672 and 0.3355) for D\_naive and D\_mean, while the README table shows point values (0.465 and 0.318). The two pitchers' parameter values coincide to six digits: the pooled B̂ is 0.6127708 and the pitchers' B̂ is 0.6127714. They come from different inputs, so I take it as chance, but I did not verify it.
+
+**Open checks.**
+- **COST 1 to 2:** run `uv sync`, `fetch` and `run` in a fresh clone on a laptop CPU, with a cold `data/cache`, and log the wall time.
+- **THEORY, JS-G on unweighted loss:** simulate the unweighted risk of JS-G against the MLE at the realised N₁ arrays, with θ drawn from a two-group mixture and 1,000+ draws.
+- **THEORY, independence:** check residual correlation by team.
+- **UNC:** rescore coverage with the shrinkage term set to 0 and to 2×, to show the test can tell them apart.
+- **BASE for the boosted contrast:** run ridge in all 15 test seasons against the boosted model.
+
+**Three lines.**
+- **Verdict:** simplification. JS-G scores 9/14 (64 %) verified against 7/14 claimed, but it loses to the boosted model in all 15 test seasons, so the BASE gate fires. Claimed BASE was 1 and verified BASE is 0.
+- **Weakest evidence:** THEORY. The score of 2 rests on in-sample SURE and binomial checks. Bock's sufficient condition fails here, so unweighted minimaxity stays unproven, and independence across batters is assumed.
+- **Check that would settle it:** the Monte Carlo risk of JS-G against the MLE under unweighted loss at the realised N₁ arrays, plus a team-clustered residual test.
 
 ## Results
 
@@ -373,7 +436,8 @@ leaf, all features); its five seeds give identical predictions.
 
 ### Checks for the verified scorecard (outcomes)
 
-The verified scorecard itself is left to an independent judge; these are the outcomes of the checks fixed in the plan.
+These are the outcomes of the checks fixed in the plan; the verified scorecard that reads them is under Why it is
+elegant > Verified pass.
 
 - **BASE**: C8 reads "JS-G loses": 0 under the pre-set rule (gate: simplification).
 - **PARAMS**: U1 90 % interval widths of the JS-G quantities: nonpitchers $\hat\mu$ 0.007 rad and $\hat B$ 0.181
@@ -393,6 +457,38 @@ The verified scorecard itself is left to an independent judge; these are the out
   $\pm 0.02$: the pre-set UNC-2 criterion is met. Pooled James-Stein: 0.789 and 0.891; EB(MM): 0.797 and 0.893; the
   boosted model's conformal intervals: 0.802 and 0.902 (2005: 0.858 and 0.932).
 - **COST**: one command after `fetch`, 2 min 11 s with 6 processes on a desktop CPU (Commands run).
+
+### Checks after the verified pass
+
+Three of the judge's open checks, run on 2026-12-17 after the verified pass. They leave the verdict as the judge set
+it. Checks 2 and 3 come from `uv run python -m james_stein_batting_averages.run --part judge_checks`
+(`results/metrics.json`, key `judge_checks`).
+
+1. **COST, fresh copy.** The case's tracked files (code, tests, `pyproject.toml`, `uv.lock`, this README and
+   `results/derived_sha256.json`, every other result left out) copied to a folder in the system temp folder, with no
+   `data/` and an empty uv cache (`UV_CACHE_DIR` inside the copy). `uv sync` 89.8 s (wheels downloaded), `fetch`
+   261 s (71 MB from Retrosheet; zip and derived-table hashes match), `run --part all --jobs 6` 652 s (base 500 s,
+   seasons 36 s, ablations 11 s, judge checks 8 s, loading the data and writing the targets the rest): 16 min 43 s
+   in all, timed on a loaded machine (other cases' runs active, processor load 100 %), so an upper bound on the clean
+   time. The main run under the CPU lock took 2 min 11 s (Commands run). The copy's `targets.csv` and `seasons.csv`
+   are byte-identical to `results/`, and all 2,689 values of its `metrics.json` outside timings and environment are
+   equal. A clean clone stays well under one hour.
+2. **Ridge against the boosted model, 15 test seasons.** The ridge of ablation 9 ($\alpha = 6.16$, chosen once by
+   leave-one-season-out on 1996 to 2004, score 0.251) is refit for each test season on its nine previous seasons, as
+   the boosted model is. Mean $\mathrm{TSE}^*$ over 2005 to 2019: ridge 0.2812, boosted model 0.2813; ridge minus
+   boosted model $-0.0001$, 90 % $t$-interval $[-0.0063, 0.0061]$, ridge lower in 7 of 15 seasons. Ridge minus JS-G
+   $-0.067$ $[-0.075, -0.058]$ (ridge lower in 15 of 15); ridge minus EB(MM)-G $-0.043$ $[-0.056, -0.031]$ (14 of 15).
+   Ridge per season: 0.183 (2005) to 0.431 (2013). A linear model on the same history and features ties the boosted
+   model, so the trees add nothing measurable over supervision on earlier seasons, and JS-G loses to either.
+3. **Monte Carlo unweighted risk of JS-G against the MLE.** In each of the 24 seasons, at the realised $N_1$ of the
+   batters of $S_1$: 1,000 draws of $\theta_i$ from the two-group prior $N(\hat\mu_g, \hat\tau^2_g)$ fitted by EB(MM)
+   within each pitcher group, then $X_1$ from binomial hits through the transformation (and, as a second model, from
+   $N(\theta_i, 1/(4N_{1i}))$), loss $\sum_i (\delta_i - \theta_i)^2$ over $S_1$. Risk of JS-G over risk of the MLE:
+   0.197 to 0.427 across seasons (normal noise: 0.198 to 0.428); in every season the gain over the MLE is at least
+   255 Monte Carlo standard errors, and JS-G's loss tops the MLE's in none of the 24,000 draws. Pooled James-Stein:
+   0.416 to 0.618 (0.419 to 0.620), none of the draws lost. The JS-G range matches the in-sample SURE ratios (0.192 to
+   0.431). This is the risk at the fitted prior; Bock's sufficient condition still fails, so minimaxity of JS-G under
+   unweighted loss over every $\theta$ stays unproven.
 
 ### Ablations (2005, all 499 validation batters, $\mathrm{TSE}^*$, unless stated)
 
@@ -437,10 +533,13 @@ Pro 10.0.26200, CPU only; Python 3.12.4, numpy 2.5.5, pandas 3.1.2, scipy 1.18.1
 | range download of `allplayers.zip` into a temporary folder (the `fetch.download` path) | 4.6 s | 2,857,968 bytes, sha256 equal to the front matter |
 | `uv run pytest` | 33 s | 16 passed, 3 expected failures (Tests) |
 | `flock /c/Users/Axel/AppData/Local/Temp/elegant-ml-cpu.lock uv run python -m james_stein_batting_averages.run --part all --jobs 6` | 2 min 11 s (after the lock) | every part; `results/` |
+| `uv run python -m james_stein_batting_averages.run --part judge_checks` | 37 s (loaded machine, upper bound) | Checks after the verified pass; `results/metrics.json`, key `judge_checks` |
+| fresh copy in the system temp folder, empty uv cache, no `data/`: `uv sync`, `fetch`, `run --part all --jobs 6` | 89.8 s, 261 s, 652 s; 16 min 43 s in all (loaded machine, upper bound) | every value equal to `results/` (Checks after the verified pass) |
 
 Per part (`results/metrics.json`, key `timing_s`): base 119 s (the boosted model's 360 leave-one-season-out fits
-28 s, U1 45 s, half-sampling 21 s, U2 25 s), seasons 6 s, the ten ablations 3 s together. `--part base`,
-`--part seasons`, `--part ablation3` (and so on) or `--part ablations` run one piece; the boosted model's search is
+28 s, U1 45 s, half-sampling 21 s, U2 25 s), seasons 6 s, the ten ablations 3 s together; `--part judge_checks`,
+added after the verified pass, 12 s. `--part base`, `--part seasons`, `--part ablation3` (and so on),
+`--part ablations` or `--part judge_checks` run one piece; the boosted model's search is
 cached in `data/cache/`, and `--smoke` runs a short version into `data/smoke/` (4 min with 3 processes while the
 machine was busy).
 
@@ -790,7 +889,10 @@ From the runs (`results/metrics.json`), then the facts derived in the plan:
   cross-fitted 2005 model (ablation 9) and the history-informed EB (ablation 8) bracket the effect.
 - The covariate-aware rules of the later literature (SURE, group-linear, GMLEB, binomial mixture) enter as fixed
   published numbers; rerunning them is open.
-- The verified scorecard is pending (independent judge); the outcomes of its checks are under Results.
+- The verified scorecard (independent judge, 2026-12-17) reads 9/14 with the verdict "simplification" (Why it is
+  elegant > Verified pass). Two of its open checks stay open: residual correlation by team (independence) and
+  rescoring coverage with the shrinkage term at 0 and 2× (UNC sensitivity). The Monte Carlo risk covers the fitted
+  two-group prior only; unweighted minimaxity of JS-G over all $\theta$ stays unproven.
 - The C8 $t$-interval treats the 15 test seasons as independent; abilities and rosters persist across seasons, so it
   may be too narrow. The boosted model wins all 15 seasons and the 2005 bootstrap interval lies below 0 as well.
 - $\widehat{\mathrm{TSE}}$ carries a small upward bias from the transformation (Tests): about 0.02 to 0.03 on values

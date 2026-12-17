@@ -35,7 +35,7 @@ SEED = 0
 TRAIN = tuple(range(1996, 2005))
 TEST = tuple(range(2005, 2020))
 C8_CANDIDATES = ("gmean", "ebmm_g", "ebml_g", "hb_g", "npeb_g", "fh", "gbm")
-PARTS = ("base", "seasons", *(f"ablation{k}" for k in range(1, 11)))
+PARTS = ("base", "seasons", *(f"ablation{k}" for k in range(1, 11)), "judge_checks")
 
 # Tolerance classes (README > Results): D determined, C closed form, N numerical integration, K kernel.
 TOL = {"D": 0.002, "C": 0.015, "N": 0.015, "K": 0.030}
@@ -66,8 +66,8 @@ class Run:
         self.m = json.loads(self.mfile.read_text()) if self.mfile.exists() else {}
         self.df = data.load()
         self.sp = {s: data.split(self.df, s) for s in data.SEASONS}
-        self.reps = {"u1": 20, "u2": 10, "half": 20, "configs": 3} if smoke else \
-            {"u1": 2000, "u2": 1000, "half": 2000, "configs": 40}
+        self.reps = {"u1": 20, "u2": 10, "half": 20, "configs": 3, "mc": 50} if smoke else \
+            {"u1": 2000, "u2": 1000, "half": 2000, "configs": 40, "mc": 1000}
 
     def save(self):
         self.mfile.write_text(json.dumps(self.m, indent=1, default=float) + "\n")
@@ -437,15 +437,9 @@ class Run:
             res["gbm_9_seasons"] = ref.get("gbm", {}).get("tse")
             res["ebmm_g_2005_only"] = ref.get("ebmm_g", {}).get("tse")
         elif k == 9:
-            train = [self.sp[s] for s in TRAIN]
-            alphas = np.logspace(-3, 3, 20)
-            scores = []
-            for a in alphas:
-                scores.append(float(np.mean([gbm._tse_star(t, gbm.ridge_fit_predict(a, train[:i] + train[i + 1:], t))
-                                             for i, t in enumerate(train)])))
-            a = float(alphas[int(np.argmin(scores))])
-            res["ridge"] = {"alpha": a, "loso_mean": min(scores),
-                            "tse": self._star(sp, gbm.ridge_fit_predict(a, train, sp))}
+            a, loso = self.ridge_alpha()
+            res["ridge"] = {"alpha": a, "loso_mean": loso,
+                            "tse": self._star(sp, gbm.ridge_fit_predict(a, [self.sp[s] for s in TRAIN], sp))}
             F = gbm.features(sp)[0]
             vidx = np.nonzero(sp.V)[0]
             pred = sp.X1.copy()
@@ -477,6 +471,46 @@ class Run:
     @staticmethod
     def _star(sp, d):
         return gbm._tse_star(sp, d)
+
+    def ridge_alpha(self) -> tuple[float, float]:
+        """Ridge penalty chosen by leave-one-season-out TSE* on 1996 to 2004, and its score."""
+        train = [self.sp[s] for s in TRAIN]
+        alphas = np.logspace(-3, 3, 20)
+        scores = [float(np.mean([gbm._tse_star(t, gbm.ridge_fit_predict(a, train[:i] + train[i + 1:], t))
+                                 for i, t in enumerate(train)])) for a in alphas]
+        i = int(np.argmin(scores))
+        return float(alphas[i]), scores[i]
+
+    def judge_checks(self):
+        """Open checks of the verified pass (README > Checks after the verified pass): ridge against the boosted model
+        in the 15 test seasons (nine previous seasons each), and the Monte Carlo unweighted risk of JS-G and pooled
+        James-Stein against the MLE at each season's N1."""
+        a, loso = self.ridge_alpha()
+        T = pd.read_csv(self.out / "seasons.csv", index_col="season").loc[list(TEST)]
+        ridge = pd.Series({s: self._star(self.sp[s], gbm.ridge_fit_predict(a, [self.sp[t] for t in range(s - 9, s)],
+                                                                            self.sp[s])) for s in TEST})
+        res = {"ridge": {"alpha": a, "loso_mean": loso, "tse": {str(s): float(v) for s, v in ridge.items()},
+                         "mean_2005_2019": float(ridge.mean()), "gbm_mean_2005_2019": float(T["gbm"].mean())}}
+        for other in ("gbm", "js_g", "ebmm_g"):
+            d = ridge - T[other]
+            t = self.t_interval(d)
+            t.pop("wins_js_g_or_js")
+            res["ridge"][f"ridge_minus_{other}"] = {**t, "ridge_better_seasons": int((d < 0).sum())}
+        log(f"Monte Carlo risk: {self.reps['mc']} draws in each of {len(data.SEASONS)} seasons")
+        mc = {str(s): checks.mc_risk(self.sp[s], self.reps["mc"], SEED + s) for s in data.SEASONS}
+        summ = {}
+        for noise in ("binomial", "normal"):
+            for rule in ("js_g", "js"):
+                v = [mc[str(s)][noise][rule] for s in data.SEASONS]
+                summ[f"{noise}_{rule}"] = {"ratio_range": [min(x["ratio"] for x in v), max(x["ratio"] for x in v)],
+                                           "min_gain_over_se": min(x["gain_mean"] / x["gain_se"] for x in v),
+                                           "max_share_draws_losing": max(x["share_draws_losing"] for x in v),
+                                           "below_mle_all_seasons": all(x["gain_mean"] > 3 * x["gain_se"] for x in v)}
+        res["mc_risk"] = {"draws": self.reps["mc"], "summary": summ, "per_season": mc}
+        self.m["judge_checks"] = res
+        self.save()
+        log("ridge minus boosted model, 2005 to 2019: {:.4f}; Monte Carlo ratio JS-G / MLE (binomial) {:.3f} to {:.3f}"
+            .format(res["ridge"]["ridge_minus_gbm"]["mean"], *summ["binomial_js_g"]["ratio_range"]))
 
 
 def _tse_r_unbiased(sp, rt, m):
@@ -611,6 +645,8 @@ def main(argv=None):
             run.base()
         elif p == "seasons":
             run.seasons()
+        elif p == "judge_checks":
+            run.judge_checks()
         else:
             run.ablation(int(p.removeprefix("ablation")))
         run.m.setdefault("timing_s", {})[p] = round(time.time() - t0, 1)
