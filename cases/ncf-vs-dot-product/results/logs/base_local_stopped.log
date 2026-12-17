@@ -1,0 +1,5 @@
+[11:40:21] loaded 994,169 training rows, 6,040 test rows, 99 negatives per user; dedupe removes the held-out item from the negatives of 156 users
+[11:40:21] test items without a training row: 2 (kept)
+[11:40:30] holdout: 988,129 training rows, 6040 held-out rows, 99 negatives each
+[11:40:53] timing one epoch of each job type with all workers busy
+[12:15:19] projection: pipeline 390.3 min, E1 389.7 min, NCF threads 2, moved ['MF-128', 'MF-64']

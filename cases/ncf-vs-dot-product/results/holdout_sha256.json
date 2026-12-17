@@ -1,0 +1,5 @@
+{
+  "holdout.train.rating": "9b9a33bdf2bd72cd473983b28bc0981d9d28550c147a15537570cfbf9811c80a",
+  "holdout.test.rating": "a5cb44e945019a0f4eaa8a4799bc67065c9c85e23cf7584d1a54541195516cbf",
+  "holdout.test.negative": "ec0374e519f384b1035b28fbbc1500211b478d486b3eb263c6b9f2506bd8090d"
+}

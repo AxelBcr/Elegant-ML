@@ -323,7 +323,7 @@ matches and another target misses, or when C3 is inconclusive with both point es
   EASE lies below 0 (gate: simplification); 1 in every other case (MF matches the strongest alternative within
   noise). iALS counts as the same family (dot product, other loss), so a tie with it leaves BASE unchanged. A
   reversal under full ranking (A5) enters the red flags.
-- COST: 2 when `uv run python -m ncf_vs_dot_product.run` completes E1 from the fetched data within 60 minutes on the
+- COST: 2 when `uv run python -m ncf_vs_dot_product.run --part base` completes E1 from the fetched data within 60 minutes on the
   8-core CPU (wall time in `results/timing.json`); 1 otherwise.
 - THEORY: 2 when (i) S1 and S3 match and the bilinear control (A10) stays within 0.002 of its least-squares floor in
   every cell, so the MLP's gap is one of structure, and (ii) the low-rank check holds on MovieLens: MF's HR@10 gain from
@@ -332,9 +332,23 @@ matches and another target misses, or when C3 is inconclusive with both point es
   1 otherwise.
 - GOAL 1, PARAMS 0, READ 0 and UNC 0 carry over unless the runs give new evidence.
 
+### Ablation results so far
+
+A9 (this desktop, 2 seeds, 128 epochs each; `results/ablations/runs_A9.json`), mechanism unconfirmed in the planned
+form. With $\mathbf w$ free, $\lVert\mathbf w\rVert$ rises from 6.8 after epoch 1 to a peak near 49 at
+epoch 33 and ends at 40.9 (Spearman with epoch $-0.07$ and $-0.10$), and the mean squared embedding norm rises too,
+from 0.61 to 3.21 (Spearman $+1.0$): the data term outweighs the L2 penalty at $\lambda = 0.005$, so the embeddings
+grow while $\mathbf w$ grows. This GMF reaches HR@10 0.689 and 0.678 (NDCG 0.416 and 0.413). With $\mathbf w$
+penalised per example, the penalty acts 8.95 million times per epoch on a parameter shared by every example and
+drives $\lVert\mathbf w\rVert$ from 8 to 0.01 within the first epoch; the embeddings then shrink by a further 25 %
+over the last 32 epochs and HR@10 falls to 0.041 and 0.036. Both reading conditions of the plan fail. The other
+ablations come from the pod.
+
 ## Reproduction
 
-Status: planned. The code is the next pass (skill `reproduce-case`, agent `case-reproducer`).
+Status: code and tests done (2026-12-17); A9 ran on this desktop; E1, E2 and A1 to A8 run on a rented CPU pod
+(`pod/run_on_pod.sh`; Axel's order of 2026-12-17 sends all compute to RunPod because other projects share this PC).
+The results table fills from the pod archive.
 
 ### Data
 
@@ -487,7 +501,7 @@ stated.
 | A2 | The training recipe (per-example SGD, 256 epochs, L2, 8 uniform negatives) carries the gain | MF-192 trained with the NCF recipe: Adam 0.001, batch 256, 4 negatives absent from the user's rows, $N(0, 0.01^2)$ init, no L2, epochs chosen on the holdout up to 20; 4 seeds | superior to NeuMF-pre: the combiner carries the gain; inconclusive or below: the recipe does | ~1 h |
 | A3 | Explicit biases | MF-192 without $b$, $b_u$, $b_i$ (192 factors), Rendle's other settings; 8 seeds | $\Delta$ to MF-192 | ~15 min |
 | A4 | Embedding dimension (Figure 2 curve) | MF at $d \in \{16, 32, 96\}$ and iALS at $d = 64$, 4 seeds | MF levels against Fig. 2 (±0.007 / ±0.005); iALS-64 against 0.722 / 0.445 (Rendle 2022 Sec. 4.2); the $d = 96$ value feeds THEORY | ~15 min |
-| A5 | The sampled metric favours MF (Krichene and Rendle 2020) | Full-ranking HR@10, NDCG@10 and AUC for every E1 arm and seed | C3 to C5 recomputed; Kendall's tau between the sampled and full orders of the arms; a reversal of C3 is recorded as a red flag | ~15 min |
+| A5 | The sampled metric favours MF (Krichene and Rendle 2020) | Full-ranking HR@10, NDCG@10 and AUC for every E1 arm and seed, computed inside the E1 jobs | C3 to C5 recomputed; Kendall's tau between the sampled and full orders of the arms; a reversal of C3 is recorded as a red flag | inside E1 |
 | A6 | Published NCF numbers are optimistic because epochs were picked on the test set | From the per-epoch test logs: max over epochs minus the fixed-epoch value, per NCF arm and seed | compare the optimism with the 0.021 gap between NCF's 0.730 and Dacrema's 0.7093 | none extra |
 | A7 | The NCF MLP is too narrow (Rendle Sec. 4: width matters) | MLP at $d = 64$ with Rendle's widths $w = 1$ ([128, 64, 32]) and $w = 4$ ([512, 256, 128]), NCF recipe, epochs chosen on the holdout up to 20, 2 seeds; against MF-64 | superior MF at both widths: the gap survives a 4× wider MLP at this data size | ~2 h |
 | A8 | Pretraining acts as an ensemble (Rendle Sec. 3.3.2) | NeuMF-192 trained from scratch with Adam 0.001, epochs chosen on the holdout up to 20, 2 seeds | level against NCF Table 2 without pretraining (0.705 / 0.426) and Anelli's rerun (0.695 / 0.421); $\Delta$ to NeuMF-pre | ~1.2 h |
@@ -501,8 +515,8 @@ test the two mechanisms Rendle et al. offer (MLP data hunger, GMF's broken regul
 
 Run order (Lead decision, 2026-12-17): every ablation is planned; A1, A2, A5 and A10 run first (A1 feeds the
 verified BASE, A2 the reading of C3, A5 the red flags, A10 THEORY), then A3, A4, A6, A7, A8, A9 and A11. The four
-ablations estimated at an hour or more (A1, A2, A7, A8) run on a rented multi-core CPU machine, the others on the
-8-core machine of E1.
+ablations estimated at an hour or more (A1, A2, A7, A8) run on a rented 16-vCPU Linux pod (RunPod, approved by
+Axel, run by the Lead), the others on the 8-core machine of E1.
 
 ### Tests (pytest, before the full run)
 
@@ -550,23 +564,35 @@ ablations estimated at an hour or more (A1, A2, A7, A8) run on a rented multi-co
   effects SD 0.003, 4 and 8 seeds, 6,040 users), the 95 % interval covers 0 in 93 % to 97 % of 400 replications.
 - **Synthetic smoke**: $d = 2$, $M = 2{,}000$, $w = 4$, 16 epochs gives an approximation error below 0.03.
 
+Run on 2026-12-17: all 23 tests pass (`uv run pytest`, single-threaded, 2 min 18 s on the loaded desktop; the
+bootstrap coverage test alone takes 99 s). The MF recovery test trains 256 epochs: at the planned 64 epochs, SGD
+at $\eta = 0.002$ stops at a mean per-user Spearman correlation of 0.52 (256 epochs: 0.87, popularity alone 0.44).
+
 ### Project and commands
 
-A uv project in this folder (Python 3.12), package `ncf_vs_dot_product`. Dependencies, versions checked on PyPI on
-2026-12-16, all with Windows wheels for CPython 3.12: numpy 2.5.5 (numba 0.68.1 requires numpy below 2.6), scipy
-1.18.1, numba 0.68.1 (llvmlite 0.50.0), torch 2.15.0 (the PyPI Windows wheel is the CPU build), certifi 2026.11.20,
-matplotlib 3.11.2; dev: pytest 9.2.0. Suggested modules: `fetch`, `data` (loading, dedupe, holdout), `evaluate`
-(sampled and full ranking, tie rule), `mf` (numba SGD, GMF variant for A9), `ials`, `ease`, `ncf` (GMF, MLP, NeuMF in
-torch), `synth` (generator, MLP, bilinear), `bootstrap`, `run` (E1), `synthetic` (E2), `ablations`.
+A uv project in this folder (Python 3.12), package `ncf_vs_dot_product`, pinned in `uv.lock`: numpy 2.5.5, scipy
+1.18.1, numba 0.68.1, torch 2.15.0 (CPU build: the PyPI wheel on Windows, the PyTorch CPU index on Linux, set in
+`pyproject.toml`), certifi 2026.11.20, matplotlib 3.11.2; dev: pytest 9.2.0. Modules: `fetch`, `data` (loading,
+dedupe, holdout), `evaluate` (sampled and full ranking, tie rule), `mf` (numba SGD, GMF variant for A9), `ials`,
+`ease`, `ncf` (GMF, MLP, NeuMF and MF in torch, holdout epoch selection), `synth` (generator, MLP, bilinear),
+`bootstrap`, `jobs` (one trained model per worker call), `run` (one `--part` per command), `report` (targets,
+comparisons, verdict, figures).
 
 ```bash
 uv sync
-uv run python -m ncf_vs_dot_product.fetch        # four files into data/, sha256 checked
-uv run python -m ncf_vs_dot_product.run          # E1, main comparison, writes results/
-uv run python -m ncf_vs_dot_product.synthetic    # E2, reduced Figure 3 study
-uv run python -m ncf_vs_dot_product.ablations    # A1 to A11, writes results/ablations/
+uv run python -m ncf_vs_dot_product.fetch                     # four files into data/, sha256 checked
+uv run python -m ncf_vs_dot_product.run --part base           # E1 with A5 (full ranking) and A6 (test curves)
+uv run python -m ncf_vs_dot_product.run --part synthetic      # E2 and the bilinear control A10
+uv run python -m ncf_vs_dot_product.run --part A9             # likewise A1, A2, A3, A4, A7, A8
+uv run python -m ncf_vs_dot_product.run --part report         # targets, comparisons, verdict, figures
 uv run pytest
 ```
+
+Every part takes `--workers N` (default 8) and `--smoke` (tiny epochs, a check that the code runs). Outputs:
+`results/runs_base.json`, `results/ablations/runs_<part>.json`, `results/synthetic.json`, `results/timing.json`,
+per-user values in `results/per_user/<arm>_s<seed>.npz` (float32 HR and NDCG, sampled and full ranking), per-epoch
+test logs in `results/test_curves/`, and from `report`: `results/metrics.json` (per arm), `results/targets.csv`,
+`results/comparisons.json`, `results/figures/`.
 
 ### Compute budget
 
@@ -589,6 +615,26 @@ Fallback, decided now: the first action of `run` times one epoch of each job typ
 NCF pipeline projects above 60 minutes, the pipelines get 2 threads each (`torch.set_num_threads(2)`) and run first,
 with MF and iALS on the cores left; if E1 still projects above 75 minutes, MF-64 and MF-128 move to A4 (C4 and C5
 then read those runs). Hyperparameters never change for time.
+
+**Measured on this desktop** (Ryzen 7 7700, 8 cores without SMT, 32 GB, Windows 11; shared with other agents all
+day, so every figure is a loaded-machine upper bound):
+- MF-192, one epoch of 8.95 million per-example updates: 4.6 to 7.5 s in one process (about 500 to 800 ns per
+  update) and 19.5 s with 8 workers busy. The float64 update reads and writes two rows of 1.5 kB at random, so 8
+  concurrent MF runs share the memory bandwidth; the plan assumed 150 ns per update. 256 epochs take 20 to 80 min
+  per run.
+- NCF, one epoch (19,400 batches) with 8 workers busy, at 10:00: GMF-64 72 s, MLP-128 133 s, NeuMF-pre-192 (SGD)
+  135 s; a NeuMF step alone takes 3.7 ms with fused Adam. At 11:40, with every case agent running, `run --part base`
+  timed the same epochs at about seven times longer and projected a pipeline at 390 min; the fallback set 2 threads
+  for the pipelines and moved MF-64 and MF-128 to A4. That run was stopped after its timing step
+  (`results/logs/base_local_stopped.log`).
+- A9 (4 jobs of 128 GMF epochs on 4 workers): 9.6 min wall.
+
+**Where each part runs.** `pod/run_on_pod.sh` runs on a 16-vCPU, 64-GB Ubuntu 24.04 pod: fetch, then E1 alone on
+8 workers (its wall time is the COST measurement, on a machine with no other load), then A1 (10 workers), A2, A7 and
+A8 (2 each) side by side, then A3 and A4 (8 each), then E2 with A10 (16 workers), then `report`. Each part has its
+own time limit (header of the script), a status file under `out/<part>/`, and is skipped on a restart once its
+output exists. Pod timings are reported apart from this desktop's. Expected pod wall time 6 to 9 h (about 50
+CPU-hours); the limits bound it at about 21 h.
 
 ### Risks
 
@@ -620,18 +666,47 @@ then read those runs). Hyperparameters never change for time.
 
 Independent plan review of 2026-12-17 (reviewer `ReviewPlans4`, section 3), applied with the review's replacement
 text. No finding offered a choice between readings. The tolerances of the Targets table are unchanged.
-- Finding 1: the verified BASE rule reads MF-192 minus the A1 NeuMF beside NeuMF-pre and EASE; the diagnostics list and the claimed card's open checks name A1.
-- Finding 2: UNC scored 0 (interaction probabilities with unchecked calibration) in the claimed card, the verified reading and the NeuMF contrast; claimed score 4 / 14 (29 %), verdict not elegant as before (Lead decision: it stands because the rubric gives it); front matter and the note above the card updated.
-- Finding 3: fallback rewritten for the critical path (timing with all 8 workers busy, 2 threads per NCF pipeline above 60 minutes, MF-64 and MF-128 to A4 above 75 minutes); the NCF arms keep 4 seeds; the scheduling bullet points to the fallback.
-- Finding 4: the torch arms are scored by their logits cast to float64 (a float32 sigmoid rounds to 1.0 from a logit of about 16.6, checked here).
-- Finding 5: THEORY (ii) compares the upper end of the bootstrap 95 % interval of MF's $d = 96$ to $d = 192$ HR@10 gain with 0.005 (previously the point gain with 0.003).
+- Finding 1: the verified BASE rule reads MF-192 minus the A1 NeuMF beside NeuMF-pre and EASE; the diagnostics
+  list and the claimed card's open checks name A1.
+- Finding 2: UNC scored 0 (interaction probabilities with unchecked calibration) in the claimed card, the verified
+  reading and the NeuMF contrast; claimed score 4 / 14 (29 %), verdict not elegant as before (Lead decision: it
+  stands because the rubric gives it); front matter and the note above the card updated.
+- Finding 3: fallback rewritten for the critical path (timing with all 8 workers busy, 2 threads per NCF pipeline
+  above 60 minutes, MF-64 and MF-128 to A4 above 75 minutes); the NCF arms keep 4 seeds; the scheduling bullet
+  points to the fallback.
+- Finding 4: the torch arms are scored by their logits cast to float64 (a float32 sigmoid rounds to 1.0 from a
+  logit of about 16.6, checked here).
+- Finding 5: THEORY (ii) compares the upper end of the bootstrap 95 % interval of MF's $d = 96$ to $d = 192$ HR@10
+  gain with 0.005 (previously the point gain with 0.003).
 - Finding 6: the red flags name the criterion each touches.
-- Finding 7: popularity ties counted after the dedupe, 409 users (556 before it), both recomputed here from `data/`.
+- Finding 7: popularity ties counted after the dedupe, 409 users (556 before it), both recomputed here from
+  `data/`.
 - Finding 8: the count of duplicate negatives in the opening paragraph reworded (156 users).
 - Finding 9: `a_id` defined, and $d$ of the seed sequence with it.
 - Finding 10: the Baselines table states the GMF factor-64 reading (0.704 / 0.430) and its +0.001 HR correction.
 - Finding 11: the index row (4 / 14) is applied by the Lead.
-- Lead decision: every ablation stays planned, A1, A2, A5 and A10 run first, and A1, A2, A7 and A8 run on rented CPU (Ablations, Compute budget).
+- Lead decision: every ablation stays planned, A1, A2, A5 and A10 run first, and A1, A2, A7 and A8 run on rented
+  CPU (Ablations, Compute budget). Axel approved the rental (a RunPod 16-vCPU Linux pod within his budget cap); the
+  Lead runs it.
+- Lead decision, A5: each E1 job scores its trained model on the full ranking right after the sampled scoring and
+  saves the per-user full-ranking HR@10 and NDCG@10 beside the sampled ones (AUC as a per-run mean), so A5 needs no
+  retraining.
+
+Changes during implementation (before any result of E1, E2 or A1 to A8):
+- Commands: one module `run` with `--part base | synthetic | A1 ... A9 | report` replaces the planned modules `run`,
+  `synthetic` and `ablations`; the COST rule names `run --part base`.
+- Compute: E1, E2 and A1 to A8 run on a rented pod (Axel's order); E1 there runs alone on 8 workers, A1 to A4, A7,
+  A8 and E2 use the worker counts in the script header. Worker counts change scheduling only: every job draws from
+  its own seed sequence.
+- MF kernel: the dot product of the numba kernel may reassociate its sum (`fastmath` flags `reassoc` and `contract`);
+  the update order is the script's, and the script's `np.dot` also sums in a BLAS order.
+- MF recovery test: 256 epochs in place of 64 (reason under Tests); its thresholds are unchanged.
+- Seeds: ablation arms use `a_id` 5 (A2), 6 (A3), 7 (A7), 8 (A8), 9 (A9), 10 (A1); runs that choose epochs or
+  configurations on the holdout use seed index $100 + k$ for configuration $k$; A10 uses $w = 0$ in the E2 seed tuple.
+- Specifications the plan left open: the NeuMF stage of A1 samples 4 negatives; A9 starts $\mathbf w$ at the vector
+  of ones (GMF equals a bias-free dot product at the start) and penalises it per example like MF's global bias; the
+  bilinear $W$ of A10 starts Glorot-uniform; A1 to A8 select the epoch with the best holdout HR@10 (NDCG@10 breaks
+  ties).
 
 ## Lessons
 
@@ -669,6 +744,10 @@ Derived facts so far, to be confirmed by the reproduction:
 - SLIM and the other Dacrema baselines enter as published numbers.
 - The check that would change the verdict most: A1. If NeuMF tuned on the holdout with MF's budget closes the gap,
   C3 rests on tuning, and the case's lesson becomes one about baselines and selection more than about combiners.
+- COST is measured on the pod (E1 alone on 8 workers), a different machine from the plan's 8-core desktop. The
+  desktop measurements above put E1 well above an hour there whenever other jobs share the memory bandwidth.
+- A9's penalised control applies $\lambda$ per example to a shared vector, which collapses it; a penalty scaled to
+  one application per epoch would test Rendle's Eq. 7 argument more directly. Open check, outside the plan.
 
 ## Sources
 

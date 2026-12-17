@@ -1,0 +1,5 @@
+[13:06:23] done gmf_sgd {'s': 0, 'penalise_w': True, 'epochs': 128}: GMF-SGD-penalised 0.04056291390728477
+[13:06:47] done gmf_sgd {'s': 1, 'penalise_w': True, 'epochs': 128}: GMF-SGD-penalised 0.03625827814569536
+[13:06:50] done gmf_sgd {'s': 1, 'penalise_w': False, 'epochs': 128}: GMF-SGD-free 0.678476821192053
+[13:06:53] done gmf_sgd {'s': 0, 'penalise_w': False, 'epochs': 128}: GMF-SGD-free 0.6887417218543046
+[13:06:56] A9 wall time 9.6 min

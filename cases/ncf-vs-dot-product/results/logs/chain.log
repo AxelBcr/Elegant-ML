@@ -1,0 +1,5 @@
+[10:17:21] waiting for the lock: base
+[11:38:23] start base (workers 8, no lock, loaded machine)
+[12:57:14] start A9 (workers 4, no lock, loaded machine)
+[13:06:58] A9 exit 0, 584 s
+[13:06:58] start synthetic (workers 4, no lock, loaded machine)
