@@ -1,7 +1,7 @@
 ---
 title: "Forecast accuracy versus decision cost: XGBoost + CQR against a seasonal OU SDE"
 slug: inventory-sde-vs-xgboost-cqr
-status: planned
+status: not-reproduced
 domain: inventory control
 problem: daily replenishment of retail SKUs under uncertain demand and supply, judged on total inventory cost over a held-out period
 sources:
@@ -16,7 +16,7 @@ data:
   sha256: 572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb
 score_claimed: 6/14
 score_verified: n/a
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # Forecast accuracy versus decision cost: XGBoost + CQR against a seasonal OU SDE
@@ -30,6 +30,12 @@ solution is B: a mechanism with readable parameters that wins on the metric that
 claim on public daily sales with simulated supply, and its ablations separate the possible causes: path dependence
 of the scenarios, the quantile level the decision needs, tails, calibration, supply coupling, the SDE scheme and
 scenario noise. A cost-tuned base-stock policy supplies the end-to-end arm the original comparison lacks.
+
+Outcome of the reproduction (2026-12-17, `results/metrics.json`): not reproduced. A has the lower forecast loss
+(C1 holds) and also the lower total cost: B costs 1.86 times A in geometric mean over SKUs, and the 90 % interval of
+$\sum_{\text{SKU}} [J(A) - J(B)]$ lies below 0, so the key claim C2 is contradicted on this data. B's per-step
+intervals are calibrated, while its log-normal paths put too much mass in the upper tail of lead-time demand, so it
+overstocks. The cost-tuned base-stock arm is the cheapest arm; its lead over A is within noise.
 
 ## The claim
 
@@ -227,20 +233,190 @@ each supply seed, seeds pooled).
 
 | Claim | Metric | Source's claim | Reproduced | Tolerance (match when) | Match |
 |---|---|---|---|---|---|
-| C1 | scaled mean pinball loss, test period | A lower than B | pending | interval of loss(B) minus loss(A) above 0 | pending |
-| C2 | total cost $J$, base setting | B lower than A | pending | interval of $J$(A) minus $J$(B) above 0 | pending |
-| C3a | amplitude of demand's first annual harmonic | estimable and readable | pending | interval excludes 0 for at least 80 % of SKUs | pending |
-| C3b | eigenvalues of $A$ (half-lives) | estimable and readable | pending | interval inside $(0, 1)$ for at least 80 % of SKUs | pending |
+| C1 | scaled mean pinball loss, test period | A lower than B | loss(A) 0.2960, loss(B) 0.3168; loss(B) minus loss(A) 0.0208, 90 % interval [0.0148, 0.0278] | interval of loss(B) minus loss(A) above 0 | yes |
+| C2 | total cost $J$, base setting | B lower than A | $J$(A) 6.19 M, $J$(B) 11.17 M; $J$(A) minus $J$(B) -4.98 M, 90 % interval [-7.65 M, -3.01 M]; geometric-mean ratio $J$(B)/$J$(A) 1.86 [1.65, 2.18] | interval of $J$(A) minus $J$(B) above 0 | no: contradicted (interval below 0) |
+| C3a | amplitude of demand's first annual harmonic | estimable and readable | interval excludes 0 for 88 % of SKUs (44 of 50) | interval excludes 0 for at least 80 % of SKUs | yes |
+| C3b | eigenvalues of $A$ (half-lives) | estimable and readable | interval inside $(0, 1)$ for 64 % of SKUs (32 of 50) | interval inside $(0, 1)$ for at least 80 % of SKUs | no |
+
+Source of every number in this table: `results/metrics.json`, key `base.claims`, written by
+`uv run python -m inventory_sde_vs_xgboost_cqr.run --part base`; C3 per SKU in `results/c3_per_sku.csv`. $J$ is in
+units of $h$, summed over the 50 SKUs and the 161 scored test days and averaged over the 20 supply seeds; M stands for
+millions.
+
+**Verdict: not-reproduced.** The key claim C2 is contradicted: the interval lies below 0, and all 20 supply seeds
+give a negative difference (from -5.14 M to -4.59 M; `results/metrics.json`, key `ablations.0`). C1 and C3a match;
+C3b falls short of its 80 % threshold. The end-to-end reading needs the base-stock arm to beat both A and B beyond
+noise: it beats B beyond noise and A within noise. The structure reading needs an advantage of B to survive the
+ablations; B has none to keep.
+
+### Base comparison
+
+Base setting ($h = 1$, $b = 19$, $K = 0$), 20 supply seeds, $S = 1000$ scenarios. Forecast metrics are averaged over
+SKUs, origins and horizons 1 to $H$, each SKU scaled by its training mean daily demand; lower is better except
+coverage. Source: `results/metrics.json`, key `base.arms` (the same numbers in `results/base_arms.csv`); $J$ per SKU in
+`results/base_cost_per_sku.csv`; coverage per horizon in `results/coverage_by_horizon.csv`; the figure
+`results/base_summary.png` shows the cost ratios, the smaller eigenvalue of $\hat A$ per SKU and the PIT histograms.
+
+| Arm | $J$ (sum over SKUs) | gm ratio to seasonal naive | C1 loss | pinball at $\tau^*$, per step | pinball at $\tau^*$, $(L+1)$-day sum | CRPS | energy score | coverage 80 % | coverage 90 % |
+|---|---|---|---|---|---|---|---|---|---|
+| seasonal naive | 6.56 M | 1.000 |  |  |  |  |  |  |  |
+| base-stock | 5.83 M | 0.933 |  |  |  |  |  |  |  |
+| quantile at $\tau^*$ | 6.10 M | 0.968 |  |  |  |  |  |  |  |
+| A | 6.19 M | 0.983 | 0.2960 | 0.260 | 0.551 | 0.569 | 2.927 | 0.781 | 0.888 |
+| B | 11.17 M | 1.833 | 0.3168 | 0.342 | 0.922 | 0.613 | 3.358 | 0.805 | 0.897 |
+| A+Y | 6.17 M | 0.980 |  |  |  |  |  |  |  |
+
+Paired differences, source `results/metrics.json`, key `base.pairs`; a positive difference means the second arm is
+cheaper, and the ratio is the geometric mean over SKUs of $J$(second) / $J$(first).
+
+| Difference | Sum over SKUs, 90 % interval | gm ratio, 90 % interval |
+|---|---|---|
+| $J$(A) - $J$(base-stock) | +0.36 M [-0.16, +0.76] | 0.948 [0.923, 1.001] |
+| $J$(B) - $J$(base-stock) | +5.34 M [+3.52, +7.69] | 0.509 [0.442, 0.581] |
+| $J$(A) - $J$(A+Y) | +0.02 M [-0.00, +0.04] | 0.997 [0.994, 0.999] |
+| $J$(A+Y) - $J$(B) | -5.00 M [-7.67, -3.04] | 1.870 [1.651, 2.189] |
+| $J$(A) - $J$(quantile at $\tau^*$) | +0.09 M [-0.22, +0.27] | 0.984 [0.962, 1.024] |
+| $J$(B) - $J$(quantile at $\tau^*$) | +5.07 M [+3.06, +7.59] | 0.528 [0.452, 0.607] |
+| $J$(seasonal naive) - $J$(A) | +0.37 M [-0.10, +1.27] | 0.983 [0.890, 1.090] |
+| $J$(seasonal naive) - $J$(B) | -4.61 M [-7.19, -2.41] | 1.833 [1.538, 2.253] |
+| $J$(seasonal naive) - $J$(base-stock) | +0.72 M [+0.25, +1.43] | 0.933 [0.871, 1.030] |
+
+Why B costs more (same sources): B's per-step central intervals cover 0.805 and 0.897 of outcomes, close to 0.8 and
+0.9, and its C1 loss is 7 % above A's; its pinball loss at $\tau^*$ of the $(L+1)$-day sum is 0.922 against 0.551
+(67 % above), and only 3.9 % of realised 4-day sums fall in the top decile of B's scenario sums, where 10 % are
+expected (A: 8.5 %; `base.arms.<arm>.pit_cum_hist`). B's upper quantiles of lead-time demand are too high, so its
+target positions are too high. Likely cause, supported by these diagnostics only: $\log(1+d)$ has a point mass at 0
+(zero-demand days) and bulk orders far above the median; a Gaussian on that scale gets a large variance, and its
+exponential fattens the right tail of the sums. The supply side plays no part: A with B's yield model (A+Y) costs the
+same as A.
+
+### C3: estimability and readability
+
+B's design chosen by the cross-validation that tunes A: one annual harmonic with weekday effects (CV loss 0.3041,
+against 0.3083 to 0.3140 for the five other choices; `results/metrics.json`, key `tuning.B`). Training fit on seed 0,
+200 parametric-bootstrap replicates per SKU (`results/c3_per_sku.csv`):
+
+- Amplitude of demand's first annual harmonic: median 0.47 log units (range 0.10 to 1.43); its 90 % interval excludes
+  0 for 44 SKUs.
+- Eigenvalues of $\hat A$: the larger has median 0.33 (half-life 0.63 trading days), with every bias-corrected interval
+  inside $(0, 1)$; the smaller has median 0.15 (half-life 0.37 trading days), and its interval reaches 0 or below for
+  18 SKUs. One SKU has an eigenvalue of $\hat A$ on $(-\infty, 0]$ at the first refit (no real logarithm; one or two
+  SKUs at later refits, `base.b_fits_seed0`); $\Sigma\Sigma^\top$ was positive definite wherever $\Theta$ existed
+  (seed 0, every refit).
+- So the seasonal level is estimable and readable for most SKUs, while the day-to-day dynamics are fast enough that B
+  behaves as a seasonal model with nearly independent daily noise, as the screen anticipated.
+
+### Ablations
+
+Each arm runs on the 20 seeds with the base setting. "Own" is the pipeline the arm modifies; "A side minus B side" is
+$J$(A arm) - $J$(B arm) with the modified arm in place of its pipeline. Energy score difference: arm minus own
+(negative is better). Source: `results/metrics.json`, key `ablations.<#>.arms.<arm>` (also
+`results/ablation<#>.csv`).
+
+| # | Arm | $J$ | $J$(own) - $J$(arm) | A side minus B side | gm $J$(arm) / $J$(own) | energy score, arm minus own |
+|---|---|---|---|---|---|---|
+| 1 | A copula | 6.19 M | -0.00 M [-0.07, +0.10] | -4.98 M [-7.63, -3.07] | 1.016 [1.006, 1.029] | -0.005 [-0.010, +0.001] |
+| 1 | A Schaake | 6.17 M | +0.02 M [-0.11, +0.17] | -5.00 M [-7.62, -3.08] | 1.021 [1.002, 1.043] | -0.001 [-0.009, +0.006] |
+| 1 | B shuffled | 10.72 M | +0.45 M [+0.28, +0.68] | -4.53 M [-7.10, -2.63] | 0.961 [0.947, 0.974] | +0.053 [+0.023, +0.091] |
+| 1 | A path decision | 6.24 M | -0.05 M [-0.09, -0.01] | -4.93 M [-7.59, -2.97] | 1.008 [1.003, 1.014] | 0 |
+| 1 | B path decision | 12.41 M | -1.24 M [-2.00, -0.77] | -6.22 M [-9.49, -3.90] | 1.091 [1.073, 1.113] | 0 |
+| 3 | A 9 levels | 6.74 M | -0.55 M [-1.26, -0.04] | -4.43 M [-7.26, -2.05] | 0.969 [0.891, 1.043] | +0.023 [-0.002, +0.058] |
+| 3 | A 99 levels | 6.19 M | +0.00 M [-0.03, +0.03] | -4.98 M [-7.66, -3.00] | 0.995 [0.990, 0.999] | -0.004 [-0.008, +0.000] |
+| 3 | A clamped tail | 6.19 M | +0.00 M [-0.13, +0.10] | -4.98 M [-7.72, -2.93] | 0.975 [0.958, 0.991] | -0.000 [-0.004, +0.006] |
+| 3 | A no rearrangement | 6.19 M | -0.00 M [-0.00, +0.00] | -4.98 M [-7.65, -3.01] | 1.000 [1.000, 1.000] | -0.000 [-0.000, +0.000] |
+| 4 | A no CQR | 6.12 M | +0.07 M [-0.11, +0.33] | -5.05 M [-7.70, -3.17] | 1.019 [0.995, 1.053] | +0.021 [+0.008, +0.036] |
+| 4 | A two-sided CQR | 6.12 M | +0.07 M [-0.11, +0.33] | -5.05 M [-7.70, -3.17] | 1.019 [0.996, 1.053] | +0.021 [+0.008, +0.036] |
+| 4 | A ACI | 6.16 M | +0.03 M [-0.05, +0.10] | -5.01 M [-7.66, -3.02] | 0.991 [0.973, 1.010] | -0.003 [-0.010, +0.005] |
+| 5 | B diagonal | 11.15 M | +0.02 M [-0.03, +0.07] | -4.96 M [-7.67, -2.99] | 0.998 [0.995, 1.001] | -0.001 [-0.002, +0.001] |
+| 5 | B3 | 11.00 M | +0.17 M [-0.59, +0.70] | -4.81 M [-7.67, -2.75] | 0.951 [0.915, 0.989] | -0.032 [-0.071, +0.024] |
+| 6 | B with $h = 1$ | 1.7e38 | diverges | diverges | | |
+| 6 | B exact transition | 10.51 M | +0.66 M [+0.37, +1.07] | -4.32 M [-6.63, -2.59] | 0.944 [0.936, 0.954] | -0.054 [-0.069, -0.039] |
+| 6 | A scaled | 10.90 M | -4.71 M [-5.99, -3.19] | -0.27 M [-2.61, +1.36] | 1.980 [1.742, 2.254] | +0.817 [+0.630, +0.974] |
+| 7 | A, $S = 100$ | 6.29 M | -0.10 M [-0.21, +0.06] | -4.88 M [-7.58, -2.95] | 1.029 [1.011, 1.047] | +0.002 [-0.003, +0.007] |
+| 7 | A, $S = 10000$ | 6.16 M | +0.03 M [-0.01, +0.06] | -5.01 M [-7.69, -3.04] | 0.995 [0.990, 0.999] | +0.000 [-0.001, +0.001] |
+| 7 | B, $S = 100$ | 12.55 M | -1.38 M [-2.14, -0.87] | -6.36 M [-9.69, -4.11] | 1.111 [1.093, 1.137] | +0.005 [-0.004, +0.013] |
+| 7 | B, $S = 10000$ | 10.98 M | +0.19 M [+0.09, +0.36] | -4.79 M [-7.34, -2.89] | 0.986 [0.981, 0.991] | -0.000 [-0.003, +0.003] |
+
+Reading, one line per explanation (same sources):
+
+- **0, noise**: the C2 interval excludes 0 and every seed agrees (above); the effect is real and favours A.
+- **1, path dependence**: a copula or the Schaake shuffle moves A's cost within noise, as the 4-day variance ratio of
+  1.21 suggested. Shuffling B's steps lowers B's cost by 0.45 M: B's serial correlation widens its lead-time sums
+  further. Ordering up to the $\tau^*$ quantile of the scenario sums costs more than the recursion for both pipelines.
+- **2, loss at the wrong level**: pinball at $\tau^*$ per step is 0.260 for A and 0.342 for B (difference 0.081
+  [0.054, 0.108]); for the $(L+1)$-day sum 0.551 and 0.922 (difference 0.372 [0.265, 0.491]); `ablations.2`. The
+  quantile-at-$\tau^*$ arm costs as much as A (+0.09 M [-0.22, +0.27]) and 5.07 M less than B. The cost follows the
+  loss at the critical fractile of cumulative demand.
+- **3, grid and tails**: with the top level at 0.9 ($\tau^* = 0.95$ outside the grid) the sum of costs rises by
+  0.55 M; 99 levels, the clamped tail and rearrangement change nothing beyond noise.
+- **4, calibration**: without CQR, with two-sided CQR or with ACI the cost moves within noise; CQR improves the energy
+  score (by 0.021) and the 80 % coverage (0.760 without it, 0.781 with it; `ablations.4.arms.<arm>.cov80`).
+- **5, supply coupling**: A+Y, B with diagonal $\Theta$ and $\Sigma$, and B3 (inventory in the SDE) all stay within
+  noise of their pipeline.
+- **6, the SDE scheme**: with $h = 1$, 34 of 50 SKUs have a one-day transition with an eigenvalue of modulus at least 1
+  in some refit or seed, and the paths explode; on the 16 other SKUs B with $h = 1$ costs 46 times B (gm, interval
+  [13, 172]; `ablations.6.arms.B h=1`). The exact transition lowers B's cost by 0.66 M (likely through the variance
+  inflation of $h_{\mathrm{EM}}$, at most 5.3 %, at $b = 19$) and leaves it 4.32 M above A. Scaling A's deviations by
+  the $h = 1$ inflation factor raises A's cost to B's level (-0.27 M [-2.61, +1.36]): excess spread alone reproduces
+  B's cost.
+- **7, SAA noise**: $S = 100$ costs B 1.38 M more than $S = 1000$; $S = 10000$ saves B 0.19 M and A 0.03 M. The A-B
+  gap of about 5 M is far larger.
+
+### Variants
+
+All arms on the 20 seeds per setting; the oracle is Wagner-Whitin with backorders on realised demand. Source:
+`results/metrics.json`, key `variants.settings.<setting>` (also `results/variants.csv`).
+
+| Setting | $J$(A) | $J$(B) | $J$(A) - $J$(B), 90 % interval | gm $J$(B)/$J$(A), 90 % interval | gm ratio to seasonal naive: base-stock / quantile at $\tau^*$ / A / B | $J$(A) - $J$(base-stock) | oracle |
+|---|---|---|---|---|---|---|---|
+| $b = 4$ ($\tau^* = 0.8$) | 2.81 M | 4.05 M | -1.24 M [-1.89, -0.78] | 1.46 [1.32, 1.65] | 1.004 / 0.998 / 1.001 / 1.462 | -0.03 M [-0.14, +0.04] | n/a |
+| $b = 99$ ($\tau^* = 0.99$) | 10.93 M | 31.72 M | -20.79 M [-31.78, -13.11] | 2.91 [2.57, 3.54] | 0.577 / 0.682 / 0.628 / 1.826 | -0.25 M [-4.51, +1.71] | n/a |
+| $K = 10$ | 6.23 M | 11.20 M | -4.97 M [-7.62, -2.99] | 1.85 [1.64, 2.16] | 0.935 / 0.972 / 0.982 / 1.819 | +0.35 M [-0.17, +0.76] | 0.28 M |
+| $K = 50$ | 6.30 M | 11.25 M | -4.95 M [-7.59, -3.00] | 1.83 [1.62, 2.13] | 0.944 / 0.988 / 0.957 / 1.753 | +0.21 M [-0.30, +0.61] | 0.46 M |
+| constant yield 1 | 6.05 M | 11.08 M | -5.02 M [-7.70, -3.08] | 1.89 [1.67, 2.20] | 0.943 / 0.987 / 1.004 / 1.894 | +0.36 M [-0.13, +0.69] | n/a |
+
+C2 is contradicted in every variant. B's gap grows with the critical fractile (1.46 at $\tau^* = 0.8$, 2.91 at
+$\tau^* = 0.99$), as an upper-tail error predicts. With a constant yield, where B models demand only, the gap is the
+same, so it comes from the demand model. $K = 10$ and $K = 50$ add little at these volumes ($J$(A) 6.23 M and
+6.30 M against 6.19 M at $K = 0$), and the perfect-foresight floor is 0.28 M and 0.46 M. Base-stock stays level with A
+in every setting.
 
 ## Reproduction
 
-Status: planned. The code is the next pass (skill `reproduce-case`, agent `case-reproducer`).
+Status: not-reproduced (2026-12-17). The plan below ran as written apart from the choices listed under "Limits and
+open checks". Code in `src/inventory_sde_vs_xgboost_cqr/`: `fetch`, `data` (cleaning and selection), `supply` (yield
+regime), `env` (transition and cost), `decision` (the shared recursion), `sde` (pipeline B), `features`,
+`quantiles` and `pipeline_a` (pipeline A, CQR, ACI), `baselines` (seasonal naive, base-stock, oracle), `arms` (every
+arm as a policy, one job per arm and seed), `stats` (bootstrap) and `run`.
+
+### Commands run
+
+Hardware and software: AMD Ryzen 7 7700 (8 cores, 8 logical processors), 31 GB of RAM visible to Windows,
+Windows 11 Pro 10.0.26200, CPU only; Python 3.12.4, numpy 2.5.5, pandas 3.1.2, scipy 1.18.1, xgboost 3.4.1 (all pinned
+in `uv.lock`; `results/metrics.json`, key `environment`).
+
+| Command (from this folder) | Wall time | Result |
+|---|---|---|
+| `uv sync` | 1.8 s (warm uv cache) | environment from `uv.lock` |
+| `uv run python -m inventory_sde_vs_xgboost_cqr.fetch` | 5.8 s | 45,622,418 bytes, sha256 `572e3627...e67bfb`, equal to the front matter |
+| `uv run pytest` | 5.2 s | 9 passed |
+| `uv run python -m inventory_sde_vs_xgboost_cqr.run` | 2 h 43 min (9,775 s) | every part; `results/` |
+
+Per part (`results/metrics.json`, key `timing_s`): base 2,106 s (35 min), ablation1 587 s, ablation3 1,788 s,
+ablation4 378 s, ablation5 267 s, ablation6 491 s, ablation7 2,547 s, variants 1,567 s. Inside the base part: reading
+the xlsx 42 s, B's design CV 7 s, XGBoost tuning of A and of the quantile-at-$\tau^*$ arm 1,456 s, the monthly fits
+274 s, the six arms on 20 seeds 362 s, the C3 bootstrap 3 s. `--part base` runs the base comparison alone and
+`--part ablation3` (and so on) one ablation; expensive steps are cached in `data/`, so a part reuses the tuning and
+fits of earlier parts. Rerunning the A, B and base-stock jobs of seed 3 reproduced their daily costs bit for bit. From
+a fresh copy of this folder (no `data/`, no `.venv`), `uv sync`, `fetch`, `pytest` and
+`run --smoke --part base` (2 trials, 2 seeds, a code check into `data/smoke/`) ran end to end in 2 min 12 s for the
+last step.
 
 ### Data
 
-- Download the zip (45,622,418 bytes, sha256 above, checked on 2026-12-16) and read both sheets of
-  `online_retail_II.xlsx`. The rows dated 2010-12-01 to 2010-12-09 appear in both (22,523 identical rows): keep them
-  once.
+- Download the zip (45,622,418 bytes, sha256 above, checked on 2026-12-16 and again from a fresh copy on 2026-12-17)
+  and read both sheets of `online_retail_II.xlsx`. The rows dated 2010-12-01 to 2010-12-09 appear in both (22,523
+  identical rows): keep them once.
 - Key on StockCode stripped and upper-cased (173 lower-case codes duplicate upper-case ones, such as 72349b and
   72349B).
 - Remove each cancellation (invoice starting with `C`) together with the earlier line it cancels (same StockCode,
@@ -251,6 +427,14 @@ Status: planned. The code is the next pass (skill `reproduce-case`, agent `case-
   Saturday, 2009-12-05); a trading day without a sale of the SKU is zero demand.
 - SKU selection on the training period only: SKUs with sales on at least half of the training trading days, then the
   50 largest by training volume.
+- Cleaning log of the run (`results/metrics.json`, key `data.cleaning`): the 22,523 overlapping rows kept once;
+  19,165 cancellation lines, of which 6,912 matched an earlier line (410,539 units) and left with it; 6 adjustment
+  rows; 3,393 rows with a non-positive quantity (the unmatched cancellations among them); 2,628 rows with a
+  non-positive price; 4,206 non-product rows; 1,008,538 rows and 4,717 SKUs kept. 604 trading days, 440 of them in
+  training; 454 SKUs sell on at least half of the training days, and the 50 largest by training volume are listed
+  under `data.skus` (training mean demand 37 to 182 units per trading day, `data.training_mean_demand`).
+- Simulated supply as realised (seed means, key `data`): disrupted on 10.0 % of training days and 9.6 % of test days;
+  mean yield 0.904 in training and 0.906 in test.
 
 ### Screen (run before any model, 2026-12-16)
 
@@ -300,36 +484,42 @@ The end-to-end reading of the original is supported if the cost-tuned base-stock
 the structure reading is supported if B keeps its advantage once A gets path dependence (ablation 1) and B's yield
 model (A+Y).
 
-### Tests (pytest, before the full run)
+### Tests (pytest, before the full run; 9 passed in 5.2 s)
 
 - With i.i.d. demand, $K = 0$ and yield 1, the decision step orders up to the empirical $\tau^*$ quantile of the
   scenarios' $(L+1)$-day sums, within one grid step.
 - The OU estimator recovers $\Theta$, $\Sigma$ and the Fourier coefficients from 440 simulated trading days within
   their bootstrap intervals and shows the small-sample bias of $\Theta$; the Lyapunov step returns the
-  $\Sigma\Sigma^\top$ used to simulate.
+  $\Sigma\Sigma^\top$ used to simulate. As run: over 30 simulated histories, the bias-corrected 90 % intervals of
+  $\Theta$, the Fourier and the weekday coefficients hold the truth between 85 % and 95 % of the time (one history
+  alone has correlated misses across the weekday terms), and over 400 histories the largest eigenvalue of $\hat A$
+  sits below the truth by more than 3 standard errors.
 - Euler-Maruyama's stationary variance for a scalar OU matches $\sigma^2/(\theta(2 - \theta h))$; the exact
   transition matches $\sigma^2/(2\theta)$.
 - CQR reaches its nominal coverage on i.i.d. synthetic data (within a binomial interval).
 - Inverse sampling reproduces the quantile grid it samples from.
 - The transition function conserves units: on hand plus pipeline plus cumulative lost yield equals initial on hand
   plus cumulative orders minus cumulative demand served.
+- Added: the Wagner-Whitin oracle with backorders equals a brute-force search over order days on 20 random 7-day
+  cases.
 
 ### Project and commands
 
 A uv project in this folder (Python 3.12), package `inventory_sde_vs_xgboost_cqr`, dependencies numpy, pandas,
-openpyxl, scipy, xgboost (3.4), pytest.
+openpyxl, scipy, xgboost (3.4) and matplotlib (for `results/base_summary.png`); pytest for the tests.
 
 ```bash
 uv sync
 uv run python -m inventory_sde_vs_xgboost_cqr.fetch   # downloads data/, checks the sha256
-uv run python -m inventory_sde_vs_xgboost_cqr.run     # all arms, writes results/
+uv run python -m inventory_sde_vs_xgboost_cqr.run     # all arms, writes results/ (--part base | ablation1 | ... | variants)
 uv run pytest
 ```
 
 ### Compute budget
 
 CPU only. The base comparison (A, B, the baselines, 50 SKUs, 20 supply seeds) is expected within about one hour on a
-laptop; the full ablation grid a few hours.
+laptop; the full ablation grid a few hours. Measured: 35 min for the base comparison and 2 h 43 min for everything on
+the desktop above (8 worker processes).
 
 ### Risks
 
@@ -343,15 +533,34 @@ laptop; the full ablation grid a few hours.
 
 ## Lessons
 
-To be confirmed by the reproduction; derived facts so far:
+From the reproduction (numbers from `results/metrics.json`, keys as in the Results section):
 
-- A forecast loss averaged over quantile levels and a decision cost measure different things: one-period cost equals
-  $(b+h)$ times the pinball loss at the critical fractile, and a lead-time decision depends on the quantile of
-  cumulative demand, which per-step quantiles do not determine.
-- A Bellman recursion that samples demand stage by stage discards the dependence between days; a forecaster's
-  advantage in joint paths only pays off with a decision step that uses the paths.
-- For a linear SDE, the exact Gaussian transition costs one matrix exponential and has no discretisation error;
-  Euler-Maruyama adds variance, and diverges when the step is too long for the reversion speed.
+- The statistic that tracks a lead-time decision is the pinball loss at the critical fractile of cumulative demand.
+  B's mean pinball loss is 7 % above A's, its pinball at $\tau^*$ of the $(L+1)$-day sum 67 % above, and its cost
+  86 % above in geometric mean; the quantile-at-$\tau^*$ arm, trained on that one level, costs as much as A. Report the
+  fractile loss of the lead-time sum beside any average loss, and expect a forecaster's ranking on it to carry over to
+  cost (one-period cost equals $(b+h)$ times the pinball loss at the critical fractile).
+- A Gaussian model on $\log(1+d)$ is risky for lumpy, zero-inflated demand: the zeros and bulk orders inflate the
+  log-scale variance, and exponentiating it fattens the upper tail of multi-day sums. Per-step interval coverage
+  stayed near nominal for B (0.805 and 0.897), so the check that exposes the problem is the PIT of the lead-time sum
+  (3.9 % of outcomes in its top decile, 10 % expected). The error grows with the critical fractile: B costs 1.46 times
+  A at $\tau^* = 0.8$ and 2.91 times at $\tau^* = 0.99$.
+- On daily retail demand with little persistence (smaller eigenvalue of $\hat A$: median 0.15, half-life 0.37 trading
+  days), an OU reduces to a seasonal model with nearly independent noise. Its seasonal level stays estimable and
+  readable (C3a, 88 % of SKUs), and its reversion speed is weakly identified (C3b, 64 %). The readable-parameters
+  argument for an SDE holds for the seasonal part on such data and has little to say about the dynamics.
+- A recursion that samples stage by stage keeps path dependence only inside each lead-time sum. With a 4-day variance
+  ratio of 1.21, giving A a copula or the Schaake shuffle moved its cost within noise; path structure pays when demand
+  is persistent.
+- For a linear SDE, the exact Gaussian transition costs one matrix exponential and has no discretisation error.
+  Euler-Maruyama with $h = 1$ diverged for most SKUs here (reversion faster than 2 per day), and moving B from the
+  small step $h_{\mathrm{EM}}$ to the exact transition still saved 0.66 M.
+- A two-parameter policy tuned on simulated training cost had the lowest cost of all arms (5.83 M), level with A
+  within noise (+0.36 M [-0.16, +0.76]) and 5.34 M below B. Calibration choices (CQR, ACI), the quantile grid beyond
+  23 levels and the scenario count beyond 1000 moved cost within noise; keeping the critical fractile inside the
+  quantile grid mattered (0.55 M when the top level was 0.9).
+- Problem features that call for this check: zero-inflated or lumpy demand, a high critical fractile, a lead time of
+  several periods, and a model fitted on a log scale.
 
 ## Limits and open checks
 
@@ -360,6 +569,55 @@ To be confirmed by the reproduction; derived facts so far:
   approximated, and lost sales would need it too.
 - Decision-focused training through the Bellman step (Donti, Amos, Kolter, arXiv:1703.04529) is left for a later
   pass; the cost-tuned base-stock arm stands in for end-to-end optimisation.
+- The source's data, code and SDE specification are private, so this reproduction tests the method as described on
+  public data; a different demand transform or a count-valued demand model for B could change C2. Open check: B with a
+  zero-inflated or hurdle demand component.
+- The verified scorecard is pending (independent judge).
+
+### Choices made where the plan left room, and deviations
+
+- **Tuning of A (compute)**: 30 random-search trials over `max_depth` 2 to 8, `learning_rate` 0.01 to 0.3 (log),
+  `n_estimators` 50 to 400 and `min_child_weight` 1 to 200 (log); 3 time-ordered folds with validation origins
+  2010-12-02 to 2011-01-27, 2011-01-28 to 2011-03-15 and 2011-03-16 to 2011-05-06; the fitting rows of each fold use
+  every third origin. The final monthly fits use every origin. XGBoost grows one tree per level and round, so tuning on
+  the 19 C1 levels grows exactly those levels' trees; the final model fits all 23. Chosen: depth 4, learning rate
+  0.206, 220 rounds, minimum child weight 141 (CV loss 0.2893; the 30 trials span 0.2893 to 0.2985; key
+  `tuning.A`). The quantile-at-$\tau^*$ arm is tuned the same way, once per $\tau^*$, on its pinball loss.
+- **B's design choices** are picked by the mean CV loss over the 20 seeds.
+- **Euler-Maruyama in closed form**: the sub-step recursion is linear and Gaussian, so each trading day is drawn from
+  its exact one-day law $N(M^m y, h\sum_i M^i \Sigma\Sigma^\top M^{i\top})$, $M = I - \Theta h$, $m = 1/h$; this is
+  the same distribution as stepping $m$ times, at one draw per day.
+- **B's state** at origin $t$ is the observation of day $t - 1$; the yield $\rho_t$, observed on day $t$, enters
+  from the next origin.
+- **C1 for B** uses the exact Gaussian $h$-step marginals of the transition that generates its paths; A uses its
+  calibrated grid. CRPS, PIT and the energy score come from the scenarios.
+- **Cancellations**: one-to-one matching with the latest earlier line of the same SKU, customer (a missing customer
+  counts as one customer) and quantity: 6,912 matches, about half the screen's 14,000, whose matching rule was
+  unrecorded.
+- **Seasonal naive**: when a holiday closure makes a week's window end on or after day $t$, that week drops out of
+  the 8 (12 training days after the eight-week warm-up affected, none in the test period).
+- **Bootstrap**: 2,000 replicates; the same SKU draw and day-block draw apply to every seed, since the seeds share
+  the real demand; scored days only.
+- **C3**: fitted on seed 0's training history; the C3a interval is the projection of the 90 % confidence ellipse of
+  the harmonic's two coefficients (bootstrap covariance) onto the amplitude, which can reach 0; the C3b interval is
+  the percentile interval minus twice the bootstrap bias.
+- **Ablation 6**: B's paths are capped at $|Y| \le 30$ on the log scale to keep numbers finite when they explode;
+  the A-scaled arm caps $\hat\theta h/2$ at 0.9 (factor at most 3.16), with $\hat\theta = \hat\Theta_{11}$, or
+  $-\ln \hat A_{11}$ when $\hat A$ has no real logarithm.
+- **Ablation 4**: two-sided CQR widens the four levels of the 80 % and 90 % intervals and leaves the other levels
+  raw; ACI moves each level and horizon by $\gamma = 0.005$ per day on coverage pooled over SKUs, with scores from the
+  last 60 known outcomes.
+- **Ablation 1**: the copula correlation is pooled over SKUs per month; the Schaake shuffle takes the rank pattern
+  of the SKU's own 13-day demand windows, drawn with replacement.
+- **Base-stock grid**: $a \in \{0, 0.5, 1, 1.5, 2\}$ times the training mean $(L+1)$-day demand,
+  $c \in \{0.5, 0.75, 1, 1.25, 1.5, 2\}$. For seed 0, $a$ sits on the upper edge for 25 SKUs and $c$ on the lower edge
+  for 12 (`base.base_stock_seed0`), so a wider grid could lower its cost further.
+- **Variants**: A+Y equals A under constant yield and is skipped there; the oracle depends on realised demand only
+  (each order can be sized by the known yield of its arrival day). Order-up-to arms with $K > 0$ order whenever the
+  level exceeds the position, as planned, and pay $K$ each time.
+- **Smaller choices**: A's empirical yield distribution holds every yield observed before the month origin; the one
+  trading Saturday (2009-12-05) joins Sunday in the weekday effects; the price feature is the quantity-weighted mean
+  unit price on the SKU's last sale day before the origin.
 
 ## Sources
 

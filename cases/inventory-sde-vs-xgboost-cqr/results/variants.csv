@@ -1,0 +1,32 @@
+variant,arm,J_total,gm_ratio_to_seasonal_naive
+b=4,seasonal naive,2.8347e+06,1
+b=4,base-stock,2.836e+06,1.0037
+b=4,quantile at tau*,2.8062e+06,0.99809
+b=4,A,2.8088e+06,1.0012
+b=4,B,4.0491e+06,1.4617
+b=4,A+Y,2.7973e+06,0.99744
+b=99,seasonal naive,1.8733e+07,1
+b=99,base-stock,1.118e+07,0.57749
+b=99,quantile at tau*,1.1085e+07,0.68208
+b=99,A,1.0932e+07,0.62821
+b=99,B,3.1722e+07,1.8263
+b=99,A+Y,1.0911e+07,0.62623
+K=10,seasonal naive,6.599e+06,1
+K=10,base-stock,5.8854e+06,0.93533
+K=10,quantile at tau*,6.1582e+06,0.97215
+K=10,A,6.2332e+06,0.98152
+K=10,B,1.1199e+07,1.8191
+K=10,A+Y,6.2135e+06,0.97868
+K=10,oracle,2.8405e+05,
+K=50,seasonal naive,6.7679e+06,1
+K=50,base-stock,6.0906e+06,0.9443
+K=50,quantile at tau*,6.4037e+06,0.98763
+K=50,A,6.3011e+06,0.95707
+K=50,B,1.1251e+07,1.7534
+K=50,A+Y,6.2876e+06,0.95585
+K=50,oracle,4.615e+05,
+constant yield,seasonal naive,6.3405e+06,1
+constant yield,base-stock,5.6967e+06,0.9429
+constant yield,quantile at tau*,5.9443e+06,0.98739
+constant yield,A,6.0522e+06,1.0036
+constant yield,B,1.1075e+07,1.8939

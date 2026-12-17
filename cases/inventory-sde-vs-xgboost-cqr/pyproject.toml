@@ -1,0 +1,23 @@
+[project]
+name = "inventory-sde-vs-xgboost-cqr"
+version = "0.1.0"
+description = "Reproduction of the case: XGBoost + CQR against a seasonal OU SDE for daily replenishment"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "openpyxl>=3.1.5",
+    "pandas>=3.1.2",
+    "scipy>=1.18.1",
+    "xgboost>=3.4,<3.5",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.8,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
