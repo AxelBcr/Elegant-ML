@@ -56,7 +56,7 @@ data:
       sha256: 22ddbe90cb8a14084074524f6c5c2b7d64f79ae31c7575143cefc0e68e0199fa
       release: 202610 CRSP database (CIZ format), data to 2026-10-30; replaced monthly by the library, so the fetch records the hash of its copy (ablation 7 only)
 score_claimed: 10/14
-score_verified: 9/14
+score_verified: 8/14
 updated: 2026-12-17
 ---
 
@@ -79,8 +79,10 @@ rejected after Holm, and the conditional normal fails every cell at 0.99 and abo
 beats the empirical residual tail at 0.995 and 0.999 and stays within 0.0013 of it below, while Hansen's skewed t,
 fitted to all 1,000 residuals, ties the method up to 0.995 and beats it at 0.999. On 14 more units the skewed t beats
 the method from 0.975 up and passes every calibration test, where the method fails seven cells at 0.999; with a
-2,000-day window the empirical tail ties the GPD at every level. The volatility filter does most of the work, and the
-theorem's tail is one way, among others, to extrapolate past the window's largest residuals.
+2,000-day window the empirical tail ties the GPD at every level from 0.975. The volatility filter does most of the
+work, and the theorem's tail is one way, among others, to extrapolate past the window's largest residuals. On the
+elegance rubric the independent judge scores the method 8/14 (simplification, because the skewed t beats it beyond
+noise) and GARCH-skt 10/14 (elegant): on this evidence GARCH-skt is the higher-scoring method.
 
 ## The problem
 
@@ -243,9 +245,9 @@ For contrast, the GBM arm on the same rubric scores 0 on PARAMS (hundreds of tre
 
 ### Verified pass (independent judge, 2026-12-17)
 
-The independent judge's pass on this case's code and results, inserted as written; five phrases were reworded for the
-repository's writing rules (listed at the end of this subsection). The score stays provisional: ablations 3, 4, 7 and
-9 have landed since this pass (Results of the run) and await the judge's reading.
+The independent judge's two passes on this case's code and results, inserted as written apart from the rewordings
+listed after each. The first pass (9/14) came before ablations 3, 4, 7 and 9; the final rescore after them (8/14,
+verdict simplification by the BASE gate) is at the end of this subsection and replaces it.
 
 #### Scorecard: GARCH filter + GPD tail, McNeil and Frey (pass: claimed beside verified)
 
@@ -343,6 +345,118 @@ plan's tests"), red flag 1 ("by the rule alone, and the pooled data lean against
 the S&P 500"). The judge's headings sit one level down under this subsection; the two "Case owner's notes" are the
 only added text.
 
+#### Final rescore after ablations 3, 4, 7 and 9 (independent judge, 2026-12-17)
+
+##### Verification of the case owner's reports
+
+All three reports match the files.
+
+1. **a9, C7 rule at 0.995: confirmed.** `metrics_a9.json` `combined` gives EVT minus skt at 0.995 = +0.01445 [+0.00555, +0.02486].
+   - The interval is above 0 and its upper end exceeds δ = 0.010, so the pre-set rule reads contradicted.
+   - EVT minus skt is also above 0 beyond noise at 0.975 (+0.0038 [+0.0010, +0.0067]), 0.99 (+0.0077 [+0.0030, +0.0131]) and 0.999 (+0.089 [+0.043, +0.144]).
+   - At 0.95 the interval's lower end is +0.00003, so it is borderline.
+   - EVT minus FHS is below 0 at all five levels (0.99: -0.0040 [-0.0061, -0.0019]).
+2. **a9, calibration at 0.999: confirmed.**
+   - EVT's binomial p at 0.999 is below 0.05 in 13 of 14 units (only the Australian dollar, 0.057, is above).
+   - I re-ran Holm over 42 cells on the stored p-values. The seven smallest, all at 0.999, pass their thresholds: CAD 4e-5, Telecom 5e-5, yen 1.1e-4, HiTec 3.6e-4, then Durables, Energy and Health at 1.2e-3. The eighth (Other, 2.2e-3) fails, and no 0.99 or 0.995 cell is small enough to interleave. That gives 7 rejected, matching `evt_holm_rejections_0.99_up: 7`.
+   - GARCH-skt has no rejection. Its smallest 0.999 p is 0.0025 (CAD, 25 violations against 12.5 expected), against a Holm first-step threshold of 0.0012. Unadjusted, skt falls below 0.05 in three of 14 units at 0.999 (Telecom 0.043, CAD 0.0025, Australian dollar 0.030).
+   - The expected 0.999 total of 294.8 is right. I did not re-sum the 517 observed EVT violations.
+3. **a3, n = 2000 ties FHS: confirmed from 0.975 up, with one nuance at 0.95.**
+   - `EVT_n2000-FHS_n2000` at 0.95 is +0.00004 [+0.00001, +0.00008]. The interval excludes 0, but the size is negligible.
+   - At 0.975, 0.99, 0.995 and 0.999 every interval contains 0 (0.995: [-0.0099, +0.0007]; 0.999: [-0.0265, +0.0165]).
+   - "Ties at every level" should therefore read "ties from 0.975". The README already says "from 0.975".
+   - The n = 2000 comparison covers four units only.
+
+##### Verified scorecard (pass: claimed, previous verified, final verified)
+
+| Code | Claimed | Previous verified | Final verified | Evidence for the final score |
+|---|---|---|---|---|
+| GOAL | 1 | 1 | 1 | Unchanged. The filter and tail are fitted by likelihood; neither fit uses FZ0. Ablation 5 shows direct FZ0 optimisation buys nothing. |
+| THEORY | 2 | 1 | 1 | Unchanged. The pre-set rule still gives 1. a3 weakens the case further. The GPD gain over the empirical tail disappears at n = 2000 (a short-window gain). The GPD tail under-predicts 0.999 losses on 14 new units (counts 1.5 to 2.4 times nominal). |
+| PARAMS | 1 | 1 | 1 | Unchanged. The median standard error of ξ̂ is about 0.10. |
+| READ | 2 | 2 | 2 | Unchanged. ξ and α₁+β keep their meanings. |
+| BASE | 1 | 1 | **0** | See below. |
+| COST | 1 | 1 | 1 | Unchanged. Public data and `uv.lock`, but the pod could not fetch from FRED and needed copied raw data. The README says the a3, a4, a7 and a9 timings were taken on the pod, and a9 took 134 s. |
+| UNC | 2 | 2 | 2 | Kept at 2 by Axel's decision: the pre-set rule (C2 and C8 match on the five main units) governs. The judge proposed 1 for the out-of-sample 0.999 failure (see below). |
+
+**Score: claimed 10/14 (71 %), previous verified 9/14 (64 %), final verified 8/14 (57 %).**
+
+**Verdict: simplification** (BASE gate), which I recommend.
+
+**BASE 1 to 0.** The strongest baseline, GARCH-skt, beats EVT beyond noise on the judged score in three places:
+- a9: from 0.975 up on 14 units (above).
+- a4, under the GJR filter, on the five main units: +0.0040 / +0.0041 / +0.0081 / +0.019 / +0.124, intervals above 0 at every level.
+- Five units at 0.999: +0.096 [+0.030, +0.165].
+
+The main-unit held-out test (C7) stays inconclusive at 0.99 and 0.995. The README itself maps the a9 outcome to BASE 0.
+The rubric says a method that loses to a strong baseline beyond noise scores 0, and the gate then gives
+"simplification". I take the lower score when hesitating.
+
+Two caveats on this reading:
+- The effect sizes at 0.99 and 0.995 are small, 0.008 to 0.015 of FZ0.
+- The 14 units share calendars, so they are not independent. The block bootstrap uses the union calendar, which partly handles this.
+
+**UNC: the judge proposed 2 to 1; kept at 2.** This is a judgement call.
+- The pre-set rule (C2 and C8 match on the five units) still gives 2. If you hold to that rule, the total is 8/14 (57 %, partly elegant), and the gate still gives "simplification".
+- I lowered it because the method's calibration claim fails out of sample at 0.999. EVT is rejected in 7 of 42 cells, and at 0.999 the pooled market and sterling cells on the main units are unadjusted rejections (p = 0.003 and 0.009).
+- The rubric asks for calibrated uncertainty. On this evidence the method is calibrated only up to 0.995.
+
+Decision (Axel, 2026-12-17): UNC follows the pre-set rule (C2 and C8 on the five main units) and stays 2; the judge
+proposed 1 for the out-of-sample 0.999 failure. The final verified score is 8/14 (57 %), and the BASE gate gives
+"simplification" either way.
+
+##### Contrast rows (final, verified)
+
+| Code | GARCH-skt (previous 9/14) | FHS (previous 7/14) |
+|---|---|---|
+| GOAL | 1 | 1 |
+| THEORY | 1 | 1 |
+| PARAMS | 1. Six parameters, and the spread of η is not in `results/`. | 1 |
+| READ | 2 | 2 |
+| BASE | **2** (was 1). It leads EVT beyond noise at 0.975 and above on 14 units (a9), at every level under GJR (a4), and at 0.999 on five units. It ties at 0.99 and 0.995 on the held-out main units. EVT ahead of FHS by the same a9 intervals implies skt ahead of FHS too, but I did not compute that comparison directly. | 0. EVT beats it beyond noise at 0.995 and 0.999 on five units and on 14 units. 33 of 42 calibration cells are rejected on the 14 new units. At n = 2000 it ties EVT from 0.975 (a3), so the failure is a short-window effect. |
+| COST | 1 | 1 |
+| UNC | 2. No rejection after Holm over 42 cells. Counts at 0.99, 0.995 and 0.999 are 3009, 1491 and 360. Three of 14 units fall below 0.05 unadjusted at 0.999, which keeps this a close call. | 1. It passes the Christoffersen conditional-coverage analogue at 0.99. It fails at 0.995 and above. |
+| **Score** | **10/14 (71 %), elegant** | **7/14 (50 %), simplification** |
+
+GARCH-skt now ranks above GARCH-EVT. It has the same parameter count, a closed-form tail, and better far-tail coverage
+on new data.
+
+Case owner's note: since the first pass, `results/metrics_shape.json` holds the 5th, 50th and 95th percentiles of the
+skewed t's η per unit (the note under the first pass), and the 517 is the sum of the 14 per-unit EVT counts at 0.999
+in `results/metrics_a9.json`.
+
+##### Does the status "reproduced" still fit?
+
+Yes, mechanically. The verdict rule reads "reproduced when C1 to C6 match". C1 to C8 are defined on the five main
+units and still hold.
+- The source's claims are checked at 0.95, 0.99 and 0.995 only; 0.999 is the case's own extension.
+- a9 is an out-of-sample extension outside those claims.
+
+Two wording risks remain for a reader who sees only the label:
+- The README states C2 as "calibrated at 99 % and above". On the 14 new units that fails at 0.999. I suggest the C2 row say "99 % and 99.5 % hold on 19 cells and on 14 new units; 0.999 holds on the five main units by the Holm rule (p = 0.061) and fails on the new ones".
+- The ablation row for a3 and the Lessons should keep the "from 0.975" wording.
+
+The plan's own sentence in Limits ("the scores that read the ablations are the judge's to revise") is consistent with
+this split.
+
+**Verdict:** simplification (BASE gate). GARCH-EVT scores 8/14 verified (UNC kept at 2 by the pre-set rule), down
+from 10/14 claimed. GARCH-skt scores 10/14 and the case is `reproduced` as a replication of the source.
+
+**Weakest evidence:** UNC, which is a judgement call between 1 and 2. It turns on whether the pre-set C2 and C8 rule
+or the 0.999 failure on new data governs; Axel's decision applied the pre-set rule. BASE is next, because the gate
+rests on an ablation outside the pre-registered tests.
+
+**Check that would settle it:** a pre-registered 0.999 test with one fixed Holm family, run on units that share no
+calendar. Run that family for EVT and skt, and also compute a9's skt minus FHS and skt minus EVT directly under the
+same bootstrap.
+
+Reworded, meaning unchanged: the GOAL row ("fitted by likelihood; neither fit uses FZ0") and the weakest-evidence line
+("an ablation outside the pre-registered tests"), one contrastive negation each. Changed for Axel's UNC decision: the
+UNC row's final score (2, the judge's 1 noted), the score line (8/14, 57 %), the UNC heading ("proposed 2 to 1; kept
+at 2"), the decision paragraph after the UNC bullets, and the totals in the verdict and weakest-evidence lines. The
+judge's "## Three lines" heading became the three bold lines above, and his other headings sit two levels down. The
+case owner's note is the only other added text.
+
 ## Results
 
 Targets and tolerances, fixed before any model ran. Evaluation units (test days are the days whose forecast is
@@ -419,7 +533,7 @@ $\tilde V = V \times |T_{\text{source}}| / |T_{\text{repro}}|$.
 | Claim | Metric | Source's claim | Reproduced | Tolerance (match when) | Match |
 |---|---|---|---|---|---|
 | C1 | violation counts, 24 cells, rescaled | Table 2, p. 291 (sub-table below) | 24 of 24 cells within tolerance; largest gap GARCH-N at R-SP 0.95 (352 rescaled against 384, tolerance 37.5); 23 of 24 binomial verdicts as printed (GARCH-t at R-SP 0.995 rejected here, p = 0.035, against 0.22) | at least 20 of 24 cells within $2\sqrt{Nq(1-q)}$ | match |
-| C2 (key) | exact binomial p of conditional EVT, 19 cells (13 per unit, 6 pooled) | "On no occasion does our approach ... lead to rejection" (p. 290) | none rejected after Holm; replication cells p = 0.78, 0.18, 0.80, 0.45; smallest Holm p 0.061 (pooled market at 0.999: 40 violations against 23.9 expected, unadjusted p = 0.003) | none rejected after Holm over 19 cells, and p > 0.05 in the 4 replication cells | match |
+| C2 (key) | exact binomial p of conditional EVT, 19 cells (13 per unit, 6 pooled) | "On no occasion does our approach ... lead to rejection" (p. 290) | 99 % and 99.5 % hold on 19 cells and on 14 new units; 0.999 holds on the five main units by the Holm rule (p = 0.061) and fails on the new ones (ablation 9: 7 of 14 units rejected at 0.999 after Holm over 42 cells). Detail: none rejected after Holm; replication cells p = 0.78, 0.18, 0.80, 0.45; smallest Holm p 0.061 (pooled market at 0.999: 40 violations against 23.9 expected, unadjusted p = 0.003) | none rejected after Holm over 19 cells, and p > 0.05 in the 4 replication cells | match |
 | C3 | exact binomial p of GARCH-N, 10 cells at 0.99 and 0.995 | rejected in 9 of 10 cells at q >= 0.99, all 4 replication cells at p = 0.00 (Table 2) | rejected for too many violations in all 10 cells, p < 0.001 in each; counts 1.6 to 3.1 times the expected ones | rejected (too many) in all 4 replication cells and at least 5 of 6 new cells | match |
 | C4 | nearest count to expected, 6 replication cells | EVT closest or tied in 5 of 6 (Table 2); 11 of 15 overall (p. 290) | EVT closest or tied in 4 of 6 (GARCH-t closest at R-SP 0.95, unconditional EVT at R-GBP 0.95, a tie with it at R-GBP 0.99) | EVT closest or tied in at least 4 of 6 | match |
 | C5 | ES exceedance-residual bootstrap test, 6 replication cells | EVT: sterling p = 0.28, 0.26, 0.62; S&P p = 0.06, 0.01, 0.01; normal p much below 0.01 (Table 4, p. 295; p. 294) | EVT: sterling p = 0.30, 0.14, 0.30; R-SP p = 0.079, 0.018, 0.011; GARCH-N p = 0.0001 in all 6 (the floor of 9,999 resamples) | normal p < 0.01 in all 6; EVT p > 0.05 in 3 sterling cells; EVT p <= 0.10 at R-SP 0.99 and 0.995 | match |
@@ -430,8 +544,10 @@ $\tilde V = V \times |T_{\text{source}}| / |T_{\text{repro}}|$.
 Verdict: `reproduced`. C1 to C6 match and C2 is not contradicted. The case's own tests: C7 is inconclusive with
 BASE 1 under the rule fixed before the run (EVT ties FHS at 0.01 within 0.006 and trails GARCH-skt at 0.005 by a
 difference the interval cannot separate from 0 or bound below +0.010); C8 and C2 both match, so UNC 2. The THEORY and
-PARAMS rules of the Protocol give 1 and 1 (details under Results of the run). The verified scorecard is left to an
-independent judge.
+PARAMS rules of the Protocol give 1 and 1 (details under Results of the run). The independent judge's final verified
+score, after the ablations, is 8/14 (57 %) with verdict simplification by the BASE gate: GARCH-skt beats the method
+beyond noise on 14 more units (ablation 9) and under the GJR filter (ablation 4). On the same rubric GARCH-skt scores
+10/14 (Why it is elegant, Verified pass).
 
 C1 reproduced (counts on the reproduction's test days, rescaled count in brackets, against the source's count):
 
@@ -856,8 +972,12 @@ From the run (numbers in Results of the run):
   [+0.0055, +0.0249] at 0.995, +0.089 [+0.043, +0.144] at 0.999), so C7's pre-set rule applied to these units reads
   contradicted at 0.995; and after Holm over 42 per-unit calibration cells EVT is rejected in seven, all at 0.999
   (counts 1.5 to 2.4 times nominal in every unit), the skewed t in none. Under the GJR filter the skewed t also led EVT
-  at every level on the five main units. C2 holds on the method's five units; on the 14 new units its 0.999 tail
-  under-predicts losses.
+  at every level on the five main units. C2 holds on the method's five units; out of sample, on the 14 new units, its
+  0.999 calibration fails (seven units rejected after Holm, 517 violations against 294.8 expected), so the method is
+  calibrated out of sample up to 0.995.
+- On this evidence GARCH-skt is the higher-scoring method: same parameter count, a closed-form tail fitted to all
+  1,000 residuals, and better far-tail coverage on new data. The independent judge's final rescore gives it 10/14
+  (elegant) against 8/14 for GARCH-EVT (simplification by the BASE gate).
 - A 2,000-day window brought EVT's 0.999 count on four units from 47 to 35 against 25.7 expected (p from 0.0001 to
   0.074): part of the far-tail miss comes from estimating the GPD and the filter on 1,000 days.
 - Asymmetry belongs in the filter: the GJR filter lowered every arm's score by about 0.02 at 0.95 and 0.975 and by
@@ -905,7 +1025,14 @@ From the run (numbers in Results of the run):
   check on 14 more units and it goes against EVT: C7's rule reads contradicted at 0.995 there (EVT-skt +0.0145
   [+0.0055, +0.0249]), and seven of its 42 calibration cells fail after Holm, all at 0.999. The verdict stays
   reproduced because C1 to C8 are defined on the five units of the main comparison; the scores that read the
-  ablations (BASE, UNC, THEORY) are the judge's to revise.
+  ablations (BASE, UNC, THEORY) are the judge's to revise, and his final rescore set BASE to 0 (verified 8/14,
+  simplification).
+- Out-of-sample calibration fails at 0.999: on the 14 units of ablation 9, EVT's 0.999 VaR is violated 1.5 to 2.4
+  times as often as nominal in every unit and is rejected after Holm in seven of them, while GARCH-skt is rejected in
+  none. The key claim C2 holds at 0.999 only on the five main units, by the Holm rule (smallest Holm p = 0.061); UNC
+  stays 2 because the pre-set rule reads C2 and C8 on those units (Axel's decision; the judge proposed 1).
+- On this evidence GARCH-skt is the higher-scoring method (verified 10/14 against 8/14). Open check: GARCH-skt minus
+  FHS on the 14 units under the shared bootstrap (EVT minus GARCH-skt is in `results/metrics_a9.json`).
 - Ablation 9's ten industries share one calendar, so their violations cluster on the same crash days; the 42-cell Holm
   family treats them as separate tests, and a pooled binomial count over the 14 units would overstate the evidence.
 - Ablation 9's four extra exchange rates have their first returns on 1973-03-20 (yen, Swiss franc), 1971-01-05
