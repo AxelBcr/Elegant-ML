@@ -1,7 +1,8 @@
 """The full experiment: python -m intermittent_demand_metric_decides.run [--part PART ...] [--smoke].
 
 Parts: base (E1, E1-S, E2 main arms, claims, diagnostics; writes results/), a0..a13 (ablations; need base's cache in
-data/cache/), all. --smoke runs on every 8th part with 200 bootstrap resamples, writing results-smoke/.
+data/cache/), secondary and checks (rank tables; the checks asked by the verified pass), all. --smoke runs on every 8th
+part with 200 bootstrap resamples, writing results-smoke/.
 """
 
 import argparse
@@ -18,7 +19,7 @@ import numpy as np
 from . import bootstrap as bs
 from . import e1, e2, pooled
 from .data import load, lag1_scales, sbc_class
-from .evaluate import calibration, claims
+from .evaluate import MARGIN, base_score, calibration, claims
 from .fetch import CASE, DATA
 
 T0 = time.time()
@@ -667,23 +668,75 @@ def secondary(ctx, base):
     return out
 
 
+def checks(ctx, base):
+    """Checks asked by the verified pass: RMSSE intervals under parts-only resampling and the basic (bias-corrected)
+    bootstrap interval; each rule's cost against its pinball-implied cost, with the level multiplier that minimises
+    each on the test months; cost intervals between the cheapest rules."""
+    point, decisions, sel = base["point"], base["decisions"], base["selection"]
+    out = {"bootstrap": {}, "cost_vs_pinball": {}, "intervals": {}}
+    pairs = {"C3 a, MASE": ("PR", "PQR-0.5", "mase"), "C3 b, RMSSE": ("PQR-0.5", "PR", "rmsse"),
+             "C5, MASE": (sel["C5"], "PR", "mase"), "C5, RMSSE": (sel["C5"], "PR", "rmsse"),
+             "C6, MASE": (sel["C6"], "PR", "mase"), "C6, RMSSE": (sel["C6"], "PR", "rmsse")}
+    for mode in ("two-way", "parts"):
+        sc = ctx.scorer(mode=mode)
+        for name, (a, c, kind) in pairs.items():
+            (ab, av), (cb, cv) = (sc.boot_point(point[x][0], sc.scaled, kind) for x in (a, c))
+            d, pt = ab - cb, av - cv
+            lo, hi = bs.interval(d)
+            # basic interval 2*point - [hi, lo]: centred on the bias-corrected estimate 2*point - mean(draws)
+            out["bootstrap"][f"{name}, {mode}"] = {"arms": f"{a} minus {c}", "point": pt, "percentile": [lo, hi],
+                                                   "basic": [2 * pt - hi, 2 * pt - lo], "bias": float(d.mean() - pt)}
+    sc = ctx.scorer()
+    grid = np.round(np.arange(0.5, 2.0001, 0.02), 2)
+
+    def jp(S, tau):
+        C, rho, _ = sc.cost_arrays(S, tau)
+        return float(C.sum()), float(rho.sum())
+
+    for tau in e2.TAUS:
+        rows = {}
+        for r, S in decisions[tau].items():
+            if r == "PQR-0.5+NB":  # PQR-0.5 is the zero forecast
+                continue
+            J, P = jp(S, tau)
+            row = rows[r] = {"J": J, "pinball_cost": P, "signed_gap": (J - P) / J}
+            if S.any():
+                curve = np.array([jp(k * S, tau) for k in grid])
+                iJ, iP = curve[:, 0].argmin(), curve[:, 1].argmin()
+                row.update(k_J=grid[iJ], J_at_k_J=curve[iJ, 0], k_pinball=grid[iP], pinball_cost_at_k=curve[iP, 1],
+                           k_on_grid_edge=bool({iJ, iP} & {0, grid.size - 1}))
+        out["cost_vs_pinball"][tau] = {
+            "rules": rows, "rank_by_J": sorted(rows, key=lambda r: rows[r]["J"]),
+            "rank_by_pinball": sorted(rows, key=lambda r: rows[r]["pinball_cost"]),
+            "rank_by_J_at_k_J": sorted(rows, key=lambda r: rows[r].get("J_at_k_J", rows[r]["J"]))}
+        cheapest = min((r for r in rows if r != "PQR"), key=lambda r: rows[r]["J"])
+        boot = {r: sc.boot_total(sc.cost_arrays(decisions[tau][r], tau)[0])
+                for r in {"LGBM-Tweedie+NB", "LGBM-q", "PR+NB", "PQR", cheapest}}
+        out["intervals"][tau] = {}
+        for a, c in (("LGBM-Tweedie+NB", "LGBM-q"), ("LGBM-Tweedie+NB", "PR+NB"), ("PQR", cheapest)):
+            iv, pt = e2.rel(boot[a][0], boot[c][0], boot[a][1], boot[c][1])
+            out["intervals"][tau][f"{a} vs {c}"] = {"delta": [pt, *iv], "reading": bs.reading(*iv, MARGIN),
+                                                    "base": base_score(iv)}
+    return out
+
+
 def part_ablation(ctx, name):
     base = ctx.load("base.pkl")
     t0 = time.time()
     res = globals()[name](ctx, base)
     res = {"result": res, "wall_s": time.time() - t0}
-    ctx.write("secondary.json" if name == "secondary" else f"ablations/{name}.json", res)
+    ctx.write(f"{name}.json" if name in ("secondary", "checks") else f"ablations/{name}.json", res)
     log(f"{name} done in {res['wall_s']:.0f} s: {json.dumps(jsonable(res['result']))[:400]}")
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--part", nargs="+", default=["base"], choices=["base", "all", "secondary"] + ABLATIONS)
+    ap.add_argument("--part", nargs="+", default=["base"], choices=["base", "all", "secondary", "checks"] + ABLATIONS)
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--workers", type=int, default=8)
     args = ap.parse_args(argv)
     ctx = Ctx(args)
-    parts = ["base"] + ABLATIONS + ["secondary"] if "all" in args.part else args.part
+    parts = ["base"] + ABLATIONS + ["secondary", "checks"] if "all" in args.part else args.part
     for part in parts:
         t = time.time()
         part_base(ctx) if part == "base" else part_ablation(ctx, part)

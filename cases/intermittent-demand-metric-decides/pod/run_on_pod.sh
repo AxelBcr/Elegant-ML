@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Run the case on a Linux CPU pod: bash pod/run_on_pod.sh (from any directory).
 # Each part runs under its own timeout and leaves out/<part>.status; finished parts are skipped on a rerun.
-# Env: WORKERS (default nproc), PARTS (default base a0..a13 secondary), SMOKE=1 (every 8th part, results-smoke/),
+# Env: WORKERS (default nproc), PARTS (default base a0..a13 secondary checks), SMOKE=1 (every 8th part, results-smoke/),
 #      ARCHIVE (default /workspace/intermittent-demand-metric-decides_out.tgz).
 set -u
 cd "$(dirname "$0")/.."
 SLUG=intermittent-demand-metric-decides
 WORKERS=${WORKERS:-$(nproc)}
 SMOKE=${SMOKE:-0}
-PARTS=${PARTS:-"base a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 secondary"}
+PARTS=${PARTS:-"base a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 secondary checks"}
 ARCHIVE=${ARCHIVE:-/workspace/${SLUG}_out.tgz}
 # one BLAS/OpenMP thread per process: the parallel work is spread over WORKERS processes
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1 PYTHONUNBUFFERED=1

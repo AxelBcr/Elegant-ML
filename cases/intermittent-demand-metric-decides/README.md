@@ -23,7 +23,7 @@ data:
     licence: CC BY 4.0
     sha256: 80557703397c7dca6c007bd28930b0e213e529f428afd02e5af87804fdc38ee1
 score_claimed: 4/14
-score_verified: n/a
+score_verified: 7/14
 updated: 2026-12-17
 ---
 
@@ -223,6 +223,217 @@ For contrast, before any run: PQR-$\tau^*$ is fitted on the decision's own scori
 anchor 2 names (the pinball loss at the critical fractile); LightGBM-q scores PARAMS 0 (hundreds of trees on 22
 features) and READ 0 (1 with post-hoc explanations).
 
+### Verified pass (independent judge, 2026-12-17)
+
+The judge's pass as delivered, with these rewordings for the writing rules: the headings moved one level down; the
+line on the machine-load rule and the closing status line of the judge's message left out; "a rough bias correction,
+not a rerun" written as "a rough bias correction made from the stored percentiles". The checks the judge asked for
+follow under "Checks after the verified pass"; they leave the scores below as the judge set them.
+
+**Scorecards: intermittent-demand-metric-decides (pass: verified, case-judge, independent of the plan, build and
+run).**
+
+Judged problem: order-up-to levels for 2,509 complete car parts (51 months) at lead time 1 month. The metric is
+holding plus backorder cost J at τ* 0.8, 0.9 and 0.95 over months 29 to 51.
+- **PQR trains on:** the pinball loss at τ* on direct two-month demand.
+- **PR+NB trains on:** squared error on one-month demand, then a negative-binomial wrapper.
+- **LGBM-Tweedie+NB trains on:** the Tweedie deviance, then the same wrapper.
+
+I ran nothing. This is a read-only pass over the README, `results/metrics.json`, `e1.csv`, ablations A0, A3, A6,
+A11, A12, and `e2.py`, `evaluate.py`, `bootstrap.py`, `pooled.py`, `gbm.py`, `inventory.py`, `wrappers.py`.
+
+**Claimed row (from the write-up).** The write-up has one claimed card, for PR as published, scored 4/14: GOAL 0,
+THEORY 1, PARAMS 1, READ 1, BASE 0, COST 1, UNC 0. For PQR it states only GOAL 2, from the identity before any run.
+For PR+NB and LGBM-Tweedie+NB the claimed cells are "n/a (not scored before the run)".
+
+#### Scorecard: PQR-τ*, the case's elegant solution (pass: verified)
+
+| Code | Claimed | Verified | Evidence |
+|---|---|---|---|
+| GOAL | 2 (pre-run) | 1 | The training loss is $(b+h)\rho_{\tau^*}$ on two-month demand, and the judged metric is J. PQR's own cost equals the identity within 0.3, 0.5 and 0.6 % (`diagnostics.THEORY`), which supports 2. The plan's own condition for accepting the identity (overshoot at most 10 %) fails at 74 %, 75 % and 76 %. The ranking by pinball and the ranking by J disagree between rules at 0.9. PQR has pinball 0.369 and PR+NB 0.383, yet J is 211,807 against 202,295. LGBM-q has pinball 0.341 (11 % below PR+NB) at the same J (202,108 against 202,295). PR+NB's J sits 9.4 % below its pinball-implied cost (`cost_pinball_gap` 0.0936). I hesitated between 1 and 2 and took the lower. |
+| THEORY | 2 (plan, if its checks pass) | 1 | The derivation uses Gneiting 2011 Thms 3.1 and 3.3 and Arrow-Harris-Marschak. The plan's three checks all fail. (i) Overshoot is 74 to 76 %. (ii) Calibration holds in 29 % of cells (0.2917). (iii) LGBM-q on the same 15 lags is 4.6 % and 14.1 % cheaper at 0.9 and 0.95 (A6: 202,003 against 211,807, and 278,953 against 324,848), so linearity fails. The assumptions were checked and the key ones fail on this data. |
+| PARAMS | 2 (plan) | 1 | There are 15 coefficients per fit, 4 fits and 8 refits, on 32k to 88k rows. Each coefficient is a lag weight with a meaning. Σβ is stable within 5.4, 6.5 and 5.9 %. The widest 90 % bootstrap interval is 0.065 and 0.089 at 0.8 and 0.9 (pass) and 0.165 at 0.95 (fails the plan's 0.1 threshold). The plan's rule for 2 needs all three levels. |
+| READ | n/a | 2 | `coefficients.csv` at origin 48 for PQR-0.9: weights 0.64, 0.50, 0.41, 0.35, down to 0.12 at lag 15, sum 4.50. The level reads as about 4.5 times the recent mean monthly demand. The sums are 2.50 at 0.8 and 7.06 at 0.95. PQR-0.5 is all 0, and PR sums to 0.57. An expert can predict the output from these, including the S = 0 after 15 empty months. |
+| BASE | ≥1 (plan) | 0, gate | Pre-set rule (interval of Δ against the validation-chosen C_τ): 0.8 +1.1 % [-0.9, +3.5] (1); 0.9 +4.8 % [+1.4, +8.5] (0); 0.95 +19.6 % [+15.0, +24.9] (0). The worst level gives 0. Against the cheapest arm, LGBM-Tweedie+NB, the point gaps are +1.1 %, +10.4 % and +23.4 %; the A11 variant reports +12.6 % [+10.2, +15.0] at 0.9. The same C4 gaps hold across 3 LightGBM seeds (A12) and under A0 and A9. |
+| COST | 2 (plan) | 1 | Public Zenodo data with sha256, pinned `uv.lock`, one `run --part base` after `uv sync` and fetch. Measured 402 s on a 16 vCPU pod. The laptop time is an inference (about 15 min on 8 idle cores), because the desktop was saturated. I took the lower score; one timed run on 8 idle cores would give 2. |
+| UNC | 2 (plan, if calibration passes) | 1 | It gives quantiles, and coverage was checked on 57,707 held-out windows. The result is under-coverage: F≤ 0.746, 0.841, 0.904 against 0.8, 0.9, 0.95, and F< 0.654, 0.750, 0.807. The plan's pass test fails at all three levels. Of the 24 cells, 29 % pass. |
+
+Score: 7 / 14 (50 %). Band: partly elegant. The BASE gate gives the verdict **simplification**. Flags: none from GOAL.
+
+#### Scorecard: pooled regression plus negative-binomial rule, PR+NB (contrast, pass: verified)
+
+| Code | Claimed (PR as published) | Verified | Evidence |
+|---|---|---|---|
+| GOAL | 0 | 1 | OLS on one-month demand, then the NB quantile. It is a forecast-then-decide pipeline, scored on J. |
+| THEORY | 1 | 1 | Trapero 2015 for PR and Snyder-Ord-Beaumont Table 4 for the NB. A3 shows the cost depends on the wrapper at 0.9: Poisson 213,815, normal 202,473, empirical 219,691, pooled 249,601, against NB 202,295. |
+| PARAMS | 1 | 1 | 15 coefficients plus a per-part variance from 12 in-sample months. No stability report for PR. |
+| READ | 1 | 1 | Lag weights are in `coefficients.csv`. The level comes through the NB wrapper, and I took the lower score. |
+| BASE | 0 | 0, gate | The case's card: 0.8 +0.7 % [-2.7, +4.2] (1); 0.9 +0.1 % [-4.2, +4.6] (1); 0.95 +6.4 % [+1.0, +12.4] (0). The worst level gives 0. |
+| COST | 1 | 1 | As for PQR. |
+| UNC | 0 | 1 | The NB gives a predictive distribution, and its coverage is not reported. |
+
+Score: 6 / 14 (43 %). Verdict **simplification**. Claimed 4 / 14. The two gains (GOAL 0 to 1, UNC 0 to 1) come from
+the NB wrapper and from scoring on J, which the published PR never had.
+
+#### Scorecard: LightGBM Tweedie plus the same NB rule, LGBM-Tweedie+NB (contrast, the cheapest arm, pass: verified)
+
+| Code | Claimed | Verified | Evidence |
+|---|---|---|---|
+| GOAL | n/a | 1 | Tweedie deviance, then the NB quantile, scored on J. |
+| THEORY | n/a | 1 | A compound-Poisson-gamma loss and intermittency features (months since the last demand, share of demand months). No derivation and no assumption check. |
+| PARAMS | n/a | 0 | 22 features. The one-month model has 15 leaves and 57 rounds (about 850 leaves), the two-month model 15 leaves and 50 rounds. Early stopping and `min_data_in_leaf` keep it in check. No effective degrees of freedom were reported. |
+| READ | n/a | 0 | No explanation of any kind was produced. |
+| BASE | n/a | 1 | J is lowest at every level: 132,490, 191,876, 263,294. At 0.8 it ties PQR, PR+NB and LGBM-q (-0.7 % against PR+NB, point values only). The 0.9 and 0.95 gaps to LGBM-q (-5.1 % and -3.0 %) have no interval in `results/`, so 2 is not shown at every level. The worst level gives 1. |
+| COST | n/a | 1 | As above. The tuning is 30 random configurations per objective. |
+| UNC | n/a | 1 | The NB variance comes from in-sample errors, which the README itself says understate uncertainty for flexible arms. No coverage was reported for this arm. |
+
+Score: 5 / 14 (36 %). Verdict not elegant. There is no gate, since BASE is 1. It is the cheapest arm, but the least
+readable.
+
+**Ranking.** The cost order is LGBM-Tweedie+NB, then PR+NB (a tie with LGBM-q at 0.8 and 0.9), then PQR. The
+elegance order is PQR (7), PR+NB (6), LGBM-Tweedie+NB (5). Only PQR and PR+NB are gated to simplification.
+
+#### The C3(b) interval and "three percentile intervals of square-root statistics"
+
+**The cause holds, the count is two.** Values are from `metrics.json`, key `E2.claims`:
+
+| Interval | Point | Percentile interval | Midpoint shift | Point inside? |
+|---|---|---|---|---|
+| C3(b) | +0.05359 | [+0.03832, +0.05211] | -0.0084 | no, 0.0015 above the top |
+| C6 RMSSE | +0.00721 | [+0.00957, +0.02051] | +0.0079 | no, 0.0024 below the bottom |
+| C5 RMSSE | +0.02383 | [+0.02330, +0.03805] | +0.0069 | yes, 0.0005 above the bottom |
+
+The Limits line should read "two intervals exclude their point value (C3 b, C6 RMSSE), and C5 RMSSE sits on the lower
+edge". No MASE or cost interval is affected. C3(a) (+0.1278 in [0.1159, 0.1395]) and C5 and C6 MASE all contain their
+point.
+
+**Mechanism.**
+- `bootstrap.mean_of_series_means(root=True)` takes `sqrt` of each part's month-weighted mean of squared errors, then
+  averages over parts. Resampling months gives an unbiased replicate of each part's MSE, so `sqrt` is biased downward
+  by Jensen's inequality.
+- That bias scales with the relative variance of the squared errors. It differs by arm, so a difference of two RMSSEs
+  keeps the difference of the two biases.
+- Zero minus PR shifts down. TSB minus PR shifts up. That is consistent with arm-dependent biases of opposite sign.
+- Direct evidence: A0 with months fixed (parts only) gives C3(b) +0.0536 [+0.0502, +0.0572], centred on the point.
+
+**Effect on readings.**
+- **C3 stays contradicted.** Part (b) still lies above 0: the parts-only lower end is +0.050, and the reflected
+  interval 2θ̂ − [q97.5, q2.5] is [+0.055, +0.069]. The contradiction comes from part (c), a linear total (-4.7 %
+  [-7.2, -2.4]), which this does not touch.
+- **C5 RMSSE** keeps its match: the reflected interval is [+0.0096, +0.0244].
+- **C6 RMSSE loses its significance.** The reflected interval is [-0.0061, +0.0049], which straddles 0. "PR ahead of
+  the four specialists on both" holds on MASE (+0.122 [+0.116, +0.129]) and only ties on RMSSE. C6 is an open question
+  with no verdict, so the case verdict is unchanged. The sentence "every sign is unchanged" in Limits should become
+  "every point sign is unchanged; C6 RMSSE is a tie under a bias-corrected interval".
+- The reflected interval is a rough bias correction made from the stored percentiles.
+
+#### Red flags in the code and write-up
+
+1. **Comparator choice.** Validation pinball chose LGBM-q as C_τ at 0.9 and 0.95, while LGBM-Tweedie+NB is cheapest on
+   test. The base run reports PQR against the cheapest arm only as points. The only interval is A11's rounded variant.
+   This understates the loss, so it works against the case. Add the interval.
+2. **Cause of the pinball and cost reversal.** The Lessons attribute it to PQR departing from the identity. PQR's own
+   gap is 0.5 %, and the departure sits in PR+NB's cost (9.4 % below its pinball-implied value). The sentence
+   "overshoot in 32 % to 76 % ... for these two rules" mixes in LGBM-Tweedie's 32 %. For the two rules it is 44 % and
+   75 %.
+3. **Level asymmetry.** NB rules give integer levels and PQR gives fractional levels. Rounding PQR up costs it 12.6 %
+   (A11). The fractional drift creates the 75 % overshoot.
+4. **Unit-summed cost.** A10 divides each part's cost by its mean demand, and C3(c) becomes +0.0 % [-2.8, +2.5]
+   (partial). The case discloses the equal-weight choice; the verdict depends on it for C3(c).
+5. **Leakage scan.** No leakage found. Features use months before the target. Normalisation uses months up to the
+   origin. Tuning stops at month 20 with validation targets up to month 27. Each rule starts with its own S_27 as free
+   stock, and the cost starts at month 29.
+6. **Simulator test.** The strict xfail records that PQR costs 24.5 % more than a latent-state oracle (planned bound
+   10 %). It is disclosed.
+7. **ETS cell.** The one C1 miss (0.9627 against 0.925 ± 0.020) is disclosed.
+8. **Cherry-picking and baseline strength.** Neither flag applies. The baselines are tuned, with a zero forecast,
+   Croston, SBA, TSB, ADIDA, LightGBM-q and Empirical. The runs use 3 seeds and 24 monthly origins, and the evidence
+   is out of sample.
+9. **Hidden capacity.** None in PQR beyond the per-part means μ_i, one per part.
+
+Open checks:
+- **GOAL (PQR):** report signed J − (b+h)Σρ per rule. Fit one scalar level multiplier on simulated J. If the
+  multiplier is near 1 and ranks match, GOAL becomes 2.
+- **COST:** one timed `run --part base` on 8 idle cores raises COST to 2 if it stays under an hour.
+- **Bootstrap:** run C3(b), C5 and C6 with `mode="parts"` and a bias-corrected interval; this takes seconds from
+  `base.pkl`.
+- **BASE (Tweedie card):** add intervals for LGBM-Tweedie+NB against LGBM-q and PR+NB at 0.9 and 0.95.
+
+**Verdict:** the case is not reproduced, and PQR scores 7/14 (50 %) with BASE 0, so by the gate it is a
+simplification. The metric-decides lesson holds (the zero forecast leads MASE and MAE and is last on RMSSE; the cost
+ranking differs from every proxy), but the pooled linear quantile fit does not win the decision.
+**Weakest evidence:** GOAL for PQR, because the cost-induced identity holds for PQR's own J (0.5 % gap) but fails for
+the rules it is compared against, so pinball and cost rank rules differently.
+**Settling check:** a signed per-rule gap J − (b+h)Σρ, plus a one-parameter level fit on simulated J, from the cached
+forecasts.
+
+#### Checks after the verified pass
+
+Run from the base run's cache with `run --part checks --workers 2` (desktop, 2 threads, 4 s, 6 s with start-up;
+`results/checks.json`). They leave the judge's scores as set; whether they bear on GOAL or BASE is the judge's call.
+The COST timing (one `run --part base` on 8 idle cores) is left open: the desktop is shared.
+
+**Bootstrap of the point-metric differences** (2,260 scaled parts, months 28 to 51, $B$ = 2,000, seed 2026). The
+basic interval is $2\hat\theta - [q_{97.5}, q_{2.5}]$, centred on the bias-corrected estimate
+$2\hat\theta - \overline{\theta^*}$; bias is $\overline{\theta^*} - \hat\theta$ under two-way resampling.
+
+| Difference | Point | Two-way percentile | Two-way basic | Bias | Parts-only percentile |
+|---|---|---|---|---|---|
+| C3(a): MASE, PR minus PQR-0.5 | +0.1278 | [+0.1159, +0.1395] | [+0.1162, +0.1397] | -0.0002 | [+0.1200, +0.1354] |
+| C3(b): RMSSE, PQR-0.5 minus PR | +0.0536 | [+0.0383, +0.0521] | [+0.0551, +0.0689] | -0.0078 | [+0.0502, +0.0572] |
+| C5: MASE, Theta minus PR | +0.1092 | [+0.0983, +0.1209] | [+0.0975, +0.1201] | -0.0001 | [+0.1011, +0.1181] |
+| C5: RMSSE, Theta minus PR | +0.0238 | [+0.0233, +0.0381] | [+0.0096, +0.0244] | +0.0065 | [+0.0212, +0.0266] |
+| C6: MASE, TSB minus PR | +0.1222 | [+0.1157, +0.1290] | [+0.1154, +0.1286] | -0.0001 | [+0.1178, +0.1268] |
+| C6: RMSSE, TSB minus PR | +0.0072 | [+0.0096, +0.0205] | [-0.0061, +0.0049] | +0.0074 | [+0.0057, +0.0087] |
+
+With months fixed the bias of every row is at most 0.0001 and every parts-only interval contains its point, which
+confirms the judge's mechanism. The basic intervals match the judge's reflected intervals. Readings: C3(b) and C5 RMSSE stay
+above 0 on every interval; C6 RMSSE lies above 0 with months fixed and straddles 0 under the two-way basic interval,
+the case's resampling, so it reads as a tie. The basic interval of C3(b) leaves out its point too, since its bias
+(0.0078) exceeds the interval's half-width (0.0069). No claim's reading changes.
+
+**Cost against the pinball-implied cost, and one level multiplier.** For each rule, the signed gap
+$(J - (b+h)\sum\rho)/J$ on the same windows, and the multipliers $k_J$ and $k_\rho$ that minimise $J(kS)$ and
+$(b+h)\sum\rho(kS)$ over $k$ from 0.50 to 2.00 in steps of 0.02, fitted on the test months themselves (a diagnostic of
+the identity; no rule uses it). Levels at 0.8 / 0.9 / 0.95:
+
+| Rule | Signed gap | $k_J$ | $k_\rho$ | $J(k_J S)$ against $J(S)$ |
+|---|---|---|---|---|
+| PQR | +0.3 % / -0.5 % / +0.6 % | 0.90 / 0.82 / 0.72 | 1.20 / 1.06 / 0.96 | -0.4 % / -2.8 % / -6.8 % |
+| PR+NB | -5.7 % / -9.4 % / -8.8 % | 1.00 / 1.00 / 1.00 | 1.50 / 1.34 / 1.24 | 0 |
+| LGBM-Tweedie+NB | +3.5 % / +1.5 % / +0.5 % | 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 | 0 |
+| LGBM-q | +4.0 % / +2.5 % / +2.8 % | 0.86 / 0.94 / 0.92 | 0.98 / 1.00 / 1.02 | -1.2 % / -0.5 % / -0.6 % |
+
+The other W-NB rules have signed gaps from -5.2 % (ETS+NB at 0.95) to +9.0 % (SES+NB at 0.8). No optimum sits on
+the edge of the grid. Readings:
+- PQR's own cost equals its pinball-implied cost within 0.6 %, yet the level that minimises $J$ sits 0.24 to 0.30
+  below the level that minimises the pinball loss, at every service level: the two losses agree in value at $k = 1$
+  and pull the level apart at the margin. PQR's $k_J$ is near 1 at 0.8 only. Even at its $k_J$, fitted on the test
+  months, PQR-0.9 costs 205,801 and PQR-0.95 302,892, above LGBM-Tweedie+NB at $k = 1$ (191,876 and 263,294).
+- PR+NB's levels are low for the pinball loss ($k_\rho$ 1.24 to 1.50), and its cost sits 5.7 % to 9.4 % below what
+  that pinball loss implies. [INFERENCE] The overshoot months (32 %, 44 %, 45 %) carry stock above its levels, which
+  offsets their shortfall.
+- For the W-NB rules, $kS$ with $k \ne 1$ moves integer levels off the integers, where each part's cost has a kink with
+  integer demand; $k_J = 1$ for those rules partly reflects that kink.
+- Ranks over the 13 rules at $k = 1$: Kendall correlation between the order by $J$ and the order by pinball 0.62,
+  0.82 and 0.82 (`results/secondary.json`). LGBM-Tweedie+NB leads both orders at every level. PQR is 3rd by $J$ and
+  4th by pinball at 0.8, 4th on both at 0.9, 11th on both at 0.95; PR+NB is 2nd, 3rd and 4th by $J$ and 9th, 9th and
+  7th by pinball. With each rule at its own $k_J$, the order at 0.9 and 0.95 keeps the same first four, and at 0.8
+  TSB+NB moves first (131,796).
+
+**Cost intervals** ($\Delta = [J(\text{rule}) - J(\text{comparator})]/J(\text{comparator})$, two-way bootstrap,
+readings with $m$ = 5 %, BASE by the pre-set rule):
+
+| $\tau^*$ | LGBM-Tweedie+NB against LGBM-q | LGBM-Tweedie+NB against PR+NB | PQR against the cheapest rule (LGBM-Tweedie+NB) |
+|---|---|---|---|
+| 0.8 | -1.2 % [-2.0 %, -0.4 %], superior, 2 | -0.7 % [-4.1 %, +2.8 %], non-inferior, 1 | +1.1 % [-0.9 %, +3.5 %], non-inferior, 1 |
+| 0.9 | -5.1 % [-6.2 %, -4.0 %], superior, 2 | -5.2 % [-8.7 %, -1.5 %], superior, 2 | +10.4 % [+7.5 %, +13.4 %], contradicted, 0 |
+| 0.95 | -3.0 % [-4.8 %, -1.1 %], superior, 2 | -8.9 % [-12.4 %, -5.4 %], superior, 2 | +23.4 % [+19.8 %, +27.3 %], contradicted, 0 |
+
+The cheapest rule is picked on the test cost (LGBM-Tweedie+NB at every level), a choice made after the fact; at 0.8 it
+is also the validation-chosen $C_{0.8}$, so that cell repeats C4. LGBM-Tweedie+NB is cheaper than LGBM-q at every
+level with the whole interval below 0, and cheaper than PR+NB at 0.9 and 0.95; at 0.8 the three rules tie.
+
 ## Results
 
 Tolerances, margins and readings were fixed before any model was run (Plan changes, under Reproduction); every
@@ -307,7 +518,7 @@ intervals (2,000 resamples).
 | C4, 0.9 | same at 0.9 | case's claim | +4.8 % [+1.4 %, +8.5 %] against LGBM-q: inconclusive | superior or non-inferior ($m$ = 5 %) | no match |
 | C4, 0.95 | same at 0.95 | case's claim | +19.6 % [+15.0 %, +24.9 %] against LGBM-q: contradicted | superior or non-inferior ($m$ = 5 %) | no match |
 | C5 | MASE and RMSSE, best of SES, Theta, ETS minus PR, E2 | PR "better ... across intermittent datasets such as car parts" (p. 22) | Theta chosen; MASE +0.109 [+0.098, +0.121], RMSSE +0.024 [+0.023, +0.038] | both intervals above 0 | match |
-| C6 | RMSSE and MASE, best of Croston, SBA, TSB, ADIDA minus PR, E2 | none (open) | TSB chosen; RMSSE +0.007 [+0.010, +0.021], MASE +0.122 [+0.116, +0.129]: PR ahead of the four specialists on both | reported with its reading | n/a |
+| C6 | RMSSE and MASE, best of Croston, SBA, TSB, ADIDA minus PR, E2 | none (open) | TSB chosen; RMSSE +0.007 [+0.010, +0.021], MASE +0.122 [+0.116, +0.129]: PR ahead of the four specialists on MASE; on RMSSE a tie under the bias-corrected interval [-0.006, +0.005] ("Checks after the verified pass") | reported with its reading | n/a |
 
 C1 cells (source's value $\pm$ tolerance, then the reproduced value; tolerances absolute, wider for the arms whose R
 implementation the port can only approach; PR's code is specified line by line; `results/e1.csv`):
@@ -400,7 +611,7 @@ inconclusive, or C3 matching while a replication target or C4 misses).
 Status: not-reproduced (2026-12-17). The plan below ran as written apart from the choices listed under "Limits and
 open checks". Code in `src/intermittent_demand_metric_decides/` (modules under "Project and commands"), tests in
 `tests/`, the pod script in `pod/`, outputs in `results/` (`metrics.json`, `e1.csv`, `e2_point.csv`,
-`e2_decisions.csv`, `coefficients.csv`, two figures, `secondary.json`, `ablations/a0.json` to `a13.json`, and
+`e2_decisions.csv`, `coefficients.csv`, two figures, `secondary.json`, `checks.json`, `ablations/a0.json` to `a13.json`, and
 `pod/` with the pod's status files and the base log).
 
 ### Commands run
@@ -417,6 +628,7 @@ times are upper bounds on a loaded machine (AMD Ryzen 7 7700, Windows 11).
 | `run --part base --workers 16` | pod | 402 s: E1 and E1-S 8 s, E2 arms 93 s (local arms 52 s, PQR 12 s, LightGBM 19 s), claims 1 s, diagnostics 295 s (PARAMS bootstrap 166 s, solver check 129 s) | `results/metrics.json` and the CSV and PNG files |
 | `run --part a0` ... `a13` | pod | a0 3 s, a1 4 s, a2 38 s, a3 3 s, a4 21 s, a5 47 s, a6 33 s, a7 2 s, a8 80 s, a9 63 s, a10 2 s, a11 2 s, a12 24 s, a13 3 s | `results/ablations/` |
 | `run --part secondary --workers 2` | desktop, 2 threads | 6 s | `results/secondary.json` (rescoring from the base run's cache) |
+| `run --part checks --workers 2` | desktop, 2 threads | 4 s (6 s with start-up) | `results/checks.json` (the checks after the verified pass, from the same cache) |
 | `uv run pytest` | desktop, 2 threads | 55 s | 18 passed, 1 xfailed (the planned 10 % oracle bound; Limits) |
 | `run --part base --smoke --workers 4`, then every ablation with `--smoke` | desktop | 452 s and 985 s | code check on every 8th part; outputs discarded |
 | `SMOKE=1 PARTS="a10 a11" bash pod/run_on_pod.sh`, run twice | desktop | 45 s and 123 s, then both parts skipped | dry run of the pod script's status, resume and archive steps |
@@ -669,14 +881,15 @@ uv run python -m intermittent_demand_metric_decides.fetch                   # tw
 uv run python -m intermittent_demand_metric_decides.run --part base         # E1, E1-S, E2, claims, diagnostics
 uv run python -m intermittent_demand_metric_decides.run --part a0 a1 ... a13  # ablations, results/ablations/
 uv run python -m intermittent_demand_metric_decides.run --part secondary    # rank tables and SBC classes
-uv run python -m intermittent_demand_metric_decides.run --part all          # base, every ablation, secondary
+uv run python -m intermittent_demand_metric_decides.run --part checks       # checks after the verified pass
+uv run python -m intermittent_demand_metric_decides.run --part all          # base, every ablation, secondary, checks
 uv run python -m intermittent_demand_metric_decides.run --part base --smoke --workers 2  # every 8th part, results-smoke/
 uv run pytest
 bash pod/run_on_pod.sh   # the whole run on a Linux CPU pod: per-part timeouts, status files, resume, one archive
 ```
 
 `--workers` sets the number of processes (default 8); every process runs one deterministic thread (LightGBM
-included), so by design the worker count leaves the results unchanged. The ablations and `secondary` read the base
+included), so by design the worker count leaves the results unchanged. The ablations, `secondary` and `checks` read the base
 run's forecasts from `data/cache/`.
 
 ### Compute budget
@@ -786,16 +999,18 @@ From the runs of 2026-12-17:
   -0.11). The metric has to come from the decision; this part of the case holds.
 - Fitting the decision's own loss inside a weak structure does not win the decision. PQR-0.9 has a lower pinball loss
   than PR with a negative-binomial wrapper (0.369 against 0.383 units per window) and a higher cost (211,807 against
-  202,295), because the order-up-to policy departs from the one-period identity (overshoot in 32 % to 76 % of
-  part-months for these two rules), and because a linear quantile rule without intercept under-covers: 18 % of the
+  202,295). The reversal sits in PR+NB's cost: its $J$ lies 9.4 % below its pinball-implied cost, while PQR's own gap
+  is 0.5 %; the order-up-to policy overshoots in 44 % and 75 % of part-months for the two rules, so the one-period
+  identity holds for neither. A linear quantile rule without intercept also under-covers: 18 % of the
   training rows have 15 zero lags and get a level of 0 whatever the quantile. The cheapest rule at every service
   level is a tuned LightGBM mean with a negative-binomial wrapper (191,876 at 0.9, 9.4 % below PQR), and LightGBM-q on
   the same 15 lags costs 4.6 % to 14 % less than PQR at 0.9 and 0.95: capacity matters once the loss is right.
 - Problem features that call for this pattern: many short count series with mostly zeros; a decision with a
   piecewise-linear cost (newsvendor, base stock); a benchmark metric chosen for convenience (scale-free MASE) whose
   minimiser differs from the decision's. Before trusting the decision's own scoring rule as a training loss, check
-  that the policy's cost equals it on the data (overshoot share) and that the model class can be calibrated (an
-  intercept, or a flexible learner); a mean model with a count distribution can be the better route to the quantile.
+  that the policy's cost equals it on the data for every rule compared (overshoot share, signed cost-pinball gap) and
+  that the model class can be calibrated (an intercept, or a flexible learner); a mean model with a count distribution
+  can be the better route to the quantile.
 
 ## Limits and open checks
 
@@ -825,13 +1040,14 @@ From the runs of 2026-12-17:
   - The verified diagnostics count an overshoot whenever the position before ordering exceeds the level, including
     fractional excesses; PQR's fractional level drifts down by small amounts in most quiet months, which drives its
     74 % to 76 %.
-  - For RMSSE (the square root of each part's mean), month resampling biases the bootstrap statistic, and three
-    percentile intervals exclude their point value (C3 b, C5 RMSSE, C6 RMSSE); every sign is unchanged.
+  - For RMSSE (the square root of each part's mean), month resampling biases the bootstrap statistic, and two
+    intervals exclude their point value (C3 b, C6 RMSSE), and C5 RMSSE sits on the lower edge; every point sign is
+    unchanged; C6 RMSSE is a tie under a bias-corrected interval ("Checks after the verified pass").
   - Every full run went to a rented 16 vCPU pod (the desktop was saturated); the pod's CPU model was left unrecorded.
   - E1's ETS cell misses (0.963 against 0.925 $\pm$ 0.020): statsforecast's AutoETS selects among the same models as
     R's `ets` with its own optimiser, and keeps 2,199 negative forecasts, as the source keeps R's.
-- Open: the verified scorecard (judge's pass, inputs under Results); a rerun of the Theta and ETS cells in R 4 with
-  forecast 8.12, which would settle the one C1 miss.
+- Open: one timed `run --part base` on 8 idle cores (the judge's COST check); a rerun of the Theta and ETS cells in R
+  4 with forecast 8.12, which would settle the one C1 miss.
 
 ## Sources
 

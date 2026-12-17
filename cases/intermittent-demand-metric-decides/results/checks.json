@@ -1,0 +1,776 @@
+{
+ "result": {
+  "bootstrap": {
+   "C3 a, MASE, two-way": {
+    "arms": "PR minus PQR-0.5",
+    "point": 0.12783629705728183,
+    "percentile": [
+     0.11593955909074062,
+     0.13947098274383402
+    ],
+    "basic": [
+     0.11620161137072965,
+     0.13973303502382306
+    ],
+    "bias": -0.0002004040501268345
+   },
+   "C3 b, RMSSE, two-way": {
+    "arms": "PQR-0.5 minus PR",
+    "point": 0.053587423375619614,
+    "percentile": [
+     0.038323923151447566,
+     0.05211149356715453
+    ],
+    "basic": [
+     0.055063353184084694,
+     0.06885092359979167
+    ],
+    "bias": -0.007846519712774981
+   },
+   "C5, MASE, two-way": {
+    "arms": "Theta minus PR",
+    "point": 0.10920638797485893,
+    "percentile": [
+     0.09827184776752906,
+     0.12092047222947114
+    ],
+    "basic": [
+     0.09749230372024673,
+     0.1201409281821888
+    ],
+    "bias": -0.0001300669232917051
+   },
+   "C5, RMSSE, two-way": {
+    "arms": "Theta minus PR",
+    "point": 0.02383464730562823,
+    "percentile": [
+     0.023295315363667458,
+     0.038054711629053654
+    ],
+    "basic": [
+     0.009614582982202809,
+     0.024373979247589005
+    ],
+    "bias": 0.006468234888338604
+   },
+   "C6, MASE, two-way": {
+    "arms": "TSB minus PR",
+    "point": 0.12216929159988132,
+    "percentile": [
+     0.11570283642259285,
+     0.1289662776687761
+    ],
+    "basic": [
+     0.11537230553098654,
+     0.1286357467771698
+    ],
+    "bias": -7.670737985757126e-05
+   },
+   "C6, RMSSE, two-way": {
+    "arms": "TSB minus PR",
+    "point": 0.007210509492648787,
+    "percentile": [
+     0.0095694073785647,
+     0.02051463180967981
+    ],
+    "basic": [
+     -0.006093612824382238,
+     0.004851611606732873
+    ],
+    "bias": 0.007384334687326485
+   },
+   "C3 a, MASE, parts": {
+    "arms": "PR minus PQR-0.5",
+    "point": 0.12783629705728183,
+    "percentile": [
+     0.120037878003004,
+     0.13543803828983553
+    ],
+    "basic": [
+     0.12023455582472814,
+     0.13563471611155967
+    ],
+    "bias": -0.00011413462231954496
+   },
+   "C3 b, RMSSE, parts": {
+    "arms": "PQR-0.5 minus PR",
+    "point": 0.053587423375619614,
+    "percentile": [
+     0.05017212256141744,
+     0.057215353468046244
+    ],
+    "basic": [
+     0.049959493283192984,
+     0.05700272418982179
+    ],
+    "bias": 4.313556547780317e-05
+   },
+   "C5, MASE, parts": {
+    "arms": "Theta minus PR",
+    "point": 0.10920638797485893,
+    "percentile": [
+     0.10105494378218982,
+     0.11811063678593305
+    ],
+    "basic": [
+     0.10030213916378482,
+     0.11735783216752804
+    ],
+    "bias": -2.4377242616627215e-05
+   },
+   "C5, RMSSE, parts": {
+    "arms": "Theta minus PR",
+    "point": 0.02383464730562823,
+    "percentile": [
+     0.02116235492021936,
+     0.026583012433727286
+    ],
+    "basic": [
+     0.021086282177529177,
+     0.026506939691037103
+    ],
+    "bias": 1.1160016549084661e-05
+   },
+   "C6, MASE, parts": {
+    "arms": "TSB minus PR",
+    "point": 0.12216929159988132,
+    "percentile": [
+     0.11780583118879254,
+     0.12680910494358952
+    ],
+    "basic": [
+     0.11752947825617313,
+     0.1265327520109701
+    ],
+    "bias": -1.2357497690476671e-05
+   },
+   "C6, RMSSE, parts": {
+    "arms": "TSB minus PR",
+    "point": 0.007210509492648787,
+    "percentile": [
+     0.005689458924743043,
+     0.008687597225826188
+    ],
+    "basic": [
+     0.005733421759471386,
+     0.00873156006055453
+    ],
+    "bias": -9.351579641473165e-06
+   }
+  },
+  "cost_vs_pinball": {
+   "0.8": {
+    "rules": {
+     "Zero": {
+      "J": 205936.00000000006,
+      "pinball_cost": 205936.00000000006,
+      "signed_gap": 0.0
+     },
+     "SES+NB": {
+      "J": 147704.0,
+      "pinball_cost": 134464.0,
+      "signed_gap": 0.08963873693332611,
+      "k_J": 0.66,
+      "J_at_k_J": 135948.86000000002,
+      "k_pinball": 0.84,
+      "pinball_cost_at_k": 134196.32,
+      "k_on_grid_edge": false
+     },
+     "Theta+NB": {
+      "J": 147826.0,
+      "pinball_cost": 135235.0,
+      "signed_gap": 0.0851744618673305,
+      "k_J": 0.66,
+      "J_at_k_J": 137858.8,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 135235.0,
+      "k_on_grid_edge": false
+     },
+     "ETS+NB": {
+      "J": 152516.0,
+      "pinball_cost": 139809.0,
+      "signed_gap": 0.08331584882897532,
+      "k_J": 0.62,
+      "J_at_k_J": 138131.68000000002,
+      "k_pinball": 0.76,
+      "pinball_cost_at_k": 138509.68000000002,
+      "k_on_grid_edge": false
+     },
+     "Croston+NB": {
+      "J": 148280.0,
+      "pinball_cost": 146790.0,
+      "signed_gap": 0.010048556784461829,
+      "k_J": 0.74,
+      "J_at_k_J": 145913.86000000002,
+      "k_pinball": 0.76,
+      "pinball_cost_at_k": 145574.04000000004,
+      "k_on_grid_edge": false
+     },
+     "SBA+NB": {
+      "J": 146089.0,
+      "pinball_cost": 145389.0,
+      "signed_gap": 0.004791599641314541,
+      "k_J": 1.0,
+      "J_at_k_J": 146089.0,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 145389.0,
+      "k_on_grid_edge": false
+     },
+     "TSB+NB": {
+      "J": 138487.0,
+      "pinball_cost": 131016.0,
+      "signed_gap": 0.053947301912814924,
+      "k_J": 0.68,
+      "J_at_k_J": 131796.48,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 131016.0,
+      "k_on_grid_edge": false
+     },
+     "ADIDA+NB": {
+      "J": 143593.0,
+      "pinball_cost": 138057.0,
+      "signed_gap": 0.03855341137799197,
+      "k_J": 0.74,
+      "J_at_k_J": 141299.44,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 138057.0,
+      "k_on_grid_edge": false
+     },
+     "PR+NB": {
+      "J": 133409.0,
+      "pinball_cost": 141073.00000000006,
+      "signed_gap": -0.0574473986012942,
+      "k_J": 1.0,
+      "J_at_k_J": 133409.0,
+      "k_pinball": 1.5,
+      "pinball_cost_at_k": 137726.5,
+      "k_on_grid_edge": false
+     },
+     "LGBM-Tweedie+NB": {
+      "J": 132490.0,
+      "pinball_cost": 127838.0,
+      "signed_gap": 0.03511208393086271,
+      "k_J": 1.0,
+      "J_at_k_J": 132490.0,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 127838.0,
+      "k_on_grid_edge": false
+     },
+     "LGBM-q": {
+      "J": 134145.88563117842,
+      "pinball_cost": 128760.6802023345,
+      "signed_gap": 0.04014439506292458,
+      "k_J": 0.86,
+      "J_at_k_J": 132559.68154560897,
+      "k_pinball": 0.98,
+      "pinball_cost_at_k": 128734.22973145344,
+      "k_on_grid_edge": false
+     },
+     "Empirical": {
+      "J": 156351.0,
+      "pinball_cost": 152327.0,
+      "signed_gap": 0.025736963626711695,
+      "k_J": 0.66,
+      "J_at_k_J": 149079.94,
+      "k_pinball": 0.66,
+      "pinball_cost_at_k": 147322.46000000002,
+      "k_on_grid_edge": false
+     },
+     "PQR": {
+      "J": 133978.63466651205,
+      "pinball_cost": 133564.51806052096,
+      "signed_gap": 0.0030909152569129636,
+      "k_J": 0.9,
+      "J_at_k_J": 133382.27419135283,
+      "k_pinball": 1.2,
+      "pinball_cost_at_k": 132122.16832141666,
+      "k_on_grid_edge": false
+     }
+    },
+    "rank_by_J": [
+     "LGBM-Tweedie+NB",
+     "PR+NB",
+     "PQR",
+     "LGBM-q",
+     "TSB+NB",
+     "ADIDA+NB",
+     "SBA+NB",
+     "SES+NB",
+     "Theta+NB",
+     "Croston+NB",
+     "ETS+NB",
+     "Empirical",
+     "Zero"
+    ],
+    "rank_by_pinball": [
+     "LGBM-Tweedie+NB",
+     "LGBM-q",
+     "TSB+NB",
+     "PQR",
+     "SES+NB",
+     "Theta+NB",
+     "ADIDA+NB",
+     "ETS+NB",
+     "PR+NB",
+     "SBA+NB",
+     "Croston+NB",
+     "Empirical",
+     "Zero"
+    ],
+    "rank_by_J_at_k_J": [
+     "TSB+NB",
+     "LGBM-Tweedie+NB",
+     "LGBM-q",
+     "PQR",
+     "PR+NB",
+     "SES+NB",
+     "Theta+NB",
+     "ETS+NB",
+     "ADIDA+NB",
+     "Croston+NB",
+     "SBA+NB",
+     "Empirical",
+     "Zero"
+    ]
+   },
+   "0.9": {
+    "rules": {
+     "Zero": {
+      "J": 463356.0000000001,
+      "pinball_cost": 463356.0000000001,
+      "signed_gap": 0.0
+     },
+     "SES+NB": {
+      "J": 214674.0,
+      "pinball_cost": 207796.0,
+      "signed_gap": 0.03203927816130505,
+      "k_J": 0.76,
+      "J_at_k_J": 207751.84000000003,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 207796.0,
+      "k_on_grid_edge": false
+     },
+     "Theta+NB": {
+      "J": 219514.0,
+      "pinball_cost": 215222.0,
+      "signed_gap": 0.019552283681223064,
+      "k_J": 0.76,
+      "J_at_k_J": 212767.32000000004,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 215222.0,
+      "k_on_grid_edge": false
+     },
+     "ETS+NB": {
+      "J": 221198.0,
+      "pinball_cost": 219817.0,
+      "signed_gap": 0.006243275255653306,
+      "k_J": 0.76,
+      "J_at_k_J": 212750.24000000002,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 219817.0,
+      "k_on_grid_edge": false
+     },
+     "Croston+NB": {
+      "J": 221008.0,
+      "pinball_cost": 217033.0,
+      "signed_gap": 0.017985774270614638,
+      "k_J": 1.0,
+      "J_at_k_J": 221008.0,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 217033.0,
+      "k_on_grid_edge": false
+     },
+     "SBA+NB": {
+      "J": 225189.0,
+      "pinball_cost": 222896.0,
+      "signed_gap": 0.010182557762590536,
+      "k_J": 1.0,
+      "J_at_k_J": 225189.0,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 222896.0,
+      "k_on_grid_edge": false
+     },
+     "TSB+NB": {
+      "J": 225525.0,
+      "pinball_cost": 223949.0,
+      "signed_gap": 0.006988138787274138,
+      "k_J": 1.0,
+      "J_at_k_J": 225525.0,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 223949.0,
+      "k_on_grid_edge": false
+     },
+     "ADIDA+NB": {
+      "J": 222661.0,
+      "pinball_cost": 220197.0,
+      "signed_gap": 0.011066149887048024,
+      "k_J": 1.0,
+      "J_at_k_J": 222661.0,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 220197.0,
+      "k_on_grid_edge": false
+     },
+     "PR+NB": {
+      "J": 202295.0,
+      "pinball_cost": 221239.0,
+      "signed_gap": -0.09364541881905139,
+      "k_J": 1.0,
+      "J_at_k_J": 202295.0,
+      "k_pinball": 1.34,
+      "pinball_cost_at_k": 216435.42000000004,
+      "k_on_grid_edge": false
+     },
+     "LGBM-Tweedie+NB": {
+      "J": 191876.0,
+      "pinball_cost": 189063.0,
+      "signed_gap": 0.014660509912651921,
+      "k_J": 1.0,
+      "J_at_k_J": 191876.0,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 189063.0,
+      "k_on_grid_edge": false
+     },
+     "LGBM-q": {
+      "J": 202107.5723746614,
+      "pinball_cost": 196974.0862025079,
+      "signed_gap": 0.02539977157628307,
+      "k_J": 0.94,
+      "J_at_k_J": 201117.6480824759,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 196974.0862025079,
+      "k_on_grid_edge": false
+     },
+     "Empirical": {
+      "J": 235490.0,
+      "pinball_cost": 232455.0,
+      "signed_gap": 0.012888020722748313,
+      "k_J": 0.8,
+      "J_at_k_J": 234233.00000000003,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 232455.0,
+      "k_on_grid_edge": false
+     },
+     "PQR": {
+      "J": 211806.85440015572,
+      "pinball_cost": 212890.93810925874,
+      "signed_gap": -0.005118265469609982,
+      "k_J": 0.82,
+      "J_at_k_J": 205801.17284557133,
+      "k_pinball": 1.06,
+      "pinball_cost_at_k": 212623.2319780946,
+      "k_on_grid_edge": false
+     }
+    },
+    "rank_by_J": [
+     "LGBM-Tweedie+NB",
+     "LGBM-q",
+     "PR+NB",
+     "PQR",
+     "SES+NB",
+     "Theta+NB",
+     "Croston+NB",
+     "ETS+NB",
+     "ADIDA+NB",
+     "SBA+NB",
+     "TSB+NB",
+     "Empirical",
+     "Zero"
+    ],
+    "rank_by_pinball": [
+     "LGBM-Tweedie+NB",
+     "LGBM-q",
+     "SES+NB",
+     "PQR",
+     "Theta+NB",
+     "Croston+NB",
+     "ETS+NB",
+     "ADIDA+NB",
+     "PR+NB",
+     "SBA+NB",
+     "TSB+NB",
+     "Empirical",
+     "Zero"
+    ],
+    "rank_by_J_at_k_J": [
+     "LGBM-Tweedie+NB",
+     "LGBM-q",
+     "PR+NB",
+     "PQR",
+     "SES+NB",
+     "ETS+NB",
+     "Theta+NB",
+     "Croston+NB",
+     "ADIDA+NB",
+     "SBA+NB",
+     "TSB+NB",
+     "Empirical",
+     "Zero"
+    ]
+   },
+   "0.95": {
+    "rules": {
+     "Zero": {
+      "J": 978195.9999999991,
+      "pinball_cost": 978195.9999999991,
+      "signed_gap": 0.0
+     },
+     "SES+NB": {
+      "J": 295619.9999999999,
+      "pinball_cost": 296549.9999999999,
+      "signed_gap": -0.003145930586563833,
+      "k_J": 0.84,
+      "J_at_k_J": 292188.3199999999,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 296549.9999999999,
+      "k_on_grid_edge": false
+     },
+     "Theta+NB": {
+      "J": 306198.9999999999,
+      "pinball_cost": 321140.9999999999,
+      "signed_gap": -0.04879833049748695,
+      "k_J": 0.86,
+      "J_at_k_J": 304409.63999999984,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 321140.9999999999,
+      "k_on_grid_edge": false
+     },
+     "ETS+NB": {
+      "J": 303182.9999999999,
+      "pinball_cost": 319042.9999999999,
+      "signed_gap": -0.05231164016452112,
+      "k_J": 0.84,
+      "J_at_k_J": 299584.7999999999,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 319042.9999999999,
+      "k_on_grid_edge": false
+     },
+     "Croston+NB": {
+      "J": 301121.9999999999,
+      "pinball_cost": 294924.9999999999,
+      "signed_gap": 0.020579698593925395,
+      "k_J": 1.0,
+      "J_at_k_J": 301121.9999999999,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 294924.9999999999,
+      "k_on_grid_edge": false
+     },
+     "SBA+NB": {
+      "J": 305721.9999999999,
+      "pinball_cost": 301142.9999999999,
+      "signed_gap": 0.014977659442238379,
+      "k_J": 1.0,
+      "J_at_k_J": 305721.9999999999,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 301142.9999999999,
+      "k_on_grid_edge": false
+     },
+     "TSB+NB": {
+      "J": 283778.9999999999,
+      "pinball_cost": 279517.9999999999,
+      "signed_gap": 0.015015205494416435,
+      "k_J": 1.0,
+      "J_at_k_J": 283778.9999999999,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 279517.9999999999,
+      "k_on_grid_edge": false
+     },
+     "ADIDA+NB": {
+      "J": 317262.9999999999,
+      "pinball_cost": 318442.9999999998,
+      "signed_gap": -0.003719311738210703,
+      "k_J": 1.0,
+      "J_at_k_J": 317262.9999999999,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 318442.9999999998,
+      "k_on_grid_edge": false
+     },
+     "PR+NB": {
+      "J": 289036.9999999999,
+      "pinball_cost": 314452.99999999977,
+      "signed_gap": -0.08793337877157559,
+      "k_J": 1.0,
+      "J_at_k_J": 289036.9999999999,
+      "k_pinball": 1.24,
+      "pinball_cost_at_k": 311419.47999999986,
+      "k_on_grid_edge": false
+     },
+     "LGBM-Tweedie+NB": {
+      "J": 263293.9999999999,
+      "pinball_cost": 261935.99999999988,
+      "signed_gap": 0.005157732420791969,
+      "k_J": 1.0,
+      "J_at_k_J": 263293.9999999999,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 261935.99999999988,
+      "k_on_grid_edge": false
+     },
+     "LGBM-q": {
+      "J": 271561.727571507,
+      "pinball_cost": 263846.00743725785,
+      "signed_gap": 0.02841239891662365,
+      "k_J": 0.92,
+      "J_at_k_J": 269992.80006863526,
+      "k_pinball": 1.02,
+      "pinball_cost_at_k": 263710.03171208396,
+      "k_on_grid_edge": false
+     },
+     "Empirical": {
+      "J": 331513.9999999999,
+      "pinball_cost": 323465.9999999999,
+      "signed_gap": 0.02427650114323981,
+      "k_J": 1.0,
+      "J_at_k_J": 331513.9999999999,
+      "k_pinball": 1.0,
+      "pinball_cost_at_k": 323465.9999999999,
+      "k_on_grid_edge": false
+     },
+     "PQR": {
+      "J": 324847.81041986676,
+      "pinball_cost": 322877.53203405,
+      "signed_gap": 0.006065235235140393,
+      "k_J": 0.72,
+      "J_at_k_J": 302891.8073410137,
+      "k_pinball": 0.96,
+      "pinball_cost_at_k": 322603.03745007666,
+      "k_on_grid_edge": false
+     }
+    },
+    "rank_by_J": [
+     "LGBM-Tweedie+NB",
+     "LGBM-q",
+     "TSB+NB",
+     "PR+NB",
+     "SES+NB",
+     "Croston+NB",
+     "ETS+NB",
+     "SBA+NB",
+     "Theta+NB",
+     "ADIDA+NB",
+     "PQR",
+     "Empirical",
+     "Zero"
+    ],
+    "rank_by_pinball": [
+     "LGBM-Tweedie+NB",
+     "LGBM-q",
+     "TSB+NB",
+     "Croston+NB",
+     "SES+NB",
+     "SBA+NB",
+     "PR+NB",
+     "ADIDA+NB",
+     "ETS+NB",
+     "Theta+NB",
+     "PQR",
+     "Empirical",
+     "Zero"
+    ],
+    "rank_by_J_at_k_J": [
+     "LGBM-Tweedie+NB",
+     "LGBM-q",
+     "TSB+NB",
+     "PR+NB",
+     "SES+NB",
+     "ETS+NB",
+     "Croston+NB",
+     "PQR",
+     "Theta+NB",
+     "SBA+NB",
+     "ADIDA+NB",
+     "Empirical",
+     "Zero"
+    ]
+   }
+  },
+  "intervals": {
+   "0.8": {
+    "LGBM-Tweedie+NB vs LGBM-q": {
+     "delta": [
+      -0.01234391665005009,
+      -0.01961137323428802,
+      -0.004526545927456806
+     ],
+     "reading": "superior",
+     "base": 2
+    },
+    "LGBM-Tweedie+NB vs PR+NB": {
+     "delta": [
+      -0.006888590724763697,
+      -0.04048603355413399,
+      0.027588345386693316
+     ],
+     "reading": "non-inferior",
+     "base": 1
+    },
+    "PQR vs LGBM-Tweedie+NB": {
+     "delta": [
+      0.011235826602098656,
+      -0.009134473406548,
+      0.035480357721610914
+     ],
+     "reading": "non-inferior",
+     "base": 1
+    }
+   },
+   "0.9": {
+    "LGBM-Tweedie+NB vs LGBM-q": {
+     "delta": [
+      -0.050624389054035,
+      -0.06226156743805107,
+      -0.03953378840067424
+     ],
+     "reading": "superior",
+     "base": 2
+    },
+    "LGBM-Tweedie+NB vs PR+NB": {
+     "delta": [
+      -0.05150399169529647,
+      -0.0874026200649223,
+      -0.01508622774780722
+     ],
+     "reading": "superior",
+     "base": 2
+    },
+    "PQR vs LGBM-Tweedie+NB": {
+     "delta": [
+      0.10387361837934768,
+      0.07500286966816348,
+      0.134416453968241
+     ],
+     "reading": "contradicted",
+     "base": 0
+    }
+   },
+   "0.95": {
+    "LGBM-Tweedie+NB vs LGBM-q": {
+     "delta": [
+      -0.030445113328166108,
+      -0.04809858921533353,
+      -0.011360621892566699
+     ],
+     "reading": "superior",
+     "base": 2
+    },
+    "LGBM-Tweedie+NB vs PR+NB": {
+     "delta": [
+      -0.089064721817622,
+      -0.12422049804025834,
+      -0.05408795803596594
+     ],
+     "reading": "superior",
+     "base": 2
+    },
+    "PQR vs LGBM-Tweedie+NB": {
+     "delta": [
+      0.23378356673477899,
+      0.19844509483539294,
+      0.27272951716597144
+     ],
+     "reading": "contradicted",
+     "base": 0
+    }
+   }
+  }
+ },
+ "wall_s": 3.901779890060425
+}
