@@ -1,0 +1,61 @@
+[14:38:14] done synth_cell {'d': 64, 'M': 4000, 'w': 4, 'r': 1, 'epochs': 32}: mlp 0.2435098665540023
+[14:39:01] done synth_cell {'d': 64, 'M': 4000, 'w': 4, 'r': 0, 'epochs': 32}: mlp 0.23769799666085556
+[14:39:49] done synth_cell {'d': 16, 'M': 32000, 'w': 4, 'r': 1, 'epochs': 32}: mlp 0.009841605782342833
+[14:39:53] done synth_cell {'d': 16, 'M': 32000, 'w': 4, 'r': 0, 'epochs': 32}: mlp 0.009422597624763052
+[14:40:09] done synth_cell {'d': 32, 'M': 16000, 'w': 4, 'r': 1, 'epochs': 32}: mlp 0.03529040817082929
+[14:40:16] done synth_cell {'d': 32, 'M': 16000, 'w': 4, 'r': 0, 'epochs': 32}: mlp 0.03127961666166812
+[14:40:31] done synth_cell {'d': 32, 'M': 8000, 'w': 4, 'r': 0, 'epochs': 32}: mlp 0.05143912070885748
+[14:40:53] done synth_cell {'d': 64, 'M': 32000, 'w': 1, 'r': 0, 'epochs': 32}: mlp 0.054882813874008285
+[14:41:16] done synth_cell {'d': 64, 'M': 32000, 'w': 1, 'r': 1, 'epochs': 32}: mlp 0.045968690791164835
+[14:41:19] done synth_cell {'d': 64, 'M': 8000, 'w': 4, 'r': 0, 'epochs': 32}: mlp 0.14912677377194028
+[14:41:27] done synth_cell {'d': 32, 'M': 8000, 'w': 4, 'r': 1, 'epochs': 32}: mlp 0.05341418492673555
+[14:41:43] done synth_cell {'d': 32, 'M': 4000, 'w': 4, 'r': 0, 'epochs': 32}: mlp 0.09052151814796205
+[14:41:58] done synth_cell {'d': 32, 'M': 4000, 'w': 4, 'r': 1, 'epochs': 32}: mlp 0.08876033196786304
+[14:42:02] done synth_cell {'d': 64, 'M': 8000, 'w': 4, 'r': 1, 'epochs': 32}: mlp 0.14817176337906146
+[14:42:29] done synth_cell {'d': 16, 'M': 16000, 'w': 4, 'r': 0, 'epochs': 32}: mlp 0.014070905517013843
+[14:42:39] done synth_cell {'d': 16, 'M': 16000, 'w': 4, 'r': 1, 'epochs': 32}: mlp 0.014579404068500335
+[14:42:43] done synth_cell {'d': 64, 'M': 16000, 'w': 1, 'r': 1, 'epochs': 32}: mlp 0.051276409163825476
+[14:42:51] done synth_cell {'d': 64, 'M': 16000, 'w': 1, 'r': 0, 'epochs': 32}: mlp 0.06336852954887306
+[14:42:52] done synth_cell {'d': 64, 'M': 8000, 'w': 1, 'r': 0, 'epochs': 32}: mlp 0.07013006083401929
+[14:43:04] done synth_cell {'d': 16, 'M': 8000, 'w': 4, 'r': 0, 'epochs': 32}: mlp 0.01978399776380446
+[14:43:12] done synth_cell {'d': 16, 'M': 8000, 'w': 4, 'r': 1, 'epochs': 32}: mlp 0.01921504924750239
+[14:43:12] done synth_cell {'d': 64, 'M': 8000, 'w': 1, 'r': 1, 'epochs': 32}: mlp 0.0669738882473837
+[14:43:23] done synth_cell {'d': 64, 'M': 4000, 'w': 1, 'r': 0, 'epochs': 32}: mlp 0.11545925259988288
+[14:43:26] done synth_cell {'d': 16, 'M': 4000, 'w': 4, 'r': 0, 'epochs': 32}: mlp 0.027276390619169644
+[14:43:33] done synth_cell {'d': 64, 'M': 4000, 'w': 1, 'r': 1, 'epochs': 32}: mlp 0.11287940963710075
+[14:43:37] done synth_cell {'d': 16, 'M': 4000, 'w': 4, 'r': 1, 'epochs': 32}: mlp 0.030307225217351186
+[14:44:21] done synth_cell {'d': 32, 'M': 8000, 'w': 1, 'r': 1, 'epochs': 32}: mlp 0.052257497314234236
+[14:44:22] done synth_cell {'d': 32, 'M': 8000, 'w': 1, 'r': 0, 'epochs': 32}: mlp 0.049643173262095774
+[14:44:24] done synth_cell {'d': 32, 'M': 16000, 'w': 1, 'r': 0, 'epochs': 32}: mlp 0.04737615452945931
+[14:44:34] done synth_cell {'d': 32, 'M': 16000, 'w': 1, 'r': 1, 'epochs': 32}: mlp 0.04998363626246993
+[14:44:49] done synth_cell {'d': 32, 'M': 4000, 'w': 1, 'r': 1, 'epochs': 32}: mlp 0.056883489970630974
+[14:44:51] done synth_cell {'d': 32, 'M': 32000, 'w': 1, 'r': 0, 'epochs': 32}: mlp 0.04172820221234508
+[14:44:52] done synth_cell {'d': 32, 'M': 4000, 'w': 1, 'r': 0, 'epochs': 32}: mlp 0.05881585960659408
+[14:45:03] done synth_cell {'d': 16, 'M': 16000, 'w': 1, 'r': 0, 'epochs': 32}: mlp 0.05573054626413321
+[14:45:08] done synth_cell {'d': 32, 'M': 32000, 'w': 1, 'r': 1, 'epochs': 32}: mlp 0.0453428767808437
+[14:45:10] done synth_cell {'d': 16, 'M': 16000, 'w': 1, 'r': 1, 'epochs': 32}: mlp 0.048308517879171675
+[14:45:15] done synth_cell {'d': 16, 'M': 4000, 'w': 1, 'r': 0, 'epochs': 32}: mlp 0.05503908244019784
+[14:45:21] done synth_cell {'d': 16, 'M': 8000, 'w': 1, 'r': 0, 'epochs': 32}: mlp 0.055905782181270625
+[14:45:24] done synth_cell {'d': 16, 'M': 4000, 'w': 1, 'r': 1, 'epochs': 32}: mlp 0.05659248404835704
+[14:45:26] done synth_cell {'d': 32, 'M': 32000, 'w': 4, 'r': 1, 'epochs': 32}: mlp 0.021010265278550766
+[14:45:31] done synth_cell {'d': 32, 'M': 32000, 'w': 4, 'r': 0, 'epochs': 32}: mlp 0.019791640898937257
+[14:45:37] done synth_cell {'d': 64, 'M': 4000, 'w': 0, 'r': 0, 'epochs': 32, 'model': 'bilinear'}: bilinear 0.007202832046226182
+[14:45:37] done synth_cell {'d': 16, 'M': 8000, 'w': 1, 'r': 1, 'epochs': 32}: mlp 0.056414650232678
+[14:45:39] done synth_cell {'d': 64, 'M': 8000, 'w': 0, 'r': 0, 'epochs': 32, 'model': 'bilinear'}: bilinear 0.005890788143261272
+[14:45:48] done synth_cell {'d': 64, 'M': 16000, 'w': 0, 'r': 0, 'epochs': 32, 'model': 'bilinear'}: bilinear 0.006226114066322119
+[14:45:50] done synth_cell {'d': 16, 'M': 4000, 'w': 0, 'r': 0, 'epochs': 32, 'model': 'bilinear'}: bilinear 0.0005312608168144273
+[14:45:51] done synth_cell {'d': 32, 'M': 4000, 'w': 0, 'r': 0, 'epochs': 32, 'model': 'bilinear'}: bilinear 0.0023732641656881714
+[14:45:54] done synth_cell {'d': 32, 'M': 8000, 'w': 0, 'r': 0, 'epochs': 32, 'model': 'bilinear'}: bilinear 0.0020796256297465066
+[14:46:03] done synth_cell {'d': 16, 'M': 8000, 'w': 0, 'r': 0, 'epochs': 32, 'model': 'bilinear'}: bilinear 0.0007217825705192471
+[14:46:07] done synth_cell {'d': 16, 'M': 16000, 'w': 0, 'r': 0, 'epochs': 32, 'model': 'bilinear'}: bilinear 0.000681624604401021
+[14:46:09] done synth_cell {'d': 16, 'M': 32000, 'w': 1, 'r': 1, 'epochs': 32}: mlp 0.04697015826587547
+[14:46:10] done synth_cell {'d': 32, 'M': 16000, 'w': 0, 'r': 0, 'epochs': 32, 'model': 'bilinear'}: bilinear 0.002292950063304211
+[14:46:15] done synth_cell {'d': 16, 'M': 32000, 'w': 1, 'r': 0, 'epochs': 32}: mlp 0.04826880839636294
+[14:46:28] done synth_cell {'d': 64, 'M': 32000, 'w': 0, 'r': 0, 'epochs': 32, 'model': 'bilinear'}: bilinear 0.006574557331387232
+[14:46:33] done synth_cell {'d': 32, 'M': 32000, 'w': 0, 'r': 0, 'epochs': 32, 'model': 'bilinear'}: bilinear 0.0021161494148086435
+[14:46:37] done synth_cell {'d': 16, 'M': 32000, 'w': 0, 'r': 0, 'epochs': 32, 'model': 'bilinear'}: bilinear 0.000667123968643657
+[14:48:28] done synth_cell {'d': 64, 'M': 16000, 'w': 4, 'r': 0, 'epochs': 32}: mlp 0.07924632715260149
+[14:48:39] done synth_cell {'d': 64, 'M': 16000, 'w': 4, 'r': 1, 'epochs': 32}: mlp 0.07375425598278595
+[15:03:41] done synth_cell {'d': 64, 'M': 32000, 'w': 4, 'r': 1, 'epochs': 32}: mlp 0.04563123718618667
+[15:04:17] done synth_cell {'d': 64, 'M': 32000, 'w': 4, 'r': 0, 'epochs': 32}: mlp 0.03881444654220567
+[15:04:19] E2 wall time 29.2 min

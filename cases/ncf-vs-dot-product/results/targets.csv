@@ -1,0 +1,16 @@
+claim,metric,source,reproduced,tolerance,match
+Pipeline,"ItemPop, 1 seeds, HR / NDCG",0.4535 / 0.2543 (Rendle Table 1),0.4535 / 0.2543 (seed SD 0.0000 / 0.0000),"±0.0005 HR, ±0.0005 NDCG",yes
+C1a,"MF-192, 8 seeds, HR / NDCG",0.7294 / 0.4523 (Rendle Table 1),0.7275 / 0.4524 (seed SD 0.0013 / 0.0014),"±0.007 HR, ±0.005 NDCG",yes
+C1b,"MF-128, 4 seeds, HR / NDCG",0.7284 / 0.4519 (Fig. 2),0.7285 / 0.4512 (seed SD 0.0017 / 0.0011),"±0.007 HR, ±0.005 NDCG",yes
+C1c,"MF-64, 4 seeds, HR / NDCG",0.7257 / 0.447 (Fig. 2),0.7245 / 0.4479 (seed SD 0.0027 / 0.0010),"±0.007 HR, ±0.005 NDCG",yes
+C2,"NeuMF-pre-192, 4 seeds, HR / NDCG",0.7093 / 0.4349 (Dacrema Table 7),0.7098 / 0.4339 (seed SD 0.0028 / 0.0010),HR ≥ 0.6893 and NDCG ≥ 0.4169,yes
+C3 (key),Δ = MF-192 − NeuMF-pre-192,+0.0201 / +0.0174 (Rendle Table 1),"HR +0.0177 [+0.0110, +0.0244] superior; NDCG +0.0185 [+0.0144, +0.0224] superior",both 95 % intervals above 0,yes
+C4,Δ = MF-128 − MLP-128,+0.026 / +0.026 (Fig. 2),"HR +0.0385 [+0.0303, +0.0467] superior; NDCG +0.0368 [+0.0316, +0.0418] superior",both 95 % intervals above 0,yes
+C5,Δ = MF-64 − GMF-64,about +0.021 / +0.017 (Fig. 2; NCF Fig. 4),"HR +0.0315 [+0.0244, +0.0387] superior; NDCG +0.0277 [+0.0232, +0.0320] superior",both 95 % intervals above 0,yes
+C6,"iALS-192, 10 seeds, HR / NDCG",0.73 / 0.453 (Rendle 2022 Table 5),0.7299 / 0.4528 (seed SD 0.0009 / 0.0005),"±0.007 HR, ±0.005 NDCG",yes
+"C6, reported",Δ = iALS-192 − MF-192,+0.001 / +0.001 (Table 5),"HR +0.0024 [-0.0017, +0.0069]; NDCG +0.0004 [-0.0026, +0.0034]",reported with interval,n/a
+C7a,"EASE-1320, 1 seeds, HR / NDCG",0.7192 / 0.4494 (Dacrema Table 7),0.7192 / 0.4494 (seed SD 0.0000 / 0.0000),"±0.002 HR, ±0.002 NDCG",yes
+C7b,Δ = iALS-192 − EASE-holdout,+0.011 / +0.004 (Rendle 2022 Table 5),"HR +0.0107 [+0.0054, +0.0166] superior; NDCG +0.0034 [+0.0005, +0.0067] superior",HR interval above 0; NDCG reported,yes
+S1,"approximation error, w = 1, 12 cells",0.0469 to > 0.10 (Fig. 3),0.0435 to 0.1142,above 0.01 in all 12 cells,yes
+S2,"approximation error, 24 cells",Fig. 3 table,24 of 24 cells match,at least 20 of 24 cells,yes
+S3,scaling,"Sec. 4.2, Fig. 3","Spearman (w = 4) d16 -1.00, d32 -1.00, d64 -1.00; d order at 32,000 holds; width at 32,000 helps","Spearman ≤ −0.8 per d; error(64) > error(32) > error(16); error(w4) < error(w1) for d 16, 32",yes

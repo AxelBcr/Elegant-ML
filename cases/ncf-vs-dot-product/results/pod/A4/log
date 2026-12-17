@@ -1,0 +1,17 @@
+[14:26:17] done mf_run {'d': 32, 's': 0, 'epochs': 256, 'log_every': 0}: MF-32 0.7115894039735099
+[14:26:17] done mf_run {'d': 32, 's': 1, 'epochs': 256, 'log_every': 0}: MF-32 0.7114238410596027
+[14:27:01] done mf_run {'d': 32, 's': 3, 'epochs': 256, 'log_every': 0}: MF-32 0.7110927152317881
+[14:27:08] done mf_run {'d': 32, 's': 2, 'epochs': 256, 'log_every': 0}: MF-32 0.7153973509933775
+[14:29:22] done mf_run {'d': 96, 's': 0, 'epochs': 256, 'log_every': 0}: MF-96 0.7279801324503311
+[14:29:30] done ials_run {'d': 64, 's': 0, 'sweeps': 12}: iALS-64 0.722682119205298
+[14:29:38] done ials_run {'d': 64, 's': 1, 'sweeps': 12}: iALS-64 0.7205298013245033
+[14:29:46] done ials_run {'d': 64, 's': 2, 'sweeps': 12}: iALS-64 0.7216887417218543
+[14:29:54] done ials_run {'d': 64, 's': 3, 'sweeps': 12}: iALS-64 0.7240066225165563
+[14:31:56] done mf_run {'d': 16, 's': 2, 'epochs': 256, 'log_every': 0}: MF-16 0.6852649006622517
+[14:32:21] done mf_run {'d': 96, 's': 1, 'epochs': 256, 'log_every': 0}: MF-96 0.7258278145695364
+[14:32:22] done mf_run {'d': 96, 's': 2, 'epochs': 256, 'log_every': 0}: MF-96 0.7281456953642385
+[14:32:28] done mf_run {'d': 16, 's': 3, 'epochs': 256, 'log_every': 0}: MF-16 0.6887417218543046
+[14:33:38] done mf_run {'d': 96, 's': 3, 'epochs': 256, 'log_every': 0}: MF-96 0.7269867549668875
+[14:34:40] done mf_run {'d': 16, 's': 0, 'epochs': 256, 'log_every': 0}: MF-16 0.6900662251655629
+[14:34:41] done mf_run {'d': 16, 's': 1, 'epochs': 256, 'log_every': 0}: MF-16 0.687748344370861
+[14:34:42] A4 wall time 16.7 min

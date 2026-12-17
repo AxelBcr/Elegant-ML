@@ -1,0 +1,38 @@
+[12:19:07] loaded 994,169 training rows, 6,040 test rows, 99 negatives per user; dedupe removes the held-out item from the negatives of 156 users
+[12:19:07] test items without a training row: 2 (kept)
+[12:19:08] holdout: 988,129 training rows, 6040 held-out rows, 99 negatives each
+[12:19:09] timing one epoch of each job type with all workers busy
+[12:19:50] projection: pipeline 19.7 min, E1 37.3 min, NCF threads 1, moved []
+[12:31:44] done ncf_pipeline {'s': 0, 'epochs': (10, 10, 10), 'threads': 1}: GMF-64 0.6912251655629139; MLP-128 0.6836092715231789; NeuMF-pre-192 0.7056291390728476
+[12:33:25] done ncf_pipeline {'s': 1, 'epochs': (10, 10, 10), 'threads': 1}: GMF-64 0.6947019867549669; MLP-128 0.694205298013245; NeuMF-pre-192 0.7109271523178808
+[12:34:19] done mf_run {'d': 192, 's': 0, 'epochs': 256, 'log_every': 16}: MF-192 0.7264900662251655
+[12:34:22] done mf_run {'d': 192, 's': 2, 'epochs': 256, 'log_every': 16}: MF-192 0.7281456953642385
+[12:36:16] done ncf_pipeline {'s': 2, 'epochs': (10, 10, 10), 'threads': 1}: GMF-64 0.695364238410596; MLP-128 0.6907284768211921; NeuMF-pre-192 0.7114238410596027
+[12:38:00] done ncf_pipeline {'s': 3, 'epochs': (10, 10, 10), 'threads': 1}: GMF-64 0.6908940397350993; MLP-128 0.6915562913907285; NeuMF-pre-192 0.7112582781456953
+[12:39:53] done mf_run {'d': 192, 's': 1, 'epochs': 256, 'log_every': 16}: MF-192 0.7251655629139073
+[12:39:56] done mf_run {'d': 192, 's': 3, 'epochs': 256, 'log_every': 16}: MF-192 0.7273178807947019
+[12:43:13] done mf_run {'d': 192, 's': 4, 'epochs': 256, 'log_every': 16}: MF-192 0.7286423841059603
+[12:44:14] done mf_run {'d': 128, 's': 0, 'epochs': 256, 'log_every': 16}: MF-128 0.7299668874172185
+[12:44:49] done mf_run {'d': 192, 's': 5, 'epochs': 256, 'log_every': 16}: MF-192 0.7289735099337749
+[12:47:30] done mf_run {'d': 192, 's': 6, 'epochs': 256, 'log_every': 16}: MF-192 0.7281456953642385
+[12:47:33] done mf_run {'d': 192, 's': 7, 'epochs': 256, 'log_every': 16}: MF-192 0.7268211920529801
+[12:48:13] done ials_run {'d': 192, 's': 0, 'sweeps': 12}: iALS-192 0.7293046357615894
+[12:48:54] done ials_run {'d': 192, 's': 1, 'sweeps': 12}: iALS-192 0.7309602649006622
+[12:48:57] done mf_run {'d': 128, 's': 1, 'epochs': 256, 'log_every': 16}: MF-128 0.7293046357615894
+[12:49:32] done ials_run {'d': 192, 's': 3, 'sweeps': 12}: iALS-192 0.7293046357615894
+[12:49:35] done ials_run {'d': 192, 's': 2, 'sweeps': 12}: iALS-192 0.7284768211920529
+[12:50:07] done ials_run {'d': 192, 's': 4, 'sweeps': 12}: iALS-192 0.7293046357615894
+[12:50:17] done ials_run {'d': 192, 's': 5, 'sweeps': 12}: iALS-192 0.7306291390728477
+[12:50:44] done ials_run {'d': 192, 's': 6, 'sweeps': 12}: iALS-192 0.7293046357615894
+[12:50:59] done ials_run {'d': 192, 's': 7, 'sweeps': 12}: iALS-192 0.7299668874172185
+[12:51:07] done mf_run {'d': 64, 's': 0, 'epochs': 256, 'log_every': 16}: MF-64 0.7220198675496688
+[12:51:19] done ials_run {'d': 192, 's': 8, 'sweeps': 12}: iALS-192 0.7301324503311258
+[12:51:19] done itempop {}: ItemPop 0.45347682119205296
+[12:51:21] done mf_run {'d': 64, 's': 1, 'epochs': 256, 'log_every': 16}: MF-64 0.725
+[12:51:40] done ials_run {'d': 192, 's': 9, 'sweeps': 12}: iALS-192 0.7314569536423841
+[12:51:42] done ease_run {'grid': [100.0, 200.0, 500.0, 1000.0, 1320.0, 2000.0, 3000.0, 5000.0, 10000.0]}: EASE-holdout 0.7192052980132451; EASE-1320 0.7192052980132451
+[12:52:09] done mf_run {'d': 128, 's': 3, 'epochs': 256, 'log_every': 16}: MF-128 0.726158940397351
+[12:52:09] done mf_run {'d': 128, 's': 2, 'epochs': 256, 'log_every': 16}: MF-128 0.7286423841059603
+[12:52:42] done mf_run {'d': 64, 's': 2, 'epochs': 256, 'log_every': 16}: MF-64 0.7228476821192052
+[12:55:57] done mf_run {'d': 64, 's': 3, 'epochs': 256, 'log_every': 16}: MF-64 0.7281456953642385
+[12:55:58] E1 wall time 36.8 min

@@ -1,0 +1,9 @@
+[14:28:31] done mf_run {'d': 192, 's': 5, 'epochs': 256, 'use_bias': False, 'arm': 'MF-192-nobias', 'a_id': 6, 'log_every': 0}: MF-192-nobias 0.7251655629139073
+[14:29:27] done mf_run {'d': 192, 's': 4, 'epochs': 256, 'use_bias': False, 'arm': 'MF-192-nobias', 'a_id': 6, 'log_every': 0}: MF-192-nobias 0.7266556291390729
+[14:30:02] done mf_run {'d': 192, 's': 7, 'epochs': 256, 'use_bias': False, 'arm': 'MF-192-nobias', 'a_id': 6, 'log_every': 0}: MF-192-nobias 0.7263245033112583
+[14:33:41] done mf_run {'d': 192, 's': 2, 'epochs': 256, 'use_bias': False, 'arm': 'MF-192-nobias', 'a_id': 6, 'log_every': 0}: MF-192-nobias 0.7266556291390729
+[14:33:50] done mf_run {'d': 192, 's': 1, 'epochs': 256, 'use_bias': False, 'arm': 'MF-192-nobias', 'a_id': 6, 'log_every': 0}: MF-192-nobias 0.729635761589404
+[14:34:47] done mf_run {'d': 192, 's': 0, 'epochs': 256, 'use_bias': False, 'arm': 'MF-192-nobias', 'a_id': 6, 'log_every': 0}: MF-192-nobias 0.7258278145695364
+[14:34:57] done mf_run {'d': 192, 's': 3, 'epochs': 256, 'use_bias': False, 'arm': 'MF-192-nobias', 'a_id': 6, 'log_every': 0}: MF-192-nobias 0.7259933774834437
+[14:35:03] done mf_run {'d': 192, 's': 6, 'epochs': 256, 'use_bias': False, 'arm': 'MF-192-nobias', 'a_id': 6, 'log_every': 0}: MF-192-nobias 0.7240066225165563
+[14:35:03] A3 wall time 17.0 min

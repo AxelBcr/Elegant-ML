@@ -105,7 +105,8 @@ def build_holdout(split: Split, log=print, write: bool = True) -> Split:
              "holdout.test.negative": np.c_[np.arange(split.n_users), neg]}
     hashes = {}
     for name, arr in files.items():
-        np.savetxt(out / name, arr, fmt="%d", delimiter="\t")
+        with open(out / name, "w", newline="\n") as f:  # LF on every platform, so the hashes agree
+            np.savetxt(f, arr, fmt="%d", delimiter="\t")
         hashes[name] = hashlib.sha256((out / name).read_bytes()).hexdigest()
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / "holdout_sha256.json").write_text(json.dumps(hashes, indent=2) + "\n")

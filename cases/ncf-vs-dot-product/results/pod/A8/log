@@ -1,0 +1,4 @@
+[13:34:31] done select_job {'kind': 'NeuMF-192', 'opt': 'adam', 'lr': 0.001, 'negatives': 4, 'a_id': 8, 'd': 192, 'k': 0, 'max_epochs': 20}: NeuMF-192 0.7091059602649007
+[13:41:27] done final_job {'arm': 'NeuMF-scratch-192', 'kind': 'NeuMF-192', 's': 0, 'opt': 'adam', 'lr': 0.001, 'epochs': 6, 'a_id': 8, 'd': 192}: NeuMF-scratch-192 0.6882450331125828
+[13:46:04] done final_job {'arm': 'NeuMF-scratch-192', 'kind': 'NeuMF-192', 's': 1, 'opt': 'adam', 'lr': 0.001, 'epochs': 6, 'a_id': 8, 'd': 192}: NeuMF-scratch-192 0.6864238410596026
+[13:46:06] A8 wall time 50.1 min

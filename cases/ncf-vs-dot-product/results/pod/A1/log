@@ -1,0 +1,18 @@
+[13:01:18] done select_job {'kind': 'GMF-64', 'opt': 'adam', 'lr': 0.001, 'negatives': 4, 'a_id': 10, 'd': 64, 'k': 8, 'max_epochs': 20, 'state_dir': '/workspace/case/data/a1_states'}: GMF-64 0.7263245033112583
+[13:02:42] done select_job {'kind': 'GMF-64', 'opt': 'adam', 'lr': 0.0005, 'negatives': 4, 'a_id': 10, 'd': 64, 'k': 6, 'max_epochs': 20, 'state_dir': '/workspace/case/data/a1_states'}: GMF-64 0.7216887417218543
+[13:06:37] done select_job {'kind': 'GMF-64', 'opt': 'adam', 'lr': 0.005, 'negatives': 4, 'a_id': 10, 'd': 64, 'k': 10, 'max_epochs': 20, 'state_dir': '/workspace/case/data/a1_states'}: GMF-64 0.7092715231788079
+[13:08:24] done select_job {'kind': 'GMF-64', 'opt': 'adam', 'lr': 0.0005, 'negatives': 8, 'a_id': 10, 'd': 64, 'k': 7, 'max_epochs': 20, 'state_dir': '/workspace/case/data/a1_states'}: GMF-64 0.7259933774834437
+[13:10:11] done select_job {'kind': 'MLP-128', 'opt': 'adam', 'lr': 0.0005, 'negatives': 4, 'a_id': 10, 'd': 128, 'k': 0, 'max_epochs': 20, 'state_dir': '/workspace/case/data/a1_states'}: MLP-128 0.7043046357615894
+[13:11:33] done select_job {'kind': 'GMF-64', 'opt': 'adam', 'lr': 0.001, 'negatives': 8, 'a_id': 10, 'd': 64, 'k': 9, 'max_epochs': 20, 'state_dir': '/workspace/case/data/a1_states'}: GMF-64 0.7253311258278146
+[13:15:07] done select_job {'kind': 'GMF-64', 'opt': 'adam', 'lr': 0.005, 'negatives': 8, 'a_id': 10, 'd': 64, 'k': 11, 'max_epochs': 20, 'state_dir': '/workspace/case/data/a1_states'}: GMF-64 0.714569536423841
+[13:24:59] done select_job {'kind': 'MLP-128', 'opt': 'adam', 'lr': 0.001, 'negatives': 4, 'a_id': 10, 'd': 128, 'k': 2, 'max_epochs': 20, 'state_dir': '/workspace/case/data/a1_states'}: MLP-128 0.705794701986755
+[13:28:28] done select_job {'kind': 'MLP-128', 'opt': 'adam', 'lr': 0.005, 'negatives': 4, 'a_id': 10, 'd': 128, 'k': 4, 'max_epochs': 20, 'state_dir': '/workspace/case/data/a1_states'}: MLP-128 0.7048819185781107
+[13:36:05] done select_job {'kind': 'MLP-128', 'opt': 'adam', 'lr': 0.001, 'negatives': 8, 'a_id': 10, 'd': 128, 'k': 3, 'max_epochs': 20, 'state_dir': '/workspace/case/data/a1_states'}: MLP-128 0.7048013245033112
+[13:36:36] done select_job {'kind': 'MLP-128', 'opt': 'adam', 'lr': 0.0005, 'negatives': 8, 'a_id': 10, 'd': 128, 'k': 1, 'max_epochs': 20, 'state_dir': '/workspace/case/data/a1_states'}: MLP-128 0.7092715231788079
+[13:44:07] done select_job {'kind': 'MLP-128', 'opt': 'adam', 'lr': 0.005, 'negatives': 8, 'a_id': 10, 'd': 128, 'k': 5, 'max_epochs': 20, 'state_dir': '/workspace/case/data/a1_states'}: MLP-128 0.7010934558451115
+[13:55:35] done select_neumf_pretrained {'lr': 0.0005, 'gmf_state': '/workspace/case/data/a1_states/GMF-64_adam_0.001_4.pt', 'mlp_state': '/workspace/case/data/a1_states/MLP-128_adam_0.0005_8.pt', 'a_id': 10, 'k': 50, 'max_epochs': 20}: NeuMF-pre-192 0.7365894039735099
+[13:58:27] done select_neumf_pretrained {'lr': 0.005, 'gmf_state': '/workspace/case/data/a1_states/GMF-64_adam_0.001_4.pt', 'mlp_state': '/workspace/case/data/a1_states/MLP-128_adam_0.0005_8.pt', 'a_id': 10, 'k': 52, 'max_epochs': 20}: NeuMF-pre-192 0.7352649006622517
+[14:01:46] done select_neumf_pretrained {'lr': 0.001, 'gmf_state': '/workspace/case/data/a1_states/GMF-64_adam_0.001_4.pt', 'mlp_state': '/workspace/case/data/a1_states/MLP-128_adam_0.0005_8.pt', 'a_id': 10, 'k': 51, 'max_epochs': 20}: NeuMF-pre-192 0.7369205298013245
+[14:16:40] done a1_final {'s': 1}: GMF-64-A1 0.6966887417218544; MLP-128-A1 0.6832781456953643; NeuMF-A1 0.7110927152317881
+[14:18:01] done a1_final {'s': 0}: GMF-64-A1 0.6940397350993377; MLP-128-A1 0.6836092715231789; NeuMF-A1 0.6986754966887417
+[14:18:01] A1 wall time 82.0 min

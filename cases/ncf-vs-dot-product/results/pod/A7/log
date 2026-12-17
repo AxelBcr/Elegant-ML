@@ -1,0 +1,7 @@
+[13:10:48] done select_job {'kind': 'MLP-64-w1', 'opt': 'adam', 'lr': 0.001, 'negatives': 4, 'a_id': 7, 'd': 64, 'k': 0, 'max_epochs': 20}: MLP-64-w1 0.7028145695364238
+[13:42:20] done select_job {'kind': 'MLP-64-w4', 'opt': 'adam', 'lr': 0.001, 'negatives': 4, 'a_id': 7, 'd': 64, 'k': 1, 'max_epochs': 20}: MLP-64-w4 0.7180463576158941
+[13:48:30] done final_job {'arm': 'MLP-64-w1', 'kind': 'MLP-64-w1', 's': 0, 'opt': 'adam', 'lr': 0.001, 'epochs': 13, 'a_id': 7, 'd': 64}: MLP-64-w1 0.68658940397351
+[13:52:04] done final_job {'arm': 'MLP-64-w1', 'kind': 'MLP-64-w1', 's': 1, 'opt': 'adam', 'lr': 0.001, 'epochs': 13, 'a_id': 7, 'd': 64}: MLP-64-w1 0.6875827814569536
+[14:07:15] done final_job {'arm': 'MLP-64-w4', 'kind': 'MLP-64-w4', 's': 0, 'opt': 'adam', 'lr': 0.001, 'epochs': 12, 'a_id': 7, 'd': 64}: MLP-64-w4 0.6971854304635762
+[14:11:23] done final_job {'arm': 'MLP-64-w4', 'kind': 'MLP-64-w4', 's': 1, 'opt': 'adam', 'lr': 0.001, 'epochs': 12, 'a_id': 7, 'd': 64}: MLP-64-w4 0.6894039735099338
+[14:11:23] A7 wall time 75.4 min

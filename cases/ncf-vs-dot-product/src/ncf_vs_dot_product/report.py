@@ -85,6 +85,21 @@ def report(out: Path):
         compare(name, a, b)
     for name, a, b in order[:3]:
         compare(f"A5 {name} full ranking", a, b, full=True)
+    for name, a, b in order[4:6]:  # appended after the planned ones, so their intervals stay as they were
+        compare(f"A5 {name} full ranking", a, b, full=True)
+    compare("outside plan: MF-192-ncfrecipe - NeuMF-scratch-192", "MF-192-ncfrecipe", "NeuMF-scratch-192")
+
+    ablation_levels = {}
+    for arm, (hr0, nd0, tol_hr, tol_nd, src) in {
+            "MF-96": (*FIG2_MF[96], 0.007, 0.005, "Rendle Fig. 2"), "MF-32": (*FIG2_MF[32], 0.007, 0.005, "Rendle Fig. 2"),
+            "MF-16": (*FIG2_MF[16], 0.007, 0.005, "Rendle Fig. 2"),
+            "iALS-64": (0.722, 0.445, 0.007, 0.005, "Rendle 2022 Sec. 4.2"),
+            "NeuMF-scratch-192": (0.705, 0.426, 0.0, 0.0, "NCF Table 2 without pretraining; Anelli 0.695 / 0.421")}.items():
+        if arm in summ:
+            s = summ[arm]
+            ablation_levels[arm] = {"hr": s["hr"], "ndcg": s["ndcg"], "target": [hr0, nd0], "source": src,
+                                    "within": bool(_within(s["hr"], hr0, tol_hr) and _within(s["ndcg"], nd0, tol_nd))
+                                    if tol_hr else None}
 
     syn = json.loads((out / "synthetic.json").read_text()) if (out / "synthetic.json").exists() else None
     cells, a10 = {}, {}
@@ -245,7 +260,7 @@ def report(out: Path):
     result = {"verdict": verdict, "matches": m, "comparisons": comps, "a5_kendall_tau": a5, "a6": a6, "a9": a9,
               "a10": {f"d{d} M{M}": v for (d, M), v in a10.items()}, "s2_cells": detail,
               "synthetic_cells": {f"d{d} w{w} M{M}": v for (d, w, M), v in cell.items()},
-              "verified_readings": readings, "long_ablation_choices": extra}
+              "verified_readings": readings, "long_ablation_choices": extra, "ablation_levels": ablation_levels}
     (out / "comparisons.json").write_text(json.dumps(result, indent=1) + "\n")
     (out / "metrics.json").write_text(json.dumps(summ, indent=1) + "\n")
     with (out / "targets.csv").open("w", newline="", encoding="utf-8") as f:
@@ -265,7 +280,7 @@ def _figures(out, summ, cell, a10):
     import matplotlib.pyplot as plt
     figs = out / "figures"
     figs.mkdir(parents=True, exist_ok=True)
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    fig, axes = plt.subplots(1, 2, figsize=(11, 5))
     ds = sorted(FIG2_MF)
     refs = {"GMF-64": (64, 0.705, 0.430), "MLP-128": (128, 0.702, 0.426), "NeuMF-pre-192": (192, 0.730, 0.447)}
     for ax, k, j in ((axes[0], "hr", 0), (axes[1], "ndcg", 1)):
@@ -286,9 +301,9 @@ def _figures(out, summ, cell, a10):
         ax.set_xlabel("embedding dimension d")
         ax.set_ylabel(f"{k.upper()}@10 (sampled, 100 candidates)")
         ax.grid(alpha=0.3)
-    axes[1].legend(fontsize=7, loc="lower right")
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=4, fontsize=7)
     fig.suptitle("MovieLens 1M, NCF protocol: dot product against learned similarities")
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.14, 1, 1))
     fig.savefig(figs / "fig2_mf_vs_ncf.png", dpi=110)
     plt.close(fig)
     if not cell:

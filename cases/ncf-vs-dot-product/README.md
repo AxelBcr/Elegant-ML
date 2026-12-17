@@ -1,7 +1,7 @@
 ---
 title: "A tuned dot product against learned MLP similarities (NCF) on MovieLens 1M, with EASE, iALS and a synthetic test of how much data an MLP needs to learn a dot product"
 slug: ncf-vs-dot-product
-status: planned
+status: reproduced
 domain: recommender systems (implicit-feedback item ranking)
 problem: "rank each user's held-out latest MovieLens 1M interaction among 100 candidates (NCF protocol), judged on HR@10 and NDCG@10"
 sources:
@@ -39,10 +39,15 @@ published split with the published settings, adds the two strongest simple model
 and a tuned iALS), decides every comparison with a two-way bootstrap over users and seeds fixed before any run, checks
 the ordering under full-ranking metrics, and reruns the synthetic study at reduced size. The screen already
 reproduced the popularity baseline exactly (0.4535 and 0.2543) and found that the test file holds 99 negatives per
-user, and for 156 users one of them is the user's own test item. The lesson to be confirmed: when interactions are
-close to a low-rank bilinear structure and the data are moderate, the combiner's inductive bias matters more than its
-flexibility, and a reported gain of a flexible combiner counts only after a tuned simple baseline and a stopping rule
-that never sees the test set.
+user, and for 156 users one of them is the user's own test item. Result: reproduced. MF reaches 0.7275 / 0.4524 at
+$d = 192$ (8 seeds) and beats NeuMF-pre (0.7098 / 0.4339) by +0.0177 [+0.0110, +0.0244] HR and +0.0185
+[+0.0144, +0.0224] NDCG; the edge holds under full ranking and against a NeuMF tuned on a holdout, and Figure 3
+reproduces in 24 of 24 cells. The gain belongs to the dot product together with Rendle's training recipe: the same
+dot product trained with NCF's recipe scores 0.6959 / 0.4196, below NeuMF-pre beyond noise (A2). The lesson: a
+reported gain of a flexible combiner counts only after the simple model is trained with a tuned recipe
+(regularisation, negatives over all items, enough epochs) and a stopping rule that never sees the test set; at this
+data size the recipe moved MF's HR@10 by 0.032, while under NCF's recipe without pretraining the dot product and
+NeuMF differ by +0.0085 [−0.0002, +0.0166].
 
 ## The problem
 
@@ -218,10 +223,36 @@ capacity: "a neural architecture that can learn an arbitrary function from data"
 PARAMS 0 (1,912,513 weights, no L2), READ 0, UNC 0 (sigmoid outputs with unchecked calibration), and its published
 numbers rest on test-set epoch selection.
 
+### Scorecard: tuned dot-product matrix factorisation (pass: verified, claimed beside it)
+
+Applied by the reproducer from the readings fixed in the plan before any run (Results, "Reading for the verified
+scorecard") and from the rubric's current anchors; an independent case-judge pass is open.
+
+| Code | Claimed | Verified | Evidence (verified) |
+|---|---|---|---|
+| GOAL | 1 | 1 | Logistic loss on uniformly sampled negatives (`mf.py`, `sgd_epoch`), evaluated on the judged HR@10 and NDCG@10; the settings come from Rendle's holdout search. |
+| THEORY | 1 | 1 | Condition (i) fails: S1 and S3 match and S2 matches in 24 of 24 cells, but the bilinear control A10 stays within 0.002 of its least-squares floor in 8 of 12 cells; at $d = 64$ it keeps 0.0059 to 0.0072 at every $M$ (floor 0.0006 to 0.0048), a residual of the 32-epoch Adam budget that sits 6 to 33 times below the MLP's error there. Condition (ii) holds: MF-192 minus MF-96 is +0.0002 [−0.0036, +0.0039] HR, and no MF minus EASE interval lies below 0. A2 shows the recipe carries the gain (red flag 1). |
+| PARAMS | 0 | 0 | 1,871,233 parameters against 994,169 positive pairs. The outputs are stable over seeds (HR seed SD 0.0013 over 8 seeds) and the factors carry no meaning; L2 and the fixed epoch budget hold them (under Adam without L2, A2's holdout curve peaks at epoch 3). Explicit biases add +0.0023 [+0.0002, +0.0045] NDCG and nothing measurable on HR (A3). |
+| READ | 0 | 0 | No parameter read; the item bias stays the one readable quantity. |
+| BASE | 1 | 1 | C3 superior on both metrics (+0.0177 [+0.0110, +0.0244] HR, +0.0185 [+0.0144, +0.0224] NDCG); MF-192 minus the A1 NeuMF superior (+0.0226 [+0.0117, +0.0336], +0.0200 [+0.0154, +0.0247]); MF-192 minus EASE: HR +0.0083 [+0.0023, +0.0149] superior, NDCG +0.0030 [−0.0008, +0.0071] inconclusive, so MF matches the strongest alternative within noise on one judged metric. Tuned iALS ties MF (+0.0024 [−0.0017, +0.0069] HR). |
+| COST | 1 | 1 | Public data with sha256, `uv.lock`, one command (`run --part base`). E1 took 36.9 min on 8 workers of a rented 16-vCPU AMD EPYC 9575F with nothing else running: the plan's rule (8 cores, 60 min) is met there, with 8 threads. The rubric's laptop stand-in is a rented CPU limited to 4 threads; the E1 jobs sum to 260 core-minutes on that pod, about 65 min on 4 threads [INFERENCE]. On the 8-core desktop under other jobs' load, E1 projected far above an hour. |
+| UNC | 0 | 0 | No calibration check of $\sigma(\phi)$ was planned or run. |
+
+Score: claimed 4 / 14 (29 %), verified 4 / 14 (29 %). Verdict: not elegant. Flags: none.
+Red flags (verified): (1) the recipe carries the gain (A2): under NCF's training recipe the dot product scores
+0.6959 / 0.4196, below NeuMF-pre beyond noise, and it ties NeuMF trained from scratch under the same recipe
+(+0.0085 [−0.0002, +0.0166] HR); this touches THEORY, which stays 1. (2) Under full ranking EASE leads MF-192 by
+point estimate (−0.0031 [−0.0085, +0.0020] HR) where the sampled HR interval lies above 0; no interval reverses, and
+C3 to C5 stay superior under full ranking; this touches BASE, which stays 1.
+Open checks: a timing of `run --part base` on a rented CPU limited to 4 threads (COST); a calibration check of
+$\sigma(\phi)$ on held-out pairs (UNC); A10 at $d = 64$ with a longer budget (THEORY).
+
 ## Results
 
-All cells are pending except the pipeline row computed in the screen; tolerances and reading rules were fixed before
-any model was trained.
+Runs of 2026-12-17: E1, E2 and A1 to A8 on a rented CPU pod, A9 on the desktop (hardware and times under
+Reproduction, Compute budget). Every number below comes from `results/metrics.json`, `results/comparisons.json` and
+`results/targets.csv`, written by `run --part report`. Tolerances and reading rules were fixed before any model was
+trained.
 
 ### Claims
 
@@ -297,21 +328,25 @@ above the plotted range):
 
 | Claim | Metric | Source's claim | Reproduced | Tolerance (match when) | Match |
 |---|---|---|---|---|---|
-| Pipeline | ItemPop HR@10 / NDCG@10 | 0.4535 / 0.2543 (Rendle Table 1) | 0.4535 / 0.2543 (screen, counting only) | within ±0.0005 | yes |
-| C1a | MF $d = 192$, 8 seeds, HR / NDCG | 0.7294 / 0.4523 (Rendle Table 1) | pending | HR 0.7224 to 0.7364, NDCG 0.4473 to 0.4573 | pending |
-| C1b | MF $d = 128$, 4 seeds | 0.7284 / 0.4519 (Fig. 2) | pending | ±0.007 HR, ±0.005 NDCG | pending |
-| C1c | MF $d = 64$, 4 seeds | 0.7257 / 0.4470 (Fig. 2) | pending | ±0.007 HR, ±0.005 NDCG | pending |
-| C2 | NeuMF-pre-192, Dacrema configuration, 4 seeds | 0.7093 / 0.4349 (Dacrema Table 7) | pending | HR ≥ 0.6893 and NDCG ≥ 0.4169 (one-sided; covers the three published reruns) | pending |
-| C3 (key) | $\Delta$ = MF-192 − NeuMF-pre-192, HR and NDCG | +0.0201 / +0.0174 (Rendle Table 1) | pending | both 95 % intervals above 0 | pending |
-| C4 | $\Delta$ = MF-128 − MLP-128 | +0.026 / +0.026 (Fig. 2) | pending | both intervals above 0 | pending |
-| C5 | $\Delta$ = MF-64 − GMF-64 | about +0.021 / +0.017 (Fig. 2; NCF Fig. 4) | pending | both intervals above 0 | pending |
-| C6 | iALS $d = 192$, 10 seeds | 0.730 / 0.453 (Rendle 2022 Table 5) | pending | ±0.007 HR, ±0.005 NDCG | pending |
-| C6, reported | $\Delta$ = iALS − MF-192 | +0.001 / +0.001 (Table 5) | pending | reported with interval | n/a |
-| C7a | EASE, $\lambda = 1{,}320$ | 0.7192 / 0.4494 (Dacrema Table 7) | pending | ±0.002 HR, ±0.002 NDCG (deterministic model) | pending |
-| C7b | $\Delta$ = iALS − EASE (holdout $\lambda$) | +0.011 / +0.004 (Rendle 2022 Table 5) | pending | HR interval above 0; NDCG reported | pending |
-| S1 | approximation error, $w = 1$, 12 cells | 0.0469 to > 0.10 (Fig. 3) | pending | above 0.01 in all 12 cells | pending |
-| S2 | approximation error, 24 cells | Fig. 3 table above | pending | a cell matches when within max(0.01, 25 % of the target), or above 0.08 for a "> 0.10" target; S2 matches when at least 20 of 24 cells do | pending |
-| S3 | scaling | Sec. 4.2, Fig. 3 | pending | for $w = 4$, Spearman correlation of error with $M$ at most −0.8 for each $d$; at $M = 32{,}000$, $w = 4$: error($d$ = 64) > error(32) > error(16); at $M = 32{,}000$, error($w$ = 4) < error($w$ = 1) for $d$ = 16 and 32 | pending |
+| Pipeline | ItemPop HR@10 / NDCG@10 | 0.4535 / 0.2543 (Rendle Table 1) | 0.4535 / 0.2543 (screen and `run --part base`) | within ±0.0005 | yes |
+| C1a | MF $d = 192$, 8 seeds, HR / NDCG | 0.7294 / 0.4523 (Rendle Table 1) | 0.7275 / 0.4524 (seed SD 0.0013 / 0.0014) | HR 0.7224 to 0.7364, NDCG 0.4473 to 0.4573 | yes |
+| C1b | MF $d = 128$, 4 seeds | 0.7284 / 0.4519 (Fig. 2) | 0.7285 / 0.4512 (seed SD 0.0017 / 0.0011) | ±0.007 HR, ±0.005 NDCG | yes |
+| C1c | MF $d = 64$, 4 seeds | 0.7257 / 0.4470 (Fig. 2) | 0.7245 / 0.4479 (seed SD 0.0027 / 0.0010) | ±0.007 HR, ±0.005 NDCG | yes |
+| C2 | NeuMF-pre-192, Dacrema configuration, 4 seeds | 0.7093 / 0.4349 (Dacrema Table 7) | 0.7098 / 0.4339 (seed SD 0.0028 / 0.0010) | HR ≥ 0.6893 and NDCG ≥ 0.4169 (one-sided; covers the three published reruns) | yes |
+| C3 (key) | $\Delta$ = MF-192 − NeuMF-pre-192, HR and NDCG | +0.0201 / +0.0174 (Rendle Table 1) | HR +0.0177 [+0.0110, +0.0244], NDCG +0.0185 [+0.0144, +0.0224], both superior | both 95 % intervals above 0 | yes |
+| C4 | $\Delta$ = MF-128 − MLP-128 | +0.026 / +0.026 (Fig. 2) | +0.0385 [+0.0303, +0.0467] / +0.0368 [+0.0316, +0.0418], superior | both intervals above 0 | yes |
+| C5 | $\Delta$ = MF-64 − GMF-64 | about +0.021 / +0.017 (Fig. 2; NCF Fig. 4) | +0.0315 [+0.0244, +0.0387] / +0.0277 [+0.0232, +0.0320], superior | both intervals above 0 | yes |
+| C6 | iALS $d = 192$, 10 seeds | 0.730 / 0.453 (Rendle 2022 Table 5) | 0.7299 / 0.4528 (seed SD 0.0009 / 0.0005) | ±0.007 HR, ±0.005 NDCG | yes |
+| C6, reported | $\Delta$ = iALS − MF-192 | +0.001 / +0.001 (Table 5) | +0.0024 [−0.0017, +0.0069] / +0.0004 [−0.0026, +0.0034], inconclusive | reported with interval | n/a |
+| C7a | EASE, $\lambda = 1{,}320$ | 0.7192 / 0.4494 (Dacrema Table 7) | 0.7192 / 0.4494 | ±0.002 HR, ±0.002 NDCG (deterministic model) | yes |
+| C7b | $\Delta$ = iALS − EASE (holdout $\lambda$, which is 1,320) | +0.011 / +0.004 (Rendle 2022 Table 5) | HR +0.0107 [+0.0054, +0.0166] superior; NDCG +0.0034 [+0.0005, +0.0067] superior | HR interval above 0; NDCG reported | yes |
+| S1 | approximation error, $w = 1$, 12 cells | 0.0469 to > 0.10 (Fig. 3) | 0.0435 to 0.1142 | above 0.01 in all 12 cells | yes |
+| S2 | approximation error, 24 cells | Fig. 3 table above | 24 of 24 cells match (table under Ablation results) | a cell matches when within max(0.01, 25 % of the target), or above 0.08 for a "> 0.10" target; S2 matches when at least 20 of 24 cells do | yes |
+| S3 | scaling | Sec. 4.2, Fig. 3 | Spearman −1.00 for each $d$; at 32,000 users and $w = 4$: 0.0422 > 0.0204 > 0.0096; width lowers the error at 32,000 for $d$ = 16 (0.0476 to 0.0096) and 32 (0.0435 to 0.0204) | for $w = 4$, Spearman correlation of error with $M$ at most −0.8 for each $d$; at $M = 32{,}000$, $w = 4$: error($d$ = 64) > error(32) > error(16); at $M = 32{,}000$, error($w$ = 4) < error($w$ = 1) for $d$ = 16 and 32 | yes |
+
+**Verdict: reproduced.** C1a, C2, C3, C4, C5, C6, C7a, S1 and S3 match, and so do C1b, C1c, C7b and S2. Figure
+`results/figures/fig2_mf_vs_ncf.png` puts the reproduced MF curve and NCF arms beside Rendle's Figure 2;
+`results/figures/fig3_synthetic.png` does the same for Figure 3 with the A10 control.
 
 **Verdict rule.** `reproduced` when C1a, C2, C3, C4, C5, C6, C7a, S1 and S3 match; `partly-reproduced` when C3
 matches and another target misses, or when C3 is inconclusive with both point estimates above 0;
@@ -332,7 +367,43 @@ matches and another target misses, or when C3 is inconclusive with both point es
   1 otherwise.
 - GOAL 1, PARAMS 0, READ 0 and UNC 0 carry over unless the runs give new evidence.
 
-### Ablation results so far
+**Readings applied** (`results/comparisons.json`, `verified_readings`): BASE 1 (EASE within noise on NDCG); THEORY
+1 (condition (i) fails at A10, $d = 64$; condition (ii) holds); COST 2 by the plan's rule, which the pod met on 8
+workers in 36.9 min, and 1 by the rubric's current anchor, which asks for a 4-thread run (the verified card uses 1).
+
+### Ablation results
+
+Each $\Delta$ is a two-way bootstrap 95 % interval, HR@10 then NDCG@10; levels are seed means.
+
+| # | Result | Reading |
+|---|---|---|
+| A1 | Holdout search of 15 configurations: GMF Adam 0.001, 4 negatives, 7 epochs; MLP Adam 0.0005, 8 negatives, 14 epochs; NeuMF SGD 0.001, 4 epochs (holdout HR 0.7369). Final pipeline, 2 seeds: NeuMF-A1 0.7049 / 0.4323 (seed SD 0.0088 / 0.0010). MF-192 minus NeuMF-A1: +0.0226 [+0.0117, +0.0336] / +0.0200 [+0.0154, +0.0247] | superior: the claim holds under equal tuning |
+| A2 | MF-192 with the NCF recipe: holdout picks 3 epochs; 0.6959 / 0.4196 (4 seeds). Minus NeuMF-pre: −0.0139 [−0.0214, −0.0069] / −0.0143 [−0.0188, −0.0100]. MF-192 with Rendle's recipe minus this arm: +0.0316 [+0.0251, +0.0385] / +0.0328 [+0.0283, +0.0372]. Outside the plan, minus NeuMF from scratch (same recipe, A8): +0.0085 [−0.0002, +0.0166] / +0.0039 [−0.0016, +0.0091] | contradicted: the recipe carries the gain |
+| A3 | MF-192 without biases 0.7263 / 0.4501 (8 seeds); MF-192 minus it +0.0012 [−0.0019, +0.0042] / +0.0023 [+0.0002, +0.0045] | biases add a little NDCG, nothing measurable on HR |
+| A4 | MF-96 0.7272 / 0.4492, MF-32 0.7124 / 0.4352, MF-16 0.6880 / 0.4120, each within ±0.007 / ±0.005 of Fig. 2 (0.7273 / 0.4500, 0.7135 / 0.4366, 0.6887 / 0.4123); iALS-64 0.7222 / 0.4448 against 0.722 / 0.445. MF-192 minus MF-96: +0.0002 [−0.0036, +0.0039] / +0.0032 [+0.0007, +0.0057]. The pod's timing left MF-64 and MF-128 in E1 | Figure 2's curve reproduces at every $d$; HR is flat from $d = 96$ |
+| A5 | Full ranking: C3 +0.0124 [+0.0073, +0.0172] / +0.0054 [+0.0027, +0.0080], C4 +0.0192 [+0.0137, +0.0249] / +0.0102 [+0.0070, +0.0133], C5 +0.0121 [+0.0065, +0.0176] / +0.0056 [+0.0029, +0.0083]. Kendall's tau between the sampled and full orders of the 10 E1 arms: 0.55 (HR), 0.73 (NDCG). Full HR@10: EASE 0.1075, MF-192 0.1044, iALS 0.1041, MF-128 0.1023, MF-64 0.0987, NeuMF-pre 0.0920, GMF 0.0866, MLP 0.0831, ItemPop 0.0414. MF-192 minus EASE −0.0031 [−0.0085, +0.0020] / −0.0020 [−0.0048, +0.0007]; iALS minus EASE −0.0034 [−0.0078, +0.0010] / −0.0019 [−0.0039, +0.0001] | C3 to C5 hold on the full ranking; EASE moves from fifth to first by point estimate (red flag 2) |
+| A6 | Best test epoch minus fixed epoch, HR, mean over seeds: GMF-64 0.0070, MLP-128 0.0019, NeuMF-pre-192 0.0021, MF-192 0.0024 (MF logged every 16 epochs) | test-epoch selection explains about a tenth of the 0.020 gap between NCF's 0.730 and this NeuMF-pre |
+| A7 | MLP-64 $w = 1$ (holdout 13 epochs) 0.6871 / 0.4135, $w = 4$ (12 epochs) 0.6933 / 0.4204, 2 seeds each. MF-64 minus each: +0.0374 [+0.0293, +0.0456] / +0.0344 [+0.0289, +0.0401] and +0.0312 [+0.0213, +0.0412] / +0.0274 [+0.0220, +0.0330] | superior at both widths; the MLPs use NCF's recipe and MF-64 Rendle's, so the gap mixes combiner and recipe |
+| A8 | NeuMF from scratch, holdout 6 epochs: 0.6873 / 0.4156 (2 seeds), below NCF Table 2 without pretraining (0.705 / 0.426) and Anelli (0.695 / 0.421). NeuMF-pre minus it: +0.0225 [+0.0140, +0.0304] / +0.0183 [+0.0131, +0.0233] | pretraining from GMF and MLP is worth about 0.02 |
+| A9 | Below the table | mechanism unconfirmed in the planned form |
+| A10 | Bilinear model, same optimiser: error 0.0005 to 0.0007 ($d = 16$), 0.0021 to 0.0024 ($d = 32$), 0.0059 to 0.0072 ($d = 64$) over $M$ = 4,000 to 32,000; within 0.002 of the floor $0.85\,d^2/(180M)$ in the 8 cells with $d \le 32$ and in none with $d = 64$ | the MLP's gap is one of structure at $d \le 32$; at $d = 64$ the budget leaves 0.006, far below the MLP's 0.042 to 0.24 |
+| A11 | The holdout grid picks $\lambda = 1{,}320$ (holdout HR 0.7396, best of nine), so EASE-holdout equals EASE-1320 | difference 0 |
+
+Reproduced Figure 3 values (fresh set, mean of 2 repeats; targets in the table under Claims):
+
+| $d$, $w$ | $M$ = 4000 | 8000 | 16000 | 32000 |
+|---|---|---|---|---|
+| 16, 1 | 0.0558 | 0.0562 | 0.0520 | 0.0476 |
+| 32, 1 | 0.0578 | 0.0510 | 0.0487 | 0.0435 |
+| 64, 1 | 0.1142 | 0.0686 | 0.0573 | 0.0504 |
+| 16, 4 | 0.0288 | 0.0195 | 0.0143 | 0.0096 |
+| 32, 4 | 0.0896 | 0.0524 | 0.0333 | 0.0204 |
+| 64, 4 | 0.2406 | 0.1486 | 0.0765 | 0.0422 |
+
+Reading of the ablations: A1 leaves MF superior and A2 does not, so C3 holds as a statement about the dot product
+trained with Rendle's recipe; under one recipe (NCF's, no pretraining) the dot product and NeuMF tie within noise. A5
+keeps C3 on the full ranking. A6 attributes a tenth of NCF's published edge to test-epoch selection. E2 and A10
+confirm the MLP's data hunger on synthetic data; A9 leaves GMF's broken regularisation unconfirmed in the planned form.
 
 A9 (this desktop, 2 seeds, 128 epochs each; `results/ablations/runs_A9.json`), mechanism unconfirmed in the planned
 form. With $\mathbf w$ free, $\lVert\mathbf w\rVert$ rises from 6.8 after epoch 1 to a peak near 49 at
@@ -341,14 +412,13 @@ from 0.61 to 3.21 (Spearman $+1.0$): the data term outweighs the L2 penalty at $
 grow while $\mathbf w$ grows. This GMF reaches HR@10 0.689 and 0.678 (NDCG 0.416 and 0.413). With $\mathbf w$
 penalised per example, the penalty acts 8.95 million times per epoch on a parameter shared by every example and
 drives $\lVert\mathbf w\rVert$ from 8 to 0.01 within the first epoch; the embeddings then shrink by a further 25 %
-over the last 32 epochs and HR@10 falls to 0.041 and 0.036. Both reading conditions of the plan fail. The other
-ablations come from the pod.
+over the last 32 epochs and HR@10 falls to 0.041 and 0.036. Both reading conditions of the plan fail.
 
 ## Reproduction
 
-Status: code and tests done (2026-12-17); A9 ran on this desktop; E1, E2 and A1 to A8 run on a rented CPU pod
-(`pod/run_on_pod.sh`; Axel's order of 2026-12-17 sends all compute to RunPod because other projects share this PC).
-The results table fills from the pod archive.
+Status: reproduced (2026-12-17). E1, E2 and A1 to A8 ran on a rented CPU pod (`pod/run_on_pod.sh`; Axel's order of
+2026-12-17 sends all compute to RunPod because other projects share this PC); A9, the tests and the final `report`
+ran on the desktop.
 
 ### Data
 
@@ -592,7 +662,8 @@ Every part takes `--workers N` (default 8) and `--smoke` (tiny epochs, a check t
 `results/runs_base.json`, `results/ablations/runs_<part>.json`, `results/synthetic.json`, `results/timing.json`,
 per-user values in `results/per_user/<arm>_s<seed>.npz` (float32 HR and NDCG, sampled and full ranking), per-epoch
 test logs in `results/test_curves/`, and from `report`: `results/metrics.json` (per arm), `results/targets.csv`,
-`results/comparisons.json`, `results/figures/`.
+`results/comparisons.json`, `results/figures/`. The pod script writes its status files and logs to `out/`; those of
+the run of 2026-12-17 are kept in `results/pod/` (with `env.txt`, the pod's hardware).
 
 ### Compute budget
 
@@ -629,12 +700,25 @@ day, so every figure is a loaded-machine upper bound):
   (`results/logs/base_local_stopped.log`).
 - A9 (4 jobs of 128 GMF epochs on 4 workers): 9.6 min wall.
 
-**Where each part runs.** `pod/run_on_pod.sh` runs on a 16-vCPU, 64-GB Ubuntu 24.04 pod: fetch, then E1 alone on
-8 workers (its wall time is the COST measurement, on a machine with no other load), then A1 (10 workers), A2, A7 and
-A8 (2 each) side by side, then A3 and A4 (8 each), then E2 with A10 (16 workers), then `report`. Each part has its
-own time limit (header of the script), a status file under `out/<part>/`, and is skipped on a restart once its
-output exists. Pod timings are reported apart from this desktop's. Expected pod wall time 6 to 9 h (about 50
-CPU-hours); the limits bound it at about 21 h.
+**Measured on the pod** (RunPod cpu5c: 16 vCPU allowed to the container on an AMD EPYC 9575F host with 128 logical
+CPUs; Ubuntu 24.04, Linux 6.8, Python 3.12.3, torch 2.15.0+cpu; 166 min in total, 1.55 USD; `results/pod/`). Every
+part exited 0. Only `base` ran alone, so only its time is a clean timing; A1, A2, A7 and A8 shared the 16 vCPU (16
+workers), A3 and A4 likewise.
+
+| Part | Workers | Wall time | Notes |
+|---|---|---|---|
+| base (E1 with A5 and A6) | 8, one thread each | 36.9 min (2,214 s) | `timing.json`: E1 36.85 min, projected 37.3 min; one epoch with 8 workers busy: MF-192 2.7 s, GMF-64 11 s, MLP-128 40 s, NeuMF-pre-192 38 s, one iALS sweep 3.9 s; the fallback did not trigger; the jobs sum to 260 core-minutes |
+| A1 | 10 | 82.0 min | beside A2, A7, A8 |
+| A2 | 2 | 44.3 min | beside A1, A7, A8 |
+| A7 | 2 | 75.4 min | beside A1, A2, A8 |
+| A8 | 2 | 50.1 min | beside A1, A2, A7 |
+| A3 | 8 | 17.1 min | beside A4 |
+| A4 | 8 | 16.7 min | beside A3 |
+| synthetic (E2 with A10) | 16 | 29.3 min | alone |
+| report | 1 | 4 s | rerun on the desktop on 2 threads in 5 s after two comparisons were added (Limits) |
+
+The same per-example MF epoch takes 2.7 s on the pod and 19.5 s on the loaded desktop, both with 8 jobs running:
+the kernel is bound by memory traffic, and the desktop shared its memory bandwidth with other jobs.
 
 ### Risks
 
@@ -710,7 +794,7 @@ Changes during implementation (before any result of E1, E2 or A1 to A8):
 
 ## Lessons
 
-Derived facts so far, to be confirmed by the reproduction:
+From the screen and the reproduction of 2026-12-17:
 - The NCF test file holds 99 negatives per user, and for 156 users one of them is the user's own test item; evaluation
   code that keeps the duplicate and code that collapses it, combined with the tie rule, move the popularity
   baseline's HR@10 between 0.4520 and 0.4538. Rendle's 0.4535 / 0.2543 corresponds to collapsing the duplicate and
@@ -725,10 +809,33 @@ Derived facts so far, to be confirmed by the reproduction:
   width stays above 0.027.
 - The NCF code keeps the epoch with the best test HR; Dacrema's rerun with validation-chosen epochs lies 0.021 HR
   below NCF's published 0.730 for the same configuration.
+- The NCF arms reproduce their reruns' level (NeuMF-pre 0.7098 against Dacrema's 0.7093) and stay 0.012 to 0.020
+  HR below NCF's published values; test-epoch selection accounts for 0.002 to 0.007 of that (A6), and the rest of the
+  gap has no explanation in this case.
+- The dot product wins as trained by Rendle: L2 on every parameter, 8 negatives drawn over all items, per-example
+  SGD for 256 epochs. Trained with NCF's recipe (Adam, 4 negatives, no L2, early stopping at epoch 3) the same model
+  scores 0.032 HR lower and falls below NeuMF-pre, whose pretraining from GMF and MLP adds 0.022 (A8). A claim that one
+  combiner beats another holds for the recipe it was trained with.
+- A holdout search for NeuMF as large as MF's (A1, 15 configurations) gains nothing on the test users over Dacrema's
+  configuration (0.705 against 0.710, seed SD 0.009 over 2 seeds).
+- MF's dimension curve reproduces Figure 2 within 0.002 HR at every $d$ and flattens above $d = 96$ (+0.0002 HR from
+  96 to 192): at this data size, extra rank adds nothing measurable to the top-10 hit rate.
+- Sampled metrics with 100 candidates reorder the top arms: under full ranking EASE leads every dot-product model by
+  point estimate, while the sampled HR puts it 0.008 to 0.011 behind MF and iALS beyond noise. The gaps between the
+  dot product and the NCF arms survive the full ranking. Report full-ranking metrics beside sampled ones before
+  ranking close models.
+- On synthetic dot-product data an NCF-width MLP keeps 0.0435 to 0.114 RMSE above the dot product up to 32,000 users,
+  as Figure 3 shows (24 of 24 cells within tolerance); a bilinear model with the same optimiser comes within 0.002 of
+  its floor at $d \le 32$, so the MLP's gap there is one of structure.
+- GMF trained with MF's SGD (A9) grows both its weight vector and its embeddings when the vector is free; a
+  per-example L2 on the shared vector collapses it within one epoch. Penalising a parameter shared by every example
+  needs a penalty scaled to one application per epoch.
+- Per-example float64 SGD over 1.9 million parameters is memory-bound: its wall time depends on what else shares the
+  memory bus (2.7 s per epoch on an idle EPYC pod, 19.5 s on a loaded desktop, both with 8 jobs).
 - Problem features that call for this pattern: collaborative filtering from ids alone, interactions close to low-rank
-  structure, moderate data (about 165 interactions per user here), and a choice of how to combine two embeddings. The
-  pattern is expected to lose ground with rich side features, much larger data, or small dimensions where an MLP can
-  learn the product.
+  structure, moderate data (about 165 interactions per user here), and a choice of how to combine two embeddings,
+  with a training recipe tuned on a holdout. The pattern is expected to lose ground with rich side features, much
+  larger data, or small dimensions where an MLP can learn the product.
 
 ## Limits and open checks
 
@@ -742,12 +849,27 @@ Derived facts so far, to be confirmed by the reproduction:
 - The synthetic study runs at reduced size ($d \le 64$, $M \le 32{,}000$, 2 repeats, against $d \le 128$,
   $M \le 128{,}000$, 5 repeats).
 - SLIM and the other Dacrema baselines enter as published numbers.
-- The check that would change the verdict most: A1. If NeuMF tuned on the holdout with MF's budget closes the gap,
-  C3 rests on tuning, and the case's lesson becomes one about baselines and selection more than about combiners.
-- COST is measured on the pod (E1 alone on 8 workers), a different machine from the plan's 8-core desktop. The
-  desktop measurements above put E1 well above an hour there whenever other jobs share the memory bandwidth.
+- A1, the check that could have moved the verdict most, left MF superior; A2, the recipe check, changed the lesson
+  (Lessons).
+- Hardware: E1, E2 and A1 to A8 ran on a rented 16-vCPU AMD EPYC 9575F pod, A9 on the loaded 8-core desktop. COST's
+  timing comes from `base` alone on 8 workers of the pod (36.9 min): it meets the plan's rule (8 cores, 60 min) and
+  falls outside the rubric's laptop stand-in, a rented CPU limited to 4 threads, which this case has yet to run. The
+  wall times of A1, A2, A7 and A8 (run side by side) and of A3 and A4 (side by side) are upper bounds.
+- The tolerance of A10 (within 0.002 of the floor in every cell) fails at $d = 64$ in all four cells; it stays as
+  set, and THEORY reads 1. The error there is flat in $M$ (0.0059 to 0.0072), the mark of an optimisation residual of
+  32 Adam epochs over 4,097 weights.
+- A7 compares MLPs trained with NCF's recipe against MF-64 trained with Rendle's, so its gap mixes combiner and
+  recipe; A2 separates them at $d = 192$ only.
+- A1, A7 and A8 use 2 final seeds, A2 uses 4; NeuMF-A1's seed SD (0.0088 HR) is the largest of any arm.
+- Comparisons added after the runs: in A5, MF-192 minus EASE and iALS minus EASE on the full ranking (A5 covers every
+  E1 arm); outside the plan, MF-192 with the NCF recipe minus NeuMF from scratch. They are appended after the planned
+  comparisons, whose intervals stay identical to the pod's report (checked), and they decide no target.
+- Holdout files: the pod and the desktop wrote the same holdout (equal sha256 once the desktop's CRLF line endings
+  are removed); the code now writes LF on every platform.
 - A9's penalised control applies $\lambda$ per example to a shared vector, which collapses it; a penalty scaled to
   one application per epoch would test Rendle's Eq. 7 argument more directly. Open check, outside the plan.
+- Open checks for the verified card: a 4-thread timing of `run --part base` on a rented CPU (COST), a calibration
+  check of $\sigma(\phi)$ (UNC), A10 at $d = 64$ with a longer budget (THEORY).
 
 ## Sources
 

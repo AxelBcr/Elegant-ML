@@ -1,0 +1,6 @@
+[13:27:42] done select_job {'kind': 'MF-192', 'opt': 'adam', 'lr': 0.001, 'negatives': 4, 'a_id': 5, 'd': 192, 'k': 0, 'max_epochs': 20}: MF-192 0.7185430463576159
+[13:34:39] done final_job {'arm': 'MF-192-ncfrecipe', 'kind': 'MF-192', 's': 0, 'opt': 'adam', 'lr': 0.001, 'epochs': 3, 'a_id': 5, 'd': 192}: MF-192-ncfrecipe 0.696523178807947
+[13:35:03] done final_job {'arm': 'MF-192-ncfrecipe', 'kind': 'MF-192', 's': 1, 'opt': 'adam', 'lr': 0.001, 'epochs': 3, 'a_id': 5, 'd': 192}: MF-192-ncfrecipe 0.6955298013245033
+[13:37:12] done final_job {'arm': 'MF-192-ncfrecipe', 'kind': 'MF-192', 's': 2, 'opt': 'adam', 'lr': 0.001, 'epochs': 3, 'a_id': 5, 'd': 192}: MF-192-ncfrecipe 0.6915562913907285
+[13:40:18] done final_job {'arm': 'MF-192-ncfrecipe', 'kind': 'MF-192', 's': 3, 'opt': 'adam', 'lr': 0.001, 'epochs': 3, 'a_id': 5, 'd': 192}: MF-192-ncfrecipe 0.6998344370860927
+[13:40:19] A2 wall time 44.3 min
