@@ -17,14 +17,14 @@ data:
   - name: "PMLB Feynman datasets, 16 laws drawn by a fixed rule (per-file URLs, sizes and sha256 under Reproduction, Data)"
     url: https://media.githubusercontent.com/media/EpistasisLab/pmlb/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/<name>/<name>.tsv.gz
     licence: MIT (PMLB repository, "code and data"); the source database is "freely available for download" (Udrescu and Tegmark, Section III.A)
-    sha256: "one per file, listed under Reproduction, Data; each equals the git LFS object id PMLB publishes"
+    sha256: 32b9ddf1ff7d44b1cc5c12d0892ea5ca0d96bb18a9f9a4b322fa212bd4bdc9e0  # manifest of the 16 PMLB files and the SRBench feather: "<sha256>  <file name>\n" per file, sorted by name in byte order
   - name: SRBench published ground-truth runs (14 methods, 130 problems, 4 noise levels)
     url: https://media.githubusercontent.com/media/cavalab/srbench/2aabbb60dad41d6e5d52779ce134191a874b756c/results/ground-truth_results.feather
     licence: GPL-3.0 (SRBench repository)
     sha256: ec4d843c511d957d3f97f2497045d94b71da4095da486eab4d1cfad4ef0a73ad
 score_claimed: 7/14
 score_verified: n/a
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # Symbolic regression on Feynman laws: exact recovery and extrapolation from clean tables, and the target noise at which they stop
@@ -53,7 +53,8 @@ start to lose the law while keeping their in-range accuracy.
 - **Judged metric 1, exact recovery rate.** For law $e$ with true function $f_e$, noise level $\gamma$ and seed $s$,
   the hit $h_{e,\gamma,s} = 1$ when $\hat f$ is a symbolic solution in the sense of SRBench (La Cava et al.,
   Definition 4.1): $\hat f$ does not reduce to a constant and, after sympy simplification with SRBench's rounding of
-  floating constants (values below $10^{-4}$ in magnitude set to 0, others rounded to 3 decimals), either
+  floating constants (values below $10^{-4}$ in magnitude set to 0, others rounded to 3 decimals and kept as
+  3-significant-digit Floats, `Float(round(a, 3), 3)`; checked only when the in-range $R^2$ exceeds 0.5), either
   $f_e - \hat f = a$ or $f_e / \hat f = b \ne 0$ for constants $a, b$. The rate is
   $$R(\gamma) = \frac{1}{E}\sum_{e=1}^{E} r_e(\gamma), \qquad r_e(\gamma) = \frac{1}{S}\sum_{s=1}^{S} h_{e,\gamma,s},$$
   with $E = 16$ laws and $S = 2$ seeds. It lies in $[0, 1]$, higher is better, dimensionless. Udrescu and Tegmark's
@@ -126,8 +127,8 @@ SymbolicRegression.jl 2.7.2:
   $\gamma = 0.1$ of the RMS [INFERENCE from Eq. 9]. Near-equivalent competitors (a Taylor approximation of
   $1/\sqrt{1 - u^2/c^2}$, a missing small term) lower the transition, which is why the authors call the exact form of
   this estimate (their Eq. 8) an upper bound.
-  A drop in recovery at $\gamma = 0.1$ with $N = 1{,}000$ therefore points first at the search, the selection rule or
-  such close competitors; ablations A1 to A4 separate them.
+  A drop in recovery at $\gamma = 0.1$ with $N = 1{,}000$ therefore points first at the search, the selection rule,
+  such close competitors or the scorer's constant tolerance; ablations A1 to A4 and A12 separate them.
 
 **Assumptions and their status.**
 1. $f_e \in \mathcal H$: holds by the eligibility rule (no operator outside the set) and by size; the largest law of
@@ -169,9 +170,11 @@ seeded with 20261216 plus the law's index):
   `n_iter_no_change=50` (adam). Configuration 1: (64, 64), relu, adam, 1e-4, 1e-3.
 
 **Budget.** The baselines are tuned once per law and noise level on seed 0's training rows, and the chosen
-configuration is refitted on seed 1's rows. Their searches take about 2 s (GBM) and 10 s (MLP) per law and noise
-level [INFERENCE], against 25 s on 8 threads for each PySR fit; the baselines get more configurations and less wall
-clock. Ablation A9 gives them a four-fold larger search, which tests whether tuning moves their extrapolation.
+configuration is refitted on seed 1's rows. Their searches take about 10 to 20 s (GBM, one thread) and 10 to 40 s
+(MLP) per law and noise level (timed on synthetic data in review); they run with one thread per job as 48 joblib jobs
+on 8 processes before the PySR grid. Against 25 s on 8 threads for each PySR fit, the baselines get more
+configurations and less CPU time. Ablation A9 gives them a four-fold larger search, which tests whether tuning moves
+their extrapolation.
 
 ## Why it is elegant
 
@@ -202,8 +205,10 @@ controlled benchmark experiments" (Section 2); (2) cherry-picked noise range: AI
 first level that fails, and SRBench's runs show the ranking of methods reversing above 0.01 (Section 5); (3) elegance
 by omission: noise-free tables, uniform sampling in narrow boxes, exactly the right variables and operators; on
 realistic sampling ranges AI Feynman's solution rate falls from 53.0 % to 9.17 % (Matsubara et al., Appendix F,
-Table 23), and with dummy variables PySR's falls from 60.0 % to 20.0 % on the easy set (Table 4); (4) author-scored
-benchmark: EmpiricalBench was judged "by eye" on the whole Pareto front by PySR's author (Cranmer Section 3.2.1).
+Table 23), and with dummy variables PySR's falls from 60.0 % to 20.0 % on the easy set (Tables 4 and 5); (4)
+author-scored benchmark: EmpiricalBench was judged "by eye" on the whole Pareto front by PySR's author (Cranmer
+Section 3.2.1). Red flag (1) touches AI Feynman's BASE, outside this card; (2) and (3) define this case's easy
+setting, tested by C1 to C4, and lower no score of this card; (4) leaves BASE at 1, whose evidence is SRSD and LaSR.
 Open checks: C1 to C4 below (BASE against GBM and MLP on extrapolation), ablations A1 and A2 (THEORY: does
 probabilistic selection recover what the default rule loses), the spread of recovered constants across seeds
 (PARAMS), the one command and its run time (COST).
@@ -219,7 +224,8 @@ tolerances were fixed before any model was fitted.
 **Claims.**
 - **R0, the rescoring reproduces SRBench.** On all 130 ground-truth problems at zero noise, SRBench reports exact
   solutions for AIFeynman "53% of the time" and GP-GOMEA 27 % (Section 5). The case's rescoring code must return these
-  from the published runs before it is trusted on the subset.
+  from the published runs, as the mean of per-problem rates over the problems with runs (128 of 130 for AIFeynman at
+  noise 0; 51.8 % with the 2 missing counted as failures), before it is trusted on the subset.
 - **C1, clean regime.** PySR recovers most of the 16 laws from noise-free tables: AI Feynman solved all 16 (Tables IV
   and V), and PySR solved 59 of the 100 Feynman laws at noise 0.001 with distractor columns (LaSR Table 1).
 - **C2, key claim: the regime boundary.** PySR's recovery rate falls between $\gamma = 0$ and $\gamma = 0.1$ by at
@@ -265,26 +271,29 @@ tolerances were fixed before any model was fitted.
 
 | Claim | Metric | Source's claim | Reproduced | Tolerance (match when) | Match |
 |---|---|---|---|---|---|
-| R0 | exact-solution rate on SRBench's 130 problems, noise 0, AIFeynman / GP-GOMEA, mean of per-problem rates | 53 % / 27 % (SRBench Section 5) | 52.6 % / 27.1 % (screen, rescoring of the published runs) | within 1.5 points each | yes |
+| R0 | exact-solution rate on SRBench's 130 problems, noise 0, AIFeynman / GP-GOMEA, mean of per-problem rates over the problems with runs (128 of 130 for AIFeynman at noise 0; 51.8 % with the 2 missing counted as failures) | 53 % / 27 % (SRBench Section 5) | 52.6 % / 27.1 % (screen, rescoring of the published runs) | within 1.5 points each | yes |
 | R1 | the same rates on the 16 laws, noise 0 / 0.01 / 0.1 | AIFeynman 69.3 / 9.3 / 4.0 %; gplearn 24.2 / 23.1 / 24.4 %; DSR 28.1 / 31.9 / 24.4 %; Operon 22.5 / 3.1 / 0.0 % (rescored in the screen) | fixed reference | none | n/a |
 | C1 | $R(0)$, PySR, 16 laws × 2 seeds | AI Feynman 16/16 (Tables IV, V); PySR 59/100 Feynman laws at noise 0.001 with distractors (LaSR Table 1) | pending | $\hat R(0) \ge 0.59$ | pending |
-| C2 (key) | $D = R(0) - R(0.1)$, PySR | AI Feynman 1.00 (16/16 to 0/16, derived from Tables IV, V); SRBench AIFeynman 0.65 (69.3 % to 4.0 %, rescored) | pending | $\hat D \ge 0.25$ and the lower end of its 95 % interval above 0 | pending |
+| C2 (key) | $D = R(0) - R(0.1)$, PySR | AI Feynman 1.00 (16/16 to 0/16, derived from Tables IV, V); SRBench AIFeynman 0.65 (69.3 % to 4.0 %, rescored over 15 laws at each level; 0.63 paired over the 14 laws with runs at both) | pending | $\hat D \ge 0.25$ and the lower end of its 95 % interval above 0 | pending |
 | C2b | $D_{0.01} = R(0) - R(0.01)$, PySR | AI Feynman 0.50 (8/16 lost); SRBench AIFeynman 0.60 | pending | reported only | n/a |
 | C3 | $\Delta_{\mathrm{ext}}(0)$, PySR minus Best-ML, clipped $R^2_{\mathrm{ext}}$ | PySR ahead (de França et al. Section II, no number) | pending | lower end of the 95 % interval above 0 | pending |
-| C3b | $\Delta_{\mathrm{ext}}(0)$, PySR minus LogLin | none | pending | reported; "beats" when the lower end is above 0, "ties" otherwise | n/a |
+| C3b | $\Delta_{\mathrm{ext}}(0)$, PySR minus LogLin | none | pending | reported; "beats" when the lower end is above 0, "loses" when the upper end is below 0, "ties" otherwise | n/a |
 | C4 | $\Delta_{\mathrm{ext}}(0) - \Delta_{\mathrm{ext}}(0.1)$ | none; the case's lesson predicts a shrink | pending | lower end of the 95 % interval above 0 | pending |
 | P | median in-range $R^2$ per arm and noise level | none | pending | reported only | n/a |
 
 Verdict rule:
 - `reproduced` when C1, C2 and C3 match.
 - `not-reproduced` when C2's interval contains 0 or lies below it (no regime boundary for PySR at $\gamma \le 0.1$),
-  when $\hat R(0) < 0.40$ (no clean regime), or when C3's whole interval lies below 0.
+  when $\hat R(0) < 0.40$ (no clean regime), or when C3's whole interval lies below 0. A robust PySR, whose recovery
+  holds at $\gamma = 0.1$, reads `not-reproduced` through C2; the write-up then says plainly that this is good news
+  for the method: in this setting PySR keeps the laws at 10 % noise.
 - `partly-reproduced` in every other case: C2's interval above 0 with $\hat D < 0.25$ (degradation without
   collapse), $\hat R(0)$ in $[0.40, 0.59)$ (a weaker clean regime than the published PySR level, a budget effect), or
   C3's interval containing 0.
 - Verified BASE follows from C3 and C3b: 2 when PySR beats both Best-ML and LogLin at $\gamma = 0$ (both lower ends
   above 0) and still beats Best-ML at $\gamma = 0.1$; 1 when it beats Best-ML at $\gamma = 0$ only, ties LogLin, or
-  ties Best-ML within noise; 0 with the gate when C3's whole interval lies below 0.
+  ties Best-ML within noise; 0 with the gate when C3's or C3b's whole interval lies below 0 at $\gamma = 0$. Exact
+  recovery has fixed references only, so BASE rests on extrapolation, and the card says so.
 
 ## Reproduction
 
@@ -463,12 +472,16 @@ is fitted once on the same rows.
   inside `exp`. The early stop ends a search once an expression reaches a loss of $10^{-10}$ of the mean squared
   target, which only a noise-free near-exact fit can reach. Each fit logs its wall time, whether the timeout or the
   early stop ended it, and the whole hall of fame (equation, complexity, loss) to `results/fronts/`.
-- **Scoring a formula**: (i) symbolic, SRBench's procedure: $\pi$ in the true formula replaced by 3.1415926535;
+- **Scoring a formula**: (i) symbolic, SRBench's procedure: checked only when the in-range $R^2$ exceeds 0.5
+  (`r2_test > 0.5` in `assess_symbolic_model.py`, a miss otherwise); $\pi$ in the true formula replaced by 3.1415926535;
   `sym_diff = round_floats(f - f_hat)`, `sym_frac = round_floats(f_hat / f)`, `simplify` with `ratio=1` when needed,
   then Definition 4.1 (SRBench `assess_symbolic_model.py` and `symbolic_utils.round_floats`), each simplification
   limited to 60 s in a worker process, a timeout counted as a miss and logged; (ii) numeric, reported beside it:
   on 2,000 points from the training and extrapolation boxes, the relative standard deviation of $f - \hat f$ (scaled by
   $\mathrm{RMS}(f)$) or of $\hat f / f$ below $10^{-3}$. Disagreements between (i) and (ii) are listed.
+- **Scorer audit** (before any fit): each of the 16 laws written with float32 constants as PySR prints them is scored
+  at $\gamma = 0$; laws whose exact form scores a miss (II.11.28 and I.15.3x in review) are listed, and $R(0)$, $D$ and
+  C1 are reported with and without them; the primary numbers keep all 16.
 - **Baselines**: as under Baselines; GBM and MLP refitted on all 1,000 rows with the chosen configuration; LogLin
   drops rows whose $y$ has the minority sign and logs their count.
 - **Outputs per cell**: hit, $R^2_{\mathrm{ext}}$, clipped score, in-range $R^2$, wall time, for every arm, to
@@ -491,11 +504,13 @@ is fitted once on the same rows.
 | A9 | The baselines were under-tuned | GBM with 32 and MLP with 24 configurations at $\gamma \in \{0, 0.1\}$ | 25 min |
 | A10 | The extrapolation result depends on the chosen distance | $R^2_{\mathrm{ext}}$ on boxes extended by 0.25 and 1.0 range widths | 1 min |
 | A11 | Recovery counts are inflated by the lenient criterion (offset and scale allowed) | Udrescu and Tegmark's strict rule: $f - \hat f$ simplifies to 0 after rounding | seconds |
+| A12 | The drop is the scorer's constant tolerance: internal constants moved by noise beyond 3 significant digits score a miss with the right structure | every cell's selected formula and hall of fame (through A1's numeric screen) rescored after snapping each float constant $c$ of $\hat f$ to the first value $(p/q)\,\pi^k$ within 1 % of $c$, with $p$ a nonzero integer, $k \in \{-1, 0, 1\}$ and $q = 1, \dots, 12$ tried in increasing order (the smallest relative error wins within one $q$; a constant with no such value stays as it is; $\pi$ in the snapped formula written as 3.1415926535, as in the truth); $D$ under snapping reported beside $D$ | 5 min, scoring only (as A1) |
 
 Reading: a collapse that A1 shows inside the hall of fame and A2 repairs is a selection problem with a theory-backed
-fix; one that A3 or A4 removes is a data or budget limit; one that survives A1 to A5 is the regime boundary in the
-sense of the lesson. A7 and A8 tell whether the extrapolation edge needs a symbolic search or only the right
-coordinates.
+fix; one that A12 removes is a tolerance of the exact-recovery rule; one that A3 or A4 removes is a data or budget
+limit, read on the snapped scores as well, since ten times more rows also shrink the noise in the fitted constants by
+$\sqrt{10}$; one that survives A1 to A5 and A12 is the regime boundary in the sense of the lesson. A7 and A8 tell
+whether the extrapolation edge needs a symbolic search or only the right coordinates.
 
 ### Tests (pytest, before the full run)
 
@@ -504,8 +519,14 @@ The simulated laws in the tests are chosen outside the 16, so the tests cannot t
   $x_0 x_2/(4\pi x_1 x_2^3)$ is a solution; $0.5\,x_0 x_1^2 + 3$ against $x_0 x_1^2/2$ is a solution under
   Definition 4.1 and a miss under the strict rule; $1.02\,x_0 x_1$ against $x_0 x_1$ likewise; the Taylor form
   $x_0(1 + 0.5\,x_1^2/x_2^2)$ against $x_0/\sqrt{1 - x_1^2/x_2^2}$ is a miss under both and under the numeric check; a
-  constant prediction is a miss; $\sin(x_0 + 1.5708)$ against $\cos x_0$ is a symbolic miss and a numeric hit (the
-  known disagreement the numeric check exists to flag); `gamma` in a formula parses as a variable.
+  constant prediction is a miss; $x_0 x_1 + 100$ against $x_0 x_1$ on $[1, 5]^2$ is a miss through the in-range $R^2$
+  gate; $\sin(x_0 + 1.58)$ against $\cos x_0$ is a symbolic and numeric miss; $\sin(x_0 + 1.5708)$ against $\cos x_0$
+  is a symbolic hit under SRBench's rounding (a known false positive); $x_0/\sqrt{1.0000001 - (x_1/x_2)^2}$ against
+  $x_0/\sqrt{1 - x_1^2/x_2^2}$ (I.10.7, outside the 16) is a symbolic miss and a numeric hit; `gamma` in a formula
+  parses as a variable.
+- **Constant snapping (A12)**: 0.995 snaps to 1, 1.99 to 2, 0.33333334 to 1/3, 0.0795775 to $1/(4\pi)$ and 6.30 to
+  $2\pi$; 0.0123 stays as it is; $x_0 x_1/(x_2 - 0.995)$ against $x_0 x_1/(x_2 - 1)$ is a miss before snapping and a
+  hit after.
 - **Noise injection**: at $\gamma = 0$ the targets are unchanged; for $10^5$ draws the standard deviation of the added
   noise divided by $\gamma\,\mathrm{RMS}(y)$ lies in $[0.98, 1.02]$; the noise at 0.1 equals 10 times the noise at 0.01.
 - **Extrapolation set**: every point lies in its box; the true formula is finite on all of them.
@@ -540,7 +561,7 @@ uv run python -m symbolic_regression_physical_laws.fetch       # 119 metadata fi
 uv run pytest -m "not slow"                                    # fast tests
 uv run pytest -m slow                                          # PySR wiring test (installs Julia on first use)
 uv run python -m symbolic_regression_physical_laws.run         # 96 cells, writes results/
-uv run python -m symbolic_regression_physical_laws.ablations   # A1 to A11, writes results/ablations/
+uv run python -m symbolic_regression_physical_laws.ablations   # A1 to A12, writes results/ablations/
 ```
 
 ### Compute budget
@@ -553,10 +574,10 @@ CPU only, 8 threads; estimates before any run, [INFERENCE] unless marked as meas
 | Later imports | 5 s (measured) |
 | First-search compile, inside the slow test | 1 to 3 min |
 | PySR, 96 fits at most 25 s each plus about 2 s of overhead; early stops shorten the $\gamma = 0$ fits | at most 43 min |
-| GBM and MLP searches (48) and refits (96), LogLin | about 10 min |
-| Scoring: sympy checks, $R^2$, bootstrap with 10,000 resamples | about 3 min |
-| Main comparison (`run`) | about 55 min |
-| Ablations A1 to A11 | about 4.5 h (A4 and A6 dominate) |
+| GBM and MLP searches as 48 jobs on 8 processes, refits (96), LogLin | about 10 min |
+| Scoring: scorer audit, sympy checks in 8 worker processes (up to about 20 s per formula), $R^2$, bootstrap with 10,000 resamples | about 5 min |
+| Main comparison (`run`) | about 60 min |
+| Ablations A1 to A12 | about 4.5 h (A4 and A6 dominate) |
 
 The wall-clock limit makes the search effort depend on the CPU; each fit's wall time and stop reason are logged, and a
 slower machine gives PySR fewer evaluations. If the main grid exceeds 75 min, the cause (fits, scoring or baselines)
@@ -571,7 +592,10 @@ goes into the write-up; the configuration stays as planned.
   about half the time (power above). The subset is a fixed random draw whose SRBench rates match those of all 77
   eligible laws.
 - **Exact-match scoring.** sympy can miss equivalent forms (de França et al. Section IV.B.1 give an example); the numeric
-  check flags them, and the symbolic result stays the primary one.
+  check flags them, and the symbolic result stays the primary one. SRBench's rounding also scores some forms wrongly
+  (sympy 1.14, run in review): an internal constant off by more than about 0.1 % scores a miss with the right
+  structure, the float32 forms of II.11.28 and I.15.3x miss at $\gamma = 0$ (which caps $R(0)$ near 0.875), and
+  $\sin(x_0 + 1.5708)$ hits $\cos x_0$. The scorer audit and A12 measure these effects.
 - **Unstable extrapolation $R^2$.** Four laws have extrapolation targets with 2 % to 7 % of the training spread; small
   absolute errors give very negative $R^2$ there. Clipping and the per-law split of A7 contain this.
 - **Prior knowledge in the method.** The operator set holds exactly the functions the laws use, and the eligibility
@@ -584,6 +608,42 @@ goes into the write-up; the configuration stays as planned.
   search early and score as a miss; each early stop is logged with its formula.
 - **Julia install.** The first import needs internet access to julialang-s3 and the Julia package servers; behind a
   proxy it can fail, and the fallback is gplearn.
+
+### Plan changes after independent review (before any run)
+
+Independent plan review of 2026-12-17, section 2; each change below was applied to this plan before any code or fit.
+- Finding 1 (major): ablation A12 added (constants snapped to simple values within 1 %, $D$ under snapping beside
+  $D$); the theory paragraph, the Reading, Lessons and Limits name the scorer's constant tolerance as a cause of a
+  drop; a snapping test added.
+- Finding 1, recipe: the snapping rule is written out in full. The review's
+  `sympy.nsimplify(c, [sympy.pi], tolerance=0.01*abs(c), rational=True)` skips the $\pi$ candidates under
+  `rational=True` and returns the nearest fraction with denominator at most $\lceil 100/\lvert c\rvert\rceil$ (sympy
+  1.14, checked: 0.995 gives 100/101, 1.99 gives 101/51, 0.0795775 gives 83/1043), which keeps two of the review's own
+  examples as misses. $\pi$ in the snapped formula is written as in the truth, so that rounding treats both alike.
+- Finding 1, time: A12 is budgeted at 5 min (as A1), after finding 4's sympy timing of up to 20 s per formula.
+- Finding 1, stricter reading: A3 and A4 are also read on the snapped scores, since ten times more rows shrink the
+  noise in the fitted constants and A3 would otherwise read a scorer effect as the Eq. 9 data-size effect.
+- Finding 2 (major): Judged metric 1 states the 3-significant-digit Floats and the in-range $R^2 > 0.5$ gate (the gate
+  sits in `experiment/assess_symbolic_model.py` at commit 2aabbb60, checked); the scoring bullet names the gate; the
+  checker test on $\sin(x_0 + 1.5708)$ is corrected, with the $\sin(x_0 + 1.58)$, I.10.7 and gate cases added; a
+  scorer audit added to the Protocol; the exact-match risk lists the artefacts.
+- Finding 3 (minor): the verified BASE rule gets the LogLin branch and the sentence on exact recovery; C3b's reading
+  rule gets "loses" to match.
+- Finding 4 (minor): baseline timings and job layout, scoring time (5 min) and main comparison (60 min) updated;
+  "less wall clock" became "less CPU time", since one MLP search can take 40 s against PySR's 25 s.
+- Finding 5 (minor): each red flag tied to the criterion it touches.
+- Finding 6 (nit): the dummy-variable rates cited to SRSD Table 5 in Sources 7, and to "Tables 4 and 5" in the red
+  flags, where the 60.0 % comes from Table 4.
+- Finding 7 (nit): the front-matter sha256 is the manifest hash, recomputed from `data/` (all 17 per-file hashes match
+  the table above).
+- Finding 8 (nit): R0 states the problems with runs (128 of 130) and 51.8 % with the missing ones as failures;
+  recomputed from the feather.
+- Finding 9 (nit): C2's SRBench reference states 15 laws per level and 0.63 paired over 14 laws; recomputed.
+- Finding 10 (nit): the SRSD licence is stated as an open check.
+- Finding 11 (index): applied by the Lead.
+- Lead decision: C2 stays the key claim, framed as the noise boundary; the verdict rule says that a robust PySR reads
+  `not-reproduced` and that the write-up calls this good news for the method. THEORY stays at 1, since no finding
+  concerns it. No tolerance changed.
 
 ## Lessons
 
@@ -599,8 +659,8 @@ To be confirmed by the reproduction; derived facts so far:
   tolerate $10^{-2}$, 4 tolerate $10^{-3}$, 4 only $10^{-4}$, none $10^{-1}$), and its two summaries of the 100 laws
   disagree ("most" in Section IV.A, "almost half" in Section III.D; 39 of 100 tolerate $10^{-2}$).
 - With 1,000 rows, Eq. 9 of Fajardo-Fontiveros et al. puts the fundamental learnability limit, relative to the trivial
-  model, far above 10 % noise, so a collapse at 10 % is a property of search, selection or close competitor formulas
-  [INFERENCE].
+  model, far above 10 % noise, so a collapse at 10 % is a property of search, selection, close competitor formulas or
+  the scorer's constant tolerance [INFERENCE].
 - Problem features that call for this pattern: a mechanism expected to be a short closed form, few inputs, known
   operators, low noise relative to the signal, and a need to predict outside the observed range (where trees return a
   constant and ReLU networks a linear trend). It is expected to fail with many inputs, distractor variables, noise
@@ -612,13 +672,14 @@ To be confirmed by the reproduction; derived facts so far:
 - The case covers 16 laws with at most four inputs, uniform sampling in the database's boxes, no distractor columns,
   noise on the target only, 1,000 training rows and 25 s searches. SRSD (Matsubara et al.) resamples the same laws over
   realistic ranges, where solution rates fall (AI Feynman 53.0 % to 9.17 %, Appendix F); its datasets sit on Hugging
-  Face under a licence this screen did not check. Running C1 and C2 on SRSD-Feynman easy is the first open check.
+  Face under a licence that is an open check. Running C1 and C2 on SRSD-Feynman easy is the first open check.
 - Noise on the inputs, heteroscedastic noise and outliers are untested; AI Feynman names input noise as future work
   (Section III.D).
 - The baselines see no units and no feature engineering beyond LogLin's and A8's log coordinates; a physicist would
   add dimensionless groups, which favour every arm.
-- The checks that would change the verdict most: A1 and A2 (a collapse repaired by selection turns the lesson into a
-  selection rule) and A4 (a collapse removed by four times the search time turns it into a budget statement).
+- The checks that would change the verdict most: A12 (a drop removed by snapping the constants is a tolerance of the
+  exact-recovery rule), A1 and A2 (a collapse repaired by selection turns the lesson into a selection rule) and A4 (a
+  collapse removed by four times the search time turns it into a budget statement).
 
 ## Sources
 
@@ -654,9 +715,9 @@ To be confirmed by the reproduction; derived facts so far:
    (62/100 after 10 hours).
 7. Matsubara, Y., Chiba, N., Igarashi, R., Ushiku, Y. (2024). Rethinking symbolic regression datasets and benchmarks
    for scientific discovery. Journal of Data-centric Machine Learning Research,
-   [arXiv:2206.10540](https://arxiv.org/abs/2206.10540). Taken: Table 4 (PySR solution rates 60.0 %, 30.0 %, 4.00 % on
-   the easy, medium and hard sets; 20.0 %, 5.00 %, 0.00 % with dummy variables), Appendix F, Table 23 (AI Feynman
-   53.0 % on the original database against 9.17 % on realistic ranges).
+   [arXiv:2206.10540](https://arxiv.org/abs/2206.10540). Taken: Table 4 (60.0 %, 30.0 %, 4.00 % on easy, medium,
+   hard), Table 5 (20.0 %, 5.00 %, 0.00 % with dummy variables), Appendix F, Table 23 (AI Feynman 53.0 % on the
+   original database against 9.17 % on realistic ranges).
 8. Fajardo-Fontiveros, O., Reichardt, I., De Los Ríos, H. R., Duch, J., Sales-Pardo, M., Guimerà, R. (2023).
    Fundamental limits to learning closed-form mathematical models from data. Nature Communications 14, 1043,
    [doi:10.1038/s41467-023-36657-z](https://doi.org/10.1038/s41467-023-36657-z),
