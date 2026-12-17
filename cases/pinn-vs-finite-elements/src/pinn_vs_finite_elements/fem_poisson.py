@@ -71,11 +71,13 @@ def _solve_linear(kind, A, b):
     raise ValueError(kind)
 
 
-def discretise_and_solve(spec: Spec, n: int, degree: int, solver: str = "auto"):
-    """The timed part: mesh, basis, assembly, boundary conditions and the linear solve."""
+def discretise_and_solve(spec: Spec, n: int, degree: int, solver="auto", intorder=None):
+    """The timed part: mesh, basis, assembly, boundary conditions and the linear solve. `solver`: a name for
+    `_solve_linear` or a callable (A, rhs) -> x on the condensed system; `intorder` overrides the quadrature order."""
     m = mesh(spec.dim, n)
     elem = ElementLinePp(degree) if (spec.dim, degree) not in ELEMENTS else ELEMENTS[spec.dim, degree]()
-    basis = Basis(m, elem, intorder=2 if degree == 1 else max(6, 2 * degree + 4))
+    # P1 and P2 as in the main run: at the P-1D P2 floor the error moves with the quadrature's round-off (floor.py)
+    basis = Basis(m, elem, intorder=intorder or {1: 2, 2: 6}.get(degree, 2 * degree + 4))
     K = asm(laplace, basis)
     if degree == 1:  # load of the nodal interpolant f_h, as the source's Expression(..., degree=1)
         b = -(asm(mass, basis) @ spec.f(basis.doflocs))
@@ -84,7 +86,8 @@ def discretise_and_solve(spec: Spec, n: int, degree: int, solver: str = "auto"):
     D = (basis.get_dofs(spec.dirichlet) if spec.dirichlet else basis.get_dofs()).all()
     x = np.zeros(basis.N)
     x[D] = spec.g(basis.doflocs[:, D])
-    a = solve(*condense(K, b, x=x, D=D), solver=lambda A, rhs: _solve_linear(solver, A, rhs))
+    lin = solver if callable(solver) else lambda A, rhs: _solve_linear(solver, A, rhs)
+    a = solve(*condense(K, b, x=x, D=D), solver=lin)
     return basis, a
 
 

@@ -24,6 +24,14 @@ def test_order_1d_p1_and_p2():
     assert 2.9 <= l2_orders(SIN1D, [16, 32, 64, 128, 256], 2) <= 3.1
 
 
+def test_p1d_p2_quadrature_is_the_main_runs():
+    # the P-1D P2 floor in fem_runs.csv (5.4e-11 at n = 2048) moves tenfold with the quadrature order (floor.py)
+    from skfem import Basis, ElementLineP2
+
+    basis, _ = fp.discretise_and_solve(fp.SPECS["p1d"], 4, 2)
+    assert basis.W.size == Basis(fp.mesh(1, 4), ElementLineP2(), intorder=6).W.size
+
+
 def test_patch_2d():
     spec = fp.Spec(2, lambda x: 0 * x[0], lambda x: 1 + 2 * x[0] + 3 * x[1])
     basis, a = fp.discretise_and_solve(spec, 5, 1)

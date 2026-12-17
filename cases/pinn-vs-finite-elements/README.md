@@ -16,7 +16,7 @@ data:
   licence: "generated data need none; the source repository has no licence file (all rights reserved by default), so its four files are read locally for the cross-check and never committed or redistributed"
   sha256: a1716df61794fbb0d8244d921bab57a6e366013975cc0dbae0cad720a6405c74
 score_claimed: 7/14
-score_verified: n/a
+score_verified: 10/14
 updated: 2026-12-17
 ---
 
@@ -266,6 +266,87 @@ strong form sits in the loss; convergence results for PINNs, such as Shin, Darbo
 assumptions nobody checks here), PARAMS 0 (thousands of weights without meaning, plus about ten hyperparameters),
 READ 0, UNC 0 (without the true solution, the training loss bounds no error).
 
+### Verified pass (independent judge, 2026-12-17)
+
+The independent judge's verified pass on this case's code and results, inserted as written: its scorecard, contrast
+row, red flags and closing lines. Its spot-check found 14 of 14 numbers of the write-up equal to `results/`; that list
+and its weighing of the floor and the post-hoc check stay in the judge's report. Five phrases are reworded to the
+repository's writing rules (listed at the end of this subsection). The judge's headings sit one level down; the two
+"Case owner's notes" are the only added text.
+
+#### Scorecard: finite elements with an a priori error theory, P1/P2 on uniform meshes (case `pinn-vs-finite-elements`)  (pass: claimed and verified)
+
+I judged this independently: the case's plan, code and runs are another agent's work. I read only: the README, `results/` (metrics.json, fem_runs.csv, pinn_runs.csv, pinn_states.csv, ablations_local.json, env.json) and `src/` (score, report, fem_poisson, tasks, timing, train, search, posthoc, problems) and tests/test_fem.py. I ran nothing.
+
+Status is `not-reproduced`. The timed ablations (A0 to A5, A7, A8, A10, A11), C5c and the timed post-hoc check are pending on the pod and are marked so. Where the plan fixes a verified rule (THEORY, UNC, COST, BASE diagnostics) I applied it. Elsewhere I used the rubric's anchors.
+
+| Code | Claimed | Verified | Evidence for the verified score |
+|---|---|---|---|
+| GOAL | 1 | **1** | The method solves the Galerkin conditions (energy-norm projection by Céa's lemma). The judged metric is the relative l2 error at fixed points against solve time, and FEM is scored on it directly. It is a proxy with an argued link, scored on the real metric, so 1. |
+| THEORY | 1 | **1** | The orders match the cited theory. C1a gives 2.001 [1.993, 2.008] (metrics.json, claims.C1a). P2 successive orders are 2.99 to 3.02 on P-1D up to n=512 and 2.86 to 3.06 on P-2D up to n=256. The Allen-Cahn BDF2 slope is 1.996 [1.991, 2.001]. Richardson ratios sit at 3.9 to 4.1 and 7.4 to 8.4. The pre-set 2-rule needs C1b to match, and as run it does not (1.88 [1.61, 2.16]). The converged 1.999 comes from an interrupted rerun that is not in `results/`. The round-off floor falsifies the "exact linear algebra" assumption at the accuracy where the comparison is lost, and the floor's cause is stated without a measurement. I take the lower score. |
+| PARAMS | 2 | **2** | Nothing is fitted. The unknowns are nodal values of u, fixed by one solve. Design choices: n, δt, degree, solver. Runs are deterministic (FEM time repeats within a few percent, errors identical). The count is 5 to 1.0e6 unknowns in 2D. On P-1D at about 1e-11, P2 FEM needs 2049 unknowns against 901 PINN weights, so FEM is not leaner there. This is a note and does not change the 2. |
+| READ | 2 | **2** | An expert predicts the output's movement: error falls 4x (P1) or 8x (P2) per halving of h. Measured ratios are 3.9 to 4.1 and 7.4 to 8.4, and A6 picks the mesh blind for 96 to 100 % of targets. The prediction stops at the floor (ratio 1.09 at P-1D P2, n=1024 to 2048). |
+| BASE | 0 | **0 (gate: simplification)** | Pre-set rule: C4 is contradicted on (P2, P-1D). L is -inf: 9 of 269 P2 states lie below every FEM error (5.41e-11 at n=2048). Best state: 3.3e-12 at 16 s; 5.0e-13 at 27 s on seed 2 (pinn_runs.csv). The other four pairs are dominated: P2 P-2D L=2.42, P2 AC 1.22, P0 P-1D 2.54, P0 P-2D 2.43. The 0 now rests on a real loss against a strong, tuned arm, where the claimed 0 rested on the source's weak PINNs. |
+| COST | 1 | **2** | Pre-set rule: the main comparison is one command, and uv.lock plus .python-version pin the environment. It took 3,003 s in the README against 2,997 s in `metrics.json` (`env.wall_seconds`, "base total"), under an hour on an 8-core desktop. The reproduction needs no paid API. Caveat: the committed code is not the code that produced `fem_runs.csv` (see red flag 1). The ablations need a pod. |
+| UNC | 0 | **2** | Pre-set rule: Richardson effectivities of every asymptotic pair lie in [0.97, 1.19] (P-1D P1 1.01 to 1.03, P2 1.13 to 1.14, AC BDF2 1.002 to 1.016). The "asymptotic" flag is set from true-error ratios. Pairs excluded at the floor or stall read 1.34 (P-1D P2 n=1024) and 8.29 (P-2D P2 n=256). A6 checks the estimator out of sample by blind mesh choice. |
+
+**Claimed:** 7/14 (50 %), unverified.
+**Verified:** 10/14 (71 %). The total falls in the elegant band, but the BASE gate sets the verdict to **simplification**. Flags: none from GOAL.
+
+#### Contrast row: strong PINN P2 (verified)
+
+| Code | Score | Evidence |
+|---|---|---|
+| GOAL | 1 | Residual loss (or its square root), evaluated on the judged error. The final loss does not bound the error: P0 P-2D has loss 1.5e-6 with e = 0.022 to 0.080. |
+| THEORY | 1 | Problem structure in the architecture (hard boundary conditions, periodic features), no checked convergence result. |
+| PARAMS | 0 | 901 to 6,281 weights without meaning, plus about 10 searched hyperparameters. |
+| READ | 0 | Black box. |
+| BASE | 0 | Loses to FEM at equal accuracy on P-2D (L=2.42) and AC (L=1.22), and on P-1D above the floor (≥2.54). It wins only below 5.4e-11 on P-1D. By the literal gate this reads "simplification", which fits a method with more machinery poorly. |
+| COST | 1 | Public code, but a search of 16 configurations and 28 runs per problem, hours of compute overall. |
+| UNC | 0 | Point outputs. |
+
+Score 3/14 (21 %): not elegant.
+
+#### Red flags found
+
+1. **The shipped code differs from the code that made the FEM table.** fem_poisson.py now uses classical Ruge-Stuben AMG with a residual check and a direct fallback. `fem_runs.csv` was made with smoothed-aggregation AMG, which stalled at P-2D P1 n=900 (114 s, e=4.4e-5) and P2 n=512 (157 s, e=7.7e-7). The as-run C1b of 1.88 cannot be regenerated from the committed code. These rows lengthen FEM's times and the other FEM runs dominate them, so C4 is unchanged. COST and the C1b row are affected.
+2. **The floor's cause is stated without a measurement.** The README attributes the 5.4e-11 floor to cond(K) ~ n² and round-off. No condition number, residual or mitigation (iterative refinement, scaled or hierarchical basis) is in `results/`. The order of magnitude is plausible: ε·cond ≈ 1e-10. [INFERENCE]
+3. **The post-hoc evidence cannot be traced.** The P3 to P6 numbers come from untimed one-off calls on a loaded machine. A rescue run chosen after the result, and in favour of the judged method, carries forking-path risk.
+4. **Timing asymmetry.** FEM time is the median of at least 5 warm repeats. PINN time is one run, with setup included. The arms ran at different load periods (the README says so). A factor 2 moves log10 D by 0.3, against margins of at least 1.22 decades, so the asymmetry is small. A0 is pending.
+5. **The strong arm is capped.** Every P-2D and AC P2 stage-2 run has `capped=True`, and stage 1 favoured n_A=1000. The P-2D and AC dominance numbers are therefore lower bounds on PINN quality, and A2/A5 are pending. This leaves the BASE=0 on P-1D intact and weakens any BASE=2 claim.
+6. **Weaker P0 than the source.** P0 on P-2D reaches 0.040 (best single run 0.017) against the source's 4.7e-3 (about 8.5 times worse). C3b passes only because its band is one decade wide.
+7. **BASE baseline set.** The only strong alternative run is a PINN. A spectral collocation arm is absent on the smooth analytic P-1D, and would likely lower BASE further. This is an omission in the baseline set. Oracle selection by test error and the uncharged search both favour the PINN, and the practitioner's pick (lowest final loss) selects the same configuration 12. So the P-1D contradiction is not a cherry-pick.
+
+Leakage, splits and feature construction were checked and found clean. Evaluation points are fixed, the references are independent (analytic, or spectral ETDRK4 with self-checks of 2.8e-16 and 4.8e-14), and the tests are meaningful (patch tests, order tests, quadratic Newton convergence).
+
+Case owner's note on red flag 1: the pod's FEM rerun resolves it. Part `fem` of `pod/run_on_pod.sh` reruns every FEM
+ladder with the committed code, a residual check on every AMG solve and the direct fallback, and writes
+`results/fem_runs_part_fem.csv`; when its archive arrives, its ladders replace the FEM table and C1b and C4 are read
+again from them. The AMG switch is the one difference left: a post-hoc edit had raised the P2 quadrature order from 6
+to 8, which moves the P-1D P2 floor (Verdict), and order 6 is back, pinned by
+`test_p1d_p2_quadrature_is_the_main_runs`; with it, `floor` reproduces the P-1D P2 errors of `fem_runs.csv` at
+$n = 256$ to 2048 to every printed digit.
+
+Case owner's note on red flag 2 and the weakest evidence: measured since this pass (`floor`,
+`results/floor_condition.json`; Results, Verdict). The floor comes from round-off in the assembled stiffness matrix and
+load, inside the bound $\kappa(K)\,\varepsilon_{\mathrm{mach}}$ ($2.0\times10^{-9}$ at $n = 2048$, 37 times the floor);
+iterative refinement with exact residuals removes the linear solve's share and leaves $4.4\times10^{-11}$. This meets
+one of the two conditions the judge names for THEORY 2; the other, a converged C1b in `results/`, waits for the pod.
+The verified score stays as the judge set it.
+
+#### Verdict, weakest criterion, settling check
+
+- **Verdict:** simplification. The FEM scores 10/14 (71 %), an elegant total, and the BASE gate overrides it. The simple P1/P2 form loses on P-1D below 5.4e-11 and dominates elsewhere by at least 1.2 decades (at least 2.4 on Poisson).
+- **Weakest evidence:** THEORY. The 2 hangs on an interrupted rerun missing from `results/`, and the floor's cause is untested.
+- **Settling check:** on the pod, rerun the FEM ladders with the committed code and a residual check on every solve (C1b), and measure cond(K)·ε against the 5.4e-11 floor. Run `posthoc` to produce `results/posthoc_high_degree.json`.
+
+Open checks, in order: (1) the timed `posthoc` file; (2) the converged C1b with the committed code; (3) cond(K)·ε against the floor; (4) A2/A5 on P-2D and AC (the capped strong arm); (5) a spectral collocation arm on P-1D for BASE.
+
+Reworded for the writing rules, meaning unchanged: the scorecard's opening sentence ("the case's plan, code and runs
+are another agent's work"), one phrase of contrastive negation each in the THEORY row and the heading of red flag 2
+("stated without a measurement"), a self-correction left in red flag 1 ("stalled at P-2D P1 n=900") and the list of
+absent problems after the red flags ("checked and found clean").
+
 ## Results
 
 Local main run of 2026-12-17 (`run --part base`: 50 min on 8 single-thread workers under the CPU lock, on a machine
@@ -371,10 +452,23 @@ every 500 iterations, float64) reaches $3.3\times10^{-12}$ at 16 s and $5.0\time
 the three stage-2 seeds are 0.5 to $1.2\times10^{-12}$, and its stage-1 run reached $7.2\times10^{-13}$. The best error
 of any planned FEM run is $5.4\times10^{-11}$ (P2 elements at $n = 2048$, the pre-set extension; $5.9\times10^{-11}$ at
 $n = 1024$). The ratio of successive P2 errors is 8 up to $n = 512$, then 7.5 and 1.09: an h-refined ladder of P1 or
-P2 elements in double precision stops there, as the stiffness matrix's condition number grows as $n^2$ and round-off
-in the solve sets an accuracy floor of that FEM family. Below that floor the PINN states have no FEM partner at equal
-accuracy; at every accuracy the ladder reaches, FEM is faster: every P2 state on P-1D above the floor is dominated by
-at least 2.54 decades (a factor 350), and every state of the four other pairs by at least 1.22 decades (a factor 17).
+P2 elements in double precision stops there. Below that floor the PINN states have no FEM partner at equal accuracy;
+at every accuracy the ladder reaches, FEM is faster: every P2 state on P-1D above the floor is dominated by at least
+2.54 decades (a factor 350), and every state of the four other pairs by at least 1.22 decades (a factor 17).
+
+The floor's cause, measured after the verified pass (`floor`, `results/floor_condition.json`, outside the plan; 5 s on
+2 threads, loaded machine): round-off in the assembled stiffness matrix $K$ and load. On the condensed P2 system,
+$\kappa_2(K)$ grows as $n^2$ ($1.4\times10^5$ at $n = 256$, $2.3\times10^6$ at $n = 1024$, $9.1\times10^6$ at
+$n = 2048$), so the round-off bound $\kappa_2(K)\,\varepsilon_{\mathrm{mach}}$ reads $3.1\times10^{-11}$,
+$5.0\times10^{-10}$ and $2.0\times10^{-9}$. The error meets the order-3 line up to $n = 1024$ ($5.9\times10^{-11}$
+against $5.5\times10^{-11}$ extrapolated from $n = 256$) and stops at $n = 2048$ ($5.4\times10^{-11}$ against
+$6.9\times10^{-12}$), 37 times below the bound, where the bound first exceeds the discretisation error by more than a
+decade. Iterative refinement with residuals computed exactly in rational arithmetic solves the stored system to
+float64 precision and leaves $4.4\times10^{-11}$, so the linear solve's share is small. Changing only the quadrature
+order (6, 7, 8, 10), which rounds the same integrals differently, moves the error by 0.23 % at most up to $n = 512$,
+and by factors 1.9 at $n = 1024$ and 10 at $n = 2048$ ($3.7\times10^{-11}$ to $3.8\times10^{-10}$). The floor's value
+is therefore a matter of rounding, and every value measured lies above the PINN's $3.3\times10^{-12}$, so the
+contradiction holds under each quadrature order tested.
 
 Sensitivity, post hoc and outside the plan (the verdict stays as set): elements of higher degree on the same uniform
 meshes move the floor below the PINN. P5 at $n = 32$ gives $2.3\times10^{-13}$ (161 unknowns), P6 at $n = 16$ gives
@@ -420,7 +514,8 @@ configuration on P-1D and AC, and configuration 6 on P-2D ($L = 2.46$). Figures:
 - THEORY: C1a matches (2.001); C1b misses as run (1.88, one stalled solve) and gives 1.999 with that solve converged;
   the BDF2 ladder for AC falls at order 1.996 [1.991, 2.001] over $n = 256$ to 4096, inside [1.8, 2.2]. P2 elements
   give successive orders 2.99 to 3.02 on P-1D (up to $n = 512$, then round-off) and 2.86 to 3.06 on P-2D (up to
-  $n = 256$). THEORY reads 1 as run, 2 if the pod's FEM rerun confirms C1b.
+  $n = 256$). THEORY reads 1 as run, 2 if the pod's FEM rerun confirms C1b. The P-1D P2 floor comes from round-off
+  in the assembled system, inside $\kappa_2(K)\,\varepsilon_{\mathrm{mach}}$ (Verdict; `results/floor_condition.json`).
 - UNC: 2. Richardson effectivities on every pair in the asymptotic range lie in [0.8, 1.25]: P-1D P1 1.01 to 1.03,
   P-1D P2 1.13 to 1.14, P-2D P1 1.00 to 1.19, P-2D P2 1.11 to 1.14, AC BDF2 1.005 to 1.016
   (`results/metrics.json`, key `diagnostics.richardson`).
@@ -448,7 +543,8 @@ choices listed under "Plan changes" and "Limits and open checks". Code in `src/p
 (periodic P1, implicit Euler and BDF2, Newton), `spectral` (ETDRK4 reference), `pinn` (features, output transforms,
 networks with Taylor-mode derivatives, losses), `optim` (in-place BFGS and self-scaled Broyden updates), `train`
 (Adam, quasi-Newton phase, caps, checkpoints), `search` (ladders, P0 recipe, P2 grid), `tasks` (the worker pool),
-`score` and `report` (statistics, tables, figures), `run`, `ablations`, `posthoc`.
+`score` and `report` (statistics, tables, figures), `run`, `ablations`, `posthoc`, `floor` (the P-1D P2 floor's
+cause).
 
 ### Commands run
 
@@ -461,11 +557,12 @@ workers (BLAS and torch threads set to 1).
 |---|---|---|
 | `uv sync` | 65 s (first sync, torch CPU wheel downloaded) | environment from `uv.lock` |
 | `uv run python -m pinn_vs_finite_elements.fetch` | 1 s (files already present) | four sha256 equal to the Data table |
-| `uv run pytest` | 39 s on 2 threads, loaded machine (upper bound) | 26 passed |
+| `uv run pytest` | 39 s on 2 threads, loaded machine (upper bound) | 26 passed; 27 after the quadrature test of the verified pass |
 | `uv run python -m pinn_vs_finite_elements.run --smoke --workers 4` | about 1 min | pipeline check into `data/cache/smoke/` |
 | `ELEGANT_ML_CPU_LOCK=held flock <lock> uv run python -m pinn_vs_finite_elements.run --part base --workers 8` | 3,003 s (50 min) once the lock was free (14 min wait) | `results/` |
 | `uv run python -m pinn_vs_finite_elements.ablations --only A6,A9 --workers 1` | 4 s | `results/ablations_local.json` |
 | `SMOKE=1 WORKERS=2 bash pod/run_on_pod.sh` (logic check of the pod script, parts sync to fem, smoke base, A11, A2) | 116 s, then 0 s on the second pass (every part skipped) | status files, archive |
+| `OMP_NUM_THREADS=2 uv run python -m pinn_vs_finite_elements.floor` (after the verified pass) | 5 s, loaded machine (upper bound) | `results/floor_condition.json` |
 
 Per part of the main run (`results/metrics.json`, key `env.wall_seconds`): reference 20 s, FEM ladders 528 s, P0
 and P2 stage 1 together 1,082 s, P2 stage 2 1,363 s, F2 extension 0.2 s.
@@ -698,6 +795,7 @@ uv run python -m pinn_vs_finite_elements.run --workers 8           # E0 to E3 (-
 uv run python -m pinn_vs_finite_elements.run --part score          # rescore from data/cache/ without rerunning
 uv run python -m pinn_vs_finite_elements.ablations --only A6,A9    # post-processing ablations; A0 to A11 by name
 uv run python -m pinn_vs_finite_elements.posthoc                   # P3 to P6 elements on P-1D (outside the plan)
+uv run python -m pinn_vs_finite_elements.floor                     # cause of the P-1D P2 error floor (outside the plan)
 uv run pytest
 bash pod/run_on_pod.sh                                             # the timed ablations on a Linux CPU pod
 ```
@@ -855,9 +953,10 @@ From the local main run (the pod's ablations may add to them):
   this single-solve comparison leaves open; the source names them for future work (Sec. 7).
 - Spectral and higher-order methods: a spectral method serves as the Allen-Cahn reference and P2 elements join the
   FEM frontier; P3 to P6 enter only through the post-hoc check on P-1D; adaptive meshes are left out.
-- Pending on the pod (queued under the 50 USD cap): the FEM ladders on the pod's hardware (C1b with every solve
-  converged), A0, A1, A2, A3, A4, A5 (triggered on P-1D, where $L = -\infty$), A7, A8, A10, A11 (C5c) and the timed
-  post-hoc P3 to P6 check. Their timings are reported apart from the local ones; BASE and the verdict stay as set, a
+- Pending on the pod (queued under the 50 USD cap): the FEM ladders on the pod's hardware with the committed code
+  (they replace the local FEM table, and C1b and C4 are read again from them; red flag 1 of the verified pass), A0,
+  A1, A2, A3, A4, A5 (triggered on P-1D, where $L = -\infty$), A7, A8, A10, A11 (C5c) and the timed post-hoc P3 to
+  P6 check. Their timings are reported apart from the local ones; BASE and the verdict stay as set, a
   contradiction on one pair already fixing both.
 - Machine load: every local time is a loaded-machine upper bound (Reproduction, Commands run).
 - Linear solvers: smoothed-aggregation AMG stalled on P-2D at $n = 900$ (P1, $e = 4.4\times10^{-5}$ in 115 s) and
@@ -876,7 +975,9 @@ From the local main run (the pod's ablations may add to them):
 - Code changed after the main run, for the pod only: the AMG switch above; elements of degree 3 to 6 in 1D
   (`posthoc`); A0 measures the run-to-run spread between its two reruns on the pod's hardware; a FEM-only run writes
   `results/fem_runs_part_fem.csv` beside the main table; the environment record adds the load average; A1 and A2 take
-  their thread count from `PINN_ALONE_THREADS` (8 by default, as planned).
+  their thread count from `PINN_ALONE_THREADS` (8 by default, as planned). The post-hoc edit raised the P2 quadrature
+  order from 6 to 8 for a few hours; order 6, the main run's, is back and pinned by a test, since the P-1D P2 floor
+  moves with it (Verdict). `discretise_and_solve` takes a solver callable and a quadrature order for `floor`.
 - Causal training and adaptive loss weights for Allen-Cahn PINNs (Wang, Sankaran and Perdikaris) are outside P2's
   grid; the periodic features, hard initial condition and BFGS cover the recipe of Urbán et al.
 - The four source files carry no licence; the run regenerates equivalent point sets without them.
