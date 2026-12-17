@@ -56,7 +56,7 @@ data:
       sha256: 22ddbe90cb8a14084074524f6c5c2b7d64f79ae31c7575143cefc0e68e0199fa
       release: 202610 CRSP database (CIZ format), data to 2026-10-30; replaced monthly by the library, so the fetch records the hash of its copy (ablation 7 only)
 score_claimed: 10/14
-score_verified: n/a
+score_verified: 9/14
 updated: 2026-12-17
 ---
 
@@ -238,6 +238,103 @@ $\hat\xi$ and $\hat\alpha_1 + \hat\beta$ across windows (PARAMS); the residual a
 
 For contrast, the GBM arm on the same rubric scores 0 on PARAMS (hundreds of trees on 15 features) and 0 on READ
 (1 with post-hoc explanations).
+
+### Verified pass (independent judge, 2026-12-17)
+
+The independent judge's pass on this case's code and results, inserted as written; five phrases were reworded for the
+repository's writing rules (listed at the end of this subsection). The score is provisional until ablations 3, 4, 7
+and 9 land.
+
+#### Scorecard: GARCH filter + GPD tail, McNeil and Frey (pass: claimed beside verified)
+
+| Code | Claimed | Verified | Evidence for the verified score |
+|---|---|---|---|
+| GOAL | 1 | 1 | The filter is fitted by Gaussian pseudo-likelihood and the tail by GPD likelihood (`filters.fit`, `tails.gpd_fit`). Neither fit optimises a quantile loss or FZ0. The method is evaluated on the judged metrics: Kupiec, Christoffersen and FZ0 (`run.cell`). Ablation 5 trains GARCH-FZ directly on FZ0. It ties EVT at 0.99 and 0.995 (held-out +0.0095 [-0.0101, +0.0279] and +0.0083 [-0.0241, +0.0393], `metrics_a5.json`), so direct optimisation buys nothing. |
+| THEORY | 2 | 1 | The tail form comes from Pickands-Balkema-de Haan, and the code implements Eqs. 10 and 16. The plan's pre-set rule (every unit must pass) gives 1. In `metrics.json` `diagnostics`, Ljung-Box on z and z² passes together in 66 % (R-SP), 78 % (H-Mkt) and 48 % (P-Mkt) of sampled windows, against the 80 % required. The persistence bound binds in 6.1 % of P-Mkt windows and 5.2 % of H-GBP windows (limit 5 %). The KS check passes 100 % everywhere, but it is conservative, because the parameters are estimated on k = 100 points. That pass says little. The GPD tail is the weakest part of the theory: at 0.999 all five units run at 1.7 to 1.9 times nominal violations (EVT 14/7.4, 6/3.1, 13/7.9, 14/7.2, 13/8.5; `calibration_base.csv`). |
+| PARAMS | 1 | 1 | Six fitted parameters per window against n = 1000, all with units. Median s.e. of ξ̂ is 0.096 to 0.105 (R-GBP 0.099 passes). The 5th-95th percentile range of persistence exceeds 0.05 in every unit except R-GBP (0.965 to 0.993, range 0.028). In P-Mkt it runs from 0.757 to 1.000. ξ̂ spans -0.33 to +0.30 across units. The pre-set rule gives 1. |
+| READ | 2 | 2 | ξ is the tail index and α₁+β the persistence. The ES/VaR ratio 1/(1-ξ) is checked by arithmetic against the source's Table 3 (`test_table3_ratios`, 1.52, 1.42, 1.39, 1.29). A reader can predict how the output moves. Caveat: the median GPD ξ̂ sits near 0 to -0.14 while the 0.999 coverage implies a heavier tail. The reading is exact, but the estimate is biased low. |
+| BASE | 1 | 1 | C7 follows the pre-set rule. The strongest competitor was chosen on R-SP and R-GBP: FHS at 0.99 (0.8183) and GARCH-skt at 0.995 (0.9697). On the held-out units EVT minus FHS at 0.99 is +0.0000 [-0.0060, +0.0057]. EVT minus skt at 0.995 is +0.0156 [-0.0013, +0.0318]. The upper end is above δ = 0.010, so the result is inconclusive and BASE is 1. EVT beats GARCH-N, unconditional EVT and HS beyond noise (Holm p < 0.001). It ties GARCH-t and beats the raw GBM, a weak ML arm: it was tuned only on the 0.99 pinball loss with 30 trials. At sweep level 0.999, skt beats EVT on five units: EVT minus skt is +0.096 [+0.030, +0.165] (unadjusted p = 0.01). That level is outside the pre-set C7 rule. Had it been inside, BASE would be 0. |
+| COST | 1 | 1 | The reason changed from "no code" to the following. Public data, with sha256 checks in `fetch.py`. `uv.lock` exists, and `pyproject.toml` pins lower bounds only. The commands are `uv sync`, `fetch`, `pytest` and `run --part base` (593 s on 8 processes on a Ryzen 7 7700 desktop; no laptop timing), then one command per ablation. Ablations a3, a4, a7 and a9 have no measured time (estimate about 2.5 h). The two pod archives in `data/pod/` hold only the sync and fetch logs. `timings.txt` shows `fetch exit 1` after about 197 s in both runs, with a `TimeoutError` on the second file (the first file passed its hash check). So a rerun from public inputs failed twice on a cloud host. The Fama/French licence is revocable. |
+| UNC | 2 | 2 | The pre-set rule applies: C2 matches (no cell rejected after Holm over 19 cells) and C8 matches (p > 0.05 in 5 of 5 units, smallest 0.058). The ES bootstrap test rejects EVT in R-SP at 0.99 and 0.995 (p = 0.018 and 0.011), as in the source. Limit: see red flag 1. |
+
+**Score: claimed 10 / 14 (71 %), verified 9 / 14 (64 %).** Verdict: elegant, provisional until a3, a4, a7 and a9 land.
+Flags: none of proxy-optimised; BASE gate not triggered. The only changed row is THEORY (2 to 1).
+
+#### Contrast rows (verified pass only)
+
+I did not read Hansen 1994, Barone-Adesi et al. 1999 or Patton et al. 2019 here, so I give no claimed pass for these
+two arms. The scores come from this case's runs. COST is scored for the shared pipeline (1 for both).
+
+| Code | GARCH-skt (Hansen skewed t) | FHS |
+|---|---|---|
+| GOAL | 1. ML on innovations, evaluated on violations and FZ0. | 1. The tail pair is the empirical minimiser of FZ0 on the residuals, but the scale comes from the Gaussian filter. |
+| THEORY | 1. A named family with a power-law tail, so the 1/η tail-index link to the same theorem holds. No goodness-of-fit check of the skt innovations was run (`diagnostics` covers the Gaussian filter only). | 1. The method is consistent for the residual quantile (the filter's i.i.d. checks are the same as EVT's). It cannot extrapolate past the window. |
+| PARAMS | 1. Six parameters (φ, ω, α, β, η, λ). Only median degrees of freedom are quoted in the write-up, with no spread, and `results/` does not hold them. | 1. Four filter parameters, no tail parameters. The filter's persistence range is wide (same as EVT). |
+| READ | 2. η gives the tail index, λ the asymmetry, and the closed-form ES/VaR ratio follows. | 2. VaR = σ × (m+1)th largest residual; ES = the mean of the m largest. |
+| BASE | 1. Held-out skt minus FHS: 0.99 -0.0077 [-0.0182, +0.0027]. At 0.995 it is -0.0345 [-0.0543, -0.0133] (p = 0.007, Holm 0.175). EVT minus skt is +0.0156 [-0.0013, +0.0318]. Five-unit EVT minus skt at 0.999 is +0.096 [+0.030, +0.165], unadjusted. A tie at the plan's levels and an unadjusted lead at 0.999 give 1 by the take-the-lower rule. | 0 at 0.995 and above. EVT minus FHS: held-out 0.995 -0.0189 [-0.0323, -0.0061] (Holm 0.253). Five-unit 0.995 -0.0117 [-0.0197, -0.0043] and 0.999 -0.0731 [-0.1006, -0.0483]. At 0.99 it ties both EVT and skt. Kupiec fails at 0.995 in 4 of 5 units (p = 0.011, 0.003, 0.042, 0.041). At 0.999 it fails in R-SP, H-Mkt and H-GBP (p = 0.0002, 0.0002, 0.014). |
+| COST | 1 | 1 |
+| UNC | 2. Every per-unit binomial cell at 0.99, 0.995 and 0.999 has p > 0.14. Christoffersen cc at 0.99 and 0.995 passes in 5 of 5 units; at 0.999 it fails in R-SP (0.010). Pooled market counts: 238 vs 239 expected at 0.99, 113 vs 119.5 at 0.995, 28 vs 23.9 at 0.999. Pooled sterling at 0.999: 10 vs 10.3 (my sums from `calibration_base.csv`, outside the plan's tests). The ES test rejects skt in R-SP at 0.99 and 0.995 (p = 0.021 and 0.008). | 1. By the same rule as EVT (C2 and C8): the C8 analogue passes in 5 of 5 units at 0.99 (smallest p = 0.053). The C2 analogue fails. R-SP at 0.999 has p = 0.0002, and 0.0002 × 19 is about 0.004, so it would be rejected after Holm over 19 cells. |
+| **Score** | **9 / 14 (64 %), elegant.** Ties EVT in total. | **7 / 14 (50 %). BASE = 0 triggers the gate: verdict "simplification".** At 0.99 alone BASE would be 1 (a tie) and the total 8 / 14 (57 %), partly elegant. |
+
+Reading the contrast: EVT and skt tie on the rubric. The Lessons claim that skt is "as good or better than the GPD on
+100 of 1,000 residuals" holds: skt matches EVT up to 0.995 and wins at 0.999. FHS is the version of the method that
+drops the tail theorem, and it loses the tail it was meant to price.
+
+#### Red flags found in the code and write-up
+
+1. **The C2 verdict depends on the family.** Holm over 19 cells passes, but 13 of those cells have power below 0.35
+   even at the unadjusted level. If only the six pooled cells (the only ones with power) form the family, Holm rejects
+   the market and sterling 0.999 cells (adjusted about 0.019 and 0.047). Pooled market at 0.995 is 145 vs 119.5
+   (p = 0.025, unadjusted). The key claim "calibrated at 99 % and above" holds at 0.99 and 0.995. At 0.999 it holds by
+   the rule alone, and the pooled data lean against it. This touches UNC and THEORY.
+2. **A reading is stated before its own precondition is met.** "Theorem reading holds in part" requires ablations 3
+   and 4 to leave the pattern in place. Window n and the GJR filter are pending.
+3. **Unadjusted far-tail comparisons.** "EVT beats FHS beyond noise at 0.995" rests on a five-unit interval
+   (p = 0.01) that is outside any Holm family. The held-out Holm p is 0.253. The five units are two series, so
+   independence is limited.
+4. **The competitor choice was a coin flip.** The margin of 0.001 to 0.002 decides FHS versus skt on R-SP and R-GBP.
+   The write-up discloses this. A bad pick would have given EVT an easier BASE reading.
+5. **FHS at 0.999 is degenerate.** With n = 1000, m = 1: VaR is the second-largest residual and ES the largest
+   (`empirical_tail`). No smoothed or interpolated FHS was tried. "EVT beats FHS at 0.999" is partly a statement about
+   that plain variant.
+6. **Little diagnostic power.** The KS check passes 100 % by construction. Ljung-Box was sampled every 20th window.
+7. **Two series, one seed.** The tail comparison rests on market and sterling; a9 would address this. Bootstrap seed
+   is fixed, and the GBM search uses a single random-search seed.
+8. **The tolerance is loose.** C1 allows ±2 binomial s.d. and 24 of 24 cells pass. This reproduces on proxies (CRSP
+   value-weighted standing in for the S&P 500, H.10 with US holidays dropped). Only the qualitative pattern is
+   reproduced.
+
+No leakage found. `test_no_look_ahead` covers all arms including the GBM features. The GBM trains only on rows whose
+target is known at the origin. Competitor selection uses the replication units only. The held-out units are scored
+afterwards.
+
+Case owner's note on red flag 1: the power figure holds at Holm's first step over 19 cells (p <= 0.0026), where no
+single-unit cell exceeds about 0.30 against 1.3 times nominal; at the unadjusted 0.05 level R-SP at 0.99 has power
+0.66 (Reproduction, Screen). The flag's conclusion stands.
+
+#### Open checks
+
+- **BASE and UNC:** run a9 (14 more units) with a pre-registered 0.999 level and a Holm family restricted to pooled
+  cells.
+- **THEORY:** a3 (window n) and a4 (GJR filter).
+- **COST:** time `run --part base` on a 4-core laptop.
+- **COST:** diagnose the pod fetch timeout. A fetch that fails on a cloud host weakens the "reproducible from public
+  inputs" claim.
+
+**Verdict:** elegant, 9 / 14 (64 %) verified, down from 10 / 14 claimed, and tied with GARCH-skt. FHS scores 7 / 14
+and gets "simplification" at 0.995 and above.
+
+**Weakest evidence:** BASE. C7 is inconclusive (half-width 0.017 at 0.995 against δ = 0.010). The write-up's far-tail
+readings (EVT over FHS, EVT behind skt at 0.999) are unadjusted.
+
+**Check that would settle it:** a9's 14 extra units, scored at 0.99, 0.995 and 0.999 with the pre-set C7 rule and a
+pre-declared Holm family.
+
+Reworded for the writing rules, meaning unchanged: one phrase of contrastive negation each in the BASE row (now "a
+weak ML arm"), the COST row ("desktop; no laptop timing"), the GARCH-skt UNC cell of the contrast table ("outside the
+plan's tests"), red flag 1 ("by the rule alone, and the pooled data lean against it") and red flag 8 ("standing in for
+the S&P 500"). The judge's headings sit one level down under this subsection; the "Case owner's note" is the only
+added text.
 
 ## Results
 
