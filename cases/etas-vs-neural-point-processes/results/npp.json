@@ -49,6 +49,14 @@
    "match": false
   }
  },
+ "C2a_retrained": {
+  "SanJac_10": {
+   "runs": {}
+  },
+  "SCEDC_30": {
+   "runs": {}
+  }
+ },
  "C2b_DeepSTPP": {
   "SanJac_10": {
    "rerun_tll": 1.0895859926668081,
@@ -71,7 +79,11 @@
  },
  "imported": {
   "DeepSTPP_SanJac_10": {
-   "source": "SanJac_10_deep_stpp",
+   "runs": {
+    "1553": "npp/out/SanJac_10_deep_stpp_seed_1553",
+    "1554": "npp/out/SanJac_10_deep_stpp_seed_1554",
+    "1555": "npp/out/SanJac_10_deep_stpp_seed_1555"
+   },
    "n": 4399,
    "mean": {
     "LL": -5.8446317541244275,
@@ -80,7 +92,11 @@
    }
   },
   "AutoSTPP_SanJac_10": {
-   "source": "SanJac_10_autoint_stpp",
+   "runs": {
+    "1553": "npp/out/SanJac_10_autoint_stpp_seed_1553",
+    "1554": "npp/out/SanJac_10_autoint_stpp_seed_1554",
+    "1555": "npp/out/SanJac_10_autoint_stpp_seed_1555"
+   },
    "n": 4399,
    "mean": {
     "LL": -5.323329113392774,
@@ -89,7 +105,11 @@
    }
   },
   "DeepSTPP_SCEDC_30": {
-   "source": "SCEDC_30c_deep_stpp",
+   "runs": {
+    "1553": "npp/out/SCEDC_30c_deep_stpp_seed_1553",
+    "1554": "npp/out/SCEDC_30c_deep_stpp_seed_1554",
+    "1555": "npp/out/SCEDC_30c_deep_stpp_seed_1555"
+   },
    "n": 2063,
    "mean": {
     "LL": -7.560474342282089,
@@ -100,6 +120,16 @@
   "AutoSTPP_SCEDC_30": "missing"
  },
  "lr_check": null,
+ "C3_AutoSTPP_arm": {
+  "rule": "learning-rate check incomplete, the source's 0.004; C2a misses: retrained source configs",
+  "runs": {
+   "1553": null,
+   "1554": null,
+   "1555": null
+  },
+  "complete": false,
+  "scored_instead": "committed checkpoints (selected arm incomplete)"
+ },
  "ablation_pairs": {
   "A1_SanJac_10": {
    "AutoSTPP": {

@@ -1114,6 +1114,15 @@ Choices the plan left open, and the places where the code differs from the plan'
   against 21 s in sequence, a restart that skips finished configs, a HUP to the job's process group and a killed
   parent (the configs ran on and the restart waited for them), a config past its limit (exit 124, left out of
   `lr_check.json` and skipped on restart), a 0.001 winner followed by batch C, and a failing smoke config.
+- **C3's AutoSTPP arm in `import_npp`.** `autostpp_arm` applies the plan's rule to the archives: the retrained source
+  configs come from `data/npp/D/out/`, `out_E1/` and `out_E2/` (a run counts when its status is exit 0 with scores
+  written, so batch D's timed-out configs and batch A's test-only folders of the same names never enter), and a
+  winning rate's seeds from `out_E1/` and `out_C/`. When the learning-rate check stays incomplete, the source's rate
+  0.004 stands (the review's other option under finding 18). Until the selected arm is complete, the U1 AutoSTPP
+  scores stay those of the committed checkpoints, and `results/npp.json` says so (`C3_AutoSTPP_arm`); once it is
+  complete, the committed checkpoints' paired comparison is kept beside it (`C3_AutoSTPP_committed`). The retrained
+  3-seed means against the published ones (C2a's rule after a miss) are in `C2a_retrained`. A test checks the rule's
+  branches on a fake archive tree.
 - **COST timing on the CPU pod.** The plan timed `run --part method` on the 8-core desktop; with all compute moved to
   RunPod, it is timed on the CPU pod (16 vCPU) with 8 and with 4 workers, the pod's CPU model and load recorded in
   `out/machine.txt`. The rubric's "laptop CPU" is read on the 4-worker time.
@@ -1199,6 +1208,11 @@ From the screen and the CPU run of 2026-12-17 (the GPU batches may add to them):
 - **Short-term completeness**, as defined (maximum curvature + 0.2 in windows of 200 events), sits above $M_c$ in every
   window on both units (U1 1.3 to 1.4), so its "share above $M_c$" is 1 and carries no contrast between periods.
 - The 60-day CSEP test's per-test pass rates were lost with that archive; the test's pass bounds each gap at 5 points.
+- **CPU threads differ across GPU batches.** Batches E1, E2 and C ran several configs side by side with
+  `OMP_NUM_THREADS=2` and `MKL_NUM_THREADS=2`; batches A, B and D ran one config at a time with torch's default CPU
+  pool, sized from the host's cores. The configs and training settings are the same; the thread count reaches only
+  CPU-side operations (dataset creation, collation), where it can change the order of floating-point sums
+  [INFERENCE: no batch was run both ways].
 - The cases index row (`cases/README.md`) is applied by the Lead.
 - The `etas` rounding finding (x.x5 values binned both ways) could go upstream to the package's maintainers; Axel's call.
 - The verdict's open branch: C3 is inconclusive on its non-neural arm (Hawkes-Gauss 0.108 behind ETAS on U1,

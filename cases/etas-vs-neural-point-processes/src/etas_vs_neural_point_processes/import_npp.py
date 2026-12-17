@@ -1,6 +1,10 @@
 """Import the RunPod outputs: per-event NPP scores into data/scores/, the C2 checks into results/npp.json.
 
-    tar xzf data/npp/npp_out_A.tgz -C data/npp/      (and B, C, D when run)
+    tar xzf data/npp/npp_out_A.tgz -C data/npp/
+    mkdir -p data/npp/B && tar xzf data/npp/npp_out_B.tgz -C data/npp/B/
+    tar xzf data/npp/npp_out_B.tgz -C data/npp/ --wildcards 'out/SCEDC_30c_*'   (keeps batch A's environment files)
+    mkdir -p data/npp/D && tar xzf data/npp/npp_out_D.tgz -C data/npp/D/
+    tar xzf data/npp/npp_out_E1.tgz -C data/npp/     (and E2, C: data/npp/out_<batch>/)
     uv run python -m etas_vs_neural_point_processes.import_npp
 """
 
@@ -14,13 +18,36 @@ from . import clean
 from .clean import SCORES
 from .run import SEED, published, write_json
 
-NPP_OUT = clean.DATA / "npp" / "out"
+NPP = clean.DATA / "npp"
+NPP_OUT = NPP / "out"
+# Retrained source configs keep the names of batch A's test-only folders, so their archives live apart from NPP_OUT.
+RETRAINED = (NPP / "D" / "out", NPP / "out_E1", NPP / "out_E2")
+LR_ROOTS = (NPP / "out_E1", NPP / "out_C", NPP_OUT)
 SEEDS = (1553, 1554, 1555)
 EXPECTED = {"SanJac_10": 4399, "SCEDC_30": 2063, "WHITE_06": None}
 
 
-def read_run(config):
-    f = NPP_OUT / config / "augmented_catalog.csv"
+def batch_ab(prefix):
+    """Seed folders of batches A and B (the committed checkpoints' test-only passes for the source autoint names)."""
+    return {s: NPP_OUT / f"{prefix}_seed_{s}" for s in SEEDS}
+
+
+def finished(config, roots):
+    """The first folder under ``roots`` holding a run of ``config`` that ended with exit 0 and wrote its scores."""
+    for root in roots:
+        d = root / config
+        st = d / "status"
+        if (d / "augmented_catalog.csv").exists() and st.exists() and st.read_text().startswith("exit=0 "):
+            return d
+    return None
+
+
+def rel(d):
+    return None if d is None else d.relative_to(clean.DATA).as_posix()
+
+
+def read_run(d):
+    f = d / "augmented_catalog.csv"
     if not f.exists():
         return None
     df = pd.read_csv(f)
@@ -28,18 +55,42 @@ def read_run(config):
     return df[np.isfinite(df["LL"])].reset_index(drop=True)
 
 
-def seed_means(prefix):
+def seed_means(dirs):
     out = {}
-    for s in SEEDS:
-        df = read_run(f"{prefix}_seed_{s}")
+    for s, d in dirs.items():
+        df = None if d is None else read_run(d)
         if df is not None:
             out[s] = {"tll": float(df["TLL"].mean()), "sll": float(df["SLL"].mean()), "n": int(len(df))}
     return out
 
 
-def matched(unit, prefix, etas_times):
+def mean_check(runs, pub):
+    """3-seed means against the published ones, tolerance max(0.10, 2 x published seed SD) (C2b, retrained C2a)."""
+    tll, sll, _, sd_t, sd_s = pub
+    mt, ms = np.mean([v["tll"] for v in runs.values()]), np.mean([v["sll"] for v in runs.values()])
+    return {"rerun_tll": float(mt), "rerun_sll": float(ms), "published_tll": tll, "published_sll": sll,
+            "tolerance_tll": max(0.10, 2 * sd_t), "tolerance_sll": max(0.10, 2 * sd_s),
+            "match": bool(abs(mt - tll) <= max(0.10, 2 * sd_t) and abs(ms - sll) <= max(0.10, 2 * sd_s))}
+
+
+def autostpp_arm(c2a_match, lr_check):
+    """C3's AutoSTPP arm on U1 by the plan's rule: the committed checkpoints when 0.004 wins and C2a matches, the
+    retrained source configs when 0.004 wins and C2a misses, the winning rate's three seeds otherwise. Without a
+    complete learning-rate check the source's rate stands."""
+    win = (lr_check or {}).get("winner")
+    if win in (None, "0p004"):
+        why = "0.004 wins" if win else "learning-rate check incomplete, the source's 0.004"
+        if c2a_match:
+            return f"{why}; C2a matches: committed checkpoints", batch_ab("SanJac_10_autoint_stpp")
+        return (f"{why}; C2a misses: retrained source configs",
+                {s: finished(f"SanJac_10_autoint_stpp_seed_{s}", RETRAINED) for s in SEEDS})
+    return (f"{win} wins: its three seeds",
+            {s: finished(f"SanJac_10_lr{win}_autoint_stpp_seed_{s}", LR_ROOTS) for s in SEEDS})
+
+
+def matched(unit, dirs, etas_times):
     """Per-event mean over the seeds of LL, TLL, SLL, on ETAS's events (matched by origin time)."""
-    runs = [read_run(f"{prefix}_seed_{s}") for s in SEEDS]
+    runs = [None if dirs[s] is None else read_run(dirs[s]) for s in SEEDS]
     if any(r is None for r in runs):
         return None
     cols = {}
@@ -47,7 +98,7 @@ def matched(unit, prefix, etas_times):
         r = r.set_index("time")
         missing = ~etas_times.isin(r.index)
         if missing.any():
-            raise ValueError(f"{prefix} seed {s}: {int(missing.sum())} ETAS events without an NPP score")
+            raise ValueError(f"{rel(dirs[s])}: {int(missing.sum())} ETAS events without an NPP score")
         sub = r.loc[etas_times]
         for c in ("LL", "TLL", "SLL"):
             cols[(c, s)] = sub[c].to_numpy()
@@ -83,18 +134,19 @@ def ablation_pairs():
         if not f.exists():
             out[name] = "missing"
             continue
-        out[name] = paired(pd.read_csv(f, parse_dates=["time"]), unit, prefixes)
+        out[name] = paired(pd.read_csv(f, parse_dates=["time"]), unit,
+                           {m: batch_ab(p) for m, p in prefixes.items()})
     return out
 
 
-def paired(etas, unit, prefixes):
+def paired(etas, unit, arms):
     etas = etas[["time", "LL", "TLL", "SLL"]]
     t0 = pd.Timestamp(clean.UNITS[unit].timewindow_end)
     n_days = clean.test_days(unit)
     idx = bs.resample_index(n_days, 30, seed=SEED)
     out = {}
-    for model, prefix in prefixes.items():
-        runs = [read_run(f"{prefix}_seed_{s}") for s in SEEDS]
+    for model, dirs in arms.items():
+        runs = [None if dirs[s] is None else read_run(dirs[s]) for s in SEEDS]
         if any(r is None for r in runs):
             out[model] = "missing"
             continue
@@ -112,34 +164,40 @@ def paired(etas, unit, prefixes):
 
 def main():
     df, means = published()
-    report = {"C2a_AutoSTPP": {}, "C2b_DeepSTPP": {}, "imported": {}}
+    report = {"C2a_AutoSTPP": {}, "C2a_retrained": {}, "C2b_DeepSTPP": {}, "imported": {}}
     for unit in ("SanJac_10", "SCEDC_30"):
         pub = df[df["dataset"] == unit]
-        for s, v in seed_means(f"{unit}_autoint_stpp").items():
+        for s, v in seed_means(batch_ab(f"{unit}_autoint_stpp")).items():
             row = pub[(pub["model"] == "AutoSTPP") & (pub["seed"] == s)].iloc[0]
             report["C2a_AutoSTPP"][f"{unit}_{s}"] = {**v, "published_tll": float(row["tll"]),
                                                      "published_sll": float(row["sll"]),
                                                      "match": bool(abs(v["tll"] - row["tll"]) <= 0.001
                                                                    and abs(v["sll"] - row["sll"]) <= 0.001)}
-        dm = seed_means(f"{unit}_deep_stpp")
+        dm = seed_means(batch_ab(f"{unit}_deep_stpp"))
         if len(dm) == 3:
-            tll, sll, n, sd_t, sd_s = means[unit]["DeepSTPP"]
-            mt, ms = np.mean([v["tll"] for v in dm.values()]), np.mean([v["sll"] for v in dm.values()])
-            report["C2b_DeepSTPP"][unit] = {
-                "rerun_tll": float(mt), "rerun_sll": float(ms), "published_tll": tll, "published_sll": sll,
-                "tolerance_tll": max(0.10, 2 * sd_t), "tolerance_sll": max(0.10, 2 * sd_s),
-                "match": bool(abs(mt - tll) <= max(0.10, 2 * sd_t) and abs(ms - sll) <= max(0.10, 2 * sd_s))}
-    lr = NPP_OUT / "lr_check.json"
-    lr_check = json.loads(lr.read_text()) if lr.exists() else None
+            report["C2b_DeepSTPP"][unit] = mean_check(dm, means[unit]["DeepSTPP"])
+        dirs = {s: finished(f"{unit}_autoint_stpp_seed_{s}", RETRAINED) for s in SEEDS}
+        rm = seed_means(dirs)
+        report["C2a_retrained"][unit] = {"runs": {s: {**rm[s], "dir": rel(dirs[s])} for s in rm},
+                                         **(mean_check(rm, means[unit]["AutoSTPP"]) if len(rm) == 3 else {})}
+    c2a = report["C2a_AutoSTPP"]
+    c2a_match = len(c2a) == 2 * len(SEEDS) and all(v["match"] for v in c2a.values())
+    lr = next((r / "lr_check.json" for r in LR_ROOTS if (r / "lr_check.json").exists()), None)
+    lr_check = json.loads(lr.read_text()) if lr else None
     report["lr_check"] = lr_check
-    sources = {"SanJac_10": {"DeepSTPP": "SanJac_10_deep_stpp", "AutoSTPP": "SanJac_10_autoint_stpp"},
-               "SCEDC_30": {"DeepSTPP": "SCEDC_30c_deep_stpp", "AutoSTPP": "SCEDC_30c_autoint_stpp"}}
-    if lr_check and lr_check.get("winner") not in (None, "0p004"):
-        sources["SanJac_10"]["AutoSTPP"] = f"SanJac_10_lr{lr_check['winner']}_autoint_stpp"
+    rule, arm = autostpp_arm(c2a_match, lr_check)
+    complete = all(d is not None for d in arm.values())
+    report["C3_AutoSTPP_arm"] = {"rule": rule, "runs": {s: rel(d) for s, d in arm.items()}, "complete": complete}
+    if not complete:
+        # Stats keep running on the committed checkpoints until the selected arm is back, marked as such.
+        arm = batch_ab("SanJac_10_autoint_stpp")
+        report["C3_AutoSTPP_arm"]["scored_instead"] = "committed checkpoints (selected arm incomplete)"
+    sources = {"SanJac_10": {"DeepSTPP": batch_ab("SanJac_10_deep_stpp"), "AutoSTPP": arm},
+               "SCEDC_30": {"DeepSTPP": batch_ab("SCEDC_30c_deep_stpp"), "AutoSTPP": batch_ab("SCEDC_30c_autoint_stpp")}}
     for unit, models in sources.items():
         etas = pd.read_csv(SCORES / f"ETAS_judged_{unit}.csv", parse_dates=["time"])
-        for model, prefix in models.items():
-            m = matched(unit, prefix, etas["time"])
+        for model, dirs in models.items():
+            m = matched(unit, dirs, etas["time"])
             if m is None:
                 report["imported"][f"{model}_{unit}"] = "missing"
                 continue
@@ -147,8 +205,12 @@ def main():
             m["day"] = ((m["time"] - t0) // pd.Timedelta(days=1)).astype(int)
             m["model"] = model
             m.to_csv(SCORES / f"{model}_{unit}.csv", index=False)
-            report["imported"][f"{model}_{unit}"] = {"source": prefix, "n": int(len(m)),
+            report["imported"][f"{model}_{unit}"] = {"runs": {s: rel(d) for s, d in dirs.items()}, "n": int(len(m)),
                                                     "mean": {c: float(m[c].mean()) for c in ("LL", "TLL", "SLL")}}
+    if complete and not rule.endswith("committed checkpoints"):
+        etas = pd.read_csv(SCORES / "ETAS_judged_SanJac_10.csv", parse_dates=["time"])
+        report["C3_AutoSTPP_committed"] = paired(etas, "SanJac_10",
+                                                 {"AutoSTPP_committed": batch_ab("SanJac_10_autoint_stpp")})
     report["ablation_pairs"] = ablation_pairs()
     write_json("npp.json", report)
     print(json.dumps(report["imported"], indent=1))
