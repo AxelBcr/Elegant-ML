@@ -1,7 +1,7 @@
 ---
 title: "Tail risk from a theorem: a GARCH filter plus a generalised Pareto tail for one-day VaR and expected shortfall"
 slug: garch-evt-tail-risk
-status: planned
+status: reproduced
 domain: financial risk measurement
 problem: one-day value at risk and expected shortfall of a long position at 99 % and above, judged by violation tests (Kupiec, Christoffersen) and the joint VaR/ES scoring function FZ0
 sources:
@@ -73,9 +73,12 @@ VaR was never rejected by binomial violation tests at 0.95, 0.99 and 0.995 while
 at 0.99 and 0.995. This case rebuilds their Table 2 on public stand-ins for two of the five series (the CRSP
 value-weighted market from the Fama/French library for the S&P 500, the Federal Reserve H.10 dollar-sterling rate),
 tests the method on 1929-1959 and 1993-2024 data the source never saw, and adds the baselines it lacked (skewed t,
-filtered historical simulation, gradient-boosted quantiles) scored by the joint VaR/ES loss FZ0. The expected lesson,
-to be confirmed: the theorem pays where the quantile lies beyond what the window's order statistics resolve (99.5 %
-and above), and at 95 % the empirical residual tail does as well.
+filtered historical simulation, gradient-boosted quantiles) scored by the joint VaR/ES loss FZ0. Reproduced: all 24
+Table 2 counts fall within tolerance, none of the method's 19 calibration tests at 0.99 and above (1929 to 2024) is
+rejected after Holm, and the conditional normal fails every cell at 0.99 and above. On the joint score the GPD tail
+beats the empirical residual tail at 0.995 and 0.999 and stays within 0.0013 of it below, while Hansen's skewed t,
+fitted to all 1,000 residuals, ties the method up to 0.995 and beats it at 0.999: the volatility filter does most of
+the work, and the theorem's tail is one good way, among others, to extrapolate past the window's largest residuals.
 
 ## The problem
 
@@ -311,14 +314,31 @@ $\tilde V = V \times |T_{\text{source}}| / |T_{\text{repro}}|$.
 
 | Claim | Metric | Source's claim | Reproduced | Tolerance (match when) | Match |
 |---|---|---|---|---|---|
-| C1 | violation counts, 24 cells, rescaled | Table 2, p. 291 (sub-table below) | pending | at least 20 of 24 cells within $2\sqrt{Nq(1-q)}$ | pending |
-| C2 (key) | exact binomial p of conditional EVT, 19 cells (13 per unit, 6 pooled) | "On no occasion does our approach ... lead to rejection" (p. 290) | pending | none rejected after Holm over 19 cells, and p > 0.05 in the 4 replication cells | pending |
-| C3 | exact binomial p of GARCH-N, 10 cells at 0.99 and 0.995 | rejected in 9 of 10 cells at q >= 0.99, all 4 replication cells at p = 0.00 (Table 2) | pending | rejected (too many) in all 4 replication cells and at least 5 of 6 new cells | pending |
-| C4 | nearest count to expected, 6 replication cells | EVT closest or tied in 5 of 6 (Table 2); 11 of 15 overall (p. 290) | pending | EVT closest or tied in at least 4 of 6 | pending |
-| C5 | ES exceedance-residual bootstrap test, 6 replication cells | EVT: sterling p = 0.28, 0.26, 0.62; S&P p = 0.06, 0.01, 0.01; normal p much below 0.01 (Table 4, p. 295; p. 294) | pending | normal p < 0.01 in all 6; EVT p > 0.05 in 3 sterling cells; EVT p <= 0.10 at R-SP 0.99 and 0.995 | pending |
-| C6 | median $\hat\xi$, 1,000 windows containing 1987-10-19 | losses 0.224 (s.e. 0.122), gains -0.096 (0.090) (Table 1, p. 282) | pending | loss in [-0.020, 0.468], gain in [-0.276, 0.084], loss > gain in most windows | pending |
-| C7 | mean FZ0 difference EVT minus strongest competitor, H-Mkt and H-GBP, $\alpha$ = 0.01 and 0.005 | case's own test; Kuester et al. 2006 (abstract): GARCH-EVT hybrid best, FHS variant close; Patton et al. 2019 (Section 5.2): at $\alpha$ = 0.01 GARCH-FZ best then FHS, EVT left out (footnote 6) | pending | 90 % interval above 0 at neither level, upper end below +0.010 at both | pending |
-| C8 | Christoffersen $LR_{cc}$, EVT at 0.99, 5 units | case's own test (the source cites Christoffersen et al. 1998 in footnote 6) | pending | Monte Carlo p > 0.05 in at least 4 of 5 units | pending |
+| C1 | violation counts, 24 cells, rescaled | Table 2, p. 291 (sub-table below) | 24 of 24 cells within tolerance; largest gap GARCH-N at R-SP 0.95 (352 rescaled against 384, tolerance 37.5); 23 of 24 binomial verdicts as printed (GARCH-t at R-SP 0.995 rejected here, p = 0.035, against 0.22) | at least 20 of 24 cells within $2\sqrt{Nq(1-q)}$ | match |
+| C2 (key) | exact binomial p of conditional EVT, 19 cells (13 per unit, 6 pooled) | "On no occasion does our approach ... lead to rejection" (p. 290) | none rejected after Holm; replication cells p = 0.78, 0.18, 0.80, 0.45; smallest Holm p 0.061 (pooled market at 0.999: 40 violations against 23.9 expected, unadjusted p = 0.003) | none rejected after Holm over 19 cells, and p > 0.05 in the 4 replication cells | match |
+| C3 | exact binomial p of GARCH-N, 10 cells at 0.99 and 0.995 | rejected in 9 of 10 cells at q >= 0.99, all 4 replication cells at p = 0.00 (Table 2) | rejected for too many violations in all 10 cells, p < 0.001 in each; counts 1.6 to 3.1 times the expected ones | rejected (too many) in all 4 replication cells and at least 5 of 6 new cells | match |
+| C4 | nearest count to expected, 6 replication cells | EVT closest or tied in 5 of 6 (Table 2); 11 of 15 overall (p. 290) | EVT closest or tied in 4 of 6 (GARCH-t closest at R-SP 0.95, unconditional EVT at R-GBP 0.95, a tie with it at R-GBP 0.99) | EVT closest or tied in at least 4 of 6 | match |
+| C5 | ES exceedance-residual bootstrap test, 6 replication cells | EVT: sterling p = 0.28, 0.26, 0.62; S&P p = 0.06, 0.01, 0.01; normal p much below 0.01 (Table 4, p. 295; p. 294) | EVT: sterling p = 0.30, 0.14, 0.30; R-SP p = 0.079, 0.018, 0.011; GARCH-N p = 0.0001 in all 6 (the floor of 9,999 resamples) | normal p < 0.01 in all 6; EVT p > 0.05 in 3 sterling cells; EVT p <= 0.10 at R-SP 0.99 and 0.995 | match |
+| C6 | median $\hat\xi$, 1,000 windows containing 1987-10-19 | losses 0.224 (s.e. 0.122), gains -0.096 (0.090) (Table 1, p. 282) | losses 0.257 (5th to 95th percentile 0.212 to 0.324), gains -0.122 (-0.169 to -0.052); loss above gain in 1,000 of 1,000 windows | loss in [-0.020, 0.468], gain in [-0.276, 0.084], loss > gain in most windows | match |
+| C7 | mean FZ0 difference EVT minus strongest competitor, H-Mkt and H-GBP, $\alpha$ = 0.01 and 0.005 | case's own test; Kuester et al. 2006 (abstract): GARCH-EVT hybrid best, FHS variant close; Patton et al. 2019 (Section 5.2): at $\alpha$ = 0.01 GARCH-FZ best then FHS, EVT left out (footnote 6) | competitors chosen on R-SP and R-GBP: FHS at 0.01, GARCH-skt at 0.005; at 0.01 +0.0000 [-0.0060, +0.0057], at 0.005 +0.0156 [-0.0013, +0.0318] (half-widths 0.006 and 0.017; Diebold-Mariano t +1.39 and +0.88 at 0.005) | 90 % interval above 0 at neither level, upper end below +0.010 at both | inconclusive (upper end above +0.010 at 0.005); BASE 1 |
+| C8 | Christoffersen $LR_{cc}$, EVT at 0.99, 5 units | case's own test (the source cites Christoffersen et al. 1998 in footnote 6) | Monte Carlo p = 0.94 (R-SP), 0.78 (R-GBP), 0.058 (H-Mkt), 0.23 (H-GBP), 0.95 (P-Mkt) | Monte Carlo p > 0.05 in at least 4 of 5 units | match (5 of 5) |
+
+Verdict: `reproduced`. C1 to C6 match and C2 is not contradicted. The case's own tests: C7 is inconclusive with
+BASE 1 under the rule fixed before the run (EVT ties FHS at 0.01 within 0.006 and trails GARCH-skt at 0.005 by a
+difference the interval cannot separate from 0 or bound below +0.010); C8 and C2 both match, so UNC 2. The THEORY and
+PARAMS rules of the Protocol give 1 and 1 (details under Results of the run). The verified scorecard is left to an
+independent judge.
+
+C1 reproduced (counts on the reproduction's test days, rescaled count in brackets, against the source's count):
+
+| Unit | q | Expected here | Cond. EVT | Cond. normal | Cond. t | Uncond. EVT |
+|---|---|---|---|---|---|---|
+| R-SP (T = 7428) | 0.95 | 371.4 | 379 (378.3) vs 366 | 353 (352.3) vs 384 | 378 (377.3) vs 404 | 393 (392.3) vs 402 |
+| R-SP | 0.99 | 74.3 | 77 (76.9) vs 73 | 117 (116.8) vs 104 | 90 (89.8) vs 78 | 92 (91.8) vs 86 |
+| R-SP | 0.995 | 37.1 | 46 (45.9) vs 43 | 71 (70.9) vs 63 | 51 (50.9) vs 45 | 50 (49.9) vs 50 |
+| R-GBP (T = 3124) | 0.95 | 156.2 | 160 (167.7) vs 151 | 165 (172.9) vs 169 | 175 (183.4) vs 186 | 158 (165.6) vs 156 |
+| R-GBP | 0.99 | 31.2 | 33 (34.6) vs 35 | 59 (61.8) vs 56 | 40 (41.9) vs 40 | 33 (34.6) vs 35 |
+| R-GBP | 0.995 | 15.6 | 19 (19.9) vs 21 | 36 (37.7) vs 41 | 21 (22.0) vs 21 | 21 (22.0) vs 21 |
 
 C1 targets (Table 2, p. 291). Expected counts as printed; tolerance $2\sqrt{Nq(1-q)}$ at the source's $N$.
 
@@ -338,9 +358,87 @@ Verdict rule: `reproduced` when C1 to C6 match; `not-reproduced` when C2 is cont
 otherwise. C7 and C8 test the case's own extensions: they set the verified BASE and UNC and leave the status
 unchanged.
 
+### Results of the run
+
+All numbers come from `results/metrics.json` (main comparison) and `results/metrics_<part>.json` (ablations); score
+differences are equal-weight means over units of the per-unit mean FZ0 difference, with 90 % moving-block bootstrap
+intervals (blocks of 60 business days, 2,000 resamples); negative means the first arm scores better.
+
+**Held-out joint score, H-Mkt and H-GBP** (the C7 family; Holm over the 56 pairwise comparisons at 0.99 and 0.995):
+
+| EVT minus | 0.99 | 0.995 |
+|---|---|---|
+| GARCH-N | -0.084 [-0.116, -0.051], Holm p < 0.001 | -0.168 [-0.230, -0.103], Holm p < 0.001 |
+| GARCH-t | -0.010 [-0.022, +0.002] | -0.009 [-0.030, +0.011] |
+| GARCH-skt | +0.008 [-0.001, +0.016] | +0.016 [-0.001, +0.032] |
+| FHS | +0.000 [-0.006, +0.006] | -0.019 [-0.032, -0.006], unadjusted p = 0.011, Holm 0.25 |
+| unconditional EVT | -0.302 [-0.468, -0.182] | -0.380 [-0.596, -0.222] |
+| HS | -0.314 [-0.484, -0.187] | -0.413 [-0.642, -0.239] |
+| GBM | -0.045 [-0.091, -0.010] | -0.041 [-0.107, +0.011] |
+
+The competitor was chosen on R-SP and R-GBP by mean FZ0 before the held-out units were scored: at 0.99 FHS 0.8183,
+GARCH-skt 0.8195, GARCH-t 0.8222, GBM 0.9636; at 0.995 GARCH-skt 0.9697, FHS 0.9720, GARCH-t 0.9745, GBM 1.0604. The
+margins of 0.001 and 0.002 make the choice close to arbitrary; GARCH-skt is level with or ahead of EVT at both levels.
+Block length moves the C7 intervals little (half-widths 0.0057 and 0.0170 at 20 days, 0.0064 and 0.0166 at 250,
+against 0.0059 and 0.0165 at 60).
+
+**Calibration far in the tail.** At 0.999 EVT's VaR is violated more often than nominal in all five units (R-SP 14
+against 7.4 expected, R-GBP 6 against 3.1, H-Mkt 13 against 7.9, H-GBP 14 against 7.2, P-Mkt 13 against 8.5); pooled,
+40 against 23.9 for the market (p = 0.003, Holm 0.061) and 20 against 10.3 for sterling (p = 0.009). GARCH-skt gives
+28 and 10 on the same pooled days. GARCH-N is rejected in every cell at 0.975 and above in the held-out units.
+
+**Diagnostics behind THEORY and PARAMS** (Ljung-Box, KS and the bound over every 20th window, as the rule reads
+"over sampled windows"; standard error and percentiles over all windows of the unit):
+
+| Unit | Ljung-Box z and z^2 both pass | z alone | z^2 alone | bound binds | KS passes | median s.e. of $\hat\xi$ | $\hat\alpha_1+\hat\beta$, 5th to 95th pct | $\hat\xi$, 5th / 50th / 95th pct | THEORY | PARAMS |
+|---|---|---|---|---|---|---|---|---|---|---|
+| R-SP | 66 % | 72 % | 93 % | 0 % | 100 % | 0.101 | 0.915 to 0.996 | -0.25 / -0.07 / 0.30 | 1 | 1 |
+| R-GBP | 100 % | 100 % | 100 % | 0 % | 100 % | 0.099 | 0.965 to 0.993 | -0.22 / -0.14 / 0.11 | 2 | 2 |
+| H-Mkt | 78 % | 99 % | 79 % | 0.3 % | 100 % | 0.105 | 0.903 to 0.995 | -0.27 / 0.03 / 0.17 | 1 | 1 |
+| H-GBP | 97 % | 98 % | 99 % | 5.3 % | 100 % | 0.096 | 0.884 to 0.999 | -0.33 / -0.06 / 0.18 | 1 | 1 |
+| P-Mkt | 48 % | 49 % | 91 % | 6.3 % | 100 % | 0.104 | 0.757 to 1.000 | -0.14 / 0.04 / 0.20 | 1 | 1 |
+
+Under the rules fixed before the run (every unit must pass), THEORY 1 and PARAMS 1. The failures: serial correlation
+left in the market residuals before 1993 (the AR(1) mean removes lag 1 only; the broad index's non-synchronous
+trading spreads over several lags), volatility clustering left in $z^2$ in H-Mkt, the persistence bound binding in
+more than 5 % of H-GBP and P-Mkt windows, and window-to-window ranges of persistence above 0.05 everywhere except
+R-GBP. No GARCH fit failed, needed a retry or was carried forward; no $\hat\xi$ fit ended on a bound; no forecast was
+clipped.
+
+**Ablations** (score differences over all five units unless stated; levels 0.95 / 0.975 / 0.99 / 0.995 / 0.999):
+
+| # | Arm | Result | Reading |
+|---|---|---|---|
+| 1 | filter gain, FHS minus HS | -0.162 / -0.196 / -0.256 / -0.294 / -0.402, all intervals below 0 | the filter carries most of the gain |
+| 1 | GPD gain on filtered residuals, EVT minus FHS | -0.0013 [-0.0020, -0.0005] / +0.0001 / -0.0008 [-0.0044, +0.0027] / -0.012 [-0.020, -0.004] / -0.073 [-0.101, -0.048] | the GPD adds little up to 0.99 and a clear gain at 0.995 and 0.999 |
+| 1 | GPD gain on raw losses, unconditional EVT minus HS | +0.0015 / -0.0019 / -0.012 / -0.021 / -0.070 | same pattern without the filter |
+| 2 | EVT minus GARCH-skt | +0.0001 / +0.0026 / +0.0054 [-0.0014, +0.0129] / +0.011 [-0.001, +0.024] / +0.096 [+0.030, +0.165] | the skewed t ties EVT up to 0.995 and beats it at 0.999 |
+| 2 | EVT minus GARCH-t | -0.0024 / -0.0062 [-0.0111, -0.0011] / -0.0079 / -0.0078 / +0.071 [+0.020, +0.120] | EVT ahead of the symmetric t up to 0.995, behind at 0.999 |
+| 3 | $k$ = 50, 150, 200 minus $k$ = 100 | all intervals contain 0 except $k$ = 50 at 0.95 (+0.0013, where its threshold sits at the 0.95 quantile); at 0.999, $k$ = 200 gives -0.021 [-0.043, +0.001] | no sign of tuning to the source's $k$ |
+| 3 | window $n$ = 500 and 2,000 | pending (pod run, see Reproduction) | |
+| 4 | EVT on the GARCH-t residuals minus EVT | +0.0000 / +0.0002 / +0.0020 / +0.0050 [-0.0008, +0.0105] / +0.010 | the heavy-tailed filter of Kuester et al. changes nothing here |
+| 4 | GJR filter | pending (pod run) | |
+| 5 | EVT minus GARCH-FZ, held out | -0.0016 / +0.0031 / +0.0095 [-0.0101, +0.0279] / +0.0083 [-0.0241, +0.0393] / +0.153 [-0.016, +0.307]; over five units -0.0225 and -0.0133 at 0.95 and 0.975 (intervals below 0) | optimising FZ0 directly ties EVT at 0.99 and 0.995 and loses at 0.95 and 0.975; its counts are off (R-SP 47 against 74 at 0.99, H-GBP 49 against 72) |
+| 6 | parameters refitted every 20 days minus daily, EVT | +0.0010 / +0.0013 / +0.0025 / +0.0038 / +0.0127, every interval contains 0 | daily re-estimation buys nothing measurable |
+| 7 | data choices | see below | |
+| 8 | GBM on $x/\hat s$ minus GBM, held out | -0.013 / -0.019 / -0.050 [-0.084, -0.020] / -0.048 [-0.104, +0.003] | dividing by the EWMA volatility fixes most of the ML arm's loss |
+| 8 | EVT minus scaled GBM, held out | +0.005 / +0.007 / +0.005 [-0.018, +0.022] / +0.007 [-0.027, +0.034] | a tie on the score, while its counts stay high (H-Mkt 113 against 79 at 0.99, R-SP 109 against 74) |
+| 9 | 14 more units | pending (pod run) | |
+
+Ablation 7 (data choices: the current factor file, sterling seen by a holder of dollars, Saturdays compounded):
+pending (pod run).
+
+Readings fixed in the plan: the **theorem reading** holds in part. EVT beats FHS beyond noise at 0.995 and 0.999, by
+9 and 56 times its margin at 0.95; at 0.95 the two differ by 0.0013, small though outside the interval. The **filter
+reading** fails as stated (EVT and FHS differ at 0.995 and 0.999), though the filter's gain over HS is 5 times the
+GPD's gain over FHS at 0.999 and at least 25 times at every lower level. The **direct-score reading** fails: GARCH-FZ
+does not beat EVT beyond noise at any level.
+
 ## Reproduction
 
-Status: planned. The code is the next pass (skill `reproduce-case`, agent `case-reproducer`).
+Status: reproduced (2026-12-17). Code in `src/garch_evt_tail_risk/` (`fetch`, `filters`, `tails`, `backtest`,
+`evaluate`, `gbm`, `run`), tests in `tests/`, summaries and figures in `results/`, per-day forecasts cached in
+`data/forecasts/` (ignored by git).
 
 ### Data
 
@@ -512,6 +610,10 @@ statistics against known truth, and play no part in the comparison.
   innovations, the oracle forecasts (true parameters) pass the binomial test at 0.99, and the rolling EVT backtest
   with refits every 50 days gives a 0.99 violation rate within the exact test's acceptance region.
 
+Result (`tests/test_estimators.py`): all 14 tests pass, the 13 above (the Table 2 verdict test confirms 59 of 60 with
+the DAX unconditional-EVT cell at 0.995 as the one exception) plus a round trip of the forecast cache, added after a
+reload of nested engine output failed during ablation 7.
+
 ### Project and commands
 
 A uv project in this folder (Python 3.12), package `garch_evt_tail_risk`, created with
@@ -521,17 +623,33 @@ PyPI on 2026-12-16, each with Python 3.12 wheels for Windows and Linux: numpy 2.
 skewed t), lightgbm 4.7.0; dev: pytest 9.2.0. Ljung-Box, the binomial, Christoffersen and FZ0 code are a few lines
 each on numpy and scipy.
 
-Suggested modules: `fetch.py` (download, sha256 check, parse), `filters.py` (GARCH fits and forecasts), `tails.py`
-(GPD, empirical, parametric quantiles and ES), `gbm.py`, `backtest.py` (rolling engine, chunked over 8 processes),
-`evaluate.py` (tests, FZ0, bootstrap), `run.py` (main comparison), `ablate.py`.
+Modules: `fetch.py` (download, sha256 check against the front matter, parse, cleaning log), `filters.py` (arch fits,
+fixed-parameter filter, FZ0, GARCH-FZ), `tails.py` (GPD, empirical, normal, Student t and Hansen skewed t quantiles and
+ES), `backtest.py` (rolling engine, 8 contiguous chunks per series in parallel processes), `evaluate.py` (binomial,
+Christoffersen, ES bootstrap, block bootstrap, Diebold-Mariano, Holm), `gbm.py`, `run.py` (main comparison and
+ablations, one `--part` each). `GARCH_EVT_WORKERS` sets the number of processes (default 8).
 
 ```bash
 uv sync
-uv run python -m garch_evt_tail_risk.fetch    # downloads data/, checks every sha256
-uv run python -m garch_evt_tail_risk.run      # main comparison, writes results/ (summaries) and data/forecasts/
-uv run python -m garch_evt_tail_risk.ablate   # ablations 3 to 9
-uv run pytest
+uv run python -m garch_evt_tail_risk.fetch                 # downloads data/, refuses a sha256 mismatch (11 s)
+uv run pytest                                              # 14 tests (62 s)
+uv run python -m garch_evt_tail_risk.run --part base       # main comparison: results/metrics.json, CSVs, figures (593 s)
+uv run python -m garch_evt_tail_risk.run --part a5         # one ablation: results/metrics_a5.json (a3 ... a9)
+bash pod/run_on_pod.sh                                     # a3, a4, a7, a9 on a rented CPU pod, resumable
 ```
+
+Wall times, all on the shared desktop (AMD Ryzen 7 7700, 8 logical CPUs visible to Python, 32 GB, Windows 11, Python
+3.12.4; versions in `results/metrics.json`), with other cases' jobs running at the same time:
+
+| Command | Wall time | Conditions |
+|---|---|---|
+| `fetch` (files already present, hashes checked) | 11 s | loaded machine, upper bound |
+| `pytest` (14 tests, BLAS limited to 2 threads) | 62 s | loaded machine, upper bound |
+| `run --part base` | 593 s (rolling engine 446 s, GBM 133 s, evaluation 14 s) | under the machine-wide CPU lock, 8 processes; the command waited a further 16 min for the lock |
+| `run --part a5` (GARCH-FZ) | 373 s | loaded machine, upper bound, 8 processes |
+| `run --part a6` (refit every 20 days) | 133 s | loaded machine, upper bound, 8 processes |
+| `run --part a8` (scaled GBM) | 619 s | loaded machine, upper bound, 4 processes |
+| `run --part a3`, `a4`, `a7`, `a9` | pending | moved to a rented CPU pod by the Lead's rule (all compute off this shared PC) |
 
 ### Compute budget
 
@@ -543,6 +661,11 @@ plus four searches of 30 trials, an estimated 5 to 15 minutes with 8 threads; te
 the first run (all fit times are estimates; nothing was fitted during the screen). If the
 run exceeds an hour, the first cut is GBM refits every 500 test days. Ablations: about 2.5 hours in total (table
 above).
+
+Measured: the main comparison took 593 s (about 10 minutes) on 8 processes, under the estimate. A pilot measured
+arch fits at 10 to 13 ms (Gaussian), 12 to 15 ms (Student t) and 16 to 24 ms (skewed t) per 1,001-day window, and a
+GPD fit at 0.4 ms. LightGBM ran faster single-threaded than on 4 or 8 threads at these sizes (0.25 s against 1.1 to
+1.8 s for 200 trees on 17,700 rows), so the GBM arm runs one process per unit.
 
 ### Risks
 
@@ -584,14 +707,36 @@ Review of 2026-12-16 (ReviewPlans1), applied 2026-12-17 before any code or model
 - Finding 10 (nit): C7 reports other pairwise differences with Holm-adjusted p-values from the same bootstrap.
 - Finding 11 (nit): rejection-rate checks in the Christoffersen and ES bootstrap tests use the binomial 99 % band.
 - Tolerances changed: only C2 (Holm family of 19 cells) and C7 (margin $\delta$ = 0.010), as findings 1 and 2 require; every other tolerance stands.
+- Verified UNC rule (set by the Lead, 2026-12-17, before any run): UNC 2 when both C8 (conditional coverage) and C2 (unconditional coverage, Holm family) match; UNC 1 when exactly one of them matches; UNC 0 when neither does.
+- PARAMS note: with $k = 100$ the asymptotic standard error of $\hat\xi$, $(1 + \xi)/\sqrt{k}$, exceeds 0.10 for every $\xi > 0$, so PARAMS 2 under finding 6's rule is expected only where the residual tail is light.
 
 ## Lessons
 
-To be confirmed by the reproduction; derived facts so far:
+From the run (numbers in Results of the run):
 
-- An empirical tail can only use the order statistics it has: at $q = 0.999$ with $n = 1000$, FHS sets the VaR at the
-  second-largest residual and the ES at the largest, where the GPD extrapolates from the 100 largest. The theorem
-  matters when $n(1 - q)$ is a handful of points or fewer.
+- The source holds on public stand-ins 26 years later: Table 2's counts come back within two binomial standard
+  deviations in all 24 cells, the conditional normal fails in every cell at 0.99 and above, no calibration cell of the
+  method is rejected after Holm, 1929-1959 and 1993-2024 included (unadjusted, H-GBP at 0.999 and three pooled cells at
+  0.995 and 0.999 fall below 0.05), and the 1987 window gives $\hat\xi$ = 0.26 against the printed 0.224.
+- The volatility filter does most of the work. Filtering cut the mean FZ0 by 0.16 to 0.40 at every level (FHS against
+  HS, EVT against unconditional EVT); the GPD on top of the filter changed it by 0.0013 or less up to 0.99.
+- The theorem pays where the window's order statistics run out: EVT beat FHS by 0.012 at 0.995 and 0.073 at 0.999 on
+  all five units, and FHS failed the binomial test at 0.995 in four of five units. At 0.999 with $n = 1000$, FHS sets
+  the VaR at the second-largest residual and the ES at the largest.
+- A heavy-tailed likelihood on all 1,000 residuals did as well or better than the GPD on 100 of them. Hansen's skewed
+  t tied EVT up to 0.995, beat it at 0.999 (+0.096 [+0.030, +0.165]), passed every binomial cell at 0.99 and 0.995, and
+  kept 0.999 violations near nominal (28 against 23.9 pooled for the market) where EVT's ran at 1.7 to 1.9 times
+  nominal. The tail index from 100 exceedances is noisy (median standard error 0.10; 5th to 95th percentiles between
+  -0.33 and 0.30 across units) and centred near 0, while the skewed t's median degrees of freedom (4.6 to 8.8 by unit)
+  imply $\xi$ of 0.11 to 0.22.
+- The 1987 window that the source shows is atypical: its median $\hat\xi$ of 0.26 sits at the 90th percentile of the
+  R-SP windows (median -0.07).
+- A tree model without a volatility filter cannot follow volatility into a crisis: raw GBM had 1.5 to 2.7 times the
+  nominal violations at 0.99 in three of four units. Dividing the target by an EWMA volatility cut its held-out FZ0 by
+  0.05 at 0.99 and brought it level with EVT, while its counts stayed too high; the filter carries the result more
+  than the learner.
+- Neither daily re-estimation (refits every 20 days change nothing measurable) nor direct optimisation of the score
+  (GARCH-FZ ties EVT at 0.99 and 0.995 and loses at 0.95 and 0.975) changes the ranking.
 - The ES-to-VaR ratio of a power tail tends to $1/(1 - \xi) > 1$ and that of a normal tail to 1; at 0.99 the source's
   fitted tail gives 1.42 against 1.15 (Table 3, checked by arithmetic), so a normal ES understates tail losses even
   where its VaR is close.
@@ -601,7 +746,8 @@ To be confirmed by the reproduction; derived facts so far:
 - FZ0 loss differences are unit-free (Patton et al., Proposition 1), so joint VaR/ES scores average across assets with
   different volatility without rescaling.
 - A violation test at 0.995 on 3,000 days detects only gross miscalibration (power 0.17 against a rate 1.3 times
-  nominal): calibration is a gate, and a proper score ranks the models that pass it.
+  nominal): calibration is a gate, and a proper score ranks the models that pass it. Here EVT, GARCH-skt and FHS all
+  pass conditional coverage at 0.99 in most units, and the score separates them only at 0.995 and beyond.
 - Problem features that call for this pattern: a tail quantile beyond the resolution of the sample, a series whose
   dependence a simple filter removes, and a judged metric on tail calibration or tail size.
 
@@ -616,7 +762,31 @@ To be confirmed by the reproduction; derived facts so far:
 - Left for a later pass: CAViaR (Engle and Manganelli 2004) and the one-factor GAS model of Patton et al. (weaker than
   GARCH-FZ and FHS at $\alpha$ = 0.01 in their Table 10), regression-based ES backtests, and a neural quantile arm.
 - A check that would change the verdict: EVT losing to FHS or GARCH-skt beyond noise on the joint score at 0.99 and
-  0.995 (C7), or rejected after Holm in any of the 19 cells (C2).
+  0.995 (C7), or rejected after Holm in any of the 19 cells (C2). After the run: C2's closest cell is the pooled
+  market at 0.999 (Holm p = 0.061), and C7 at 0.995 leans towards GARCH-skt (upper end +0.032).
+- Pending: ablations 3 (window $n$), 4 (GJR filter), 7 (data choices) and 9 (14 more units) run on a rented CPU pod
+  (`bash pod/run_on_pod.sh`, archive `/workspace/garch-evt-tail-risk_out.tgz`), because the shared PC is reserved for
+  editing and smoke runs. Their rows stay pending until the archive is pulled; none of them enters C1 to C8.
+
+Deviations from the plan, and what they change:
+
+- **GPD fit**: the plan named a local search from the probability-weighted-moment start; the code maximises the
+  likelihood over a grid of the profile likelihood in $\theta = \xi/\beta_u$ (81 points plus the PWM estimate), then
+  refines by Brent's method. It finds the global maximum within the bounds and matches `scipy.stats.genpareto.fit` to
+  five digits on test samples.
+- **Skewed t ES**: the plan named numerical integration; the code uses the closed form for the upper branch of Hansen's
+  density, which equals arch's quantile function and matches $10^7$-draw Monte Carlo means within 0.5 % (test).
+- **Christoffersen null**: Bernoulli sequences simulated through geometric gaps between hits, exact in distribution and
+  checked against direct simulation (two-sample KS test) and by the size test.
+- **GBM**: one process per unit with single-threaded LightGBM (faster at these sizes). The per-level ES-to-VaR ratio
+  rests on 6 to 19 out-of-fold exceedances at 0.995 (R-SP 6, H-GBP 8, R-GBP 14, H-Mkt 19).
+- **ES bootstrap test** with few exceedances: a resample of identical values gives an infinite studentised mean;
+  this only arises in cells with a handful of violations (0.999), and the C5 cells hold at least 19.
+- **C5's GARCH-N p-values** sit at the test's floor, 1/10,000, in all six cells.
+- **C4** matches at its threshold (4 of 6 against the source's 5 of 6); the source's two unmatched cells here are
+  GARCH-t closest at R-SP 0.95 and unconditional EVT at R-GBP 0.95.
+- **Timings**: the main run's 593 s was measured under the machine-wide lock; the ablation times were measured with
+  other cases running and are upper bounds.
 
 ## Sources
 
