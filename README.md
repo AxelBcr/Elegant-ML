@@ -81,9 +81,10 @@ Each criterion scores 0, 1 or 2 with evidence; the anchors, bands and red flags 
 
 ## Cases
 
-| Case | Domain | Status |
-|---|---|---|
-| [Forecast accuracy versus decision cost: XGBoost + CQR against a seasonal OU SDE](cases/inventory-sde-vs-xgboost-cqr/README.md) | inventory control | planned |
+Twelve cases across inventory control, finance, sports, recommender systems, scientific computing, earthquake
+forecasting and calibration; the index with status and scores is [cases/README.md](cases/README.md). The founding
+example (case 1) was not reproduced: on public demand data the XGBoost + CQR pipeline cost less than the seasonal OU
+SDE, and a base-stock policy tuned directly on cost was the most elegant arm.
 
 Each case is a write-up plus a self-contained uv project (Python 3.12). Datasets are public (or the user's own),
 fetched by a script that checks their hash, and never committed.
@@ -104,5 +105,5 @@ rental, paid APIs) and before touching private data that belongs to other people
 
 ## Status
 
-Version 0.1.1: the five skills, the three agents and case 1 as a write-up with its reproduction plan. Next: case 1's
-reproduction code and results, then more cases.
+Version 0.1.1: the five skills and the three agents. Cases: six run to a verdict (one reproduced, one partly
+reproduced, four not reproduced), five of them judged; six with code and runs in progress.
