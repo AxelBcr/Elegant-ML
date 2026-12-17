@@ -3,7 +3,7 @@
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8A63D2)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)
 ![uv](https://img.shields.io/badge/deps-uv-DE5FE9)
-![Version 0.1.1](https://img.shields.io/badge/version-0.1.1-informational)
+![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-informational)
 
 A Claude Code plugin marketplace with one plugin, `elegant-ml`: skills and agents that teach an agent what an
 elegant solution to an ML, optimisation or AI problem is, how to find one, how to judge it and how to reproduce it.
@@ -105,5 +105,6 @@ rental, paid APIs) and before touching private data that belongs to other people
 
 ## Status
 
-Version 0.1.1: the five skills and the three agents. Cases: six run to a verdict (one reproduced, one partly
-reproduced, four not reproduced), five of them judged; six with code and runs in progress.
+Version 0.2.0: the five skills and the three agents, with the judge's UNC and COST anchors made precise from the
+first verified passes. Cases: seven run to a verdict and judged (one reproduced, one partly reproduced, five not
+reproduced); five with code and runs in progress.

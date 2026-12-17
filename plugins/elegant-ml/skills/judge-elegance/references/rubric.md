@@ -11,7 +11,7 @@ table, a file and line, a run's output). A score without evidence counts as 0.
 | READ | Interpretable | Can a domain expert read the mechanism and predict how the output moves? |
 | BASE | Beats a strong baseline | On the real metric, held out, does it match or beat the strongest reasonable alternative? |
 | COST | Cheap to reproduce | Can anyone rerun it from public inputs with one command on modest hardware? |
-| UNC | Calibrated uncertainty | Does it say how sure it is, with coverage checked on held-out data? |
+| UNC | Calibrated uncertainty | Does it say how sure it is, with coverage checked on held-out data and found to hold? |
 
 ## GOAL: optimises the true goal
 
@@ -82,15 +82,18 @@ while losing on the judged one.
 
 - **0**: needs private data, paid APIs, or GPU-days; or no code and too vague to rebuild.
 - **1**: public data and code, but hours of compute, a GPU, or manual steps.
-- **2**: public data, pinned dependencies, one command, under an hour on a laptop CPU.
+- **2**: public data, pinned dependencies, one command, under an hour on a laptop CPU. A run on a rented CPU machine
+  limited to 4 threads stands in for the laptop; say which hardware the time comes from.
 
 ## UNC: calibrated uncertainty
 
 - **0**: point outputs only.
-- **1**: intervals, quantiles or sampled trajectories whose calibration was never checked.
-- **2**: coverage checked on held-out data (empirical coverage of the nominal intervals, PIT histogram, CRPS against
-  a baseline), or a finite-sample guarantee (conformal prediction) whose assumptions hold or are corrected for (time
-  series break exchangeability: use a time-series variant and still check coverage).
+- **1**: intervals, quantiles or sampled trajectories whose calibration was never checked, or was checked and fails
+  the tolerance set before the run.
+- **2**: coverage checked on held-out data and within the tolerance set before the run (empirical coverage of the
+  nominal intervals, PIT histogram, CRPS against a baseline), or a finite-sample guarantee (conformal prediction)
+  whose assumptions hold or are corrected for (time series break exchangeability: use a time-series variant and
+  still check coverage). The criterion is calibration: a check that was run and failed scores 1.
 
 N/A when the problem has no uncertainty to report (a deterministic combinatorial optimisation, for example). Say why.
 
