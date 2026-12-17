@@ -297,7 +297,8 @@ Verdict rule:
 
 ## Reproduction
 
-Status: planned. The code is the next pass (skill `reproduce-case`, agent `case-reproducer`).
+Status: code written and unit-tested on 2026-12-17; the searches run on a rented Linux CPU pod (16 vCPU), because the
+desktop that wrote the code is shared with other projects and no longer runs long jobs. Results are pending.
 
 ### Data
 
@@ -550,19 +551,26 @@ A uv project in this folder (Python 3.12), package `symbolic_regression_physical
 on PyPI on 2026-12-16, all with Windows wheels for CPython 3.12 (or pure Python): pysr 2.7.3 (pins juliacall 0.9.36),
 numpy 2.5.5, pandas 3.1.2, scipy 1.18.1, scikit-learn 1.10.0, sympy 1.14.0, pyarrow 26.0.1, joblib 1.6.0,
 matplotlib 3.11.2, gplearn 0.4.3 (ablation A6 and fallback); dev: pytest 9.2.0. Julia 1.11.9 and SymbolicRegression.jl
-2.7.2 are installed by juliapkg at the first `import pysr` (internet needed once, about 13 min). Suggested modules:
+2.7.2 are installed by juliapkg at the first `import pysr` (internet needed once, about 13 min). Modules:
 `fetch`, `laws` (metadata, subset rule, formulas, boxes), `data` (splits, noise, extrapolation sets), `pysr_arm`,
-`baselines` (GBM, MLP, LogLin, Best-ML), `exact` (symbolic and numeric checks), `stats` (bootstrap, tests),
-`srbench_ref` (R0, R1), `run` (main grid), `ablations`.
+`gplearn_arm` (A6), `baselines` (GBM, MLP, LogLin, Best-ML, A8 and A9), `exact` (SRBench's symbolic check ported,
+numeric check, snapping, audit forms, a process pool that kills slow sympy checks), `stats` (bootstrap, tests),
+`srbench_ref` (R0, R1), `run` (every part).
 
 ```bash
 uv sync
-uv run python -m symbolic_regression_physical_laws.fetch       # 119 metadata files, 16 tables, SRBench runs; sha256 checked
-uv run pytest -m "not slow"                                    # fast tests
-uv run pytest -m slow                                          # PySR wiring test (installs Julia on first use)
-uv run python -m symbolic_regression_physical_laws.run         # 96 cells, writes results/
-uv run python -m symbolic_regression_physical_laws.ablations   # A1 to A12, writes results/ablations/
+uv run python -m symbolic_regression_physical_laws.fetch           # 119 metadata files, 16 tables, SRBench runs; sha256 checked
+uv run pytest -m "not slow"                                        # fast tests (19)
+uv run pytest -m slow                                              # PySR wiring test (installs Julia on first use)
+uv run python -m symbolic_regression_physical_laws.run --part base  # 96 cells, scorer audit, R0, R1: results/
+uv run python -m symbolic_regression_physical_laws.run --part short # A1, A2, A7 to A12: results/ablations/short.json
+uv run python -m symbolic_regression_physical_laws.run --part a3    # also a4, a5, a6: results/ablations/<part>.json
+bash pod/run_on_pod.sh                                             # all of the above on a Linux pod, resumable
 ```
+
+`--workers` sets the processes for the baselines and the sympy checks (8 by default, as planned); PySR always searches
+on 8 Julia threads. PySR fits are cached per cell in `data/runs/<part>/`, sympy results in `data/cache/`, so an
+interrupted part resumes where it stopped.
 
 ### Compute budget
 
@@ -680,6 +688,33 @@ To be confirmed by the reproduction; derived facts so far:
 - The checks that would change the verdict most: A12 (a drop removed by snapping the constants is a tolerance of the
   exact-recovery rule), A1 and A2 (a collapse repaired by selection turns the lesson into a selection rule) and A4 (a
   collapse removed by four times the search time turns it into a budget statement).
+
+### Deviations from the plan found while building (before any search)
+
+- **The scorer audit lists three laws.** Run as a unit test on SRBench's ported code with sympy 1.14, the 16 laws
+  written as PySR prints them (constants at 5 significant digits of their float32 value, PySR's default
+  `print_precision`; also at full float32 precision and one float32 step above) score misses for II.11.28 (the truth
+  keeps the Rational 1/3), I.15.3x (a Float 1.0 under the square root; the constant-free form misses too) and
+  II.6.15b. The third is new: sympy's `simplify` rewrites $\sin\theta\cos\theta$ as $\sin(2\theta)/2$ in the
+  prediction only, and `is_constant()` then returns None for the ratio. $R(0)$ is therefore capped at 13/16 = 0.8125
+  under the primary scorer, and the "without them" numbers drop these three laws.
+- **The sine checker test reads a miss.** The review reported $\sin(x_0 + 1.5708)$ against $\cos x_0$ as a symbolic
+  hit; the ported scorer returns a miss for every one of 40 sympy random seeds (the rounded difference simplifies to
+  $-0.000977\sin x_0$), and a numeric hit. The test pins the observed behaviour; the other review cases (I.39.11 with
+  0.9995 a hit and 0.995 a miss, III.15.12 with 2.01 and 1.99 a miss, III.8.54 with 6.30 a hit) reproduce.
+- **Scorer details fixed for reruns.** sympy's random points inside `is_constant()` are seeded (SRBench leaves them
+  unseeded); the 60 s limit is enforced per formula as 120 s (two simplifications) by killing the worker process;
+  the numeric check uses 1,000 points in each box from stream $k = 4$ of law $e$, seed 0.
+- **PySR prints 5 significant digits.** The hall of fame, the selected formula, its predictions and the scorer all
+  use the equation strings PySR writes at its default `print_precision` of 5; the search itself fits float32 constants.
+- **Search effort is logged.** Each fit records its wall time and the CPU seconds the process received (about
+  $8 \times 25 = 200$ s on 8 free cores), which measures the effort a 25 s limit bought on the machine that ran it.
+  A warm-up search of 10 s before each grid absorbs Julia's compilation and is not scored.
+- **Unspecified streams and seeds, set now.** A3 draws its 10,000 rows and their N(0, 1) draw from stream $k = 3$;
+  A10's boxes use streams 5 (width 0.25) and 6 (width 1.0); the CV folds are shuffled with seed 20261216 + $e$; GBM and
+  MLP refits use `random_state` $1000e + s$; Best-ML at seed 1 compares the tuned configurations' 3-fold CV $R^2$ on
+  seed 1's rows; LogLin also drops rows with an input at or below 0 (none in the 16 tables). A6's generations are set
+  by timing 10 generations on the first law, scaled to 60 s per fit.
 
 ## Sources
 
