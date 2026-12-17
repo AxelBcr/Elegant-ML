@@ -8,6 +8,9 @@ from .env import L, order_up_to, simulate
 WEEKS = 8
 BS_SAFETY = (0.0, 0.5, 1.0, 1.5, 2.0)  # a in units of the SKU's training mean (L + 1)-day demand
 BS_SLOPE = (0.5, 0.75, 1.0, 1.25, 1.5, 2.0)  # c
+# wider grid for the arms added after the results; the pre-registered arm keeps the 30 pairs above
+BS_SAFETY_WIDE = tuple(np.round(np.arange(-1.0, 7.01, 0.25), 2))
+BS_SLOPE_WIDE = tuple(np.round(np.arange(-8.0, 4.01, 0.125), 3))
 
 
 def same_weekday_sums(demand: np.ndarray, dates: pd.DatetimeIndex) -> np.ndarray:
@@ -30,16 +33,17 @@ def seasonal_naive(sums: np.ndarray, tau: float) -> tuple[np.ndarray, np.ndarray
     return np.nanquantile(sums, tau, axis=-2), np.nanmean(sums, axis=-2)
 
 
-def tune_base_stock(demand, sums, rho, n_train, rho_bar, h, b, K):
-    """(a, c) per (seed, SKU) among 30 pairs by simulated training-period cost.  demand (T, J), rho (seeds, T),
-    rho_bar (seeds,).  Returns a, c with shape (seeds, J)."""
+def tune_base_stock(demand, sums, rho, n_train, rho_bar, h, b, K, safety=BS_SAFETY, slope=BS_SLOPE, end=None):
+    """(a, c) per (seed, SKU) among the (safety, slope) pairs by simulated cost over the days before `end` (default
+    n_train: the training period).  a is in units of the training mean (L + 1)-day demand.  demand (T, J),
+    rho (seeds, T), rho_bar (seeds,).  Returns a, c with shape (seeds, J)."""
     first = int(np.flatnonzero(~np.isnan(sums).any(axis=(1, 2)))[0])
-    days = np.arange(first, n_train)
+    days = np.arange(first, n_train if end is None else end)
     _, mean = seasonal_naive(sums[days], 0.5)
     m_bar = (L + 1) * demand[:n_train].mean(0)
     level0, _ = seasonal_naive(sums[days[:1]], b / (b + h))
     n_seed, J = rho.shape[0], demand.shape[1]
-    pairs = [(a, c) for a in BS_SAFETY for c in BS_SLOPE]
+    pairs = [(a, c) for a in safety for c in slope]
     A = np.repeat([p[0] for p in pairs], n_seed * J).reshape(len(pairs), n_seed, J) * m_bar
     C = np.repeat([p[1] for p in pairs], n_seed * J).reshape(len(pairs), n_seed, J)
     shape = (len(pairs), n_seed, J)

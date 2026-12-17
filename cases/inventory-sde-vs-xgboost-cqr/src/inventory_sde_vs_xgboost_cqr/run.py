@@ -1,7 +1,8 @@
 """The full experiment: python -m inventory_sde_vs_xgboost_cqr.run [--part PART] [--smoke].
 
 PART: base (the comparison, C1 to C3, ablations 0 and 2; writes results/metrics.json), ablation1, ablation3 ..
-ablation7, variants, or all (the default: base, then every ablation, then the variants).  Expensive steps (tuning,
+ablation7, variants, added (the arms added after the results at Axel's request; writes results/added.json and
+needs the base part), or all (the default: base, every ablation, the variants, then added).  Expensive steps (tuning,
 XGBoost fits, base arms) are cached in data/ so later parts reuse them.  --smoke runs 2 trials and 2 seeds into
 data/smoke/ to check the code end to end.
 """
@@ -21,7 +22,7 @@ from .data import extend_calendar, load
 from .env import L
 from .fetch import CASE, DATA
 
-PARTS = ["base", "ablation1", "ablation3", "ablation4", "ablation5", "ablation6", "ablation7", "variants"]
+PARTS = ["base", "ablation1", "ablation3", "ablation4", "ablation5", "ablation6", "ablation7", "variants", "added"]
 BASE = dict(h=1.0, b=19.0, K=0.0, constant_yield=False)
 VARIANTS = {"b=4": dict(BASE, b=4.0), "b=99": dict(BASE, b=99.0), "K=10": dict(BASE, K=10.0),
             "K=50": dict(BASE, K=50.0), "constant yield": dict(BASE, constant_yield=True)}
@@ -43,6 +44,9 @@ ABLATIONS = {
     7: {"A S=100": dict(ARM_A, S=100), "A S=10000": dict(ARM_A, S=10000), "B S=100": dict(ARM_B, S=100),
         "B S=10000": dict(ARM_B, S=10000)},
 }
+ADDED = {"base-stock wide": {"kind": "bs", "grid": "wide"},
+         "base-stock wide monthly": {"kind": "bs", "grid": "wide", "monthly": True},
+         "B-hurdle": {"kind": "scen", "demand": "hurdle", "yield": "hurdle"}}
 LEVELS9 = np.round(np.arange(0.1, 0.91, 0.1), 2)
 LEVELS99 = np.round(np.arange(0.01, 0.995, 0.01), 2)
 T0 = time.time()
@@ -400,6 +404,70 @@ class Run:
                       for n, r in out.items()]).to_csv(self.results / f"ablation{k}.csv", index=False,
                                                        float_format="%.5g")
 
+    def added(self):
+        """Arms added after the results (2026-12-17): the base-stock arm on a wide grid, tuned once and refit
+        monthly, and B-hurdle; compared with the base arms on the same seeds and bootstrap draws."""
+        from .baselines import BS_SAFETY_WIDE, BS_SLOPE_WIDE
+
+        t = time.time()
+        base = pd.read_pickle(self.work / "arms_base.pkl")
+        res = self.run_arms(ADDED, BASE, "added")
+        st = self.st
+        n_test = base["A"]["cost"].shape[1]
+        idx_cost = st.resample_indices(self.J, n_test - L)
+        idx_fc = st.resample_indices(self.J, n_test, seed=1)
+        sn = base["seasonal naive"]["cost"][:, L:]
+        exact_file = self.work / "arms_ablation6.pkl"
+        exact = pd.read_pickle(exact_file)["B exact"] if exact_file.exists() else None
+        out = {}
+        for name, r in res.items():
+            row = self.summarize(r, sn)
+            for ref in ("A", "B", "base-stock"):
+                row[f"J({ref}) - J(arm)"] = self.compare(base[ref], r, idx_cost)
+            if name.startswith("base-stock"):
+                a = np.array([[v["a_over_mean"] for v in inf["bs_tuned"].values()] for inf in r["info"]])
+                c = np.array([[v["c"] for v in inf["bs_tuned"].values()] for inf in r["info"]])  # (seeds, refits, J)
+                edge = ((np.isclose(a, BS_SAFETY_WIDE[0]) | np.isclose(a, BS_SAFETY_WIDE[-1])
+                         | np.isclose(c, BS_SLOPE_WIDE[0]) | np.isclose(c, BS_SLOPE_WIDE[-1])))
+                row["grid"] = dict(a=[BS_SAFETY_WIDE[0], BS_SAFETY_WIDE[-1], 0.25],
+                                   c=[BS_SLOPE_WIDE[0], BS_SLOPE_WIDE[-1], 0.125], pairs=len(BS_SAFETY_WIDE) * len(BS_SLOPE_WIDE))
+                row["picks"] = int(edge.size)
+                row["edge_picks"] = int(edge.sum())
+                row["skus_with_an_edge_pick"] = int(edge.any(axis=(0, 1)).sum())
+                row["negative_c_picks"] = int((c < 0).sum())
+                row["a_quantiles_5_50_95"] = np.percentile(a, [5, 50, 95]).tolist()
+                row["c_quantiles_5_50_95"] = np.percentile(c, [5, 50, 95]).tolist()
+                row["seed0"] = r["info"][0]["bs_tuned"]
+            else:
+                if exact is not None:
+                    row["J(B exact) - J(arm)"] = self.compare(exact, r, idx_cost)
+                for k in ("c1", "pin_tau", "pin_tau_cum"):
+                    for ref in ("A", "B"):
+                        row[f"{k}: arm minus {ref}"] = st.mean_difference(base[ref]["metrics"][k], r["metrics"][k], idx_fc)
+                fits = r["info"][0]["hurdle_fits"]
+                f0 = fits[0]
+                summary = {}
+                for k in ("phi_occ", "phi_size"):
+                    v = np.array(f0[k])
+                    summary[k] = dict(median=float(np.median(v)), q10_q90=np.percentile(v, [10, 90]).tolist(),
+                                      at_lower_bound=int((v < 0.0011).sum()), at_upper_bound=int((v > 0.9899).sum()),
+                                      median_half_life_days=float(np.median(np.log(2) / -np.log(v))))
+                summary["v_size"] = dict(median=float(np.median(f0["v_size"])),
+                                         q10_q90=np.percentile(f0["v_size"], [10, 90]).tolist())
+                row["training_fit_seed0"] = dict(origin=f0["origin"], **summary, yield_ar=f0["yield_ar"])
+                row["fits_seed0"] = fits
+            out[name] = row
+            log(f"{name}: J {row['J_total']:.0f}, J(A) - J(arm) {row['J(A) - J(arm)']['diff']:.0f} "
+                f"{row['J(A) - J(arm)']['diff_ci']}")
+        added = dict(note="arms added after the results at Axel's request (2026-12-17); targets, tolerances and the "
+                          "verdict of results/metrics.json are unchanged", setting=BASE, seeds=self.n_seeds, arms=out,
+                     seconds=round(time.time() - t))
+        (self.results / "added.json").write_text(json.dumps(added, indent=1, default=float))
+        pd.DataFrame([dict(arm=n, **{c: v for c, v in r.items() if not isinstance(v, (list, dict))},
+                           **{c: v["diff"] for c, v in r.items() if isinstance(v, dict) and "diff" in v},
+                           **{c + " ci90": v["diff_ci"] for c, v in r.items() if isinstance(v, dict) and "diff_ci" in v})
+                      for n, r in out.items()]).to_csv(self.results / "added_arms.csv", index=False, float_format="%.5g")
+
     def variants(self):
         from .baselines import oracle_cost
 
@@ -456,6 +524,10 @@ def main(argv=None):
     for part in parts:
         log(f"part {part}")
         t = time.time()
+        if part == "added":  # leaves results/metrics.json as the pre-registered run wrote it
+            run.added()
+            log(f"part {part} done in {time.time() - t:.0f} s")
+            continue
         if part == "base":
             run.base()
         elif part == "variants":

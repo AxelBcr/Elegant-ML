@@ -13,10 +13,11 @@ import numpy as np
 import pandas as pd
 from scipy import special, stats
 
-from .baselines import seasonal_naive, tune_base_stock
+from .baselines import BS_SAFETY_WIDE, BS_SLOPE_WIDE, seasonal_naive, tune_base_stock
 from .decision import path_quantile_order, saa_order
 from .env import L, order_up_to, simulate
 from .fetch import DATA
+from .hurdle import HurdleModel
 from .pipeline_a import FOLDS, H, HL
 from .quantiles import C1_LEVELS, inverse_sample, pinball
 from .sde import (amplitude_interval, fit_ou, harmonic_amplitude, parametric_bootstrap, seasonal_design,
@@ -144,6 +145,13 @@ def _sn_inventory(c: Context, rho, tau, rho_bar, h, b):
     return inv
 
 
+def _tune_wide(c, rho, rho_bar, h, b, K, end):
+    """Base-stock (a, c) per SKU on the wide grid by simulated cost before `end`, two SKUs at a time (memory)."""
+    parts = [tune_base_stock(c.demand[:, js], c.sums[:, :, js], rho[None], c.n_train, np.array([rho_bar]), h, b, K,
+                             BS_SAFETY_WIDE, BS_SLOPE_WIDE, end) for js in np.array_split(np.arange(c.demand.shape[1]), 25)]
+    return np.concatenate([p[0][0] for p in parts]), np.concatenate([p[1][0] for p in parts])
+
+
 def _metrics(rec, i, t, D, qfun, c, tau):
     """Forecast metrics for origin t (test index i): C1 loss, pinball at tau*, CRPS, coverage, PIT, energy score."""
     n_days, J = c.demand.shape
@@ -193,6 +201,15 @@ def run_job(job: dict) -> dict:
     if kind == "sn":
         def policy(t, net, tr):
             return order_up_to(seasonal_naive(c.sums[T0 + t], tau)[0], net, tr, rho_bar)
+    elif kind == "bs" and spec.get("grid") == "wide":
+        ends = c.starts if spec.get("monthly") else [c.n_train]
+        tuned = {T: _tune_wide(c, rho, rho_bar, h, b, K, T) for T in ends}
+        info["bs_tuned"] = {T: dict(a_over_mean=(a / ((L + 1) * c.scale)).tolist(), c=cc.tolist())
+                            for T, (a, cc) in tuned.items()}
+
+        def policy(t, net, tr):
+            a, cc = tuned[max(T for T in ends if T <= T0 + t)]
+            return order_up_to(a + cc * c.sums[T0 + t].mean(0), net, tr, rho_bar)
     elif kind == "bs":
         a, cc = tune_base_stock(c.demand, c.sums, rho[None], c.n_train, np.array([rho_bar]), h, b, K)
         info["bs_a_over_mean"] = (a[0] / ((L + 1) * c.scale)).tolist()
@@ -213,6 +230,10 @@ def run_job(job: dict) -> dict:
         if need_b:
             inv = _sn_inventory(c, rho, tau, rho_bar, h, b) if spec.get("b3") else None
             bm = BModel(c, None if const else rho, spec.get("scheme", "em"), spec.get("diagonal", False), inv)
+        hm = None
+        if spec["demand"] == "hurdle":
+            hm = HurdleModel(c.demand, None if const else rho, seasonal_design(c.calendar, **c.b_config), c.starts, S,
+                             CRN_SEED + 11)
         if spec["demand"] == "A":
             G, levels = grid(spec.get("grid", "A"))
         rec = {k: np.full((n_test, J), np.nan) for k in ("c1", "pin_tau", "crps", "pit_cum", "pin_tau_cum", "es")}
@@ -225,6 +246,12 @@ def run_job(job: dict) -> dict:
             if bm is not None:
                 bm.update(t)
                 Xp = bm.paths(t, Z)
+            if hm is not None:
+                hm.update(t)
+                D, R_h = hm.paths(t, Z, HL)
+
+                def qfun(lv):
+                    return hm.demand_quantiles(t, lv, H)
             if spec["demand"] == "A":
                 g = np.asarray(G[i])  # (J, HL, n_levels)
                 zd = Z[..., 0]
@@ -241,7 +268,7 @@ def run_job(job: dict) -> dict:
 
                 def qfun(lv):
                     return inverse_sample(g[:, :H], levels, np.broadcast_to(lv, (J, H, len(lv))), tail)
-            else:
+            elif spec["demand"] == "B":
                 D = np.maximum(np.expm1(Xp[..., 0]), 0)
                 qfun = (lambda lv: bm.demand_quantiles(t, lv))
             if const:
@@ -249,6 +276,8 @@ def run_job(job: dict) -> dict:
             elif spec["yield"] == "B":
                 R = special.expit(Xp[..., 1])
                 rho_hat = R.mean(1)
+            elif spec["yield"] == "hurdle":
+                R, rho_hat = R_h, R_h.mean(1)
             else:
                 emp = np.sort(rho[:max(s for s in c.starts if s <= t)])
                 k = np.minimum((stats.norm.cdf(Z[..., 1]) * len(emp)).astype(int), len(emp) - 1)
@@ -269,6 +298,8 @@ def run_job(job: dict) -> dict:
         res["metrics"] = rec
     if kind == "scen" and bm is not None:
         res["info"]["b_fits"] = bm.log
+    if kind == "scen" and hm is not None:
+        res["info"]["hurdle_fits"] = hm.log
     return res
 
 
