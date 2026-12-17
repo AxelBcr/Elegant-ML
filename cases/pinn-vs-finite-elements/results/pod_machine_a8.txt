@@ -1,0 +1,6 @@
+Linux f95c78d2400a 6.8.0-138-generic #138~22.04.1-Ubuntu SMP PREEMPT_DYNAMIC Fri Aug  7 13:43:15 UTC  x86_64 x86_64 x86_64 GNU/Linux
+16
+model name	: AMD EPYC 4564P 16-Core Processor
+               total        used        free      shared  buff/cache   available
+Mem:             124           8          47           0          69         116
+container memory limit: 32000000000

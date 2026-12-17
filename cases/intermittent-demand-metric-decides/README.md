@@ -291,7 +291,8 @@ Score: 5 / 14 (36 %). Verdict not elegant. There is no gate, since BASE is 1. It
 readable.
 
 **Ranking.** The cost order is LGBM-Tweedie+NB, then PR+NB (a tie with LGBM-q at 0.8 and 0.9), then PQR. The
-elegance order is PQR (7), PR+NB (6), LGBM-Tweedie+NB (5). Only PQR and PR+NB are gated to simplification.
+elegance order is PQR (7), PR+NB (6), LGBM-Tweedie+NB (5). Only PQR and PR+NB are gated to simplification. (After the
+rescore below, PR+NB and LGBM-Tweedie+NB share 6.)
 
 #### The C3(b) interval and "three percentile intervals of square-root statistics"
 
@@ -433,6 +434,31 @@ readings with $m$ = 5 %, BASE by the pre-set rule):
 The cheapest rule is picked on the test cost (LGBM-Tweedie+NB at every level), a choice made after the fact; at 0.8 it
 is also the validation-chosen $C_{0.8}$, so that cell repeats C4. LGBM-Tweedie+NB is cheaper than LGBM-q at every
 level with the whole interval below 0, and cheaper than PR+NB at 0.9 and 0.95; at 0.8 the three rules tie.
+
+#### Rescore after the checks (independent judge, 2026-12-17)
+
+The judge read `results/checks.json` and the part above and ran nothing. One row changes:
+
+| Card | Row | Was | Now | Evidence |
+|---|---|---|---|---|
+| LGBM-Tweedie+NB | BASE | 1 | 2 | `intervals`, Δ against LGBM-q: -1.2 % [-2.0, -0.4], -5.1 % [-6.2, -4.0], -3.0 % [-4.8, -1.1]. Against PR+NB: -0.7 % [-4.1, +2.8] at 0.8 (tie), -5.2 % [-8.7, -1.5] at 0.9, -8.9 % [-12.4, -5.4] at 0.95. The worst level (0.8) is non-inferior against PR+NB and superior against LGBM-q. |
+
+Caveat: the rule was chosen as cheapest on the test cost, after the fact. Its cost is also validation-best at 0.8, and
+it beats LGBM-q on cost at every level. That is a selection effect on the intervals, so BASE 2 is marked as
+conditional on that choice. GOAL for this card stays 1: its signed gap is +3.5, +1.5 and +0.5 %, and
+$k_J = k_\rho = 1.00$ at every level, so the identity holds for it, and it is still forecast-then-decide, which the
+rubric caps at 1.
+
+The other rows stay. PQR's GOAL stays 1: the identity holds in value at $k = 1$, the two losses disagree at the
+margin ($k_J$ near 1 only at 0.8), and the gap check places the departure in PR+NB's cost. PQR's BASE stays 0 with
+the gate (against the cheapest rule: 1, 0, 0). PR+NB's BASE stays 0. The judge confirms that C6 RMSSE is a tie and
+that the basic interval of C3(b) leaves out its point (+0.0536 below [+0.0551, +0.0689]).
+
+| Card | Claimed | Verified before | Verified now | Verdict |
+|---|---|---|---|---|
+| PQR-τ* | GOAL 2 only (pre-run) | 7/14 (50 %) | 7/14 (50 %) | simplification (BASE 0 gate) |
+| PR+NB | 4/14 for PR as published | 6/14 (43 %) | 6/14 (43 %) | simplification (BASE 0 gate) |
+| LGBM-Tweedie+NB | n/a | 5/14 (36 %) | 6/14 (43 %), BASE 2 conditional on the after-the-fact comparator | partly elegant (no gate) |
 
 ## Results
 

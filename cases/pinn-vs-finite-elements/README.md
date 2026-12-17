@@ -445,7 +445,7 @@ below comes from `results/metrics.json` unless stated. The FEM ladders were reru
 16-vCPU pod (`results/fem_runs.csv`; the main run's desktop table is `results/fem_runs_main_desktop.csv`); the claims
 are read again from that table in `results/metrics_pod_fem.json`, on two timing bases: the desktop's FEM times (one
 machine for both arms) and the pod's. The ablations other than A6 and A9 ran on the same pod
-(`results/ablations_pod.json`); A8 failed twice on bugs, both fixed, and waits for a third pod run.
+(`results/ablations_pod.json`); A8 ran on a third pod after two bug fixes.
 
 **Claims.**
 - **C1, convergence order of FEM** (THEORY): P1 converges at order 2 in $L^2$ on the source's ladders, P-1D
@@ -651,7 +651,7 @@ configuration on P-1D and AC, and configuration 6 on P-2D ($L = 2.46$). Figures:
 `results/ablations_pod.json`, part times and load averages in `results/pod_parts.csv` (Reproduction, Commands run).
 Each ablation's PINN runs are scored against the pod's own FEM ladder, so both arms share the pod's hardware; the
 post-hoc row compares desktop PINN states with pod FEM times. Pod times are upper bounds under load averages of about
-8 to 23 on 16 vCPU.
+8 to 23 on 16 vCPU (0.7 to 6.9 on the third pod, which ran A8).
 
 | Ablation | Result | Reading |
 |---|---|---|
@@ -664,14 +664,14 @@ post-hoc row compares desktop PINN states with pod FEM times. Pod times are uppe
 | A7, solvers | P1-only frontier: $-\infty$, 2.42, 1.47, 2.56, 2.43; on the 2D ladder direct, CG + Jacobi and CG + classical AMG agree on $e$ to 6 digits or better; at $n = 1000$ they take 57 s, 116 s and 43 s | readings unchanged |
 | A10, source artefacts | P0 on P-1D with points resampled every epoch: architecture means $5.1\times10^{-6}$ to $1.2\times10^{-5}$, $L = 2.56$, $L_{\mathrm{src}}$ 3.96 (4.56 with the fixed sample of the main run); the source's AC FEM loop (the last run divided by 10) divides every FEM time by 10 by construction; the source's JAX script was left out | resampling lowers $L_{\mathrm{src}}$ on P-1D by 0.6 decades; the timing loop moves the AC ratio by one decade |
 | A11, vanilla AC | P0 [20,20,20,1], full schedule, 3 seeds at 1 h: end errors 0.596 to 0.601; C5c 5.27, $L$(AC, P0) 1.46 | C5c matches; the network ends nearly untrained and meets implicit Euler at $n = 32$ ($e = 0.12$), so the value tests the source's ratio alone |
-| A8, FEM's home ground | first run: failed after 21 s, the spectral reference at $N_s = 8192$ exceeded the 7993-point evaluation grid in `spectral.to_grid`; fixed (padding to a multiple of the grid) with a test for any $N_s$ (self-check against $N_s = 4096$: $8.9\times10^{-14}$). Second run: past the reference, 13 of 16 FEM tasks done, then a worker was killed (`BrokenProcessPool`): evaluating the 3D solution at its 1000 points, scikit-fem's tetrahedron finder misses about 1 % of the points among their 10 nearest cells and then tests every point against every cell, 48 kB per cell, about 75 GB at $n = 64$; fixed by locating one point per call (peak 1.4 kB per cell, about 2.3 GB at $n = 64$) with a test | pending: third pod run |
+| A8, FEM's home ground | first run: failed after 21 s, the spectral reference at $N_s = 8192$ exceeded the 7993-point evaluation grid in `spectral.to_grid`; fixed (padding to a multiple of the grid) with a test for any $N_s$ (self-check against $N_s = 4096$: $8.9\times10^{-14}$). Second run: past the reference, 13 of 16 FEM tasks done, then a worker was killed (`BrokenProcessPool`): evaluating the 3D solution at its 1000 points, scikit-fem's tetrahedron finder misses about 1 % of the points among their 10 nearest cells and then tests every point against every cell, 48 kB per cell, about 75 GB at $n = 64$; fixed by locating one point per call (peak 1.4 kB per cell, about 2.3 GB at $n = 64$) with a test; the pod's container limit, recorded on the third run, is 32 GB. Third run (all 16 FEM and 9 PINN tasks): AC with $\varepsilon = 0.001$, BDF2 from 0.70 ($n = 16$, 11 ms) to $4.1\times10^{-5}$ ($n = 16384$, 257 s); P2 configuration 1 with $K_f = 16$ and 32 (soft initial condition, 8000 points), 3 seeds at 600 s: best errors 0.66 to 0.72, $L = 1.46$, the best met by BDF2 at $n = 32$ (0.36 in 16 ms). 3D Poisson: P1 from 0.34 ($n = 4$) to $1.7\times10^{-3}$ ($n = 64$, 8.3 s with classical AMG); P2 configuration 1 with hard zero boundary values and 4000 points, 3 seeds at 600 s: best errors $7.3\times10^{-2}$ to $7.6\times10^{-2}$, $L = 2.15$, the best met by P1 at $n = 16$ (0.027 in 0.11 s) | dominated on both; at these sizes the gap holds in 3D and with the sharper interface |
 | Post-hoc P3 to P6 | Verdict, Sensitivity | $L$(P2, P-1D) 2.55 with P3 to P6 in the frontier (desktop PINN states, pod FEM times) |
 
 ## Reproduction
 
 Status: not-reproduced (2026-12-17), from the local main run; the FEM ladders with the committed code and the
-ablations other than A6 and A9 ran on a rented CPU pod (`pod/run_on_pod.sh`), A8 apart, which waits for a second pod
-run after a bug fix. The plan below ran as written apart from the
+ablations other than A6 and A9 ran on a rented CPU pod (`pod/run_on_pod.sh`), A8 on a third pod after two bug fixes.
+The plan below ran as written apart from the
 choices listed under "Plan changes" and "Limits and open checks". Code in `src/pinn_vs_finite_elements/`: `fetch`,
 `problems` (equations, solutions, evaluation points, judged error), `fem_poisson` (scikit-fem P1 to P6), `fem_ac`
 (periodic P1, implicit Euler and BDF2, Newton), `spectral` (ETDRK4 reference), `pinn` (features, output transforms,
@@ -726,6 +726,12 @@ A second pod (AMD EPYC 9575F, 16 vCPU; 10.6 min, 0.099 USD by the pod runner) ra
 `ONLY="sync fetch ref fem A8" bash pod/run_on_pod.sh`: sync 67 s, fetch 5 s, ref 16 s, fem 402 s, then A8 stopped
 after 67 s (a worker killed in the 3D evaluation; Ablations on the pod), at load averages of 46 to 58 on the host.
 Its archive is kept in `data/pod/`; its FEM ladder repeats the first pod's errors and adds no result.
+
+A third pod (AMD EPYC 4564P, 16 vCPU, container memory limit 32 GB; 34.6 min, 0.323 USD by the pod runner) ran the
+same line with `WORKERS=8` after the evaluation fix: sync 6 s, fetch 3 s, ref 16 s, fem 385 s (the FEM table again
+equal to `results/fem_runs.csv` on all 59 rows), A8 1,634 s, at 1-minute load averages of 0.7 to 2.0 (6.9 over
+5 minutes during A8; `results/pod_parts_a8.csv`, `results/pod_machine_a8.txt`). A8 is merged into
+`results/ablations_pod.json`, its environment under `env_A8`.
 
 The load averages exceed what the case's own jobs account for (A11 ran three single-thread jobs at a load of 17), so
 they count other work on the host; the pod's times are upper bounds under that load, and the two machines' times
@@ -1116,8 +1122,10 @@ From the local main run and the ablations on the pod:
   ten; the collocation points are sampled once under `jax.jit`, and resampling every epoch lowers the P-1D gap by
   0.6 decades, A10).
 - For P1 elements with a solver linear in the unknowns, the time to reach error $e$ grows as $e^{-d/2}$, so dimension
-  is the axis along which PINNs could turn the comparison (A8, with the source's 3D problem, waits for a third pod
-  run).
+  is the axis along which PINNs could turn the comparison. In 3D at $n \le 64$ it has not turned yet: P1 reaches
+  $1.7\times10^{-3}$ in 8.3 s, where the PINN of configuration 1 stops near $7\times10^{-2}$ after 600 s (A8, $L = 2.15$);
+  a sharper Allen-Cahn interface ($\varepsilon = 0.001$) leaves the PINN at errors near 0.7, where BDF2 reaches
+  $4.1\times10^{-5}$ ($L = 1.46$).
 - Problem features that call for the classical solver: a forward problem with a known PDE, dimension 3 or below, a
   simple geometry, a smooth or moderately sharp solution, an accuracy target between about $10^{-2}$ and $10^{-10}$
   for low-order elements (below that, higher degree), and a single solve. The pattern should lose ground in high
@@ -1134,18 +1142,17 @@ From the local main run and the ablations on the pod:
   this single-solve comparison leaves open; the source names them for future work (Sec. 7).
 - Spectral and higher-order methods: a spectral method serves as the Allen-Cahn reference and P2 elements join the
   FEM frontier; P3 to P6 enter only through the post-hoc check on P-1D; adaptive meshes are left out.
-- Pending: A8 (Allen-Cahn with $\varepsilon = 0.001$ and 3D Poisson). Its first pod run failed in the spectral
-  reference ($N_s = 8192$ above the 7993-point grid in `spectral.to_grid`; fixed, `test_to_grid_any_ns`), its second
-  in the 3D point evaluation (scikit-fem's all-cells fallback, about 75 GB at $n = 64$; fixed,
-  `test_3d_evaluation_exact_and_bounded`). Measured at small sizes, the heaviest A8 task (3D P1 at $n = 64$) now peaks
-  near 2.3 GB plus 0.43 GB for a worker with torch loaded, and the Allen-Cahn ladder at $n = 16384$ near 20 MB, so 8
-  workers fit in a few GB. It needs about 40 min on a 16-vCPU pod (`ONLY="sync fetch ref fem A8" bash
-  pod/run_on_pod.sh`); its result is merged into `results/ablations_pod.json` beside the first pod's environment. BASE
-  and the verdict stay as set, a contradiction on one pair already fixing both.
+- A8 (Allen-Cahn with $\varepsilon = 0.001$ and 3D Poisson) took three pod runs: the first failed in the spectral
+  reference ($N_s = 8192$ above the 7993-point grid in `spectral.to_grid`; fixed, `test_to_grid_any_ns`), the second
+  in the 3D point evaluation (scikit-fem's all-cells fallback, about 75 GB at $n = 64$ against the pod's 32 GB; fixed,
+  `test_3d_evaluation_exact_and_bounded`), the third ran in 27 min. Its PINN arm is configuration 1 at a 600 s cap,
+  untuned for these two problems, so its errors are upper bounds on what a tuned PINN reaches there; the 3D ladder
+  stops at $n = 64$ as planned, where the source's went to 128.
 - Machine load: every local time is a loaded-machine upper bound (Reproduction, Commands run); the pod's times are
-  upper bounds as well, under the host's load (1-minute load averages of about 8 to 23 on 16 vCPU). Ratios that mix
-  desktop PINN states with pod FEM times (C4 and C5b on the pod's times, C6 at 1.65, the post-hoc $L$ of 2.55) are
-  marked as mixed wherever they appear; a factor 2 between the machines moves $\log_{10} D$ by 0.3.
+  upper bounds as well, under the host's load (1-minute load averages of about 8 to 23 on 16 vCPU; 0.7 to 6.9 on the
+  third pod, which ran A8). Ratios that mix desktop PINN states with pod FEM times (C4 and C5b on the pod's times, C6
+  at 1.65, the post-hoc $L$ of 2.55) are marked as mixed wherever they appear; a factor 2 between the machines moves
+  $\log_{10} D$ by 0.3.
 - C5c compares a nearly untrained 1 h P0 run (end errors near 0.6) with a FEM run at $e = 0.12$: it tests the
   source's ratio, and the gap at equal accuracy on Allen-Cahn rests on C4's P2 pair.
 - Linear solvers: smoothed-aggregation AMG stalled on P-2D at $n = 900$ (P1, $e = 4.4\times10^{-5}$ in 115 s) and
@@ -1179,10 +1186,11 @@ From the local main run and the ablations on the pod:
 - The four source files carry no licence; the run regenerates equivalent point sets without them.
 - The two checks named here as the most likely to change the reading ran on the pod and left it as it was: the timed
   post-hoc P3 to P6 check dominates the 9 states below the P2 floor by 4 decades or more (pod FEM times against
-  desktop PINN states), and A2 finds no crossing on P-2D or Allen-Cahn. Open: A8, where dimension could turn the
-  comparison; a spectral collocation arm on the smooth P-1D (the verified pass's fifth open check), which would add a
-  classical competitor to BASE; and the final rescore's settling check for COST, `run --part base` on a pod limited
-  to 4 threads, whose wall time decides whether COST keeps its 2 (the judge's arithmetic gives about 100 min).
+  desktop PINN states), and A2 finds no crossing on P-2D or Allen-Cahn; A8 reads dominated in 3D and on the sharper
+  Allen-Cahn interface. Open: a spectral collocation arm on the smooth P-1D (the verified pass's fifth open check),
+  which would add a classical competitor to BASE; a tuned PINN search in 3D, where dimension could still turn the
+  comparison at larger sizes; and the final rescore's settling check for COST, `run --part base` on a pod limited to 4
+  threads, whose wall time decides whether COST keeps its 2 (the judge's arithmetic gives about 100 min).
 
 ## Sources
 
