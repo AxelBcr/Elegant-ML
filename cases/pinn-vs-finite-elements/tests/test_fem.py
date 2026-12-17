@@ -32,6 +32,22 @@ def test_p1d_p2_quadrature_is_the_main_runs():
     assert basis.W.size == Basis(fp.mesh(1, 4), ElementLineP2(), intorder=6).W.size
 
 
+def test_3d_evaluation_exact_and_bounded():
+    import tracemalloc
+
+    from skfem import Basis, ElementTetP1
+
+    basis = Basis(fp.mesh(3, 16), ElementTetP1())
+    X = pb.eval_points("p3d")
+    lin = lambda x: 1 + 2 * x[0] - 3 * x[1] + 0.5 * x[2]  # noqa: E731
+    tracemalloc.start()
+    vals = fp.evaluate(basis, lin(basis.doflocs), X)
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert np.abs(vals - lin(X.T)).max() < 1e-12
+    assert peak < 100 * 2**20  # the all-cells fallback over all points took 1.35 GB at this size (A8 on the pod)
+
+
 def test_patch_2d():
     spec = fp.Spec(2, lambda x: 0 * x[0], lambda x: 1 + 2 * x[0] + 3 * x[1])
     basis, a = fp.discretise_and_solve(spec, 5, 1)

@@ -58,6 +58,8 @@ part A11 7200 $A --only A11 --workers "$W"
 part A8 14400 $A --only A8 --workers "$W"
 part A2 10800 $A --only A2 --workers 1
 
-{ uname -a; nproc; grep -m1 "model name" /proc/cpuinfo; free -g | head -2; } > out/machine.txt 2>&1
+{ uname -a; nproc; grep -m1 "model name" /proc/cpuinfo; free -g | head -2
+  echo "container memory limit: $(cat /sys/fs/cgroup/memory.max 2>/dev/null || cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2>/dev/null)"
+} > out/machine.txt 2>&1
 tar czf "$ARCHIVE" out results
 exit 0

@@ -445,7 +445,7 @@ below comes from `results/metrics.json` unless stated. The FEM ladders were reru
 16-vCPU pod (`results/fem_runs.csv`; the main run's desktop table is `results/fem_runs_main_desktop.csv`); the claims
 are read again from that table in `results/metrics_pod_fem.json`, on two timing bases: the desktop's FEM times (one
 machine for both arms) and the pod's. The ablations other than A6 and A9 ran on the same pod
-(`results/ablations_pod.json`); A8 failed on a bug, since fixed, and waits for a second pod run.
+(`results/ablations_pod.json`); A8 failed twice on bugs, both fixed, and waits for a third pod run.
 
 **Claims.**
 - **C1, convergence order of FEM** (THEORY): P1 converges at order 2 in $L^2$ on the source's ladders, P-1D
@@ -664,7 +664,7 @@ post-hoc row compares desktop PINN states with pod FEM times. Pod times are uppe
 | A7, solvers | P1-only frontier: $-\infty$, 2.42, 1.47, 2.56, 2.43; on the 2D ladder direct, CG + Jacobi and CG + classical AMG agree on $e$ to 6 digits or better; at $n = 1000$ they take 57 s, 116 s and 43 s | readings unchanged |
 | A10, source artefacts | P0 on P-1D with points resampled every epoch: architecture means $5.1\times10^{-6}$ to $1.2\times10^{-5}$, $L = 2.56$, $L_{\mathrm{src}}$ 3.96 (4.56 with the fixed sample of the main run); the source's AC FEM loop (the last run divided by 10) divides every FEM time by 10 by construction; the source's JAX script was left out | resampling lowers $L_{\mathrm{src}}$ on P-1D by 0.6 decades; the timing loop moves the AC ratio by one decade |
 | A11, vanilla AC | P0 [20,20,20,1], full schedule, 3 seeds at 1 h: end errors 0.596 to 0.601; C5c 5.27, $L$(AC, P0) 1.46 | C5c matches; the network ends nearly untrained and meets implicit Euler at $n = 32$ ($e = 0.12$), so the value tests the source's ratio alone |
-| A8, FEM's home ground | failed after 21 s: the spectral reference at $N_s = 8192$ exceeded the 7993-point evaluation grid in `spectral.to_grid`; fixed (padding to a multiple of the grid) with a test for any $N_s$; the reference step now runs (self-check against $N_s = 4096$: $8.9\times10^{-14}$) | pending: second pod run |
+| A8, FEM's home ground | first run: failed after 21 s, the spectral reference at $N_s = 8192$ exceeded the 7993-point evaluation grid in `spectral.to_grid`; fixed (padding to a multiple of the grid) with a test for any $N_s$ (self-check against $N_s = 4096$: $8.9\times10^{-14}$). Second run: past the reference, 13 of 16 FEM tasks done, then a worker was killed (`BrokenProcessPool`): evaluating the 3D solution at its 1000 points, scikit-fem's tetrahedron finder misses about 1 % of the points among their 10 nearest cells and then tests every point against every cell, 48 kB per cell, about 75 GB at $n = 64$; fixed by locating one point per call (peak 1.4 kB per cell, about 2.3 GB at $n = 64$) with a test | pending: third pod run |
 | Post-hoc P3 to P6 | Verdict, Sensitivity | $L$(P2, P-1D) 2.55 with P3 to P6 in the frontier (desktop PINN states, pod FEM times) |
 
 ## Reproduction
@@ -691,7 +691,7 @@ workers (BLAS and torch threads set to 1).
 |---|---|---|
 | `uv sync` | 65 s (first sync, torch CPU wheel downloaded) | environment from `uv.lock` |
 | `uv run python -m pinn_vs_finite_elements.fetch` | 1 s (files already present) | four sha256 equal to the Data table |
-| `uv run pytest` | 39 s on 2 threads, loaded machine (upper bound) | 26 passed; 27 after the quadrature test of the verified pass; 33 after the `to_grid` tests of the pod run (37 s) |
+| `uv run pytest` | 39 s on 2 threads, loaded machine (upper bound) | 26 passed; 27 after the quadrature test of the verified pass; 33 after the `to_grid` tests of the pod run; 34 after the 3D evaluation test (38 s) |
 | `uv run python -m pinn_vs_finite_elements.run --smoke --workers 4` | about 1 min | pipeline check into `data/cache/smoke/` |
 | `ELEGANT_ML_CPU_LOCK=held flock <lock> uv run python -m pinn_vs_finite_elements.run --part base --workers 8` | 3,003 s (50 min) for the command once the lock was free (14 min wait); `env.wall_seconds` records 2,997 s, measured before the scoring and figures | `results/` |
 | `uv run python -m pinn_vs_finite_elements.ablations --only A6,A9 --workers 1` | 4 s | `results/ablations_local.json` |
@@ -721,6 +721,11 @@ average when each ended (`results/pod_parts.csv`):
 | A11 | `--only A11 --workers 8` | 3,612 s | 17.1 |
 | A8 | `--only A8 --workers 8` | failed after 21 s (exit 1, `spectral.to_grid`) | 15.0 |
 | A2 | `--only A2 --workers 1` (8 threads) | 6,119 s | 13.9 |
+
+A second pod (AMD EPYC 9575F, 16 vCPU; 10.6 min, 0.099 USD by the pod runner) ran
+`ONLY="sync fetch ref fem A8" bash pod/run_on_pod.sh`: sync 67 s, fetch 5 s, ref 16 s, fem 402 s, then A8 stopped
+after 67 s (a worker killed in the 3D evaluation; Ablations on the pod), at load averages of 46 to 58 on the host.
+Its archive is kept in `data/pod/`; its FEM ladder repeats the first pod's errors and adds no result.
 
 The load averages exceed what the case's own jobs account for (A11 ran three single-thread jobs at a load of 17), so
 they count other work on the host; the pod's times are upper bounds under that load, and the two machines' times
@@ -924,6 +929,9 @@ The test problems are chosen apart from the benchmark problems, so the tests do 
   self-convergence of the Data section. Added after the pod run (A8's failure): a band-limited function is evaluated
   exactly, to $10^{-12}$, on the grid $j/M$ from $N_s$ samples for $N_s$ below, equal to and above $M$, odd and even
   ($M = 101$; and $N_s = 8192$ on the 7993-point grid).
+- FEM point evaluation in 3D, added after the second pod run (A8's worker kill): a linear function is evaluated
+  exactly, to $10^{-12}$, at the 1000 points on the $n = 16$ tetrahedral mesh, with a traced memory peak below 100 MB
+  (the all-cells fallback took 1.35 GB there).
 - FEM quadrature, added with the verified pass: P2 elements use the main run's quadrature order 6, which the P-1D P2
   floor depends on.
 - PINN machinery: the autograd Laplacian of $\sin x\cos 2y$ matches the analytic one to $10^{-12}$ in float64; the
@@ -1108,7 +1116,7 @@ From the local main run and the ablations on the pod:
   ten; the collocation points are sampled once under `jax.jit`, and resampling every epoch lowers the P-1D gap by
   0.6 decades, A10).
 - For P1 elements with a solver linear in the unknowns, the time to reach error $e$ grows as $e^{-d/2}$, so dimension
-  is the axis along which PINNs could turn the comparison (A8, with the source's 3D problem, waits for a second pod
+  is the axis along which PINNs could turn the comparison (A8, with the source's 3D problem, waits for a third pod
   run).
 - Problem features that call for the classical solver: a forward problem with a known PDE, dimension 3 or below, a
   simple geometry, a smooth or moderately sharp solution, an accuracy target between about $10^{-2}$ and $10^{-10}$
@@ -1126,11 +1134,14 @@ From the local main run and the ablations on the pod:
   this single-solve comparison leaves open; the source names them for future work (Sec. 7).
 - Spectral and higher-order methods: a spectral method serves as the Allen-Cahn reference and P2 elements join the
   FEM frontier; P3 to P6 enter only through the post-hoc check on P-1D; adaptive meshes are left out.
-- Pending: A8 (Allen-Cahn with $\varepsilon = 0.001$ and 3D Poisson). It failed on the pod in its spectral reference
-  ($N_s = 8192$ above the 7993-point grid in `spectral.to_grid`); the fix pads to a multiple of the grid and
-  `test_to_grid_any_ns` covers $N_s$ below, at and above the grid, odd and even. It needs about 1 h on a 16-vCPU pod
-  (`ONLY="sync fetch ref fem A8" bash pod/run_on_pod.sh`, with `results/ablations_pod.json` pushed so the result joins
-  it). BASE and the verdict stay as set, a contradiction on one pair already fixing both.
+- Pending: A8 (Allen-Cahn with $\varepsilon = 0.001$ and 3D Poisson). Its first pod run failed in the spectral
+  reference ($N_s = 8192$ above the 7993-point grid in `spectral.to_grid`; fixed, `test_to_grid_any_ns`), its second
+  in the 3D point evaluation (scikit-fem's all-cells fallback, about 75 GB at $n = 64$; fixed,
+  `test_3d_evaluation_exact_and_bounded`). Measured at small sizes, the heaviest A8 task (3D P1 at $n = 64$) now peaks
+  near 2.3 GB plus 0.43 GB for a worker with torch loaded, and the Allen-Cahn ladder at $n = 16384$ near 20 MB, so 8
+  workers fit in a few GB. It needs about 40 min on a 16-vCPU pod (`ONLY="sync fetch ref fem A8" bash
+  pod/run_on_pod.sh`); its result is merged into `results/ablations_pod.json` beside the first pod's environment. BASE
+  and the verdict stay as set, a contradiction on one pair already fixing both.
 - Machine load: every local time is a loaded-machine upper bound (Reproduction, Commands run); the pod's times are
   upper bounds as well, under the host's load (1-minute load averages of about 8 to 23 on 16 vCPU). Ratios that mix
   desktop PINN states with pod FEM times (C4 and C5b on the pod's times, C6 at 1.65, the post-hoc $L$ of 2.55) are
@@ -1160,8 +1171,9 @@ From the local main run and the ablations on the pod:
   default, as planned). The post-hoc edit raised the P2 quadrature order from 6 to 8 for a few hours; order 6, the
   main run's, is back and pinned by a test, since the P-1D P2 floor moves with it (Verdict), and the pod ran order 6
   (its P-1D P2 errors equal the main run's). `discretise_and_solve` takes a solver callable and a quadrature order for
-  `floor`. After the pod run: `spectral.to_grid` handles any $N_s$ (A8), and `podfem` reads the claims again from the
-  pod's table.
+  `floor`. After the pod runs: `spectral.to_grid` handles any $N_s$ (A8); `evaluate` locates 3D points one per call
+  (A8; the 1D and 2D path, which C6 times, is unchanged); `podfem` reads the claims again from the pod's table; the pod
+  script records the container's memory limit.
 - Causal training and adaptive loss weights for Allen-Cahn PINNs (Wang, Sankaran and Perdikaris) are outside P2's
   grid; the periodic features, hard initial condition and BFGS cover the recipe of Urbán et al.
 - The four source files carry no licence; the run regenerates equivalent point sets without them.

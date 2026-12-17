@@ -93,7 +93,13 @@ def discretise_and_solve(spec: Spec, n: int, degree: int, solver="auto", intorde
 
 def evaluate(basis, a, X):
     """Values of u_h at points X (n,) or (n, dim), element search included (scikit-fem probes)."""
-    return basis.probes(np.atleast_2d(np.asarray(X).T)) @ a
+    X = np.atleast_2d(np.asarray(X).T)
+    if X.shape[0] < 3:
+        return basis.probes(X) @ a
+    # scikit-fem's tetrahedron finder tries each point's 10 nearest centroids; when any point misses (about 1 % of the
+    # 3D points here) it tests every point against every cell at once, about 48 bytes per pair: 75 GB at n = 64. One
+    # point per call bounds that fallback to one point.
+    return np.array([(basis.probes(X[:, i:i + 1]) @ a)[0] for i in range(X.shape[1])])
 
 
 def l2_error(spec: Spec, basis, a) -> float:
