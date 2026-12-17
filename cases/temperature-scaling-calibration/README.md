@@ -1,7 +1,7 @@
 ---
 title: "Temperature scaling: one fitted scalar against binning and matrix calibrators for deep image classifiers"
 slug: temperature-scaling-calibration
-status: planned
+status: partly-reproduced
 domain: probabilistic classification (post-hoc calibration)
 problem: "calibrated class probabilities from a trained image classifier, judged on 15-bin expected calibration error and NLL on held-out images, with accuracy unchanged"
 sources:
@@ -200,22 +200,35 @@ tightly.
 
 | Claim | Metric | Source's claim | Reproduced | Tolerance (match when) | Match |
 |---|---|---|---|---|---|
-| C1 | Uncal ECE-15, NLL, error; 11 G networks | Guo Table 1: 10.37 to 16.53 % on the four non-LeNet CIFAR-100 networks; Kull Tables 15, 13, 18 on the same files (c100_resnet110: 18.480 %, 1.69371, 28.52 %) | pending | every G network within 0.02 ECE points, 0.0002 nats and 0.01 error points of Kull, computed in Kull's arithmetic (Protocol, Metrics); on the four non-LeNet CIFAR-100 networks ECE ≥ 10 % and the confidence-minus-accuracy interval above 0 | pending |
-| C2 | TS ECE-15 and NLL; 11 G networks | Guo Table 1: 0.96 to 2.32 % on the four non-LeNet CIFAR-100 networks; Kull Tables 15 and 13, TempS (c100_resnet110: 2.380 %, 1.09169) | pending | every G network within 0.2 ECE points and 0.002 nats of Kull; ECE < 3 % on the four non-LeNet CIFAR-100 networks | pending |
-| C3a | changed predictions under TS; 19 networks | Guo Sec. 4.2, Table S2 | pending | 0 on every network | pending |
-| C3b | HB error minus Uncal error; 5 G CIFAR-100 networks | Guo Table S2: +6.29 to +9.14 points | pending | interval above 0 on at least 4 of 5 | pending |
-| C4 (key) | $\bar D_m$ over 11 G networks, $m \in$ {HB, Iso, BBQ, VS, MS} | Guo Sec. 5 and Table 1: +0.93, +1.50, +1.44, +0.07, +8.93 points | pending | interval above 0 for HB, Iso, BBQ and MS; above 0 or containing 0 for VS | pending |
-| C5a | $S$; 8 non-LeNet CIFAR G networks | Guo Sec. 5; Kull Table 13 implies 0.951 to 0.993 | pending | point estimate ≥ 0.90 on each of the 8 | pending |
-| C5b | $S$; 2 LeNet-5 networks | Kull Table 13 implies 0.28 and 0.45 | pending | point estimate < 0.70 on both | pending |
-| C6 | ECE and NLL of MS minus TS; 5 G CIFAR-100 networks | Guo Tables 1 and S3 | pending | both intervals above 0 on all 5 | pending |
-| C7 | mean NLL(TS) − NLL(MS-ODIR); 11 G networks | Kull Table 13: +0.026 nats, lower on 10 of 11 | pending | interval above 0 | pending |
-| C8 | mean ECE(TS) − ECE(conf-HB); 11 G networks | Gupta and Ramdas Sec. 2.1 (direction, other networks) | pending | interval above 0 | pending |
-| C9 | $\bar D_m$ over 8 Z networks | Guo abstract (direction) | pending | as C4 | pending |
+| C1 | Uncal ECE-15, NLL, error; 11 G networks | Guo Table 1: 10.37 to 16.53 % on the four non-LeNet CIFAR-100 networks; Kull Tables 15, 13, 18 on the same files (c100_resnet110: 18.480 %, 1.69371, 28.52 %) | every G network within 0.0005 ECE points, 0.000004 nats and 0.000004 error points of Kull (c100_resnet110: 18.480 %, 1.69371, 28.52 %); non-LeNet CIFAR-100 ECE 15.86 to 21.16 %, confidence-minus-accuracy intervals from [15.33, 16.37] to [20.51, 21.84] points | every G network within 0.02 ECE points, 0.0002 nats and 0.01 error points of Kull, computed in Kull's arithmetic (Protocol, Metrics); on the four non-LeNet CIFAR-100 networks ECE ≥ 10 % and the confidence-minus-accuracy interval above 0 | yes |
+| C2 | TS ECE-15 and NLL; 11 G networks | Guo Table 1: 0.96 to 2.32 % on the four non-LeNet CIFAR-100 networks; Kull Tables 15 and 13, TempS (c100_resnet110: 2.380 %, 1.09169) | every G network within 0.0004 ECE points and 0.000005 nats of Kull (c100_resnet110: 2.380 %, 1.09169); non-LeNet CIFAR-100 ECE 0.90 to 2.38 % | every G network within 0.2 ECE points and 0.002 nats of Kull; ECE < 3 % on the four non-LeNet CIFAR-100 networks | yes |
+| C3a | changed predictions under TS; 19 networks | Guo Sec. 4.2, Table S2 | 0 on all 19 | 0 on every network | yes |
+| C3b | HB error minus Uncal error; 5 G CIFAR-100 networks | Guo Table S2: +6.29 to +9.14 points | +1.21 to +1.45 points; intervals above 0 on 5 of 5 (lowest [0.94, 1.88]) | interval above 0 on at least 4 of 5 | yes |
+| C4 (key) | $\bar D_m$ over 11 G networks, $m \in$ {HB, Iso, BBQ, VS, MS} | Guo Sec. 5 and Table 1: +0.93, +1.50, +1.44, +0.07, +8.93 points | +2.89 [2.33, 2.87], +1.89 [2.05, 2.51], +0.31 [0.72, 1.18], +0.09 [0.17, 0.55], +18.18 [21.45, 22.31] points | interval above 0 for HB, Iso, BBQ and MS; above 0 or containing 0 for VS | yes |
+| C5a | $S$; 8 non-LeNet CIFAR G networks | Guo Sec. 5; Kull Table 13 implies 0.951 to 0.993 | 0.943 to 0.987 | point estimate ≥ 0.90 on each of the 8 | yes |
+| C5b | $S$; 2 LeNet-5 networks | Kull Table 13 implies 0.28 and 0.45 | 0.296 and 0.435 | point estimate < 0.70 on both | yes |
+| C6 | ECE and NLL of MS minus TS; 5 G CIFAR-100 networks | Guo Tables 1 and S3 | ECE +35.97 to +44.52 points, NLL +2.40 to +13.28 nats; every interval above 0 | both intervals above 0 on all 5 | yes |
+| C7 | mean NLL(TS) − NLL(MS-ODIR); 11 G networks | Kull Table 13: +0.026 nats, lower on 10 of 11 | +0.029 nats [0.012, 0.018]; MS-ODIR lower on 10 of 11 | interval above 0 | yes |
+| C8 | mean ECE(TS) − ECE(conf-HB); 11 G networks | Gupta and Ramdas Sec. 2.1 (direction, other networks) | +0.097 points [−0.204, 0.236] | interval above 0 | no |
+| C9 | $\bar D_m$ over 8 Z networks | Guo abstract (direction) | +3.82 [2.89, 3.75], +1.41 [1.42, 2.12], −0.25 [0.40, 1.12], +0.14 [0.02, 0.59], +20.67 [20.22, 21.39] points | as C4 | yes |
 
-**Key claim C4.** Reproduced when its tolerance holds. Contradicted when any competitor's interval lies below 0 (that
-method beats TS on average beyond noise). Otherwise not established.
+Point estimates from the full calibration and test sets; 90 % paired-bootstrap percentile intervals in brackets,
+$B = 200$ (`results/claims.json`, written by `run --part base`). Several intervals do not contain their own point
+estimate (C4's BBQ and VS rows, C9's BBQ row, C7, the LeNet-5 row of C6); the cause and a sensitivity check are under
+"Bootstrap drift" below.
 
-**Reading for the verified scorecard** (decided now, applied by the verified pass): BASE compares TS with the
+**Key claim C4: reproduced.** Every competitor's interval lies above 0, as the tolerance requires, and no interval lies
+below 0. The margins differ from Guo's: one-vs-all histogram binning trails by more (+2.89 against +0.93 points), BBQ
+by less (+0.31 against +1.44), and unregularised matrix scaling by far more (+18.18 against +8.93), while vector
+scaling is level with TS on the point estimate (+0.09 against +0.07). Without the two LeNet-5 networks the five
+intervals stay above 0 (`claims.json`, `C4.sensitivity_without_lenets`).
+
+**Status: partly reproduced.** Ten of eleven targets match; C8 does not: confidence histogram binning has a lower mean
+ECE than TS (by 0.10 points, ahead on 6 of 11 networks), with an interval that contains 0.
+
+### Readings for the verified scorecard (computed, applied by the verified pass)
+
+**Reading for the verified scorecard** (decided before the run): BASE compares TS with the
 strongest alternative on each judged metric, the best of VS, MS-ODIR and conf-HB on ECE (by $\bar D$) and MS-ODIR on
 NLL (C7). BASE 2 when TS beats the strongest ECE alternative beyond noise and its NLL interval against MS-ODIR
 contains 0 or lies in its favour; 0 when TS loses beyond noise on both judged metrics, to one alternative or to two
@@ -227,9 +240,53 @@ network. THEORY reaches 2 when C5a matches and the out-of-sample moment residual
 $r = \frac1n\sum_{i}\big(z_{iy_i} - \sum_k \hat q_{ik} z_{ik}\big)$ on the test set has an interval containing 0 on
 at least 9 of 11 G networks; ablation 6's result goes with THEORY's evidence as the check of assumption A1.
 
+The values:
+
+- **BASE**: the strongest ECE alternative by $\bar D$ is conf-HB ($\bar D$ = −0.10 points, interval at level
+  $1 - 0.10/3$: [−0.29, 0.27], contains 0); TS beats VS ([0.13, 0.61]) and MS-ODIR ([0.04, 0.52]) beyond noise on
+  ECE and loses to none; on NLL TS loses to MS-ODIR beyond noise (C7). The rule gives 1.
+- **PARAMS**: $\hat T$ runs from 1.26 (c10_lenet5) to 3.19 (c100_densenet40); the half-width of its 90 % interval is
+  at most 4.2 % of $\hat T$ on all 19 networks (`results/temperatures.csv`). The condition for 2 holds.
+- **THEORY**: C5a matches, and the moment-residual interval contains 0 on 9 of 11 G networks (below 0 on
+  c10_densenet40, above 0 on SVHN). The condition for 2 holds; ablation 6 is the A1 check.
+
+### Bootstrap drift and a sensitivity check
+
+The plan's bootstrap refits every method on a resampled calibration set. A resample holds about 63 % distinct images
+and many exact duplicates, which costs the flexible maps more than the single temperature: they fit the duplicates, and
+binning maps also see tied scores. Their replicate ECE and NLL are therefore worse than on the original set, and the
+percentile intervals of "competitor minus TS" shift upward, away from the point estimate (BBQ in C4: point +0.31,
+replicate mean +0.94; unregularised MS on c100_lenet5 in C6: point +2.40 nats, replicate mean +14.99). The ECE
+estimator adds a second, smaller shift on resampled test sets. The claims above follow the plan as fixed.
+
+`run --part testboot` repeats the main statistics with the calibration fit held at the full sample and only the test
+set resampled, with the same indices (`results/test_only_bootstrap.json`). Its intervals centre on the point estimates
+and cover test-set noise only. On arm G: HB [2.47, 2.85], Iso [1.59, 1.95], BBQ [0.12, 0.45], VS [−0.03, 0.23],
+MS [17.73, 18.30] points, so C4 still holds; C7 becomes [0.027, 0.031] nats; and C8 becomes [0.015, 0.325] points,
+above 0, so conf-HB beats TS on ECE-15 beyond test-set noise. On arm Z, BBQ minus TS is −0.25 [−0.40, 0.12] and
+conf-HB minus TS −0.45 [−0.76, −0.26]: under this reading C9 is not established and conf-HB beats TS on the
+independent networks too.
+
+### Ablation results
+
+| # | Explanation | Result | Reading |
+|---|---|---|---|
+| 0 | Noise of one split of one network | per-network intervals in `results/metrics.json`; C4's five intervals above 0 | TS's lead over HB, Iso, BBQ and MS exceeds bootstrap noise; VS is level on the point estimate |
+| 1 | Variance: larger maps overfit 5,000 images | mean over the 11 G networks of ECE(method) − ECE(TS), points, at $n$ = 250 / 1,000 / 5,000 / 10,000: VS +10.06 / +1.41 / +0.16 / +0.06; MS-ODIR +3.06 / +0.47 / +0.03 / +0.01; BBQ +1.24 / +0.69 / +0.22 / +0.27; conf-HB +2.22 / +0.53 / −0.20 / −0.44; MS +26.7 / +25.5 / +18.3 / +10.8. On NLL, MS-ODIR is below TS from $n$ = 1,000 (−0.005 nats) and VS from 2,500 (−0.008); beyond the draws' 90 % spread MS-ODIR beats TS on NLL on 10 of 11 networks, at $n$ = 250 to 5,000 | supported: every larger map closes on TS as $n$ grows; on NLL the matrix map overtakes TS at a few thousand images; on ECE, beyond the spread, conf-HB does on 4 networks (from 2,500 or 5,000 images) and BBQ on one |
+| 2 | Bias: one-dimensional miscalibration | $S$ = 0.94 to 0.99 on the 8 non-LeNet CIFAR G networks and 0.87 to 0.98 on the 8 Z networks; VS weights vary by 10 to 21 % (coefficient of variation); MS-ODIR's off-diagonal norm 0.03 to 0.25 on modern G networks against 2.15 and 0.91 on the LeNets, and zeroing it costs 0.44 and 0.11 nats there against at most 0.036 elsewhere | supported: on the modern networks one scalar captures nearly all of the gain; the LeNets' extra gain sits in class-to-class terms of $W$ |
+| 3 | Estimator artefact | C4's signs hold for HB, Iso, BBQ, VS and MS under equal-mass ECE (15, 30, 100 bins), ECE-sweep and the debiased $\ell_2$ error; conf-HB's lead on ECE-15 turns into a TS lead under equal-mass ECE (15 and 30 bins) and the debiased error; classwise-ECE puts HB, Iso, BBQ, VS and MS-ODIR below TS (−0.06 to −0.15 points), and Brier (×100) puts VS (−0.49) and MS-ODIR (−0.69) below TS | the top-label ranking against Guo's baselines survives the estimator change; conf-HB's edge depends on the estimator; TS loses on the classwise and Brier criteria, which judge every class probability |
+| 4 | Weak forms of the binning baselines | one-vs-all variants with the prediction kept trail TS by 1.9 to 3.5 points; equal-mass HB trails by 0.86 and adds 14.8 error points; top-label HB (15 bins per class, about 50 images per class on CIFAR-100) trails by 4.3; conf-HB with 5 bins beats TS on G (−0.34 [−0.47, −0.07]) and Z (−0.82 [−1.14, −0.48]); with 10 to 30 bins it is level on G | Guo's binning baselines are weak forms; the confidence reduction with few bins matches or beats TS on ECE-15 |
+| 5 | Network population | arm Z (weight decay 5e-4, cosine schedule): Uncal ECE 4.05 to 4.15 % on CIFAR-10 and 9.54 to 14.06 % on CIFAR-100, rising from ResNet-20 to ResNet-32 and flat after; $\hat T$ 1.46 to 1.80 against 2.20 to 3.19 on the non-LeNet G networks; C9 holds as pre-registered | the newer recipe is less overconfident; TS still calibrates it |
+| 6 | Assumption A1 | on CIFAR-10.1 the four Z CIFAR-10 networks lose 6.8 to 8.6 accuracy points; TS's ECE rises from 0.86 to 1.29 % on the evaluation half to 2.80 to 4.70 % (2.2 to 5.5 times); TS ranks 1, 5, 7, 4 of 8 by ECE (6, 3, 5, 4 in distribution) and 1, 2, 2, 2 by NLL (3, 3, 4, 4) | under shift every calibrator degrades; TS keeps a good NLL rank while its ECE grows several-fold |
+
+Sources: `results/claims.json` (ablations 0, 2, 3, 5), `results/ablation1.json`, `results/ablation4.json`,
+`results/ablation6.json`. The ablation 4 intervals come from the same resampling and drift like the main ones (for
+example top-label HB: point +4.33, interval [6.63, 7.21]); ablation 1 draws without replacement.
+
 ## Reproduction
 
-Status: planned. The code is the next pass (skill `reproduce-case`, agent `case-reproducer`).
+Status: partly reproduced (2026-12-17). Every number above comes from one run of `pod/run_on_pod.sh` on a rented
+16-vCPU machine; commands, times and tests are under "Run record" at the end of this section.
 
 ### Data
 
@@ -382,8 +439,8 @@ and no calibrator was fitted.
     over models; prediction $\sum_M w_M \frac{m_b + \alpha_b}{N_b + \alpha_b + \beta_b}$ with
     $w_M \propto P(D \mid M)$. Models with $w_M < 10^{-8}\max_M w_M$ are dropped (a numerical cut; Naeini's
     score-gap pruning is omitted). Renormalised over classes.
-  - *conf-HB* (Gupta, Ramdas Alg. 1): bins at the empirical $j/15$ quantiles ($j = 1, \dots, 14$) of the calibration
-    confidences, outer edges 0 and 1, right-closed intervals; $\theta_b$ = accuracy of the calibration images in bin
+  - *conf-HB* (Gupta, Ramdas Alg. 1): bins at the empirical $j/15$ quantiles ($j = 1, \dots, 14$; `numpy.quantile`
+    with `method="inverted_cdf"`) of the calibration confidences, outer edges 0 and 1, right-closed intervals; $\theta_b$ = accuracy of the calibration images in bin
     $b$; output confidence $h = \theta_{b(\hat c)}$ with $\hat y$ unchanged. For NLL and Brier the vector is
     completed as $q_{\hat y} = h$, $q_k = (1-h)\exp(z_k - z_{\hat y})/\sum_{j \ne \hat y}\exp(z_j - z_{\hat y})$ for
     $k \ne \hat y$, computed from the logits (the largest top-two gap in the files is 70.8, so the sum stays
@@ -459,15 +516,25 @@ A uv project in this folder (Python 3.12), package `temperature_scaling_calibrat
 `https://download.pytorch.org/whl/cpu`, declared as an explicit `[[tool.uv.index]]` with a `[tool.uv.sources]` entry
 for torch; it serves cp312 wheels for Windows and Linux x86-64), matplotlib 3.11.2; dev: pytest 9.2.0. Modules:
 `fetch`, `data` (restricted loading, zoo inference), `zoo_resnet` (vendored architecture), `calibrators`, `metrics`,
-`bootstrap`, `run`, `ablations`.
+`reference` (Kull's and Guo's numbers), `bootstrap`, `run`, `analysis`, `ablations`.
 
 ```bash
 uv sync
-uv run python -m temperature_scaling_calibration.fetch       # downloads data/, checks every sha256
-uv run python -m temperature_scaling_calibration.run         # gates, arms G and Z, ablations 0, 2, 3, 5; writes results/
-uv run python -m temperature_scaling_calibration.ablations   # ablations 1, 4, 6; writes results/ablations.json
+uv run python -m temperature_scaling_calibration.fetch               # downloads data/, checks every sha256
+uv run python -m temperature_scaling_calibration.run --part pilot    # zoo inference, timing pilot; sets B (results/pilot.json)
+uv run python -m temperature_scaling_calibration.run --part base     # gates, arms G and Z, ablations 0, 2, 3, 5
+uv run python -m temperature_scaling_calibration.run --part abl4     # ablation 4 (results/ablation4.*)
+uv run python -m temperature_scaling_calibration.run --part abl6     # ablation 6 (results/ablation6.*)
+uv run python -m temperature_scaling_calibration.run --part abl1     # ablation 1 (results/ablation1.*)
+uv run python -m temperature_scaling_calibration.run --part analyse  # rebuilds results/ from the base cache
 uv run pytest
 ```
+
+The base part and ablation 1 save each finished stage under `data/cache/` (ignored), so a run stopped by a time limit
+resumes where it stopped; delete `data/cache/base_stage/` or `data/cache/abl1_stage/` for a fresh run.
+`pod/run_on_pod.sh` runs the same commands on a rented CPU machine (Ubuntu): it installs uv 0.11.8, syncs the frozen
+lock, runs each part under its own timeout with a status file in `out/status/`, skips finished parts on a rerun and
+packs `out/` and `results/` into one archive.
 
 ### Compute budget
 
@@ -479,7 +546,7 @@ MS-ODIR refits at a small $\lambda$ up to about 90 min of the main run at $B = 2
 pilot times one full MS-ODIR tuning and 20 replicates of the slowest network; bootstrap refits of MS-ODIR start from
 the full-sample solution (unique optimum for $\lambda, \mu > 0$). If the projected main run exceeds 60 min on the
 machine at hand, $B$ drops to 100 for every method and network. The pilot measures time only and its metrics are
-discarded.
+discarded. Measured times are in the Run record below.
 
 ### Risks
 
@@ -521,24 +588,71 @@ Applied on 2026-12-17 from the independent plan review; no tolerance changed.
 - Finding 14: PARAMS and READ quote Guo verbatim; PARAMS cites Fig. S1.
 - Finding 15: arm Z's stratified split procedure is stated; ablation 1's halves use the same procedure.
 - Consequence of finding 3: one new risk line on the noisy tails of the $1 - 0.10/3$ intervals.
+- Open point settled by the Lead (ablation 1): the stratified draw of $n$ images allocates them to classes in
+  proportion to the pool's class frequencies with largest-remainder rounding, at least one image per class when
+  $n \ge K$.
+- Open point settled by the Lead (conf-HB): the 14 inner edges are `numpy.quantile(c, j/15, method="inverted_cdf")`
+  on the calibration confidences.
+
+### Run record
+
+**Results run** (2026-12-17): `bash pod/run_on_pod.sh` on a rented CPU pod, AMD EPYC 9575F, 16-vCPU quota (128 CPUs
+visible), Linux 6.8 (Ubuntu 24.04), Python 3.12, numpy 2.5.5, scipy 1.18.1, scikit-learn 1.10.0, torch 2.15.0+cpu,
+joblib 1.6.0; `--jobs 16` and `OMP_NUM_THREADS=16` (`out/hardware.txt`, `out/times.tsv` in the pod archive).
+
+| Command | Wall time on the pod |
+|---|---|
+| `run_on_pod.sh` fetch (files supplied, sha256 checked) | 0 s |
+| `uv run pytest` | 6 s: 22 passed, 1 expected failure |
+| `run --part base` | 1,402 s (23.4 min): gates and zoo inference 48 s, MS-ODIR tuning 276 s, point estimates 11 s, bootstrap $B = 200$ 1,064 s |
+| `run --part analyse` | 1 s |
+| `run --part testboot` | 12 s |
+| `run --part abl6` | 7 s |
+| `run --part abl4` | 407 s |
+| `run --part abl1` | 821 s (MS-ODIR tuning for 66 network-size pairs 629 s) |
+
+- **COST timing**: the base part used 3,720 CPU-seconds for tuning and 16,354 for the bootstrap. At 16 jobs it took
+  23.4 min; on 4 threads of the same CPU that work would take about 84 min (derived from the CPU-seconds, above the
+  one-hour line). A clean 4-thread timing of `run --part base` on a rented CPU, which the rubric takes as the laptop
+  stand-in, is still to do.
+- **Pilot** (`run --part pilot`, local desktop, 8 workers, under the then CPU lock): 11.0 min including 4.4 min of zoo
+  inference; one MS-ODIR tuning of the slowest network (Z_c100_resnet44) took 3.3 min, and the main run was projected
+  at 39.8 min with $B = 200$, so $B$ stayed at 200 (`results/pilot.json`).
+- **Gates**: gate (1) passed on all 11 G networks; gate (2) passed, and every zoo network's accuracy equals its
+  README best-epoch value to 0.01 points (92.60 to 94.37 % on CIFAR-10, 68.83 to 72.63 % on CIFAR-100), so the
+  released weights are the test-selected epochs (`results/gates.json`).
+- **Earlier attempts**: a local base run on the shared desktop (4 workers, loaded by other jobs) tuned MS-ODIR in 36 min
+  and spent 13 to 15 min per 20 replicates; it was stopped at 40 of 200 replicates when compute moved to rented
+  machines. The first pod job stopped in `fetch` (see Limits). No number in this write-up comes from these attempts.
 
 ## Lessons
 
-To be confirmed by the reproduction; derived facts so far:
+From the reproduction (numbers in Results and `results/`):
 
-- On the eight non-LeNet CIFAR networks of arm G, one temperature captures 95 to 99 % of the NLL gain of the best of
-  vector scaling and MS-ODIR, and 28 to 45 % on the two LeNet-5 networks (computed from Kull Table 13). Deep,
-  batch-normalised networks trained to near-zero training loss are overconfident by a common factor; a weak network's
-  errors are class-specific, and there the extra parameters pay.
-- The judged metric picks the winner: on the same logits, temperature scaling has the lowest mean ECE among Kull's
-  six arms (1.20 points over the 11 networks, against 1.24 for VS and 1.51 for MS-ODIR, Table 15), while MS-ODIR has
-  lower NLL than TS on 10 of 11 (Table 13).
-- A map that rescales every logit by one positive number keeps the classifier's decisions by construction; one-vs-all
-  binning changes them (Guo Table S2: error +6.3 to +9.1 points on CIFAR-100).
+- One temperature captures 94 to 99 % of the attainable NLL gain on the eight modern CIFAR networks of arm G and 87 to
+  98 % on the eight independently trained ResNets of arm Z; on the two LeNet-5 networks it captures 30 and 44 %, and
+  the rest sits in the class-to-class terms of the matrix map (zeroing them costs 0.44 and 0.11 nats). Deep networks
+  trained to near-zero training loss are overconfident by one common factor; a weak network confuses specific pairs of
+  classes, and there the extra parameters pay.
+- Against Guo's baselines the single parameter holds: on the 11 networks of Guo's comparison it has a lower mean
+  ECE-15 than one-vs-all histogram binning, isotonic regression, BBQ and unregularised matrix scaling; on the 8
+  independent networks the same holds except for BBQ, which is level (−0.25 points). It changes no prediction, while
+  one-vs-all histogram binning raises the CIFAR-100 error by 1.2 to 1.5 points.
+- Against the stronger alternatives the judged metric decides: on ECE-15 MS-ODIR (mean 1.18 points) is level with TS
+  (1.20) and confidence binning (1.10) is slightly ahead, a lead that exceeds test-set noise and stays inside the
+  plan's refit-bootstrap interval; on NLL MS-ODIR is ahead on 10 of 11 networks (+0.029 nats); on classwise-ECE and
+  Brier, which score every class probability, vector and matrix maps beat TS.
+- The size of the calibration set decides between them: below about 1,000 images every larger map trails TS by a wide
+  margin on both metrics; from a few thousand images MS-ODIR overtakes TS on NLL and confidence binning on ECE-15.
+- The measurement needs as much care as the method: confidence binning beats TS under equal-width ECE-15 and loses
+  under equal-mass ECE, and percentile intervals from a bootstrap that refits on resampled calibration sets drift
+  away from the point estimate for the flexible maps.
+- Calibration fitted in distribution does not carry over to shifted images: on CIFAR-10.1 the ECE after TS grows 2.2
+  to 5.5 times (ablation 6; Ovadia et al. 2019 find post-hoc calibration falls short under shift).
 - Problem features that call for this pattern: a high-capacity model whose training loss fell far below its test
-  loss, a few thousand held-out labels, decisions that must keep the model's ranking, and probabilities consumed
-  downstream. It fails when miscalibration differs by class (weak models) and when deployment data shift away from
-  the calibration data (ablation 6; Ovadia et al. 2019).
+  loss, a few thousand held-out labels or fewer, decisions that must keep the model's ranking, and a top-label
+  probability consumed downstream. With tens of thousands of labels, a likelihood-judged use or class-specific errors
+  (weak models), regularised matrix scaling is the stronger choice.
 
 ## Limits and open checks
 
@@ -552,7 +666,48 @@ To be confirmed by the reproduction; derived facts so far:
 - Shift is tested on one dataset (CIFAR-10.1); corrupted-image benchmarks (CIFAR-10-C, 2.9 GB) would extend
   ablation 6.
 - The check that would change the verdict: C8 or C7 holding while C4 holds would mean TS wins Guo's comparison yet
-  loses to a stronger alternative on one judged metric, which caps BASE at 1.
+  loses to a stronger alternative on one judged metric, which caps BASE at 1. Result: C7 holds and C4 holds, so this
+  case is that one; C8 holds under the test-only intervals.
+- Bootstrap drift: percentile intervals of the refit methods drift from their point estimates because a resampled
+  calibration set holds about 63 % distinct images plus duplicates, which the flexible maps fit and the single
+  temperature barely notices; the claims follow the plan's intervals, and `run --part testboot` gives the
+  test-resampling-only intervals as a sensitivity (Results, "Bootstrap drift and a sensitivity check").
+- Timing: the base part ran on 16 jobs of a rented EPYC (23.4 min). A clean timing on 4 threads, the laptop stand-in
+  for COST, is still to do; the CPU-seconds put it near 84 min.
+- MS-ODIR against Kull: this case refits MS-ODIR once on the whole calibration set, while Kull averages the five fold
+  models. Its NLL lands close to Kull's Table 13 (c100_resnet110: 1.0753 against 1.0737), and its ECE-15 lies below
+  Kull's Table 15 on the CIFAR-100 networks (c100_resnet110_SD: 0.77 against 2.25 %); neither is a target.
+- Ablation 1 at $n = 10{,}000$ uses the whole CIFAR pool once, so that size has no spread on the CIFAR networks.
+
+### Implementation choices and deviations from the plan
+
+- Tests: the debiased $\ell_2$ check reads on the squared scale, where Kumar et al.'s estimator is unbiased: over
+  200 calibrated samples its mean is 0.00007 against 0.00141 for the plug-in. On the root scale the clipped
+  estimator averages 0.0099 (plug-in 0.0369), because the positive part and the square root add a bias.
+- Tests: the check "ECE-15 of $\sigma(\mathbf z/\hat T)$ below 0.005 on a fresh sample" after a fit on 5,000 images
+  is a statistical check with a modest pass rate. The first seeds tried (10 for $K = 10$, 100 for $K = 100$) put
+  $\hat T$ at 2.431, 2.3 and 2.6 standard errors below $T^* = 2.5$, with ECE 0.012 and 0.009. Over seeds 0 to 19 it
+  holds on 13 of 20 ($K = 10$) and 16 of 20 ($K = 100$); over 30 seeds the standardised error of $\hat T$ has a
+  standard deviation of 1.2. The suite runs seed 0: $\hat T$ lies within 3 standard errors for both $K$, the ECE
+  check passes for $K = 100$ and fails for $K = 10$ (0.0067), which is marked as an expected failure.
+- BBQ: edges at exactly 0 or 1 and coinciding edges drop out, the prior strength $N'/B$ uses the bins that remain,
+  and bin midpoints are kept within $[10^{-12}, 1 - 10^{-12}]$, because softmax scores reach $10^{-300}$ and
+  $\alpha_b$ or $\beta_b$ otherwise round to 0. A first version without this floor dropped whole classes from BBQ;
+  the smoke run showed it and it was fixed before the main run, with a regression test.
+- L-BFGS-B keeps SciPy's default `ftol` ($2.2\times10^{-9}$) beside the planned `gtol` and `maxiter`.
+- MS-ODIR tuning scores a grid point by the mean over the five folds of the validation NLL (clipped as the test NLL);
+  a tie goes to the smaller value.
+- conf-HB: a top bin of positive width with no calibration image (possible under ties) takes the value of the
+  nearest non-empty bin below.
+- ECE-sweep: the bin count is swept upward from 1 and stops at the first count whose bin accuracies decrease.
+- Ablation 4: the "keep" variants score ECE with the original prediction and the predicted class's renormalised
+  probability; their NLL is the base method's. Top-label HB: a class never predicted on the calibration set keeps
+  its uncalibrated confidence.
+- Ablation 1: "a method's mean falls below TS's beyond the draws' 90 % spread" is read as: the 95th percentile over
+  draws of the paired difference (method minus TS) lies below 0.
+- Data on the pod: the CIFAR-100 tarball from www.cs.toronto.edu stalled from the rented machine (the first pod job
+  timed out in `fetch` after 30 min), so the pod received the files fetched on the local machine; `fetch` checked
+  their sha256 there and skipped the downloads.
 
 ## Sources
 

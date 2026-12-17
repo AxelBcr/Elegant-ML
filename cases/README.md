@@ -17,7 +17,7 @@ primary source, verified by an independent judge after the reproduction (n/a unt
 | [Finite elements with an a priori error theory against physics-informed neural networks](pinn-vs-finite-elements/README.md) | scientific computing (PDEs) | not-reproduced | 7/14 | 10/14 | 2026-12-17 |
 | [Elo ratings and an ordered logit fitted on the RPS, against the boosted-tree winner of the 2017 Soccer Prediction Challenge](soccer-elo-ordered-logit/README.md) | sports forecasting | not-reproduced | 9/14 | 10/14 | 2026-12-17 |
 | [Symbolic regression on Feynman laws: exact recovery and the target noise at which it stops](symbolic-regression-physical-laws/README.md) | scientific discovery | planned | 7/14 | n/a | 2026-12-17 |
-| [Temperature scaling: one fitted scalar against binning and matrix calibrators for deep image classifiers](temperature-scaling-calibration/README.md) | probabilistic classification | planned | 9/14 | n/a | 2026-12-17 |
+| [Temperature scaling: one fitted scalar against binning and matrix calibrators for deep image classifiers](temperature-scaling-calibration/README.md) | probabilistic classification | partly-reproduced | 9/14 | n/a | 2026-12-17 |
 
 A verified score sits beside its verdict in the write-up: a total in the elegant band can still read "simplification"
 when the method loses to a strong baseline beyond noise (the rubric's BASE gate), as in the GARCH-EVT and PINN cases.

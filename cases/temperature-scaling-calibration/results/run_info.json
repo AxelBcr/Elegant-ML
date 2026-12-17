@@ -1,0 +1,28 @@
+{
+ "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+ "processor": "x86_64",
+ "cpu_count": 128,
+ "python": "3.12.3",
+ "libraries": {
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "scikit-learn": "1.10.0",
+  "torch": "2.15.0+cpu",
+  "joblib": "1.6.0",
+  "matplotlib": "3.11.2"
+ },
+ "B": 200,
+ "workers": 16,
+ "stages_seconds": {
+  "zoo_gate_and_inference": 40.632428525947034,
+  "gates": 47.98222610820085,
+  "odir_tuning": 276.4329896373674,
+  "point_estimates": 10.763600720092654,
+  "bootstrap": 1063.5731280194595,
+  "total_wall": 1398.7519444851205
+ },
+ "cpu_seconds": {
+  "odir_tuning": 3720.2656931700008,
+  "bootstrap": 16353.906648470998
+ }
+}

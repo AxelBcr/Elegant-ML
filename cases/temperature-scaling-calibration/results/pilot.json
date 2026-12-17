@@ -1,0 +1,43 @@
+{
+ "slowest_network": "Z_c100_resnet44",
+ "full_fit_cpu_seconds": {
+  "c10_resnet110": 0.6875,
+  "c10_resnet110_SD": 0.984375,
+  "c10_resnet_wide32": 1.5625,
+  "c10_densenet40": 1.484375,
+  "c10_lenet5": 1.171875,
+  "c100_resnet110": 47.453125,
+  "c100_resnet110_SD": 33.171875,
+  "c100_resnet_wide32": 18.234375,
+  "c100_densenet40": 18.140625,
+  "c100_lenet5": 40.328125,
+  "SVHN_resnet152_SD": 0.984375,
+  "Z_c10_resnet20": 0.46875,
+  "Z_c10_resnet32": 0.453125,
+  "Z_c10_resnet44": 0.515625,
+  "Z_c10_resnet56": 0.5,
+  "Z_c100_resnet20": 41.96875,
+  "Z_c100_resnet32": 47.3125,
+  "Z_c100_resnet44": 49.296875,
+  "Z_c100_resnet56": 48.46875
+ },
+ "odir_tuning": {
+  "lam": 10000.0,
+  "mu": 0.1,
+  "cv_nll": 1.0827277284700696
+ },
+ "odir_tuning_wall_seconds": 199.9049535000231,
+ "odir_tuning_cpu_seconds": 749.53125,
+ "replicates_20_wall_seconds": 51.10421510000015,
+ "replicate_cpu_seconds_mean": 9.33984375,
+ "cost_ratio_all_networks": 7.164500792393027,
+ "workers": 8,
+ "projected_main_run_minutes": {
+  "B200": 39.80472567518489,
+  "B100": 25.8640344360803
+ },
+ "B": 200,
+ "zoo_inference_seconds": 266.2077967999503,
+ "pilot_wall_seconds": 662.2911654000054,
+ "note": "time only; the pilot's metrics are discarded"
+}
