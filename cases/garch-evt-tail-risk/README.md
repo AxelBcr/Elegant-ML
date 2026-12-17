@@ -10,17 +10,54 @@ sources:
   - arXiv:1503.08123 (Fissler and Ziegel 2016, joint elicitability of VaR and ES)
   - doi:10.1093/jjfinec/nbj002 (Kuester, Mittnik and Paolella 2006, independent comparison)
 data:
-  - name: Fama/French daily research factors, archived release 202412 (market return = Mkt-RF + RF)
-    url: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp_202412/F-F_Research_Data_Factors_daily_CSV.zip
-    licence: Fama/French Data Library terms (use as academics would, for summary statistics, charts and figures; no redistribution; permission revocable)
-    sha256: 2ea687afb4b1b8f75c67bcb8b414a6bc5510e42d36b8671335b0fced2ae3b985
-  - name: Federal Reserve H.10 U.S. dollars per pound sterling, noon buying rates (FRED DEXUSUK, 1971-01-04 to 2024-12-31)
-    url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXUSUK&cosd=1971-01-04&coed=2024-12-31
-    licence: Public Domain, Citation Requested (Board of Governors of the Federal Reserve System, via FRED)
-    sha256: 6fa1b86290dd952ff52a9f6a9c4e835fe4ace533dc5c22b5ae37c27a1d885ebe
+  name: Fama/French daily research factors, archived release 202412 (market return = Mkt-RF + RF), and Federal Reserve H.10 daily exchange rates via FRED (DEXUSUK main; four more rates and the 10 daily industry portfolios for ablation 9)
+  url: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp_202412/F-F_Research_Data_Factors_daily_CSV.zip
+  licence: "Fama/French Data Library terms (use as academics would, for summary statistics, charts and figures; no redistribution; permission revocable); H.10 rates: Public Domain, Citation Requested (Board of Governors of the Federal Reserve System, via FRED). Fetched by script into the ignored data/ folder; results hold summary statistics only."
+  sha256: 2ea687afb4b1b8f75c67bcb8b414a6bc5510e42d36b8671335b0fced2ae3b985
+  files:
+    - path: data/F-F_Research_Data_Factors_daily_CSV_202412.zip
+      url: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp_202412/F-F_Research_Data_Factors_daily_CSV.zip
+      bytes: 179691
+      sha256: 2ea687afb4b1b8f75c67bcb8b414a6bc5510e42d36b8671335b0fced2ae3b985
+      release: 202412 CRSP database (legacy FIZ format), data 1926-07-01 to 2024-12-31
+    - path: data/DEXUSUK_1971-01-04_2024-12-31.csv
+      url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXUSUK&cosd=1971-01-04&coed=2024-12-31
+      bytes: 250315
+      sha256: 6fa1b86290dd952ff52a9f6a9c4e835fe4ace533dc5c22b5ae37c27a1d885ebe
+      release: H.10 noon buying rates, U.S. dollars per pound sterling, 1971-01-04 to 2024-12-31
+    - path: data/10_Industry_Portfolios_daily_CSV_202412.zip
+      url: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp_202412/10_Industry_Portfolios_daily_CSV.zip
+      bytes: 918943
+      sha256: e2c3cb591feb794a2d22930dab5f487ea5f5c51ede7dd7a5703ada022ae8b36a
+      release: 202412 CRSP database (legacy FIZ format), data 1926-07-01 to 2024-12-31 (ablation 9 only)
+    - path: data/DEXJPUS_1971-01-04_2024-12-31.csv
+      url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXJPUS&cosd=1971-01-04&coed=2024-12-31
+      bytes: 248765
+      sha256: fea570052a8ef2d20590768112cb477140a8b3d6d775e344bcd882ca97754455
+      release: H.10, yen per U.S. dollar (ablation 9 only)
+    - path: data/DEXSZUS_1971-01-04_2024-12-31.csv
+      url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXSZUS&cosd=1971-01-04&coed=2024-12-31
+      bytes: 250315
+      sha256: 8b4e608888d387bf60b979dbc09c1cb2374ea6f0c18cd34902de0678cbb0a470
+      release: H.10, Swiss francs per U.S. dollar (ablation 9 only)
+    - path: data/DEXCAUS_1971-01-04_2024-12-31.csv
+      url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXCAUS&cosd=1971-01-04&coed=2024-12-31
+      bytes: 250351
+      sha256: 01f090b1badfb57571349db53bb3fa138912dd6605556a300a46679d2bbf1e35
+      release: H.10, Canadian dollars per U.S. dollar (ablation 9 only)
+    - path: data/DEXUSAL_1971-01-04_2024-12-31.csv
+      url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXUSAL&cosd=1971-01-04&coed=2024-12-31
+      bytes: 250273
+      sha256: 17638707d5f239df3966fff8315ab467cbf74e20dda04bd8daf93fffd7138fed
+      release: H.10, U.S. dollars per Australian dollar (ablation 9 only)
+    - path: data/live/F-F_Research_Data_Factors_daily_CSV.zip
+      url: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip
+      bytes: 178487
+      sha256: 22ddbe90cb8a14084074524f6c5c2b7d64f79ae31c7575143cefc0e68e0199fa
+      release: 202610 CRSP database (CIZ format), data to 2026-10-30; replaced monthly by the library, so the fetch records the hash of its copy (ablation 7 only)
 score_claimed: 10/14
 score_verified: n/a
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # Tail risk from a theorem: a GARCH filter plus a generalised Pareto tail for one-day VaR and expected shortfall
@@ -120,7 +157,8 @@ in percent squared.
   cited on p. 281), and the ES needs $\xi < 1$. Fits that end on a bound are counted and reported.
 - **Assumptions and how the reproduction checks them** (THEORY needs the checks run on this data):
   (a) the residuals are i.i.d.: Ljung-Box with 10 lags on $z$ and $z^2$ in every 20th window, share of windows with
-  p > 0.05; (b) stationarity: share of windows with $\hat\alpha_1 + \hat\beta < 1$; (c) the excesses follow the GPD:
+  p > 0.05; (b) stationarity: arch bounds the fit at $\hat\alpha_1 + \hat\beta \le 1$, so the check is the share of
+  windows where the persistence constraint binds ($\hat\alpha_1 + \hat\beta \ge 0.999$); (c) the excesses follow the GPD:
   Kolmogorov-Smirnov distance of the excesses' probability-integral transforms under the fitted GPD, in the same
   windows (conservative, the parameters are estimated); (d) $\hat\xi < 1$ in every window.
 
@@ -144,9 +182,11 @@ leans towards the ML arm.
 **GBM details.** Fifteen features from losses up to day $t$: $x_t, \dots, x_{t-4}$; the mean of $|x|$ over 5, 22, 66
 and 250 days; the standard deviation over 22, 66 and 250 days; the exponentially weighted standard deviation with
 $\lambda = 0.94$ (RiskMetrics 1996); the largest loss over 22 and 250 days. Training on all history before the
-forecast origin, refitted every 250 test days. VaR is the quantile at $q$; ES is the mean of the quantiles at
-$u_j = q + (1-q)(j - 1/2)/4$, $j = 1, \dots, 4$ (a midpoint rule for $\frac{1}{1-q}\int_q^1 \mathrm{VaR}_s\,ds$); the
-five quantiles are sorted to remove crossings. Hyperparameters by random search, 30 trials: `num_leaves` in
+forecast origin, refitted every 250 test days. VaR is the quantile at $q$, one model per level; ES is
+$\widehat{\mathrm{VaR}}^t_q \times \hat r_q$, with $\hat r_q$ the mean of $x_{t+1}/\widehat{\mathrm{VaR}}^t_q$ over the
+out-of-fold days of the tuning folds where $x_{t+1} > \widehat{\mathrm{VaR}}^t_q$, a constant ES-to-VaR ratio as in
+the one-factor models of Patton, Ziegel and Chen ($\hat r_q$ computed at each search, per level, from the chosen
+configuration's out-of-fold forecasts). Hyperparameters by random search, 30 trials: `num_leaves` in
 {4, 8, 16, 32}, `learning_rate` log-uniform on [0.01, 0.1], `n_estimators` in [100, 1000], `min_child_samples` in
 {50, 100, 200, 500}, `lambda_l2` in {0, 1, 10}; objective the mean pinball loss at $q = 0.99$ over three time-ordered
 folds (the last three 2-year blocks before the unit's first test day, each fitted on all earlier data); one search
@@ -155,8 +195,10 @@ per series before each of its evaluation blocks, reused for every level; no row 
 (1929 leaves too little history for it).
 
 **Forecast hygiene for every arm.** VaR and ES are clipped below at 0.01 % and ES at VaR; clipped forecasts are
-counted. A GARCH fit that fails to converge or returns $\hat\alpha_1 + \hat\beta \ge 1$ is retried from default
-starting values, then carries the previous day's parameters forward; both events are counted per arm.
+counted. A GARCH fit that fails to converge is retried from default starting values, then carries the previous day's
+parameters forward; both events are counted per arm. A fit on the persistence bound
+($\hat\alpha_1 + \hat\beta \ge 0.999$; $\hat\alpha_1 + \hat\gamma/2 + \hat\beta \ge 0.999$ for the GJR filter of
+ablation 4) is kept and counted.
 
 ## Why it is elegant
 
@@ -217,11 +259,16 @@ $\tilde V = V \times |T_{\text{source}}| / |T_{\text{repro}}|$.
   binomial standard deviations, room for a different index and vendor on the same days). Combined: the number of
   cells within tolerance.
 - **C2, the key claim: the method is calibrated at 99 % and above.** Statistic: the exact two-sided binomial p-value
-  of conditional EVT in 13 cells: R-SP and R-GBP at 0.99 and 0.995 (the source's cells), and H-Mkt, H-GBP and P-Mkt at
-  0.99, 0.995 and 0.999. Combined by Holm's step-down adjustment at family level 0.05 over the 13 cells, with the
-  unadjusted p-values reported. Matches when no cell is rejected after adjustment and each of the 4 replication cells
-  has unadjusted p > 0.05 (the source's own verdicts: 0.91, 0.36, 0.72, 0.26). Contradicted when any cell is rejected
-  after adjustment; partial when only a replication cell fails unadjusted.
+  of conditional EVT in 13 per-unit cells: R-SP and R-GBP at 0.99 and 0.995 (the source's cells), and H-Mkt, H-GBP and
+  P-Mkt at 0.99, 0.995 and 0.999; plus exact binomial tests on the pooled market units (P-Mkt, R-SP, H-Mkt: 23,900
+  days) and the pooled sterling units (R-GBP, H-GBP: 10,293 days) at 0.99, 0.995 and 0.999 (6 cells, disjoint days
+  within a series), in the same Holm family (19 cells); report each cell's power against 1.3 times nominal. The
+  per-unit cells alone would almost never reject at Holm's first step (p <= 0.05/19 = 0.0026): power 0.30 at R-SP
+  0.99, 0.03 at R-GBP 0.995, 0.02 at H-GBP 0.999; the pooled cells reach 0.91 (market 0.99), 0.52 (market 0.995) and
+  0.44 (sterling 0.99) at that step (screen, power bullet). Combined by Holm's step-down adjustment at family level
+  0.05 over the 19 cells, with the unadjusted p-values reported. Matches when no cell is rejected after adjustment and
+  each of the 4 replication cells has unadjusted p > 0.05 (the source's own verdicts: 0.91, 0.36, 0.72, 0.26).
+  Contradicted when any cell is rejected after adjustment; partial when only a replication cell fails unadjusted.
 - **C3, the conditional normal fails at 99 % and above.** Same test, GARCH-N, 10 cells at $q \in \{0.99, 0.995\}$ (4
   replication, 6 new). Matches when it has too many violations with p <= 0.05 in all 4 replication cells and in at
   least 5 of the 6 new cells. Contradicted when it is rejected in fewer than 5 of the 10.
@@ -251,20 +298,26 @@ $\tilde V = V \times |T_{\text{source}}| / |T_{\text{repro}}|$.
   co-movement), 2,000 resamples; Diebold-Mariano t-statistics with Newey-West (20 lags) per unit beside it. Reading:
   interval below 0 at both levels, EVT beats (BASE 2); interval containing 0 at some level and above 0 at neither,
   a tie (BASE 1); above 0 at either level, EVT loses (BASE 0). Matches (the candidate's claim that EVT ties or beats)
-  when the interval lies above 0 at neither level. Every other pairwise difference is reported with Holm-adjusted
-  intervals.
+  when the interval lies above 0 at neither level and its upper end lies below $+\delta$ at both, $\delta = 0.010$
+  (the expected FZ0 cost of scaling a correct VaR and ES by about 1.08 under a standardised t(4)); contradicted when
+  the interval lies above 0 at either level (the BASE 0 reading); inconclusive otherwise. Report the interval
+  half-width. Power: under a standardised t(4), two forecasts 5 % apart in scale differ by 0.004 to 0.005 in expected
+  FZ0 at both levels (checked by numerical integration), while the review's simulation over the 15,101 held-out days
+  gives a 90 % half-width of 0.007 to 0.011, so a tie alone would admit any competitor within about 15 % of EVT; the
+  margin $\delta$ bounds that. Every other pairwise difference is reported with Holm-adjusted p-values from the same
+  bootstrap.
 - **C8, conditional coverage** (the case's own test). Christoffersen $LR_{cc}$, EVT at 0.99, Monte Carlo p-values in
   the 5 units. Matches when p > 0.05 in at least 4 of 5.
 
 | Claim | Metric | Source's claim | Reproduced | Tolerance (match when) | Match |
 |---|---|---|---|---|---|
 | C1 | violation counts, 24 cells, rescaled | Table 2, p. 291 (sub-table below) | pending | at least 20 of 24 cells within $2\sqrt{Nq(1-q)}$ | pending |
-| C2 (key) | exact binomial p of conditional EVT, 13 cells | "On no occasion does our approach ... lead to rejection" (p. 290) | pending | none rejected after Holm, and p > 0.05 in the 4 replication cells | pending |
+| C2 (key) | exact binomial p of conditional EVT, 19 cells (13 per unit, 6 pooled) | "On no occasion does our approach ... lead to rejection" (p. 290) | pending | none rejected after Holm over 19 cells, and p > 0.05 in the 4 replication cells | pending |
 | C3 | exact binomial p of GARCH-N, 10 cells at 0.99 and 0.995 | rejected in 9 of 10 cells at q >= 0.99, all 4 replication cells at p = 0.00 (Table 2) | pending | rejected (too many) in all 4 replication cells and at least 5 of 6 new cells | pending |
 | C4 | nearest count to expected, 6 replication cells | EVT closest or tied in 5 of 6 (Table 2); 11 of 15 overall (p. 290) | pending | EVT closest or tied in at least 4 of 6 | pending |
 | C5 | ES exceedance-residual bootstrap test, 6 replication cells | EVT: sterling p = 0.28, 0.26, 0.62; S&P p = 0.06, 0.01, 0.01; normal p much below 0.01 (Table 4, p. 295; p. 294) | pending | normal p < 0.01 in all 6; EVT p > 0.05 in 3 sterling cells; EVT p <= 0.10 at R-SP 0.99 and 0.995 | pending |
 | C6 | median $\hat\xi$, 1,000 windows containing 1987-10-19 | losses 0.224 (s.e. 0.122), gains -0.096 (0.090) (Table 1, p. 282) | pending | loss in [-0.020, 0.468], gain in [-0.276, 0.084], loss > gain in most windows | pending |
-| C7 | mean FZ0 difference EVT minus strongest competitor, H-Mkt and H-GBP, $\alpha$ = 0.01 and 0.005 | case's own test; Kuester et al. 2006 (abstract): GARCH-EVT hybrid best, FHS variant close; Patton et al. 2019 (Section 5.2): at $\alpha$ = 0.01 GARCH-FZ best then FHS, EVT left out (footnote 6) | pending | 90 % interval above 0 at neither level | pending |
+| C7 | mean FZ0 difference EVT minus strongest competitor, H-Mkt and H-GBP, $\alpha$ = 0.01 and 0.005 | case's own test; Kuester et al. 2006 (abstract): GARCH-EVT hybrid best, FHS variant close; Patton et al. 2019 (Section 5.2): at $\alpha$ = 0.01 GARCH-FZ best then FHS, EVT left out (footnote 6) | pending | 90 % interval above 0 at neither level, upper end below +0.010 at both | pending |
 | C8 | Christoffersen $LR_{cc}$, EVT at 0.99, 5 units | case's own test (the source cites Christoffersen et al. 1998 in footnote 6) | pending | Monte Carlo p > 0.05 in at least 4 of 5 units | pending |
 
 C1 targets (Table 2, p. 291). Expected counts as printed; tolerance $2\sqrt{Nq(1-q)}$ at the source's $N$.
@@ -281,6 +334,10 @@ C1 targets (Table 2, p. 291). Expected counts as printed; tolerance $2\sqrt{Nq(1
 The DAX, BMW and gold columns of Table 2 have no public stand-in with a clear licence; they stay fixed references
 from the source.
 
+Verdict rule: `reproduced` when C1 to C6 match; `not-reproduced` when C2 is contradicted; `partly-reproduced`
+otherwise. C7 and C8 test the case's own extensions: they set the verified BASE and UNC and leave the status
+unchanged.
+
 ## Reproduction
 
 Status: planned. The code is the next pass (skill `reproduce-case`, agent `case-reproducer`).
@@ -288,16 +345,18 @@ Status: planned. The code is the next pass (skill `reproduce-case`, agent `case-
 ### Data
 
 - **Market** (main): `https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp_202412/F-F_Research_Data_Factors_daily_CSV.zip`,
-  179,691 bytes, sha256 in the front matter. The archived release built from the December 2024 CRSP legacy (FIZ)
-  files, linked from the library's main page as the historical FIZ data; its server date is 2025-05-22, and as the
-  last release of a discontinued format it is expected to stay fixed. Inside:
+  179,691 bytes, sha256 in the front matter, saved as `data/F-F_Research_Data_Factors_daily_CSV_202412.zip`. The
+  archived release built from the December 2024 CRSP legacy (FIZ) files, linked from the library's main page as the
+  historical FIZ data; its server date is 2025-05-22, and as the last release of a discontinued format it is expected
+  to stay fixed. Inside:
   `F-F_Research_Data_Factors_daily.CSV`; skip the header lines, read the block that starts at the line
   `,Mkt-RF,SMB,HML,RF` up to the first blank line (the file ends with a copyright line). Dates `YYYYMMDD`; values in
   percent. Market return $r_t$ = Mkt-RF + RF; loss $x_t = -100\ln(1 + r_t/100)$.
 - **Sterling** (main): `https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXUSUK&cosd=1971-01-04&coed=2024-12-31`,
-  250,315 bytes, sha256 in the front matter; two fetches on 2026-12-16 gave the same hash. Columns
-  `observation_date,DEXUSUK`; empty values are US holidays: drop them. Use rates from 1972-06-23 (sterling floats);
-  loss $x_t = -100\ln(P_t/P_{t-1})$ with $P_t$ in dollars per pound (a holder of sterling), each return dated at its
+  250,315 bytes, sha256 in the front matter, saved as `data/DEXUSUK_1971-01-04_2024-12-31.csv`; two fetches on
+  2026-12-16 gave the same hash. Columns `observation_date,DEXUSUK`; empty values are US holidays: drop them. Use
+  rates from 1972-06-23 (sterling floats); loss $x_t = -100\ln(P_t/P_{t-1})$ with $P_t$ in dollars per pound (a
+  holder of sterling), each return dated at its
   closing observation; a return across a holiday spans two days. FRED's series page timed out on a scripted request
   while this CSV endpoint answered in seconds: give the fetch a timeout and three retries.
 - **Ablation data** (fetched by the same script, hashes checked on 2026-12-16):
@@ -311,6 +370,9 @@ Status: planned. The code is the next pass (skill `reproduce-case`, agent `case-
 | DEXUSAL (dollars per Australian dollar) | same pattern, `id=DEXUSAL` | 250,273 | 17638707d5f239df3966fff8315ab467cbf74e20dda04bd8daf93fffd7138fed |
 | Current factor file (vintage ablation) | `https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip` | 178,487 | 22ddbe90cb8a14084074524f6c5c2b7d64f79ae31c7575143cefc0e68e0199fa (changes with every monthly release: record the hash of the fetched copy) |
 
+  Local copies: `data/10_Industry_Portfolios_daily_CSV_202412.zip`,
+  `data/DEX{JPUS,SZUS,CAUS,USAL}_1971-01-04_2024-12-31.csv` and, for the current factor file,
+  `data/live/F-F_Research_Data_Factors_daily_CSV.zip` (all listed with their hashes in the front matter).
   The industry file holds two blocks, `Average Value Weighted Returns -- Daily` (used) and `Average Equal Weighted
   Returns -- Daily`; the header carries a trailing space in `Hlth `, and missing values are coded -99.99 or -999
   (none occur). For the four extra rates, the loss is that of a holder of the foreign currency: $x = +100\ln(P_t/P_{t-1})$
@@ -359,7 +421,11 @@ A throwaway script read the files above; no model was fitted. Facts:
   24 violations around 15.6 expected, and detects a true rate 1.3 times nominal with probability 0.17; at 0.99 on
   7,428 days it accepts 58 to 92 (power 0.66 against 1.3 times nominal); at 0.999 on 7,169 to 8,540 days it accepts
   about 2 to 15 around 7 to 9 expected. Calibration tests alone separate only gross errors at 0.995 and 0.999, which
-  is why C7 carries the BASE decision.
+  is why C7 carries the BASE decision. Added 2026-12-17 after the review (same arithmetic): at Holm's first step over
+  the 19 cells of C2 (p <= 0.0026), power against 1.3 times nominal is 0.30 at R-SP 0.99, 0.03 at R-GBP 0.995 and
+  0.02 at H-GBP 0.999; the pooled market cells (23,900 days) give 0.99, 0.87 and 0.26 at 0.99, 0.995 and 0.999
+  (0.91, 0.52 and 0.05 at Holm's first step), the pooled sterling cells (10,293 days) 0.81, 0.51 and 0.13 (0.44, 0.18
+  and 0.02).
 - **The source's test convention**: the exact two-sided binomial test defined above reproduces 59 of the 60 printed
   verdicts in Table 2 (p <= 0.05 counted as rejection, as on p. 290) and its p-values within 0.07; the exception is
   unconditional EVT for the DAX at 0.995, printed 0.05 against 0.063. No common convention (exact, mid-p, normal
@@ -376,12 +442,19 @@ A throwaway script read the files above; no model was fitted. Facts:
 - **Levels**: 0.95, 0.975, 0.99, 0.995, 0.999 for every arm (GBM up to 0.995: at 0.999 it would learn from 20 or
   fewer training exceedances).
 - **Calibration**: counts, exact binomial p-values, Christoffersen $LR_{ind}$ and $LR_{cc}$ with Monte Carlo
-  p-values, per unit, level and arm.
+  p-values, per unit, level and arm, and the pooled cells of C2. Simulate the null of $LR_{ind}$ and $LR_{cc}$ once
+  per (length, $\alpha$) and reuse it across arms, units and replications.
 - **Joint score**: mean FZ0 per unit, level and arm; pairwise differences with the block bootstrap of C7.
 - **ES test**: the source's exceedance-residual test (C5) for every arm (the source ran it for EVT and GARCH-N).
 - **Diagnostics behind THEORY and PARAMS**: the assumption checks of the method section; the spread (5th, 50th,
   95th percentile) of $\hat\phi$, $\hat\alpha_1 + \hat\beta$, $\hat\xi$ and $\hat\beta_u$ across windows, and the
-  median standard error of $\hat\xi$.
+  median standard error of $\hat\xi$. Pass rules, fixed before any run and applied in every unit: THEORY 2 when, over
+  sampled windows, Ljung-Box p > 0.05 for $z$ and $z^2$ (both in the same window) in at least 80 %, the constraint
+  binds in at most 5 %, the KS check passes (p > 0.05 under the Kolmogorov distribution for $k = 100$, distance
+  below 0.134) in at least 80 % and $\hat\xi < 1$ everywhere; else 1. PARAMS 2 when the median standard error of
+  $\hat\xi$ is below 0.10 and the 5th-95th percentile range of $\hat\alpha_1 + \hat\beta$ per unit is below 0.05;
+  else 1. With $k = 100$ the asymptotic standard error of $\hat\xi$, $(1 + \xi)/\sqrt{k}$ (Smith 1987), exceeds 0.10
+  for every $\xi > 0$, so PARAMS 2 is expected only where the residual tail is light.
 - **Figures**: the source's Fig. 7 for the market around October 1987 (violations of EVT, GARCH-N and unconditional
   EVT), the path of $\hat\xi$ per series, and the EVT minus FHS score difference against $q$.
 - **Uncertainty**: exact binomial and Monte Carlo tests per cell; Holm over cells for C2; the bootstrap ES test; the
@@ -427,12 +500,12 @@ statistics against known truth, and play no part in the comparison.
 - **Binomial test**: reproduces the source's Table 2 verdicts in 59 of the 60 cells (the documented exception above).
 - **Christoffersen**: $LR_{uc}$, $LR_{ind}$ and $LR_{cc}$ equal hand-computed values on a fixed hit sequence; under
   i.i.d. Bernoulli(0.01) sequences of 5,000 days the Monte Carlo test rejects at 5 % in a share within the binomial
-  95 % band around 0.05 (1,000 replications).
+  99 % band around 0.05 (1,000 replications, all scored against one simulated null of 9,999 sequences).
 - **FZ0**: on $10^6$ standard normal draws at $\alpha = 0.05$ the mean score is minimised on a grid at
   $(v, e) = (1.645, 2.063)$ in loss terms (Patton et al., Fig. 2); for t(4) draws the true (VaR, ES) scores below
   pairs shifted by plus or minus 5 %.
 - **ES bootstrap test**: on exceedances drawn from an exact GPD with the forecast ES equal to the truth, the rejection
-  rate at 5 % lies within the binomial band around 0.05 (500 replications).
+  rate at 5 % lies within the binomial 99 % band around 0.05 (500 replications).
 - **No look-ahead**: changing every loss after day $t$ leaves every arm's forecast for $t+1$ unchanged, GBM features
   included.
 - **Backtest machinery end to end**: on 8,000 days simulated from an AR(1)-GARCH(1,1) with standardised t(4)
@@ -464,9 +537,10 @@ uv run pytest
 
 CPU only, 8 cores. Main comparison: three GARCH fits per test day (the PML fit shared by GARCH-N, FHS and EVT; GARCH-t;
 GARCH-skt) over 37,072 test days, about 111,000 fits at an estimated 20 to 60 ms each, 5 to 15 minutes over 8
-processes; about 75,000 GPD fits at a few ms each, a few minutes; GBM about 100 refits of 20 models plus four searches
-of 30 trials, an estimated 15 to 25 minutes with 8 threads; tests and bootstraps a few minutes. Expected total 30 to
-50 minutes, to be timed on the first run (all fit times are estimates; nothing was fitted during the screen). If the
+processes; about 75,000 GPD fits at a few ms each, a few minutes; GBM about 100 refits of 4 models (one per level)
+plus four searches of 30 trials, an estimated 5 to 15 minutes with 8 threads; tests and bootstraps a few minutes
+(the Christoffersen nulls are simulated once per length and level). Expected total 25 to 45 minutes, to be timed on
+the first run (all fit times are estimates; nothing was fitted during the screen). If the
 run exceeds an hour, the first cut is GBM refits every 500 test days. Ablations: about 2.5 hours in total (table
 above).
 
@@ -479,17 +553,37 @@ above).
   3,274); the source's vendor and quote direction are unstated (ablation 7 reverses the sign).
 - **Low power at 0.995 and 0.999**: at 0.995 on 3,124 days the binomial test accepts counts from half to one and a
   half times the expected one; calibration claims can pass for poor models, and the score comparison (C7) carries the
-  decision.
-- **Multiple testing**: 13 cells for C2, many pairwise score comparisons; Holm is applied where a claim pools cells.
+  decision. The pooled cells of C2 restore power at 0.99 (0.99 for the market, 0.81 for sterling, against 1.3 times
+  nominal at 0.05) and partly at 0.995; at 0.999 even the pooled cells stay weak (0.26 and 0.13).
+- **Multiple testing**: 19 cells for C2 (13 per unit, 6 pooled), many pairwise score comparisons; Holm is applied
+  where a claim pools cells.
 - **Selection of the strongest competitor on the replication units**: a competitor that wins there may lose later;
   every pairwise comparison is reported as well.
 - **Optimiser failures** in about 110,000 daily fits (flat skewed-t likelihoods, degrees of freedom drifting high):
   counted and reported per arm.
 - **Half-day Saturday sessions before June 1952** in P-Mkt: lower variance on those days than the GARCH assumes.
-- **The GBM's ES** is a quantile average, a construction that no scoring function elicits on its own (the point
-  Amjad and Ahmed make for their neural ES); the FZ0 score still ranks the pair it produces.
+- **The GBM's ES** is its VaR times a constant ratio estimated from the tuning folds' exceedances, about 15 at 0.99
+  and 7 at 0.995 over the three 2-year folds, so the ratio is noisy at 0.995; no scoring function elicits ES alone
+  (the point Amjad and Ahmed make for their neural ES), and the FZ0 score still ranks the pair it produces.
 - **Licence**: Fama/French permission is revocable; the archive's frozen copy makes the numbers reproducible while it
   is served.
+
+### Plan changes after independent review (before any run)
+
+Review of 2026-12-16 (ReviewPlans1), applied 2026-12-17 before any code or model ran.
+
+- Finding 1 (major): C2 adds 6 pooled binomial cells (market 23,900 days, sterling 10,293 days, at 0.99, 0.995, 0.999) to the Holm family, now 19 cells, with per-cell power against 1.3 times nominal reported; the screen's power bullet and the Risks list carry the recomputed powers.
+- Finding 2 (major): C7 matches only when the interval lies above 0 at neither level and its upper end lies below +0.010 at both; the review's "inconclusive otherwise" is read strictly, so an interval above 0 at either level counts as contradicted (consistent with BASE 0); half-width and power statement added; BASE mapping unchanged.
+- Finding 3 (major): verdict rule added after the C1 targets table (C1 to C6 decide the status, C2 contradicted gives `not-reproduced`, C7 and C8 set BASE and UNC only).
+- Finding 4 (minor): assumption check (b) now counts windows where the persistence bound binds ($\hat\alpha_1 + \hat\beta \ge 0.999$); forecast hygiene keeps and counts fits on the bound and retries only failed fits.
+- Finding 5 (minor): GBM's ES is VaR times a constant out-of-fold exceedance ratio, one model per level; the midpoint rule, which reached the 0.999375 quantile at q = 0.995, is gone; compute budget and the GBM risk updated.
+- Finding 6 (minor): pass rules for THEORY and PARAMS fixed in the Protocol; where the review left it open, the stricter reading is taken (rules hold in every unit, and the Ljung-Box check needs $z$ and $z^2$ to pass in the same window); KS pass threshold stated (distance below 0.134 at k = 100).
+- Finding 7 (minor): front-matter `data:` rewritten as a mapping with `files:` (8 files with path, URL, bytes, sha256, release); local paths named in the Data section; local hashes and sizes re-checked on 2026-12-17.
+- Finding 8 (minor): the Christoffersen null is simulated once per (length, $\alpha$) and reused across arms, units and replications (Protocol and Tests).
+- Finding 9 (minor): the row in the cases index `cases/README.md` is applied by the Lead, who owns that file.
+- Finding 10 (nit): C7 reports other pairwise differences with Holm-adjusted p-values from the same bootstrap.
+- Finding 11 (nit): rejection-rate checks in the Christoffersen and ES bootstrap tests use the binomial 99 % band.
+- Tolerances changed: only C2 (Holm family of 19 cells) and C7 (margin $\delta$ = 0.010), as findings 1 and 2 require; every other tolerance stands.
 
 ## Lessons
 
@@ -522,7 +616,7 @@ To be confirmed by the reproduction; derived facts so far:
 - Left for a later pass: CAViaR (Engle and Manganelli 2004) and the one-factor GAS model of Patton et al. (weaker than
   GARCH-FZ and FHS at $\alpha$ = 0.01 in their Table 10), regression-based ES backtests, and a neural quantile arm.
 - A check that would change the verdict: EVT losing to FHS or GARCH-skt beyond noise on the joint score at 0.99 and
-  0.995 (C7), or rejected after Holm in any cell (C2).
+  0.995 (C7), or rejected after Holm in any of the 19 cells (C2).
 
 ## Sources
 
