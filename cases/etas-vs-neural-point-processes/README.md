@@ -1,0 +1,748 @@
+---
+title: "ETAS, a nine-parameter Hawkes process built on the Omori-Utsu and Gutenberg-Richter laws, against five neural point processes for earthquake forecasting"
+slug: etas-vs-neural-point-processes
+status: planned
+domain: earthquake forecasting (spatio-temporal point processes)
+problem: "the conditional intensity of earthquakes in time and space, given all earlier events, judged on the held-out log-likelihood per event and on CSEP consistency tests of daily forecasts"
+sources:
+  - arXiv:2410.08226v3 (Stockman, Lawson and Werner, EarthquakeNPP benchmark, 10 Mar 2026)
+  - https://github.com/ss15859/EarthquakeNPP (commit 26d18048e1ca, MIT; datasets, ETAS outputs, out_metrics.csv)
+  - arXiv:2105.00888v3 (Mizrahi, Nandan and Wiemer, JGR Solid Earth 2021; the ETAS inversion)
+  - https://github.com/lmizrahi/etas (etas 4.1.0 on PyPI, MIT)
+  - doi:10.1198/016214508000000148 (Veen and Schoenberg 2008, EM for ETAS)
+data:
+  - name: "QTM San Jacinto catalog, EarthquakeNPP preprocessing (SanJac_10, Mc 1.0)"
+    url: https://raw.githubusercontent.com/ss15859/EarthquakeNPP/26d18048e1ca8ff2b02c7016b993de48ed0760f5/Datasets/QTM/SanJac_catalog.csv
+    licence: "SCEDC: non-exclusive, royalty-free, non-transferable, worldwide right to use, reproduce and publicly display; cite doi:10.7909/C3WD3xH1 and doi:10.7914/SN/CI"
+    sha256: 611c18758e2e3b5f7dd703d86ccbbd8b49eff06fe1a2fede2943c807475c877f
+  - name: "SCEDC southern California catalog, EarthquakeNPP preprocessing (SCEDC_30 at Mc 3.0)"
+    url: https://raw.githubusercontent.com/ss15859/EarthquakeNPP/26d18048e1ca8ff2b02c7016b993de48ed0760f5/Datasets/SCEDC/SCEDC_catalog.csv
+    licence: "SCEDC, same terms as above"
+    sha256: 6893ee79594672caf5a0629e59804b01e29177cd0f369a0aeb007a44962bb2b8
+score_claimed: 11/14
+score_verified: n/a
+updated: 2026-12-17
+---
+
+# ETAS, a nine-parameter Hawkes process built on the Omori-Utsu and Gutenberg-Richter laws, against five neural point processes for earthquake forecasting
+
+## In one paragraph
+
+Earthquakes cluster: each one raises the rate of later ones nearby, by an amount that grows with its magnitude and
+decays with time as the Omori-Utsu law. The epidemic-type aftershock sequence model (ETAS) writes this as a Hawkes
+process with nine parameters, each a physical quantity, fitted by EM on the point-process likelihood; EarthquakeNPP
+(Stockman, Lawson and Werner 2026) reports that none of five neural point processes beats it on held-out
+log-likelihood or on the CSEP consistency tests, but gives ETAS a single fit with no interval and no non-neural
+baseline beyond a homogeneous Poisson process. This case rebuilds the comparison on the two smallest catalogs that
+carry the claim (San Jacinto at magnitude 1.0, southern California at 3.0), adds parameter intervals, a paired
+block bootstrap over test days, a smoothed-seismicity and a separable temporal-ETAS baseline, the CSEP tests and the
+assumption checks, all in one command under an hour on an 8-core CPU, with the GPU-bound neural models rerun as a
+separate step on RunPod. The lesson to be confirmed: when the data are a marked point process whose marks scale the
+response by known laws, a model built on those laws keeps a lead of about one nat per event that flexible networks
+without the marks do not close.
+
+## The problem
+
+- **Prediction**: for every instant $t$ of a test window, the conditional intensity $\lambda(t, \mathbf{x} \mid
+  \mathcal{H}_t)$ of earthquakes with magnitude $m \ge M_c$ at epicentre $\mathbf{x}$ in a region $R$, in events per
+  km² per day, given the history $\mathcal{H}_t$ of all earlier events (times, epicentres, magnitudes). Parameters
+  are fitted once on the training window and kept fixed through the test window; the intensity updates with every
+  observed event. For the CSEP tests the same model issues, at 00:00 UTC each test day, 10,000 simulated catalogs of
+  the next 24 hours.
+- **Judged metric 1, held-out log-likelihood per event** (EarthquakeNPP Eq. 3 and §4.1; the per-event form of
+  `etas.evaluation`). For the test events $i = 1, \dots, N$ in time order, with $t_0$ the last event before the test
+  window,
+  $$\mathrm{LL}_i = \log\lambda(t_i, \mathbf{x}_i \mid \mathcal{H}_{t_i}) - \int_{t_{i-1}}^{t_i}\!\!\int_R \lambda(s, \mathbf{x} \mid \mathcal{H}_s)\,d\mathbf{x}\,ds, \qquad \mathrm{TLL}_i = \log\lambda^*(t_i) - \int_{t_{i-1}}^{t_i}\!\!\int_R \lambda\,d\mathbf{x}\,ds, \qquad \mathrm{SLL}_i = \mathrm{LL}_i - \mathrm{TLL}_i,$$
+  with $\lambda^*(t) = \int_R \lambda(t, \mathbf{x})\,d\mathbf{x}$ the rate in the region (events per day); $\mathrm{TLL}_i$
+  is the temporal part and $\mathrm{SLL}_i = \log[\lambda(t_i, \mathbf{x}_i)/\lambda^*(t_i)]$ the log of the spatial
+  density (per km²). The judged metric is the mean $\overline{\mathrm{LL}} = \frac1N\sum_i \mathrm{LL}_i$ in nats per
+  event, higher is better; the source reports its two components $\overline{\mathrm{TLL}}$ and $\overline{\mathrm{SLL}}$
+  (Figs. 2 and 3). The difference of two models' means is the information gain per event (Daley and Vere-Jones
+  2004). Levels depend on the units (km², days); differences between models do not. The log score is strictly proper
+  for point processes, so it rewards a correct intensity and penalises overconfidence.
+- **Judged metric 2, CSEP consistency of daily forecasts** (source §4.2, App. F, Table 2): for each test day, the
+  number, spatial, pseudo-likelihood and magnitude tests compare the observed catalog with the 10,000 simulated ones
+  (Savran et al. 2020); a model passes a day's test at $\alpha = 0.05$. Reported: pass rate per test and the
+  Kolmogorov-Smirnov (KS) distance of the daily quantile scores from the uniform law.
+- **Proxy metrics, reported beside them**: $\overline{\mathrm{TLL}}$ and $\overline{\mathrm{SLL}}$ separately; the
+  information gain over the Poisson baseline; observed against expected counts per 30-day block.
+- **Data**: real earthquake catalogs of southern California processed by EarthquakeNPP. Simulated data enter only
+  through the CSEP forecasts (simulated from each fitted model), the parametric bootstrap of the ETAS parameters
+  (simulated from the fitted ETAS, the model's own family) and the tests.
+- **Constraints**: magnitudes are available to every model; DeepSTPP, AutoSTPP and NSTPP use times and epicentres
+  only (source §4.1), and DeepSTPP and AutoSTPP condition on the 20 most recent events (App. D.1). Depth is ignored by
+  every model.
+
+## The elegant solution
+
+The ETAS model of Ogata (1998) in the form of Mizrahi et al. (2021, Eq. 3) and EarthquakeNPP (Eqs. 4 and 6),
+fitted with the `etas` package by expectation maximisation (Veen and Schoenberg 2008):
+
+$$\lambda(t, \mathbf{x} \mid \mathcal{H}_t) = \mu + \sum_{i:\,t_i < t} g\big(t - t_i,\ \lVert\mathbf{x} - \mathbf{x}_i\rVert^2,\ m_i\big), \qquad g(t, r^2, m) = \frac{k_0\,e^{a(m - m_{\mathrm{ref}})}\;e^{-t/\tau}}{(t + c)^{1+\omega}\,\big(r^2 + d\,e^{\gamma(m - m_{\mathrm{ref}})}\big)^{1+\rho}}.$$
+
+- **Symbols and units.** $t$ in days, $r$ the great-circle distance in km, $m$ the magnitude rounded to bins of
+  $\Delta m = 0.1$, $m_{\mathrm{ref}} = M_c - \Delta m/2$ in the inversion ($M_c$ in `etas.evaluation`, a difference the
+  package documents as a known limitation). $\mu$: background rate, events per km² per day, uniform over $R$.
+  $k_0$: productivity constant, in day$^{\omega}$ km$^{2\rho}$. $a$: productivity growth per magnitude unit. $c$ (days)
+  and $\omega$: the Omori-Utsu law $(t + c)^{-p}$ with $p = 1 + \omega$. $\tau$ (days): exponential taper of the time
+  decay. $d$ (km²): squared size of the aftershock zone of an event at $m_{\mathrm{ref}}$. $\gamma$: growth of that
+  zone's area per magnitude unit. $\rho$: spatial decay, the density falls as $r^{-2(1+\rho)}$ far from the source.
+- **Magnitudes.** Gutenberg-Richter: $f(m) = \beta e^{-\beta(m - M_c)}$ for $m \ge M_c$, $b = \beta/\ln 10$, estimated
+  separately (Tinti and Mulargia 1987 for binned magnitudes); $\beta$ enters the simulations and the branching ratio.
+- **Productivity and branching ratio.** Integrating $g$ over the plane and over time gives the expected number of
+  direct aftershocks above $M_c$ of an event of magnitude $m$, $G(m) \propto e^{\alpha(m - m_{\mathrm{ref}})}$ with
+  $\alpha = a - \rho\gamma$; the branching ratio $\eta = \int f(m)\,G(m)\,dm$ (Mizrahi et al. 2021, Eq. 29,
+  $\eta = \beta k_0 \pi d^{-\rho}\tau^{-\omega}e^{c/\tau}\Gamma(-\omega, c/\tau)/[\rho(\beta - \alpha)]$ when
+  $\beta > \alpha$) is the mean number of direct aftershocks per event; $\eta < 1$ keeps the process stationary.
+- **Estimation.** EM on the marginal likelihood over the unobserved branching structure (source Eq. 5). E step: for
+  each target event $j$ and earlier source $i$, $p_{ij} = g_{ij}/\lambda_j$ and $p_{0j} = \mu/\lambda_j$. M step: the
+  expected number of background events $\hat n = \sum_j p_{0j}$ gives $\hat\mu = \hat n/(|R|\,T)$; the eight kernel
+  parameters maximise the expected complete-data log-likelihood (L-BFGS-B with the analytic gradient in etas 4.x).
+  Sources include an auxiliary period before the training window (they trigger, they are never targets); source-target
+  pairs further apart than 100 subsurface rupture lengths of the source (Wells and Coppersmith 1994) are dropped; the
+  spatial kernel is normalised over the whole plane. The judged metric is the same likelihood on held-out events,
+  so the method optimises what it is judged on.
+- **Theory it rests on.** The Omori-Utsu law of aftershock decay (Utsu, Ogata and Matsu'ura 1995), the
+  Gutenberg-Richter law of magnitudes, the exponential growth of productivity and aftershock-zone size with magnitude
+  (Utsu and Seki 1955; Utsu 1970), and the Hawkes branching process (Hawkes 1971), whose cluster representation
+  justifies the EM and the immigration-birth simulation.
+
+**The published fits read as physical quantities.** Computed here by arithmetic from the source's
+`parameters_0.json` (no model was fitted in this pass):
+
+| Quantity | Formula | SanJac_10 | SCEDC_30 | Reading |
+|---|---|---|---|---|
+| Background events per day | $\mu\,\lvert R\rvert$ | 0.770 | 0.102 | rate of independent mainshocks in the region |
+| Background share | $\hat n / N_{\mathrm{target}}$ | 0.129 (1,968 of 15,217) | 0.097 (1,081 of 11,153) | about 9 events in 10 are triggered |
+| Omori exponent | $p = 1 + \omega$ | 0.819 | 0.981 | rate after one day falls as $t^{-p}$ |
+| Omori delay | $c$ | 3.5 s | 169 s | delay before the power-law decay starts |
+| Taper | $\tau$ | 1,022 days (2.8 years) | 4,578 days (12.5 years) | horizon of triggering |
+| Productivity exponent | $\alpha = a - \rho\gamma$ | 0.864 | 1.057 | direct aftershocks multiply by $e^{\alpha}$ = 2.4 and 2.9 per magnitude unit |
+| Zone growth | $\gamma$ | 0.834 | 0.733 | zone area multiplies by 2.3 and 2.1 per magnitude unit |
+| Zone size at $m_{\mathrm{ref}}$ | $\sqrt d$ | 57 m | 715 m | |
+| Spatial decay | $\rho$ | 0.470 | 0.599 | far-field density as $r^{-2.94}$ and $r^{-3.20}$ |
+| b-value | $\beta / \ln 10$ | 0.973 | 1.028 | |
+| Branching ratio | $\eta$ (Eq. 29 of Mizrahi et al.) | 0.914 | 0.906 | close to, and below, the critical value 1 |
+
+An expert can say in advance how the output moves: a magnitude 5 event in San Jacinto raises the expected number of
+its direct aftershocks above magnitude 1 by $e^{0.864 \times 4} \approx 32$ times that of a magnitude 1 event, spreads
+them over a zone $e^{0.834 \times 4/2} \approx 5.3$ times wider, and the rate it adds decays roughly as $t^{-0.82}$
+for about three years. Since $\alpha < \beta$ (0.86 against 2.24), small events trigger most aftershocks collectively.
+
+**Assumptions, and the check each gets** (Protocol, THEORY diagnostics):
+1. The catalog is complete above $M_c$ in the whole region and at all times, including the hours after large events.
+   Checks: the KS-based completeness estimate of Mizrahi et al. (2021, after Clauset et al. 2009) on training-window
+   magnitudes; the stability of $b$ across cutoffs and windows; the completeness magnitude over time after the
+   largest test-window events (maximum curvature in windows of 200 events, Wiemer and Wyss 2000).
+2. Magnitudes follow one Gutenberg-Richter law, independent of time, place and parent. Check: the KS distance of
+   magnitudes above $M_c$ from the fitted exponential; $b$ of events with high background probability against $b$ of
+   triggered events.
+3. A homogeneous, stationary background. Check: background events per year (weighted by $p_{0j}$) against a constant
+   rate (dispersion test); observed against expected counts per 30-day block in the test window.
+4. Isotropic power-law spatial triggering from point sources, and self-excitation only (no inhibition). The source
+   lists these as known violations (§2.2: anisotropic, fault-aligned aftershocks; foreshock behaviour; stress
+   relaxation). Checks: the spatial and pseudo-likelihood CSEP tests; the separable baseline (ablation A3).
+5. The fitted intensity is right in time. Check: residual analysis (Ogata 1988), the integrated intensity between
+   consecutive test events is i.i.d. Exp(1) under a correct model.
+
+**Parameters**: nine fitted ($\mu, k_0, a, c, \omega, \tau, d, \gamma, \rho$) plus $\beta$ estimated separately, against
+15,217 (SanJac_10) and 11,153 (SCEDC_30) training target events. $M_c$, $\Delta m$, the pair cutoff (100 rupture
+lengths) and the windows are fixed design choices from the source.
+
+## Baselines
+
+Every arm is fitted on the same training window (the auxiliary period serving as history) and scored on the same
+test events with the per-event definitions above. The neural models keep the source's configurations, tuned by
+their authors and run by the source with checkpoint selection on the validation window; the case adds no tuning
+for them. ETAS has no tuned setting. The two non-neural baselines get a small grid tuned on the validation window.
+
+| Arm | What it is | Fitted quantities and tuning | Why it is here | How it enters |
+|---|---|---|---|---|
+| Poisson | homogeneous Poisson process, rate = training count / ($\lvert R\rvert$ × training length) | 1 | the source's baseline (Figs. 2, 3) | rebuilt (closed form) |
+| Smooth | time-independent smoothed seismicity: constant rate in time, spatial density $s(\mathbf{x}) = (1-\varepsilon)\,\frac{1}{Z}\sum_j K_{h_j}(\mathbf{x} - \mathbf{x}_j) + \varepsilon/\lvert R\rvert$ over the training epicentres, $K_h$ an isotropic Gaussian truncated to $R$ and renormalised ($Z$), adaptive bandwidth $h_j$ = distance to the $k$-th nearest training epicentre, floored at 0.2 km (SanJac) or 1 km (SCEDC_30) | rate, $k \in \{2, 3, 5, 8, 12\}$, $\varepsilon \in \{10^{-3}, 10^{-2}, 10^{-1}\}$ on validation total LL | the long-term forecast family of CSEP (Helmstetter, Kagan and Jackson 2007): space without clustering | rebuilt |
+| Separable | temporal ETAS times the smoothed density: $\lambda(t, \mathbf{x}) = \big[\mu_T + \sum_{t_i < t} K e^{\alpha_T(m_i - M_c)}(t - t_i + c_T)^{-p_T}\big]\,s(\mathbf{x})$ | $(\mu_T, K, \alpha_T, c_T, p_T)$ by maximum likelihood (Ogata 1988, exact integral), $s$ from Smooth | clustering in time and magnitude, with aftershocks placed by the long-term density; ETAS minus Separable measures what the spatial triggering kernel adds | rebuilt |
+| DeepSTPP | Zhou et al. (2022): transformer encoder of the last 20 events, latent process, closed-form space-time intensity | source config, 3 seeds (1553, 1554, 1555) | best NPP on temporal LL in several datasets (source §4.1) | RunPod rerun, per-event scores |
+| AutoSTPP | Zhou and Yu (2024): dual network for the space-time integral and its derivative | source config, 3 seeds | best NPP on spatial and total LL on both units (out_metrics.csv) | RunPod rerun, per-event scores |
+| NSTPP | Chen, Amos and Nickel (2021), attentive continuous normalising flow | source config, 3 seeds (0, 1, 2) | flow-based class | fixed published numbers (cost below) |
+| SMASH | Li et al. (2023), score-matching generative model, no likelihood | source | CSEP comparison only | fixed published Table 2 |
+| DSTPP | Yuan et al. (2023), diffusion generative model, no likelihood | source | CSEP comparison only | fixed published Table 2 |
+
+**Strongest competitors, named before the test window is scored.** Neural: AutoSTPP, the best NPP on total LL on
+both units in the source's `out_metrics.csv` (SanJac_10: -5.335 against -5.849 for DeepSTPP and -7.078 for NSTPP;
+SCEDC_30: -6.845, -7.488, -9.180). Non-neural: whichever of Smooth and Separable has the higher total LL per event on
+the validation window (SanJac_10: fitted on 2008-2013, scored on 2014-2015; SCEDC_30: fitted on 1981-2004, scored on
+2005-2013), each then refitted on the full training window.
+
+## Why it is elegant
+
+Claimed pass: the two independent source reviews behind this case (theory-first and evidence-first searches) both
+scored 11/14 with the same per-criterion scores; re-checked here against the rubric's anchors with the evidence
+relocated in the source and its repository. Changes: none to the scores; three findings from the repository that
+touch BASE and COST are added (red flags).
+
+### Scorecard: ETAS on EarthquakeNPP (pass: claimed)
+
+| Code | Score | Evidence |
+|---|---|---|
+| GOAL | 2 | "Model parameters are typically estimated by maximizing the log-likelihood" (§2.1, Eq. 3); ETAS by EM on that likelihood (§2.2, Eq. 5); judged on "the mean log-likelihood on held-out data" (§4.1, Figs. 2, 3). The problem has no decision cost beyond the forecast, so the log score is the judged metric itself |
+| THEORY | 2 | Kernel Eq. 6 "derived from statistical distributions found through decades of observational studies (Utsu and Seki, 1955; Utsu, 1970; Utsu et al., 1995)", a Hawkes branching process (§2.2). Checks on data: Gutenberg-Richter fit to set completeness (App. A.2, Eq. 8, Fig. 6, shown for the White catalog), CSEP consistency tests on held-out days for every dataset (§4.2, Table 2); violated assumptions listed (§2.2) |
+| PARAMS | 1 | "k, a, c, ω, τ, d, γ, ρ are the learnable parameters along with the constant background rate μ" (§2.2), each with a meaning; 79,037 training events for ComCat (Table 1). No interval or stability table; App. C refits on the training window alone and reports scores "effectively unchanged", parameters unshown |
+| READ | 2 | "several of the learnable parameters have been linked to physical properties of the earthquake rupture process" (§2.2); Action 1 (§5): larger earthquakes "exponentially increase both the rate and spatial extent of subsequent seismicity" |
+| BASE | 1 | "The ETAS model consistently achieves the highest temporal log-likelihood, with NPPs performing comparably or, in some cases, marginally better"; "ETAS consistently outperforms all NPPs in spatial log-likelihood" (§4.1). ETAS is one fit with no interval; NPPs have 3 seeds; the only non-neural baseline is a homogeneous Poisson process. The repository's `out_metrics.csv` puts ETAS's total LL 1.07 nats per event above AutoSTPP on SanJac_10 and SCEDC_30, with no interval |
+| COST | 1 | Public data and MIT code; conda `environment.yml` pins Python 3.11.11, numpy 1.26.4, torch 2.6.0, but installs `etas @ git+https://github.com/ss15859/etas` at no fixed commit; ETAS fits take 00:32:40 (SanJac) to 13:42:30 (SCEDC_20) on an HPC node and the NPPs run on A100 GPUs, NSTPP for days (Table 5); one command per step, none for the whole |
+| UNC | 2 | CSEP tests of 24-hour forecasts from 10,000 simulations per day on the held-out period, $\alpha$ = 0.05 (§4.2, Table 2): ETAS passes 88.3 to 97.6 % of days, with KS statistics of the quantile scores |
+
+Score: 11 / 14 (79 %). Verdict: elegant. Flags: none.
+Red flags (found in the repository by this case's screen): (1) the event sets differ between models: ETAS rounds
+magnitudes to 0.1 before the cut at $M_c$, the NPP pipeline (`create_dataset.py`) cuts raw magnitudes, so on SCEDC_30
+ETAS is scored on 2,063 test events and the NPPs on 1,896 (touches BASE); (2) Table 1 and Table 5 give SanJac 18,664
+training and 4,837 test events, the repository file and the stored ETAS outputs 15,217 and 4,399 (Table 6's daily
+counts match the file); (3) `out_metrics.csv` holds 43 duplicated rows and four DeepSTPP runs on SCEDC_30, two of
+them with seed 1553.
+Open checks: parameter intervals (PARAMS), an interval on ETAS minus each competitor and a strong non-neural baseline
+(BASE), one pinned command under an hour (COST), the Gutenberg-Richter and completeness checks on these catalogs
+(THEORY).
+
+For contrast, AutoSTPP and DeepSTPP on the same rubric score 0 on PARAMS (networks with hidden size 128 and several
+layers; weight counts to be logged by the RunPod step) and 0 on READ.
+
+### Path to a verified 14/14
+
+Each criterion's verified score follows from a claim below, by a rule fixed now.
+
+| Code | Evidence that gives 2 in the verified pass | Decided by |
+|---|---|---|
+| GOAL | EM maximises the training likelihood whose held-out value is judged; the EM log shows the training likelihood rising over the iterations | C1 run log |
+| THEORY | completeness and Gutenberg-Richter checks pass on both units, magnitude CSEP test passes on at least 85 % of days, residual analysis run and reported | C9, C6, C7 |
+| PARAMS | every readable quantity inside its stability bound in the parametric bootstrap on both units and across training windows on SanJac_10 | C8 |
+| READ | the table above recomputed from the case's own fits, with the C8 intervals | C8 |
+| BASE | ETAS above AutoSTPP and above the strongest non-neural baseline beyond noise on SanJac_10 | C3 |
+| COST | `uv sync`, `fetch` and `run` complete in under 60 minutes on an 8-core CPU, dependencies locked, data hashed | C11 |
+| UNC | CSEP pass rates of at least 85 % on all four tests on both units, quantile-score histograms saved | C6, C7 |
+
+## Results
+
+All cells are pending. Targets and tolerances are fixed here, before any model is fitted.
+
+**Evaluation units.**
+
+| Unit | Catalog | Region | $M_c$ | Windows (auxiliary / training / test) | Training targets | Test events | Test days | Role |
+|---|---|---|---|---|---|---|---|---|
+| U1 SanJac_10 | QTM (Ross et al. 2019), San Jacinto | 33-34° N, 117-116° W, 10,306 km² | 1.0 | 2008 / 2009-2015 / 2016-2017 | 15,217 | 4,399 | 731 | key unit |
+| U2 SCEDC_30 | SCSN catalog | 32-37° N, 122-114° W, 406,964 km² | 3.0 | 1981-1984 / 1985-2013 / 2014-2019 | 11,153 | 2,063 | 2,191 | replication |
+
+Training includes the source's validation window, as the source does for ETAS (§4.1); the NPPs use it for checkpoint
+selection. Event sets follow ETAS's convention (inside $R$, magnitude rounded half up to 0.1, at least $M_c$) for every
+model in C3 to C5.
+
+**Claims.**
+- **C1, ETAS rebuilt.** With the source's configuration and etas 4.1.0 (whose changelog states inversion results equal
+  to the earlier version to about $10^{-5}$), the test-window scores and parameters equal the source's stored outputs:
+  SanJac_10 $\overline{\mathrm{TLL}}$ = 1.1325, $\overline{\mathrm{SLL}}$ = -5.3981; SCEDC_30 1.8403, -7.6206
+  (`ll_scores.json`); per-event values in `augmented_catalog.csv`; parameters in `parameters_0.json`. The Poisson
+  baseline: SanJac_10 0.7939, -9.2405; SCEDC_30 -1.0644, -12.9165.
+- **C2, the neural baselines rebuilt** (RunPod step). DeepSTPP and AutoSTPP rerun with the source pipeline reach the
+  source's 3-seed means (`out_metrics.csv`, the numbers behind Figs. 2 and 3): SanJac_10 DeepSTPP 1.0819 / -6.9303,
+  AutoSTPP 1.0619 / -6.3966; SCEDC_30 DeepSTPP 1.3562 / -8.8446 (four runs), AutoSTPP 1.3741 / -8.2186 (TLL / SLL). If
+  they fall short, C3 compares ETAS with weaker networks than the source's, and the write-up says so.
+- **C3, key claim: ETAS beats the strongest neural and the strongest non-neural model on held-out log-likelihood,
+  on SanJac_10.** Source: "none of the five NPPs tested outperform ETAS" (abstract); from `out_metrics.csv`, total LL
+  -4.266 for ETAS against -5.335 for AutoSTPP, an information gain of 1.069 nats per event.
+- **C4, the same on SCEDC_30** (replication; reported, outside the BASE decision because its power is low, see below).
+  From `out_metrics.csv`: -5.780 against -6.845, a gain of 1.064, on test sets of 2,063 and 1,896 events.
+- **C5, the components** (source §4.1): ETAS's spatial LL exceeds every NPP's ("consistently outperforms"); on
+  temporal LL the NPPs are "comparable or, in some cases, marginally better". Published gaps (ETAS minus NPP,
+  `out_metrics.csv`), SanJac_10 temporal: NSTPP 0.0007, DeepSTPP 0.051, AutoSTPP 0.071; spatial: AutoSTPP 0.999.
+- **C6, CSEP consistency on SanJac_10** (Table 2, QTM_SanJac, ETAS row): pass rates number 95.4 %, spatial 91.7 %,
+  pseudo-likelihood 96.6 %, magnitude 94.8 %; KS 0.151, 0.095, 0.123, 0.076. Fixed references from the same row:
+  SMASH 81.7, 55.6, 53.4 %; DSTPP 85.7, 85.7, 85.3 %.
+- **C7, CSEP consistency on SCEDC_30** (the case's own; Table 2's SCEDC row is SCEDC_20 at $M_c$ 2.0, per
+  `run_pycsep_tests.py`, with ETAS at 92.6, 88.3, 95.9, 90.0 %).
+- **C8, stable parameters** (the case's own; decides PARAMS). Context: in synthetic recovery "a, c, ω, τ and γ are
+  accurately inverted, while μ, k0, d and ρ tend to be overestimated" (Mizrahi et al. 2021, §4.3, Fig. 3); with a
+  longer training period μ falls by more than its 95 % synthetic-test interval and τ rises within it (§6.3, Fig. 6).
+- **C9, the assumptions hold on these catalogs** (the case's own; decides THEORY with C6 and C7).
+- **C10, a training-only fit changes nothing** (App. C): ETAS fitted without the validation window scores
+  "effectively unchanged".
+- **C11, one command, under an hour** (the case's own; decides COST).
+
+**Statistics and how events are combined.**
+- Per-event scores $\ell_i = \mathrm{LL}_i$ (and its two components) for every arm on the common event set. For the
+  neural models, $\ell_i$ is the mean over the three seeds of the per-event score (the expected score of a seed drawn
+  at random); per-seed results are reported beside it. Events are paired by origin time; the one SanJac test event
+  outside $R$ (2016-03-23, M 1.32), which the NPP pipeline keeps, is left out of the pairing.
+- Day sums: an event belongs to the UTC day of its origin time; for a comparison of ETAS with arm $k$ over the test
+  days $d = 1, \dots, D$, $S_d = \sum_{i \in d}(\ell_i^{\mathrm{ETAS}} - \ell_i^{k})$ and $n_d$ the number of events,
+  $$\Delta_k = \frac{\sum_d S_d}{\sum_d n_d},$$
+  the information gain per event of ETAS over $k$ (nats per event).
+- Uncertainty: circular moving-block bootstrap over test days (Kunsch 1989; Politis and Romano 1992), blocks of 30
+  consecutive days, which keeps an aftershock sequence and its days together, 10,000 resamples of $\lceil D/30\rceil$
+  blocks, $\Delta_k^* = \sum S^*/\sum n^*$, percentile intervals. Sensitivity: blocks of 1, 7 and 90 days.
+- C3: family of two comparisons on SanJac_10, $k \in$ {AutoSTPP, strongest non-neural}, Holm-adjusted at family level
+  0.05 (each interval at 97.5 % for the first step). **Match**: both intervals above 0. **Inconclusive**: an interval
+  contains 0 and neither lies below 0. **Contradicted**: an interval lies below 0. Verified BASE: match gives 2,
+  inconclusive gives 1, contradicted gives 0 and the gate.
+- Power, from the screen: on the source's stored per-event scores, the 30-day block standard error of ETAS minus
+  Poisson is 0.318 nats per event on SanJac_10 (0.064 if events were independent). Taking that as the noise of ETAS
+  minus AutoSTPP, an upper-end guess since AutoSTPP's scores track ETAS's more closely than a flat Poisson rate does,
+  the published gap of 1.069 is 3.4 standard errors: power about 0.87 at the first Holm step, 0.92 at the second. On
+  SCEDC_30 the same standard error is 2.195 (ten Ridgecrest days hold 50 % of the test events and 73 % of ETAS's gain
+  over Poisson), so the gap of 1.064 is 0.5 standard errors and C4 is expected to be inconclusive.
+- Fallback without the RunPod step: $\Delta_k$ against the published 3-seed mean, with the block-bootstrap interval of
+  ETAS's own mean (30-day blocks: 0.398 on SanJac_10); the published gap is 2.7 such standard errors. This interval is
+  unpaired, the write-up labels it so, and the status can be at most `partly-reproduced`.
+
+| Claim | Metric | Source's claim | Reproduced | Tolerance (match when) | Match |
+|---|---|---|---|---|---|
+| C1a | $\overline{\mathrm{TLL}}$, $\overline{\mathrm{SLL}}$ of ETAS, U1 and U2 | 1.1325, -5.3981; 1.8403, -7.6206 (`ll_scores.json`) | pending | each within ±0.01; per-event LL correlation with `augmented_catalog.csv` at least 0.999 | pending |
+| C1b | ETAS parameters, U1 and U2 | `parameters_0.json` (e.g. U1 $a$ = 1.256, $\log_{10} c$ = -4.389, $\gamma$ = 0.834) | pending | each within ±0.02 on its fitted scale ($\log_{10}$ for $\mu, k_0, c, \tau, d$) | pending |
+| C1c | Poisson $\overline{\mathrm{TLL}}$, $\overline{\mathrm{SLL}}$ | 0.7939, -9.2405; -1.0644, -12.9165 | pending | each within ±0.005 | pending |
+| C2 | 3-seed means of DeepSTPP and AutoSTPP, source pipeline, U1 and U2 | `out_metrics.csv` (above) | pending | each within ±max(0.10, 2 × published seed SD) | pending |
+| C3 (key) | $\Delta$ vs AutoSTPP and vs strongest non-neural, total LL, U1 | ETAS -4.266, AutoSTPP -5.335 (`out_metrics.csv`); abstract | pending | both Holm-adjusted 95 % intervals above 0 | pending |
+| C4 | the same, U2 | -5.780 against -6.845 (different event sets) | pending | point estimates above 0 and no interval below 0 (reported; outside the BASE decision) | pending |
+| C5 | $\Delta$ on SLL and on TLL vs each NPP, U1 and U2 | spatial: ETAS ahead of all; temporal: comparable (§4.1) | pending | SLL intervals above 0 for every NPP; no TLL interval below 0 | pending |
+| C6 | CSEP pass rates and KS, ETAS, U1 | 95.4, 91.7, 96.6, 94.8 %; 0.151, 0.095, 0.123, 0.076 (Table 2) | pending | each pass rate within ±5 points; each KS within ±0.05 | pending |
+| C7 | CSEP pass rates, ETAS, U2 | case's own (SCEDC_20 row: 92.6, 88.3, 95.9, 90.0 %) | pending | each at least 85 % | pending |
+| C8 | 90 % parametric-bootstrap intervals (30 refits per unit) and spread over 5 training windows | case's own; Mizrahi et al. Fig. 3 and Fig. 6 | pending | every bound in the stability table under Protocol | pending |
+| C9 | completeness, Gutenberg-Richter and residual diagnostics | App. A.2 (White only) | pending | rules under Protocol | pending |
+| C10 | change of $\overline{\mathrm{TLL}}$, $\overline{\mathrm{SLL}}$ when fitted on training only | "effectively unchanged" (App. C, Figs. 9, 10) | pending | both within ±0.05, U1 and U2 | pending |
+| C11 | wall time of `uv sync`, `fetch` and `run` on the 8-core desktop | ETAS 00:32:40 and 00:42:25 per fit on HPC (Table 5) | pending | under 60 minutes in total | pending |
+
+Verdict rule: `reproduced` when C1, C2, C3, C5 and C6 match; `partly-reproduced` when C3 matches and a fidelity target
+(C1, C2, C6) misses, when C3 is inconclusive with both point estimates above 0, or when the RunPod step is absent;
+`not-reproduced` when C3 is contradicted.
+
+## Reproduction
+
+Status: planned. The code is the next pass (skill `reproduce-case`, agent `case-reproducer`); the neural reruns are
+a separate RunPod step approved by Axel.
+
+### Data
+
+All files come from the EarthquakeNPP repository at commit `26d18048e1ca8ff2b02c7016b993de48ed0760f5` (2026-07-14),
+fetched with raw URLs pinned to that commit, so the hashes cannot drift. A second fetch of the two catalogs on
+2026-12-17 (one from `main`) gave the same hashes. They sit in `data/` (ignored by git) in this layout:
+
+| File in `data/` | Path in the repository | Bytes | sha256 | Use |
+|---|---|---|---|---|
+| `SanJac_catalog.csv` | `Datasets/QTM/SanJac_catalog.csv` | 2,023,558 | `611c18758e2e3b5f7dd703d86ccbbd8b49eff06fe1a2fede2943c807475c877f` | U1 |
+| `SanJac_shape.npy` | `Datasets/QTM/SanJac_shape.npy` | 192 | `49aadf8446ec49e3a79551212959bda3f208e3b7ffd5a648cd09bbcf3b637a17` | U1 region |
+| `SCEDC_catalog.csv` | `Datasets/SCEDC/SCEDC_catalog.csv` | 12,268,138 | `6893ee79594672caf5a0629e59804b01e29177cd0f369a0aeb007a44962bb2b8` | U2 |
+| `SCEDC_shape.npy` | `Datasets/SCEDC/SCEDC_shape.npy` | 208 | `cef0c4dc75c897f6c3f134dab2c22e0928614b94f9ec157feaddbc357e29ffc2` | U2 region |
+| `out_metrics.csv` | `Experiments/out_metrics.csv` | 6,772 | `f53a72b106017be272fe14d89d9c26c3f14cbee8630865ed9317b3e91befb1dd` | published TLL, SLL per model and seed |
+| `source_etas/SanJac_10/parameters_0.json` | `Experiments/ETAS/output_data_SanJac_10/parameters_0.json` | 1,738 | `c02fb77f62e471eebc5c818d46f915657bdcb719b835a5ac5ffbdb6ef032ffe6` | C1b |
+| `source_etas/SanJac_10/ll_scores.json` | same folder | 180 | `be808794ab7c2b064e6953e3d0ef6ff9bb41e59f284cbcebacbdc3452b070ebe` | C1a, C1c |
+| `source_etas/SanJac_10/augmented_catalog.csv` | same folder | 3,200,198 | `69695fbafe4e05ad3eeabb47a3141e30898ce1dad82bd45c587c07a12c026fdd` | per-event ETAS scores |
+| `source_etas/SCEDC_30/parameters_0.json` | `Experiments/ETAS/output_data_SCEDC_30/parameters_0.json` | 1,765 | `5b34c0d9db80682e6852aae2646d824c1554c650facd7c4a7cdc2ffbf647fdd9` | C1b |
+| `source_etas/SCEDC_30/ll_scores.json` | same folder | 184 | `0d1dce5bdab230e37a48375e4a4e9f247ff7f2ee27539dea1773e96af1b8b77c` | C1a, C1c |
+| `source_etas/SCEDC_30/augmented_catalog.csv` | same folder | 2,044,780 | `3dc277520cd1d1453c1a5ba99ca1bc2ab5b16472859c45f8987cdecd4589132c` | per-event ETAS scores |
+| `source_etas/config/SanJac_10.json` | `Experiments/ETAS/config/SanJac_10.json` | 607 | `1a5108b210ac486c521d1453fd7e1a7ef147d3679ba8c8974c4404f46e24dc69` | windows, start values |
+| `source_etas/config/SCEDC_30.json` | `Experiments/ETAS/config/SCEDC_30.json` | 608 | `80f24a551bd1ce78fdff7441f8492b71fa09ab2ce1c413e2d67aa37167b15dde` | windows, start values |
+| `WHITE_catalog.csv` | `Datasets/WHITE/WHITE_catalog.csv` | 5,544,954 | `b5cbd405e9678f0b9cfd3091923460a23633d1b2888f3f297227f0ddaa86666c` | ablation A8 |
+| `WHITE_shape.npy` | `Datasets/WHITE/WHITE_shape.npy` | 192 | `d52ebad7d658a5d76402fe3ea8428df01d04111df279a5417fa86c72b9623fef` | ablation A8 |
+
+- **Columns**: `index, time, longitude, latitude, magnitude, x, y`; time in UTC to the millisecond; `x, y` an azimuthal
+  equidistant projection in km, which the NPPs use; ETAS uses latitude and longitude with great-circle distances.
+- **Licences.** QTM and SCSN catalogs (SCEDC): "SCEDC herby grants the non-exclusive, royalty free, non-transferable,
+  worldwide right and license to use, reproduce and publicly display in all media public data from the Southern
+  California Seismic Network. Please cite the SCEDC (doi:10.7909/C3WD3xH1) and SCSN (doi:10.7914/SN/CI)" (AWS open
+  data registry page, read 2026-12-17). White et al. (2019) catalog: CC BY 4.0 (Mendeley Data, per the EarthquakeNPP
+  README). EarthquakeNPP code and processed files: MIT, "Copyright (c) 2024 Sam Stockman". The licence is
+  non-transferable, so the data stay in `data/`; `results/` holds summaries and figures only, and per-event scores go
+  to `data/scores/`.
+- **Cleaning, in code, each step logged with counts**: keep events inside the region polygon (U1 drops 3 events,
+  2009-03-19, 2010-07-10 and 2016-03-23; U2 drops 2, both before the test window); round magnitudes to 0.1 half up
+  with integer arithmetic on hundredths for the case's own models, and with `etas`'s own rounding for the C1 fits (the
+  two differ, screen below); keep magnitudes at least $M_c$; sort by time. The same cleaned catalog, written in the
+  NPP format, feeds the RunPod reruns for C3 to C5.
+
+### Screen (run before any model, 2026-12-17)
+
+A throwaway script in the system temp folder (deleted afterwards) downloaded the files, checked them, and read the
+source's stored ETAS outputs. Nothing was fitted; the b-values below are the Aki-Utsu formula applied to magnitudes,
+and the residual and power figures are arithmetic on the source's stored per-event values.
+
+- **U1 file**: 21,291 events, 2008-01-01 to 2017-12-31, magnitudes 1.00 to 5.43, no missing values, no duplicate
+  times; 18,853 magnitudes with two decimals, 2,438 with one. After cleaning: auxiliary 1,672, training 11,768,
+  validation 3,449, test 4,399; training targets 15,217, equal to `n_target_events` in `parameters_0.json`. Largest
+  events: M 5.43 on 2010-07-07 (training), M 5.19 on 2016-06-10 (Borrego Springs, test). Test days 731: 13 without
+  events, median 5, mean 6.02, maximum 241 (2016-06-10), the same as Table 6 (0 / 5 / 6.02 / 241); the 10 busiest days
+  hold 11.5 % of test events.
+- **U2 file**: the SCEDC catalog at magnitude 2.0 and above, 130,424 events, 1981-01-01 to 2020-01-16, magnitudes 2.0
+  to 7.3. Rounded half up and cut at 3.0: auxiliary 1,271, training 7,697, validation 3,456, test 2,063 (Table 1:
+  12,426 and 2,065 for auxiliary plus training and test; the file gives 12,424 and 2,063). Cut on raw magnitudes at
+  3.0, as the NPP pipeline does: 1,896 test events. Largest test events: Ridgecrest M 7.10 (2019-07-06) and M 6.40
+  (2019-07-04). Test days 2,191: 1,520 without events, maximum 649 (2019-07-06); the 10 busiest days, all in July 2019,
+  hold 49.9 % of test events.
+- **Table 1 against the files**: SanJac 18,664 training events (Tables 1 and 5) and 4,837 test events (Table 1)
+  against 15,217 and 4,399 in the file and in the stored ETAS outputs; the targets of this case use the files and
+  stored outputs. WHITE (A8): 32,358 training targets and 24,080 test events in the file (2 events outside its polygon)
+  against 38,556 and 26,914 in Table 1.
+- **Rounding in `etas`**: `round_half_up(m / 0.1) * 0.1` in floating point sends 1.15 to 1.1, 1.45 to 1.4 and 3.05 to
+  3.0, and 1.25 to 1.3, so the 0.1 bins have uneven widths. U1 bin counts from 1.0 to 1.5: 2,489, 4,547, 2,843, 2,470,
+  2,144, 1,343 with the package's rounding against 2,489, 4,177, 3,213, 2,470, 1,975, 1,512 with integer arithmetic.
+  The event count at $M_c$ is unchanged on both units.
+- **Half-filled lowest bin on U1**: the file is cut at raw 1.00, and the bin centred on 1.0 spans 0.95 to 1.05, so it
+  holds only 1.00 to 1.04. The b-value from binned magnitudes with lower edge 0.95 is 0.974 (the source's $\beta$ gives
+  0.973); from raw magnitudes with lower edge 0.995 it is 1.068, stable at 1.057, 1.054 and 1.046 for cutoffs 1.2, 1.4
+  and 1.6 (0.994 at 2.0). Training years (2008-2015) give 1.084, test years 1.011. Counts per 0.01 from 1.00 to 1.19:
+  8,380 against 8,096 expected from the Aki-Utsu estimate above 1.2, so no deficit appears just above $M_c$.
+- **U2 magnitudes**: heaps at tenths (480 events at exactly 3.00 against 281 at 3.01; 302 at 3.10 against 226 at 3.11),
+  a mixture of 0.1 and 0.01 precision that the 0.1 binning absorbs. b from raw magnitudes: 1.015 at 3.0, 1.023 to
+  1.056 at cutoffs 3.2 to 4.0.
+- **Source's stored ETAS scores**: their means equal `ll_scores.json` on both units (4,399 and 2,063 test events). The
+  closed-form Poisson baseline gives 0.7941 / -9.2405 and -1.0631 / -12.9165 against the stored 0.7939 / -9.2405 and
+  -1.0644 / -12.9165 (the source spreads the expected count evenly over events).
+- **Residuals of the source's fit** (from its stored integrated intensities between consecutive test events): U1
+  expected 4,242 against 4,399 observed (ratio 0.964), KS distance from Exp(1) 0.026; U2 expected 1,908 against 2,063
+  (0.925), KS distance 0.094: 872 expected against 709 observed in 2014-2018, and 1,036 against 1,354 in 2019. ETAS
+  over-forecasts the quiet years and under-forecasts the Ridgecrest sequence on U2.
+- **Noise of the judged metric**: per-event SD of ETAS minus Poisson total LL 4.23 (U1) and 5.25 (U2); standard error of
+  the mean with 1-, 7- and 30-day blocks 0.249, 0.283, 0.318 (U1) and 1.511, 1.962, 2.195 (U2). Temporal part alone:
+  0.151 to 0.162 (U1). These set the power statements under Results.
+- **Published NPP numbers** (`out_metrics.csv`, 121 rows, 78 distinct): 3-seed means and SDs of total LL, U1 AutoSTPP
+  -5.335 (SD 0.016), DeepSTPP -5.849 (0.007), NSTPP -7.078 (0.053); U2 AutoSTPP -6.845 (0.041), DeepSTPP -7.488 (0.201,
+  four runs), NSTPP -9.180 (0.447).
+- **Pairs for the ETAS fit** (geometry only): 2,936,470 source-target pairs within 100 rupture lengths on U1, 5,741,617
+  on U2 (WHITE: 16,407,585). The etas 4.0 changelog times 268k pairs and 10 iterations at 5.5 s on a laptop;
+  the source's fits took 23 (U1) and 19 (U2) EM iterations.
+- **Licences of the neural code** (submodule commits pinned in EarthquakeNPP): AutoSTPP fork `e3526bd0a875` MIT (holds
+  DeepSTPP and AutoSTPP); neural_stpp fork `7e48bb3d2247` CC BY-NC 4.0; SMASH `2922ad975c29` and the DSTPP fork
+  `81e5885f7ea6` carry no licence file.
+
+### Protocol
+
+**ETAS fits.** Configuration of the source (`source_etas/config/*.json`): auxiliary, training and test dates of the
+units table, $M_c$, $\Delta m = 0.1$, `coppersmith_multiplier` 100, the source's start values, `etas` 4.1.0
+`ETASParameterCalculation.prepare()` then `invert()`. Scores with `etas.evaluation.ETASLikelihoodCalculation`
+(`prepare(n=1_000_000)`, numpy seed fixed, since the integral table is built from random kernel draws), which writes
+per-event LL, TLL, SLL.
+
+**Baselines.** Poisson in closed form. Smooth and Separable by the case's own code (numpy, numba for the
+$O(n^2)$ temporal likelihood), with the same per-event definitions; the spatial integral of Smooth over $R$ by a
+0.005° (U1) or 0.02° (U2) grid. Separable's temporal ETAS by L-BFGS-B with the analytic gradient and six starts;
+its sources include the auxiliary period.
+
+**Neural scores.** Per-event LL, TLL, SLL of DeepSTPP and AutoSTPP from the RunPod step (`collate_results.py` of the
+AutoSTPP fork already writes them per test event), imported by `import_npp`, matched to ETAS's events by origin time;
+the import stops if an event fails to match.
+
+**Comparisons.** $\Delta_k$ on total LL, TLL and SLL for every arm against ETAS, per unit, with the 30-day block
+bootstrap; C3's family and Holm rule; breakdowns by quiet and active days (days at or below the median count, and the
+rest) and by year; cumulative information gain over the test window, as the source's Fig. 11.
+
+**CSEP tests (C6, C7).** For each test day, 10,000 one-day continuations of the fitted ETAS conditioned on every event
+before 00:00 UTC, drawn by the case's vectorised simulator: the expected number of first-generation aftershocks of
+each observed event inside the day follows from the time-kernel integral; counts, parents, times (inverse CDF of the
+tapered Omori kernel restricted to the day), distances (the power-law kernel) and magnitudes (Gutenberg-Richter with
+the fitted $\beta$) are drawn for all 10,000 catalogs at once, generation by generation, plus background events uniform
+on $R$; events outside $R$ are dropped. Grids from the source's scripts: U1 0.01° cells over 33-34° N, 117-116° W; U2
+0.05° cells over 32-37° N, 122-114° W; magnitude bins from $M_c$ to 7.65 by 0.1. Statistics: the number,
+spatial, pseudo-likelihood and magnitude tests of the source's App. F (Eqs. 10 to 20), with the quantile and
+rejection conventions of pycsep 0.8.2 (`csep.core.catalog_evaluations`), checked against pycsep on a toy forecast
+in the tests; the spatial, pseudo-likelihood and magnitude tests run on days with at least one observed event.
+Pass rate per test, KS distance of quantile scores from uniform, histograms of quantile scores. Sensitivity: the
+number test at one-sided 0.05 per tail, the reading of the source's Fig. 14. UNC rule: every pass rate at least 85 %
+on both units gives UNC 2; otherwise 1.
+
+**Stability (C8, PARAMS).** (a) Parametric bootstrap: 30 catalogs per unit simulated from the fitted ETAS with
+`etas.simulation.generate_catalog` on the region polygon, untruncated Gutenberg-Richter magnitudes, a burn-in of
+$\min(2\tau, 20\ \text{years})$ before the auxiliary start, then refitted with the same configuration, warm-started at
+the fitted values, `max_iterations` 200, 20 minutes per refit at most (failures counted). (b) Training windows: U1
+fits ending 2012, 2013, 2014 (training only, App. C), 2015 and 2016 (main); U2 ending 1997, 2001, 2005 (training only),
+2009 and 2014 (main); same auxiliary start. Bounds on the 90 % percentile interval of the bootstrap, per readable
+quantity ($a$ and $k_0$ trade off against $\rho$, $\gamma$ and $d$, so their combinations $\alpha$ and $\eta$ carry the
+check; raw intervals of all nine are reported):
+
+| Quantity | Bound on the 90 % bootstrap interval |
+|---|---|
+| background events per day $\mu\lvert R\rvert$ | within ±20 % of the estimate |
+| branching ratio $\eta$ | width at most 0.10 |
+| Omori exponent $p = 1 + \omega$ | width at most 0.15 |
+| $\log_{10} c$, $\log_{10}\tau$, $\log_{10} d$ | width at most 0.5 each (a factor of about 3) |
+| $\alpha = a - \rho\gamma$, $\gamma$, $\rho$ | width at most 0.3 each |
+| b-value | width at most 0.06 |
+
+PARAMS 2 when every bound holds on both units and, on U1, the spread (maximum minus minimum) over the five training
+windows stays within 1.5 times each bound; otherwise PARAMS 1, naming the quantity that fails ($\tau$ and $\mu$ are the
+candidates, after Mizrahi et al. Fig. 6). The parametric bootstrap draws from ETAS's own family and measures
+estimation noise only; the window refits measure drift over time.
+
+**Assumption diagnostics (C9, THEORY).** Thresholds fixed now:
+- Completeness: the KS-based $M_c$ estimate of `etas.mc_b_est` (Mizrahi et al. 2021, acceptance $p = 0.1$) on training
+  magnitudes rounded with integer arithmetic is at most the $M_c$ used, on both units.
+- Gutenberg-Richter: b at cutoffs $M_c$ to $M_c + 0.6$ by 0.2 within ±0.1 of b at $M_c$; b of the training and test
+  windows within ±0.1 of each other (screen, raw: 1.084 and 1.011 on U1); KS distance of magnitudes above $M_c$ from the
+  fitted exponential reported; b of events with $p_{0j} > 0.5$ against $p_{0j} < 0.5$ reported.
+- Short-term incompleteness: maximum-curvature $M_c(t)$ (+0.2) in moving windows of 200 events after the largest test
+  events; share of test events in windows with $M_c(t) > M_c$, reported.
+- Background: yearly background counts against a constant rate (dispersion index, reported); observed against expected
+  counts per 30-day block.
+- Residuals: KS distance of the integrated intensities between consecutive test events from Exp(1), on both units. The
+  screen already computed it from the source's stored intensities (0.026 on U1, 0.094 on U2), so it holds no surprise:
+  it counts as passed on a unit when the distance is at most 0.05, and THEORY needs it on U1; the U2 value is reported
+  under Limits.
+- THEORY 2 when completeness and Gutenberg-Richter pass on both units, the magnitude CSEP test passes on at least 85 %
+  of days on both (C6, C7), and the residual check passes on U1; otherwise 1.
+
+**Seeds and logs.** Seeds for the integral table, simulations, bootstrap and NPP runs stored in `results/metrics.json`
+with library versions, CPU model, core count and wall time per step.
+
+### Neural baselines on RunPod (separate step)
+
+The likelihood NPPs that train in minutes are rerun; the others enter as published numbers. Times are the source's
+Table 5 and Table 6 on one A100 (40 GB); prices from RunPod's public pricing page (updated 2026-12-11): A100 SXM 80 GB
+$2.19 per hour, A100 PCIe $2.09, L40S $1.09.
+
+| Model | Runs | GPU time per run (Table 5) | GPU time in all | Plan |
+|---|---|---|---|---|
+| DeepSTPP | U1 × 3 seeds; U2 common event set × 3; U2 source pipeline × 3 (C2) | 9:31; 2:44; 2:44 | 45 min | rerun |
+| AutoSTPP | the same nine runs | 37:03; 16:01; 16:01 | 207 min | rerun |
+| NSTPP | none | 1 day 22:06 (U1), 1 day 16:39 (U2) per seed | about 260 GPU-hours for 3 seeds × 2 units, about $570 | fixed published numbers (`out_metrics.csv`); licence CC BY-NC 4.0 |
+| SMASH | none | training 0:55 (U1), 0:24 (U2), estimated by the source as 1.5 × AutoSTPP; CSEP simulation 4:30 per 100 catalogs per day (Table 6, U1 median) | about 5,500 GPU-hours for 10,000 catalogs × 731 days | fixed published Table 2 row; no licence file |
+| DSTPP | none | training 4:44 (U1), 3:10 (U2); simulation 1:13 per 100 catalogs per day | about 1,500 GPU-hours | fixed published Table 2 row; no licence file |
+
+- **Budget**: 252 GPU-minutes of training plus about 40 minutes of setup (image, conda environment, data) on one A100:
+  about 5 hours and $11 if run one after another, about 2.5 hours and $6 with three runs sharing the GPU. Optional
+  extension for A8 (WHITE_06: DeepSTPP 3 × 8:21, AutoSTPP 3 × 1:10:51): about 4 more GPU-hours, $9.
+- **Job** (`npp/runpod_job.sh`, run through the `runpods` skill's `run` command, which deletes the pod in a `finally`):
+  clone EarthquakeNPP at `26d18048e1ca` with its submodules at the pinned commits; create the conda environment from
+  `environment.yml` (Python 3.11.11, torch 2.6.0 with CUDA 12 wheels); copy in the cleaned catalogs and the source
+  catalogs; for each model, unit and seed, `make run_stpp_earthquakeNPP config=<unit>_<model>_seed_<seed>` (the
+  Makefile runs `create_dataset.py`, `run_stpp.py` and `collate_results.py`); pull back the per-event CSVs and the logs
+  into `data/npp/`. GPU fallbacks in order: A100 SXM, A100 PCIe, L40S, community cloud first.
+- **Before renting**: Axel approved RunPod for this step; the job's spend estimate goes to him with the pod type.
+
+### Ablations: one per explanation of why ETAS wins
+
+Each reports $\Delta$ against main ETAS (or the named pair) on total LL with the 30-day block bootstrap, on U1 and U2,
+unless it says otherwise.
+
+| # | Explanation | Arm | Extra time (estimate) |
+|---|---|---|---|
+| A0 | Noise | the intervals of C3 to C5; block lengths 1, 7, 90 days | none |
+| A1 | Magnitudes do the work (source Action 1) | ETAS with $a = \gamma = 0$ fixed (`fixed_parameters`), against AutoSTPP and Separable | 10 min |
+| A2 | Long memory does the work (Action 2) | ETAS scored with its history cut to the 20 most recent events (the NPPs' window) and to the last 30 days; no refit | 5 min |
+| A3 | The spatial triggering kernel does the work | ETAS minus Separable (same temporal clustering, long-term spatial density); in the main run | none |
+| A4 | A non-stationary background is what the NPPs capture (App. E.1) | flETAS (`free_background: true`, spatially variable background); $\Delta$ on quiet and active days separately | 15 min |
+| A5 | Scoring and binning conventions favour ETAS | (a) evaluation at $m_{\mathrm{ref}} = M_c - \Delta m/2$; (b) spatial kernel normalised over $R$ (Monte Carlo per source); (c) U2 with $\Delta m$ = 0.01 and $M_c$ = 3.00, the NPPs' published event set (1,896 test events), against the published NPP numbers; (d) U1 with $\Delta m$ = 0.01 (no half-filled bin, b near 1.07), with its CSEP number and magnitude tests; (e) magnitudes pre-rounded with integer arithmetic | 25 min |
+| A6 | Completeness: the result depends on $M_c$ | U1 at $M_c$ 1.2 and 1.5, U2 at 3.3: parameters ($b$, $\alpha$, $\eta$, $p$) only, as LL levels differ across event sets | 10 min |
+| A7 | Fitting on the validation window helps ETAS (App. C) | the training-only fits of C8 (b); C10 | none |
+| A8 | Two units are too few | WHITE_06 (CC BY 4.0, $M_c$ 0.6, 32,358 training targets, 16.4 million pairs, 24,080 test events): ETAS against the published NPP numbers, and against RunPod reruns if the extension runs | 45 min |
+| A9 | The random integral table moves the scores | `prepare(n)` with five seeds and $n$ = $10^5$, $10^6$, $10^7$ | 5 min |
+
+Reading: the magnitude reading of the source stands if A1 loses most of ETAS's lead over AutoSTPP; the memory reading
+if A2 does; the spatial-kernel reading if Separable trails ETAS by most of the gap; A5 shows whether the published
+gaps survive matched event sets and corrected conventions.
+
+### Tests (pytest, before the full run)
+
+Simulations from ETAS's own family favour it; these tests check estimators, simulators and test statistics against
+known truth and play no part in the comparison.
+
+- **ETAS recovery**: one catalog simulated with `generate_catalog` from the source's U1 parameters on a 0.5° × 0.5°
+  region over 6 years (a few thousand events); refitted $a$, $\omega$, $\gamma$ within 0.15 and $\log_{10} c$ within 0.3
+  of the truth (the accurate ones in Mizrahi et al. Fig. 3); the others reported. Marked slow.
+- **Evaluation path**: `ETASLikelihoodCalculation` with the source's `parameters_0.json` reproduces the stored per-event
+  LL, TLL, SLL of `augmented_catalog.csv` within $10^{-3}$ per event (skipped without `data/`).
+- **Time kernel**: the tabulated integral of $e^{-t/\tau}(t+c)^{-(1+\omega)}$ equals the closed form
+  $\tau^{-\omega}e^{c/\tau}[\Gamma(-\omega, c/\tau) - \Gamma(-\omega, (t+c)/\tau)]$ within $10^{-4}$ relative.
+- **Branching ratio**: Eq. 29 against a Monte Carlo average of direct aftershock counts ($10^6$ parents) within 1 %.
+- **Simulator**: with $k_0 = 0$, daily counts are Poisson($\mu\lvert R\rvert$) (dispersion test); with one parent and no
+  secondary triggering, the mean count matches the closed form; for five fixed U1 days (a quiet day, the days after
+  the M 5.19 and M 5.43 events), 2,000 catalogs from the case's simulator and from `etas.simulation.ETASSimulation`
+  agree: two-sample KS on daily counts with p > 0.01, b of simulated magnitudes within 0.05, chi-square on 0.05° cells.
+- **CSEP statistics**: the four quantile scores equal pycsep 0.8.2's on a toy catalog forecast within $10^{-9}$; with
+  forecasts drawn from the same model as the observation, quantile scores over 500 synthetic days are uniform (KS
+  p > 0.01).
+- **Poisson**: the closed form reproduces the stored Poisson scores within 0.005.
+- **Temporal ETAS**: maximum likelihood recovers $(\mu_T, K, \alpha_T, c_T, p_T)$ from 5,000 simulated events within
+  three standard errors from the observed information.
+- **Smoothed density**: integrates to 1 over $R$ within $10^{-3}$; on uniform points it scores near $-\log\lvert R\rvert$.
+- **Residuals**: on a catalog simulated from known ETAS, integrated intensities between events pass KS against Exp(1)
+  with distance at most 0.03.
+- **Block bootstrap**: on synthetic daily differences with mean 0 and AR(1) dependence over days ($\phi$ = 0.8), the
+  95 % interval covers 0 in 93 % to 97 % of 500 replications; the ratio statistic equals the per-event mean on the
+  full sample.
+- **No look-ahead**: changing every event after $t$ leaves each model's intensity and integral at $t$ unchanged.
+- **Event matching**: the cleaned catalogs reproduce the screen's counts (4,399 and 2,063 test events) and the NPP
+  import matches every test event once.
+
+### Project and commands
+
+A uv project in this folder (Python 3.12), package `etas_vs_neural_point_processes`, created with
+`uv init --package --python 3.12 --name etas_vs_neural_point_processes --vcs none --author-from none .`. Dependencies,
+latest on PyPI on 2026-12-17, each with Python 3.12 wheels for Windows: etas 4.1.0 (requires Python 3.12 or later;
+brings geopandas 1.2.1, pyproj 3.8.0, shapely 2.2.0, joblib 1.6.0, pynverse 0.1.4.6, tabulate 0.10.0), numpy 2.5.5,
+pandas 3.1.2, scipy 1.18.1, numba 0.68.1, matplotlib 3.11.2; dev: pytest 9.2.0 and pycsep 0.8.2 (cross-checks only;
+it brings cartopy and rasterio, and if it fails to install on Windows the CSEP tests compare against hand-computed
+values). The RunPod step uses the source's conda environment on the pod and stays outside the uv project.
+
+Suggested modules: `fetch` (download, sha256, layout), `clean` (event sets), `etasfit` (inversion and evaluation
+wrappers), `baselines` (Poisson, Smooth, Separable), `simulate` (vectorised day-ahead simulator), `csep` (four
+tests), `bootstrap`, `stability` (parametric bootstrap and window refits), `theory` (completeness, b-values,
+residuals), `import_npp`, `run`, `ablate`; `npp/runpod_job.sh` for the pod.
+
+```bash
+uv sync
+uv run python -m etas_vs_neural_point_processes.fetch       # 15 files into data/, sha256 checked
+uv run python -m etas_vs_neural_point_processes.run         # main comparison, writes results/ and data/scores/
+uv run python -m etas_vs_neural_point_processes.ablate      # A1 to A9, writes results/ablations/
+uv run pytest
+# RunPod step (separate, spend approved by Axel): npp/runpod_job.sh on the pod, then
+uv run python -m etas_vs_neural_point_processes.import_npp  # data/npp/ into data/scores/, then rerun `run`
+```
+
+`run` reads per-event NPP scores from `data/scores/` when present and uses the fixed-reference fallback otherwise.
+
+### Compute budget
+
+Local CPU only: the 8-core desktop (Ryzen 7 7700, 32 GB), 8 worker processes with one thread each. Estimates before
+any run; fit times scale the source's Table 5 times (old `etas`) by the 8-fold speed-up of etas 4.0, and agree with the
+pair counts of the screen at the changelog's rate.
+
+| Step | Estimate |
+|---|---|
+| `uv sync`, `fetch` (about 25 MB) | 2 min |
+| ETAS fits U1 (2.9 M pairs) and U2 (5.7 M pairs), in parallel | 4 and 5 min |
+| Per-event evaluation, both units (joblib) | 2 min |
+| Smooth and Separable (grids on validation, refits) | 5 min |
+| Window refits, 4 extra per unit | 4 min wall (about 30 CPU-min) |
+| Parametric bootstrap, 30 refits per unit, warm-started | 23 min wall (about 180 CPU-min) |
+| CSEP: 10,000 catalogs per day, 2,922 days, four tests | 5 to 10 min |
+| Diagnostics, block bootstrap, figures | 2 min |
+| `run` in all | 45 to 55 min |
+| `ablate` (A1 to A9) | about 2 hours |
+| RunPod step | 2.5 to 5 hours of one A100, $6 to $11 |
+
+Memory: about 0.6 GB per U2 refit for the pair table, under 6 GB with 8 workers. If `run` exceeds 60 minutes, the first
+cut is 20 bootstrap refits per unit, recorded in the write-up.
+
+### Risks
+
+- **Event sets**: rounding before or after the cut changes U2's test set by 8 % (2,063 against 1,896); the published U2
+  NPP numbers come from the smaller set. C3 to C5 use one cleaned set for every model; A5(c) compares on the NPPs' set.
+- **Magnitude binning**: the package's floating-point rounding gives uneven bins, and U1's lowest bin is half full (b
+  0.973 against 1.068 from raw magnitudes). The C1 fits keep both, as the source did; A5(d, e) measure their effect,
+  which reaches the CSEP number and magnitude tests through $\beta$.
+- **Scoring conventions**: the evaluation normalises the spatial kernel over the plane (expected counts in $R$ are
+  overstated near the boundary) and uses $M_c$ as reference magnitude while the inversion uses $M_c - \Delta m/2$; both
+  are kept for C1 and measured in A5(a, b).
+- **Few days carry the score**: on U2, ten Ridgecrest days hold half of the test events and 73 % of ETAS's gain over
+  Poisson, so U2 decides nothing on its own; the key claim rests on U1, chosen and stated before the run.
+- **Dependence between days**: aftershock sequences last weeks; 30-day blocks, with sensitivity at 1, 7 and 90.
+- **The case's simulator**: a vectorised re-implementation could drift from `etas.simulation`; the five-day comparison
+  test and a 60-day pass-rate comparison with the package's own simulator (1,000 catalogs per day) guard it.
+- **Neural reruns**: different GPU, torch 2.6.0 against the paper's torch 1.12, nondeterministic kernels; C2's
+  tolerance covers seed-level spread; a miss is reported and weakens C3.
+- **Parametric bootstrap from ETAS's own family** gives estimation noise under a correct model; misspecification shows
+  in the window refits and the residuals. Bootstrap catalogs with an unusually large simulated event take longer;
+  refits are capped at 20 minutes and failures counted.
+- **Fit-time estimates** are extrapolations; the first timed run replaces them.
+- **Stale counts in the paper** (Table 1, Table 5 for SanJac): targets use the files and stored outputs.
+- **Pass-rule convention** of the CSEP tests is unstated in the source; C6's tolerance of 5 points and the sensitivity
+  run cover the two readings.
+- **Software**: etas 4.1.0 with pandas 3.1.2 is untried here; `uv.lock` pins whatever passes the tests. The source ran
+  the fork `ss15859/etas` (one commit ahead of upstream, in the simulation code, and 14 behind); C1 checks the inversion
+  agrees.
+- **Licences**: SMASH and DSTPP code have no licence file and NSTPP is non-commercial; they enter as published numbers.
+- **Spend**: a RunPod pod bills while it exists; the `runpods` skill's `run` command deletes it in a `finally`.
+- **Multiple testing**: Holm within C3; the other comparisons are reported without bearing on the verdict.
+
+## Lessons
+
+To be confirmed by the reproduction; derived facts so far:
+
+- A fair likelihood comparison needs the same scored events: a magnitude cut applied before or after rounding moves
+  8 % of U2's test events, and per-event means over different sets are different quantities.
+- A catalog cut at exactly $M_c$ and binned at 0.1 with a bin centred on $M_c$ leaves that bin half full: U1's b-value
+  drops from 1.07 to 0.97 through binning alone. Floating-point "round half up" of $m/0.1$ sends 1.15 down and 1.25 up.
+- In clustered data a handful of days carries most of the information gain (U2: ten days, 73 % of ETAS's gain over
+  Poisson), and the standard error of a per-event mean grows fivefold once days are resampled in blocks (U1: 0.064
+  for independent events, 0.318 with 30-day blocks). A per-event mean without a block bootstrap overstates certainty.
+- Problem features that call for this pattern: a marked point process whose marks scale the response by known
+  empirical laws (magnitude scaling of productivity and zone size), long memory with power-law decay, bursts in which
+  rare large events carry most of the score, and a likelihood that can be evaluated exactly.
+- Where it is expected to lose ground: swarms without a mainshock (the source's Brawley swarm, App. E.1),
+  fault-aligned anisotropic aftershock zones, a non-stationary background (the Mendocino triple junction, App. E.2),
+  and catalogs that lose events right after large mainshocks (U2's 2019 residuals: 1,036 expected against 1,354
+  observed).
+
+## Limits and open checks
+
+- Two units in the main run, and the BASE decision rests on U1 alone; U2's power is low by construction (screen), and
+  WHITE_06 enters as an ablation.
+- NSTPP, SMASH and DSTPP enter as published numbers; SMASH and DSTPP only through CSEP pass rates on U1.
+- ETAS variants with anisotropic or Gaussian spatial kernels, depth, or time-varying completeness are left out.
+- The residual check on U2 is expected to fail (0.094 on the source's own fit): ETAS over-forecasts quiet years and
+  under-forecasts Ridgecrest.
+- The cases index row (`cases/README.md`) is applied by the Lead.
+- The `etas` rounding finding (x.x5 values binned both ways) could go upstream to the package's maintainers; Axel's call.
+- Checks that would change the verdict: AutoSTPP's per-event rerun putting the U1 interval across 0 (C3), the
+  Separable baseline tying ETAS on U1, or the parametric bootstrap showing $\tau$ or $\mu$ unidentified (C8).
+
+## Sources
+
+1. Stockman, S., Lawson, D., Werner, M. (2026). EarthquakeNPP: a benchmark for earthquake forecasting with neural
+   point processes, [arXiv:2410.08226v3](https://arxiv.org/abs/2410.08226v3) (10 Mar 2026), reviewed on
+   [OpenReview](https://openreview.net/forum?id=dIcNAg6ZuZ). Taken: Eqs. 3 to 6 and 8, Table 1 (windows, counts), §4.1
+   quotes, Table 2 (CSEP pass rates and KS), App. A.2, App. C, Table 5 (training times), Table 6 (simulation times,
+   daily counts), App. E and F.
+2. EarthquakeNPP repository, [github.com/ss15859/EarthquakeNPP](https://github.com/ss15859/EarthquakeNPP), commit
+   `26d18048e1ca8ff2b02c7016b993de48ed0760f5` (2026-07-14), MIT. Taken: the processed catalogs and region files, the
+   ETAS configurations and stored outputs, `out_metrics.csv` (the numbers behind Figs. 2 and 3), `environment.yml`,
+   `run_pycsep_tests.py` (grids; SCEDC means SCEDC_20), the dataset licences in its README.
+3. AutoSTPP fork at `e3526bd0a875` ([ss15859/AutoSTPP](https://github.com/ss15859/AutoSTPP), MIT): DeepSTPP and AutoSTPP
+   configurations, `create_dataset.py` (raw magnitude cut, auxiliary period in training), `collate_results.py`
+   (per-event scores). Neural_stpp fork `7e48bb3d2247` (CC BY-NC 4.0), SMASH `2922ad975c29`, DSTPP fork `81e5885f7ea6`.
+4. Mizrahi, L., Nandan, S., Wiemer, S. (2021). Embracing data incompleteness for better earthquake forecasting. JGR
+   Solid Earth 126, e2021JB022379, [arXiv:2105.00888v3](https://arxiv.org/abs/2105.00888). Taken: the kernel (Eq. 3),
+   the EM inversion, the branching ratio (Eq. 29), the completeness method (after Clauset et al.), synthetic recovery
+   (§4.3, Fig. 3), parameter drift with training length (§6.3, Fig. 6), the pair cutoff's effect on $\rho$.
+5. Mizrahi, L., Schmid, N., Han, M. etas, [github.com/lmizrahi/etas](https://github.com/lmizrahi/etas) (MIT), version
+   4.1.0 on [PyPI](https://pypi.org/project/etas/), commit `a644aae6c5` (2026-12-08),
+   [doi:10.5281/zenodo.6583992](https://doi.org/10.5281/zenodo.6583992). Taken: `inversion.py` (pair rule,
+   `round_half_up`), `evaluation.py` (per-event scores and their known limitation), the 4.0 changelog (speed-up,
+   timings, agreement with 3.x).
+6. Mizrahi, L., Nandan, S., Wiemer, S. (2021). The effect of declustering on the size distribution of mainshocks.
+   Seismological Research Letters, [doi:10.1785/0220200231](https://doi.org/10.1785/0220200231). The inversion's
+   reference article.
+7. Veen, A., Schoenberg, F. P. (2008). Estimation of space-time branching process models in seismology using an
+   EM-type algorithm. JASA 103(482), 614-624, [doi:10.1198/016214508000000148](https://doi.org/10.1198/016214508000000148).
+8. Ogata, Y. (1988). Statistical models for earthquake occurrences and residual analysis for point processes. JASA
+   83(401), 9-27. Ogata, Y. (1998). Space-time point-process models for earthquake occurrences. AISM 50(2), 379-402.
+   Temporal ETAS, residual analysis, the space-time model.
+9. Utsu, T., Ogata, Y., Matsu'ura, R. S. (1995). The centenary of the Omori formula for a decay law of aftershock
+   activity. J. Phys. Earth 43, 1-33. Utsu, T., Seki, A. (1955); Utsu, T. (1970): productivity and zone scaling.
+10. Gutenberg, B., Richter, C. F. (1944). Frequency of earthquakes in California. BSSA 34, 185-188. Aki, K. (1965),
+    Bull. Earthq. Res. Inst. 43, 237-239; Tinti, S., Mulargia, F. (1987). BSSA 77(6), 2125-2134: b-value estimators.
+11. Hawkes, A. G. (1971). Spectra of some self-exciting and mutually exciting point processes. Biometrika 58(1), 83-90.
+12. Daley, D. J., Vere-Jones, D. (2004). Scoring probability forecasts for point processes: the entropy score and
+    information gain. Journal of Applied Probability 41A, 297-312.
+13. Savran, W. H. et al. (2020). Pseudoprospective evaluation of UCERF3-ETAS forecasts during the 2019 Ridgecrest
+    sequence. BSSA 110(4), 1799-1817: catalog-based CSEP tests. Savran, W. H. et al. (2022). pyCSEP. SRL 93(5),
+    2858-2870; pycsep 0.8.2 on PyPI.
+14. Helmstetter, A., Kagan, Y. Y., Jackson, D. D. (2007). High-resolution time-independent grid-based forecast for
+    M >= 5 earthquakes in California. SRL 78(1), 78-86: adaptive smoothed seismicity.
+15. Wells, D. L., Coppersmith, K. J. (1994). New empirical relationships among magnitude, rupture length, rupture
+    width, rupture area, and surface displacement. BSSA 84(4), 974-1002: the pair cutoff.
+16. Clauset, A., Shalizi, C. R., Newman, M. E. J. (2009). Power-law distributions in empirical data. SIAM Review
+    51(4), 661-703. Wiemer, S., Wyss, M. (2000). BSSA 90(4), 859-869: maximum curvature.
+17. Kunsch, H. R. (1989). The jackknife and the bootstrap for general stationary observations. Annals of Statistics
+    17, 1217-1241. Politis, D. N., Romano, J. P. (1992), the circular block bootstrap. Holm, S. (1979). Scandinavian
+    Journal of Statistics 6, 65-70.
+18. Zhou, Z., Yang, X., Rossi, R., Zhao, H., Yu, R. (2022). Neural point process for learning spatiotemporal event
+    dynamics. L4DC, PMLR 168, 777-789 (DeepSTPP). Zhou, Z., Yu, R. (2024). Automatic integration for spatiotemporal
+    neural point processes. NeurIPS 36 (AutoSTPP). Chen, R. T. Q., Amos, B., Nickel, M. (2021). Neural
+    spatio-temporal point processes. ICLR (NSTPP). Yuan, Y. et al. (2023). Spatio-temporal diffusion point processes.
+    KDD (DSTPP). Li, Z. et al. (2023), [arXiv:2310.16310](https://arxiv.org/abs/2310.16310) (SMASH).
+19. Ross, Z. E., Trugman, D. T., Hauksson, E., Shearer, P. M. (2019). Searching for hidden earthquakes in Southern
+    California. Science 364, 767-771 (QTM). White, M. C. A., Ben-Zion, Y., Vernon, F. L. (2019). JGR Solid Earth
+    124(7), 6908-6930. SCEDC (2013), [doi:10.7909/C3WD3xH1](https://doi.org/10.7909/C3WD3xH1); SCSN,
+    [doi:10.7914/SN/CI](https://doi.org/10.7914/SN/CI); licence on the
+    [AWS open data registry](https://registry.opendata.aws/southern-california-earthquakes/).
+20. Dascher-Cousineau, K. et al. (2023). Using deep learning for flexible and scalable earthquake forecasting. GRL
+    50(17), e2023GL103909: a temporal NPP ahead of temporal ETAS, counter-evidence noted by the claimed-pass reviews
+    (abstract only).
+21. RunPod, [GPU pricing](https://www.runpod.io/pricing), page updated 2026-12-11, read 2026-12-17: A100 SXM $2.19,
+    A100 PCIe $2.09, L40S $1.09 per hour.
