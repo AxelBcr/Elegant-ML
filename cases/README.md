@@ -11,7 +11,7 @@ primary source, verified by an independent judge after the reproduction (n/a unt
 | [Tail risk from a theorem: a GARCH filter plus a generalised Pareto tail for VaR and expected shortfall](garch-evt-tail-risk/README.md) | financial risk measurement | reproduced | 10/14 | 8/14 | 2026-12-17 |
 | [The error metric picks the winner on intermittent spare-parts demand](intermittent-demand-metric-decides/README.md) | intermittent demand and inventory | not-reproduced | 4/14 | 7/14 | 2026-12-17 |
 | [In-season batting averages: James-Stein shrinkage against the MLE, empirical Bayes and boosted trees](james-stein-batting-averages/README.md) | sports analytics (empirical Bayes) | partly-reproduced | 7/14 | 9/14 | 2026-12-17 |
-| [Item-based nearest neighbours with an asymmetric cosine, the Million Song Dataset Challenge winner, against EASE and iALS](msd-item-knn-asymmetric/README.md) | recommender systems | partly-reproduced | 9/14 | n/a | 2026-12-17 |
+| [Item-based nearest neighbours with an asymmetric cosine, the Million Song Dataset Challenge winner, against EASE and iALS](msd-item-knn-asymmetric/README.md) | recommender systems | partly-reproduced | 9/14 | 11/14 | 2026-12-17 |
 | [1/N against optimised portfolios: naive diversification judged out of sample](naive-diversification/README.md) | portfolio choice | not-reproduced | 8/14 | 9/14 | 2026-12-17 |
 | [A tuned dot product against learned MLP similarities (NCF) on MovieLens 1M](ncf-vs-dot-product/README.md) | recommender systems | reproduced | 4/14 | 5/14 | 2026-12-17 |
 | [Finite elements with an a priori error theory against physics-informed neural networks](pinn-vs-finite-elements/README.md) | scientific computing (PDEs) | not-reproduced | 7/14 | 10/14 | 2026-12-17 |

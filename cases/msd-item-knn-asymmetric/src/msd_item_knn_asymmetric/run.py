@@ -610,8 +610,10 @@ def part_ials_large(d, tr, m):
 def method_only():
     t0 = time.time()
     fetch.main()
+    tf = time.time()
     d = data.load()
     tr = data.make_train(d.train)
+    tl = time.time()
     grid = is_grid(load_metrics())
     r = knn.item_scores(tr, d.valid_vis, d.valid_hid, grid)
     best = grid[int(r["ap"].mean(0).argmax())]
@@ -631,7 +633,8 @@ def method_only():
     out = {"grid_size": len(grid), "is_best": list(best), "val_is_best": float(r["ap"].mean(0).max()),
            "arms": {n: summary(a) for n, a in arms.items()}, "seed_maps": maps,
            "C5": metrics.paired(per[:, 0], arms[f"is_{key(PUB_IS)}"][:, 0], seed_var=seed_var(maps)),
-           "wall_s_total": round(wall, 1), "wall_s_validation": round(t1 - t0, 1), "hardware": hardware()}
+           "wall_s_total": round(wall, 1), "wall_s_validation": round(t1 - t0, 1),
+           "wall_s_fetch": round(tf - t0, 1), "wall_s_load": round(tl - tf, 1), "hardware": hardware()}
     # 8 threads is the plan's COST definition; other counts (the rubric's 4-thread stand-in) are kept beside it
     n = knn.get_num_threads()
     name = "method_only" if n == 8 else f"method_only_threads{n}"

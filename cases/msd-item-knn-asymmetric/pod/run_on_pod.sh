@@ -9,6 +9,19 @@
 # SMOKE=1 runs only fetch, two quick test files and a deliberately failing part (local dry run of this logic).
 # COST4=1 adds --method-only at 4 threads (the rubric's laptop stand-in); with the other parts' status files present,
 # only that part runs.
+#
+# POSTHOC=1 runs only the post hoc parts approved after the verified pass (fresh pod, no status files needed). Estimates
+# for 32 vCPU of an AMD EPYC 4564P class CPU and 124 GB, from the first pod run and a local per-row benchmark of
+# `implicit` (Zen 4, 32 MB L3):
+#   cost4                   --method-only at 4 threads, download and cache build included   40 to 70 min
+#   ials_xl_tune            iALS at 512 factors, 7 to 11 fits on the validation users       20 to 40 min
+#   ials_xl_f2048_s<seed>   seeds 2012, 2013, 2014: fit, validation, all 100,000 test users 17 to 30 min each
+#   ials_xl_report_2048     paired IS minus iALS on all test users                           1 to 2 min
+#   ials_xl_f4096_s<seed>   XL4096_SEEDS (default 2012 2013 2014), XL4096_TIMEOUT (4h)        2 to 8 h each
+#   ials_xl_report          the same with 4,096 factors                                      1 to 2 min
+# At 4,096 factors the order-4,096 Gram matrix (64 MB) leaves the 32 MB L3, and the local benchmark slowed 8.8 times
+# from 2,048 to 4,096 factors against 3.5 times per doubling below; when the first 4,096 seed fails, the others are
+# skipped. Peak RAM under 40 GB (4,096 factors: training-user factors 16.7 GB, item factors 6.3 GB); disk under 5 GB.
 set -u
 cd "$(dirname "$0")/.."
 SLUG=msd-item-knn-asymmetric
@@ -36,7 +49,19 @@ run_part() {  # name timeout threads command...
   echo "end $name rc=$rc ${e}s" | tee -a "$OUT/progress.log"
 }
 
-if [ "${SMOKE:-0}" = 1 ]; then
+if [ "${POSTHOC:-0}" = 1 ]; then
+  run_part cost4 3h 4 $PY.run --method-only  # alone on the pod; the rubric's laptop stand-in
+  run_part ials_xl_tune 3h "$NT" $PY.posthoc tune
+  for s in 2012 2013 2014; do
+    run_part "ials_xl_f2048_s$s" 3h "$NT" $PY.posthoc fit 2048 "$s"
+  done
+  run_part ials_xl_report_2048 1h "$NT" $PY.posthoc report
+  for s in ${XL4096_SEEDS-2012 2013 2014}; do
+    run_part "ials_xl_f4096_s$s" "${XL4096_TIMEOUT:-4h}" "$NT" $PY.posthoc fit 4096 "$s"
+    [ -f "$OUT/status/ials_xl_f4096_s$s.failed" ] && break
+  done
+  run_part ials_xl_report 1h "$NT" $PY.posthoc report
+elif [ "${SMOKE:-0}" = 1 ]; then
   run_part fetch 1h "$NT" $PY.fetch
   run_part tests_quick 30m "$NT" uv run --frozen pytest -q tests/test_metrics_aggregate.py tests/test_baselines.py
   run_part must_fail 1m 1 false
