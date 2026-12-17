@@ -1095,7 +1095,25 @@ Choices the plan left open, and the places where the code differs from the plan'
   probability (0.1° Gaussian) and keeps events outside R as sources; the case's main simulator uses the fitted
   uniform background and drops outside events. The sensitivity reruns C6 in the source's style on U1.
 - **Batch C** needs the winning rate passed to the pod: `--env NPP_LR=0p001` or `--env NPP_LR=0p01`, read from
-  `out/lr_check.json` of batch B.
+  `out_E1/lr_check.json` (batch E1, below).
+- **Concurrent batches E1 and E2.** On the A100 pods AutoSTPP trained about twice as slow as Table 5 (84 to 120
+  minutes per config): one Python thread at 100 % of a 2.25 GHz EPYC 7742 core drives the GPU at 25 to 30 %, with
+  3.7 to 3.9 GB of GPU memory per config. Batch D's SanJac_10 configs hit the 90-minute limit, and batch B stopped
+  before its learning-rate check. `npp/runpod_job_concurrent.sh` runs a batch's configs side by side on one GPU
+  (starts 20 s apart, since all configs write one Aim repo), with the same configs, training settings, outputs and
+  checks as `npp/runpod_job.sh`; it adds a 240-minute limit per config and 5 hours per batch, a checkpoint check on
+  training runs (the log tests `best.ckpt`, no `best-v*.ckpt`), `out/status.txt` with one line per config, and
+  `OMP_NUM_THREADS=2`, because torch sizes its CPU pool from the host's cores. Each batch starts with the two smoke
+  configs side by side and stops if either fails. **E1**: SanJac_10 seeds 1553 and 1555 retrained (1554 too when
+  batch D's run did not finish, `--env NPP_E1_1554=1`), and the learning-rate check at 0.001 and 0.01 on seed 1553;
+  `out_E1/lr_check.json` takes 0.004's `val_nll` from the retrained seed 1553 run, which is the 0.004 check config
+  under its source name, and counts a rate only when its run ended with exit 0. **E2**: the three SCEDC_30 configs
+  (C2's report). **C**, when 0.001 or 0.01 wins, runs the same way. Archives hold `out_<batch>/`, since E1 and E2
+  configs share their names with batch A's test-only folders; batch D's archive (`out/`) is extracted into
+  `data/npp/D/` for the same reason. The script was dry-run in WSL with stubs: seven configs side by side in 11 s
+  against 21 s in sequence, a restart that skips finished configs, a HUP to the job's process group and a killed
+  parent (the configs ran on and the restart waited for them), a config past its limit (exit 124, left out of
+  `lr_check.json` and skipped on restart), a 0.001 winner followed by batch C, and a failing smoke config.
 - **COST timing on the CPU pod.** The plan timed `run --part method` on the 8-core desktop; with all compute moved to
   RunPod, it is timed on the CPU pod (16 vCPU) with 8 and with 4 workers, the pod's CPU model and load recorded in
   `out/machine.txt`. The rubric's "laptop CPU" is read on the 4-worker time.
