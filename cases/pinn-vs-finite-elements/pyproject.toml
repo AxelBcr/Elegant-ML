@@ -1,0 +1,36 @@
+[project]
+name = "pinn-vs-finite-elements"
+version = "0.1.0"
+description = "Reproduction of the case: P1 finite elements against physics-informed neural networks (Grossmann et al. 2024)"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pyamg>=5.4.1",
+    "scikit-fem>=12.0.2",
+    "scipy>=1.18.1",
+    "torch>=2.15.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.8,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "sympy>=1.14.0",
+]
+
+[tool.pytest.ini_options]
+markers = ["slow: the spectral self-convergence check (about 30 s)"]
+
+# The CPU build of torch on every platform, so a Linux clone does not pull the CUDA wheels.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
