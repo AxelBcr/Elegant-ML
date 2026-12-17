@@ -20,7 +20,7 @@ data:
   licence: "MovieLens 1M terms of GroupLens (research use only, no redistribution, no commercial use, citation of Harper and Konstan 2015); the NCF repository is Apache-2.0 and its split files are derived from ML-1M, so the GroupLens terms apply to them"
   sha256: ddef1a89cba79b99b92225148eb360dfda463d65c4b75432ff8d5bdee6ccad91  # manifest of the 4 files, defined under Reproduction > Data
 score_claimed: 4/14
-score_verified: n/a
+score_verified: 5/14
 updated: 2026-12-17
 ---
 
@@ -42,12 +42,13 @@ reproduced the popularity baseline exactly (0.4535 and 0.2543) and found that th
 user, and for 156 users one of them is the user's own test item. Result: reproduced. MF reaches 0.7275 / 0.4524 at
 $d = 192$ (8 seeds) and beats NeuMF-pre (0.7098 / 0.4339) by +0.0177 [+0.0110, +0.0244] HR and +0.0185
 [+0.0144, +0.0224] NDCG; the edge holds under full ranking and against a NeuMF tuned on a holdout, and Figure 3
-reproduces in 24 of 24 cells. The gain belongs to the dot product together with Rendle's training recipe: the same
-dot product trained with NCF's recipe scores 0.6959 / 0.4196, below NeuMF-pre beyond noise (A2). The lesson: a
-reported gain of a flexible combiner counts only after the simple model is trained with a tuned recipe
-(regularisation, negatives over all items, enough epochs) and a stopping rule that never sees the test set; at this
-data size the recipe moved MF's HR@10 by 0.032, while under NCF's recipe without pretraining the dot product and
-NeuMF differ by +0.0085 [−0.0002, +0.0166].
+reproduces in 24 of 24 cells. The independent judge's verified pass gives 5 / 14 (36 %), not elegant (claimed
+4 / 14). The elegant solution is the dot product together with Rendle's training recipe: the recipe moves MF's
+HR@10 by 0.032, more than the combiner gap of 0.018 to 0.020, and the same dot product trained with one untuned
+NCF-style configuration (A2) scores 0.6959 / 0.4196, below NeuMF-pre beyond noise. The lesson: a reported gain of a
+flexible combiner counts only after the simple model is trained with a tuned recipe (regularisation, negatives over
+all items, enough epochs) and a stopping rule that never sees the test set; under NCF's recipe without pretraining
+the dot product and NeuMF differ by +0.0085 [−0.0002, +0.0166].
 
 ## The problem
 
@@ -112,6 +113,13 @@ $\eta \in \{0.001, 0.003, 0.01\}$ and $m \in \{4, 8, 16\}$ at $\lambda = 0$, the
 *Ranking.* Within a user, $b$ and $b_u$ are constant, so items are ordered by $b_i + \langle \mathbf p_u, \mathbf q_i
 \rangle$, a linear function of the item vector: top-$k$ retrieval is a maximum inner product search, for which
 sublinear algorithms exist (Rendle et al. Sec. 5).
+
+*The solution is the model with its recipe.* The elegant solution of this case is the dot product together with the
+training recipe above: L2 on every parameter, 8 uniform negatives over all items, per-example SGD for 256 epochs, and
+$\eta$, $m$ and $\lambda$ chosen on a holdout. On this split the recipe moves MF's HR@10 by 0.032 (A2), more than the
+combiner gap to NeuMF of 0.018 to 0.020 (C3). A2 trains the same dot product with one untuned NCF-style
+configuration (Adam 0.001, 4 negatives, no L2, epoch chosen from one holdout run and applied to 4 seeds) and lands
+below NeuMF-pre; other NCF-style recipes stay untested.
 
 **iALS, a second member of the family** (Rendle, Krichene, Zhang, Koren 2022, Eq. 1 to 5 and 13; Hu, Koren,
 Volinsky 2008). Same dot-product score $\hat y(u, i) = \langle \mathbf w_u, \mathbf h_i \rangle$ without biases,
@@ -223,29 +231,110 @@ capacity: "a neural architecture that can learn an arbitrary function from data"
 PARAMS 0 (1,912,513 weights, no L2), READ 0, UNC 0 (sigmoid outputs with unchecked calibration), and its published
 numbers rest on test-set epoch selection.
 
-### Scorecard: tuned dot-product matrix factorisation (pass: verified, claimed beside it)
+### Verified pass (independent judge, 2026-12-17)
 
-Applied by the reproducer from the readings fixed in the plan before any run (Results, "Reading for the verified
-scorecard") and from the rubric's current anchors; an independent case-judge pass is open.
+An independent judge scored the case after the pod run, from the write-up, `results/`, `src/` and the tests; its
+pass replaces the reproducer's earlier verified card, which scored COST 1 (4 / 14) against the pre-set rule. The
+pre-set rule governs (Axel's standing decision), so COST is 2 and the judge's 4-thread reading of 1 is recorded as the
+alternative. The pass follows, verbatim apart from wording changed for the repository's writing rules.
+
+#### Scorecard: tuned dot-product MF (Rendle's recipe) with NeuMF-pre and EASE as contrast rows (pass: verified, claimed beside it)
+
+I read the README, `results/` (`metrics.json`, `comparisons.json`, `timing.json`), `src/` (`mf.py`, `ncf.py`, `jobs.py`, `evaluate.py`, `bootstrap.py`, `report.py`, `run.py`, `pod/run_on_pod.sh`) and `tests/test_mf.py` and `tests/test_evaluate.py`. I ran nothing.
+
+Numbers I matched to `results/`, all of which agree with the write-up:
+- Level targets (`metrics.json`):
+  - MF-192 0.727463 / 0.452381, seed SD 0.00127 / 0.00138.
+  - MF-128 and MF-64 levels.
+  - NeuMF-pre 0.7098 / 0.4339.
+  - iALS-192 0.7299 / 0.4528.
+  - EASE 0.7192 / 0.4494.
+  - ItemPop 0.4535 / 0.2543.
+- Ablation levels (`metrics.json`): MF-192-ncfrecipe 0.6959 / 0.4196, NeuMF-A1 0.7049 / 0.4323 (seed SD 0.0088), MF-192-nobias, MF-96, MF-32, MF-16, NeuMF-scratch, MLP-64-w1, MLP-64-w4.
+- Parameter counts: 1,871,233 for MF-192, 1,912,513 for NeuMF-pre, 13,730,730 for EASE.
+- Key claim C3 (`comparisons.json`): +0.0177 [+0.0110, +0.0244] HR and +0.0185 [+0.0144, +0.0224] NDCG.
+- Other comparisons (`comparisons.json`):
+  - MF-192 minus A1 NeuMF.
+  - MF-192 minus EASE (+0.0083 [+0.0023, +0.0149] HR, +0.0030 [−0.0008, +0.0071] NDCG).
+  - C4, C5, C7b.
+  - A2: −0.0139 [−0.0214, −0.0069] / −0.0143 [−0.0188, −0.0100], then +0.0316 and the outside-plan +0.0085 [−0.0002, +0.0166].
+  - A4.
+  - The full-ranking MF-192 minus EASE: −0.0031 [−0.0085, +0.0020].
+- Full-ranking HR levels (`metrics.json`): EASE 0.1075, MF-192 0.1044, iALS 0.1041.
+- A10 (`comparisons.json`): 8 of 12 cells within 0.002 of the floor, the four d = 64 cells outside.
+- Timing (`metrics.json`, `timing.json`): E1 wall time 36.85 min; the jobs' own seconds in `metrics.json` sum to about 260 core-minutes.
+
+#### Verified scorecard: MF-192 with Rendle's recipe (pre-set rules applied)
 
 | Code | Claimed | Verified | Evidence (verified) |
 |---|---|---|---|
-| GOAL | 1 | 1 | Logistic loss on uniformly sampled negatives (`mf.py`, `sgd_epoch`), evaluated on the judged HR@10 and NDCG@10; the settings come from Rendle's holdout search. |
-| THEORY | 1 | 1 | Condition (i) fails: S1 and S3 match and S2 matches in 24 of 24 cells, but the bilinear control A10 stays within 0.002 of its least-squares floor in 8 of 12 cells; at $d = 64$ it keeps 0.0059 to 0.0072 at every $M$ (floor 0.0006 to 0.0048), a residual of the 32-epoch Adam budget that sits 6 to 33 times below the MLP's error there. Condition (ii) holds: MF-192 minus MF-96 is +0.0002 [−0.0036, +0.0039] HR, and no MF minus EASE interval lies below 0. A2 shows the recipe carries the gain (red flag 1). |
-| PARAMS | 0 | 0 | 1,871,233 parameters against 994,169 positive pairs. The outputs are stable over seeds (HR seed SD 0.0013 over 8 seeds) and the factors carry no meaning; L2 and the fixed epoch budget hold them (under Adam without L2, A2's holdout curve peaks at epoch 3). Explicit biases add +0.0023 [+0.0002, +0.0045] NDCG and nothing measurable on HR (A3). |
-| READ | 0 | 0 | No parameter read; the item bias stays the one readable quantity. |
-| BASE | 1 | 1 | C3 superior on both metrics (+0.0177 [+0.0110, +0.0244] HR, +0.0185 [+0.0144, +0.0224] NDCG); MF-192 minus the A1 NeuMF superior (+0.0226 [+0.0117, +0.0336], +0.0200 [+0.0154, +0.0247]); MF-192 minus EASE: HR +0.0083 [+0.0023, +0.0149] superior, NDCG +0.0030 [−0.0008, +0.0071] inconclusive, so MF matches the strongest alternative within noise on one judged metric. Tuned iALS ties MF (+0.0024 [−0.0017, +0.0069] HR). |
-| COST | 1 | 1 | Public data with sha256, `uv.lock`, one command (`run --part base`). E1 took 36.9 min on 8 workers of a rented 16-vCPU AMD EPYC 9575F with nothing else running: the plan's rule (8 cores, 60 min) is met there, with 8 threads. The rubric's laptop stand-in is a rented CPU limited to 4 threads; the E1 jobs sum to 260 core-minutes on that pod, about 65 min on 4 threads [INFERENCE]. On the 8-core desktop under other jobs' load, E1 projected far above an hour. |
-| UNC | 0 | 0 | No calibration check of $\sigma(\phi)$ was planned or run. |
+| GOAL | 1 | 1 | Logistic loss on uniformly drawn negatives (`mf.py`, `sgd_epoch`), judged on sampled HR@10 and NDCG@10, which the holdout selection and the report also use. The plan's rule carries GOAL over, and the runs give no new evidence. |
+| THEORY | 1 | 1 | Pre-set rule: condition (i) fails because A10 is within 0.002 of its floor in only 8 of 12 cells; all four d = 64 cells fail (error 0.0059 to 0.0072, `a10` in `comparisons.json`). Condition (ii) holds: MF-192 minus MF-96 is +0.0002 [−0.0036, +0.0039] HR, and no MF-minus-EASE interval lies below 0 (`verified_readings`: `i` false, `ii` true). S1 to S3 match in 24 of 24 cells, but the synthetic labels come from the dot-product family. My reading of the rubric agrees at 1. |
+| PARAMS | 0 | 0 | 1,871,233 parameters against 994,169 positive pairs. A2's holdout curve peaks at epoch 3 when L2 is absent, so only L2 and the fixed 256-epoch budget hold p against n. A4 shows HR is flat from d = 96 (+0.0002) and MF-64 sits within 0.003 HR of MF-192, so many of the 192 coordinates earn nothing. The seed SD of 0.0013 gives output stability, and the factors carry no units. |
+| READ | 0 | 0 | The item bias is the only readable quantity. A3 shows biases add +0.0023 [+0.0002, +0.0045] NDCG and nothing on HR. ItemPop alone gives 0.4535, so the readable popularity part explains a small share of 0.7275. The factors have rotation freedom, and no post-hoc explanation was produced. |
+| BASE | 1 | 1 | Pre-set rule, read from `report.py` lines 247 to 253. The sampled-metric comparison carries the score: C3 is superior on both metrics. MF-192 minus the A1 NeuMF is superior (+0.0226 [+0.0117, +0.0336] / +0.0200 [+0.0154, +0.0247]). MF-192 minus EASE is superior on HR and inconclusive on NDCG, so BASE is 1. iALS ties MF (+0.0024 [−0.0017, +0.0069]). Full ranking leaves C3 to C5 superior and EASE ahead of MF by point estimate, with the interval including 0. No interval is contradicted, so the gate is clear. |
+| COST | 1 | 2 (pre-set); my reading 1 | The plan's rule gives 2: `e1_wall_minutes` = 36.85 ≤ 60 in `timing.json`, coded at `report.py` lines 239 to 240 (`readings["COST"]` = 2). The 8 workers ran alone on a 16-vCPU pod with a pinned `uv.lock` and sha256-checked data. My rubric reading is 1: the stand-in is a 4-thread CPU, the 260 core-minutes project to about 65 min there, and nobody ran it. |
+| UNC | 0 | 0 | No calibration check of σ(φ) was planned or run, and the pre-set value is 0. |
 
-Score: claimed 4 / 14 (29 %), verified 4 / 14 (29 %). Verdict: not elegant. Flags: none.
-Red flags (verified): (1) the recipe carries the gain (A2): under NCF's training recipe the dot product scores
-0.6959 / 0.4196, below NeuMF-pre beyond noise, and it ties NeuMF trained from scratch under the same recipe
-(+0.0085 [−0.0002, +0.0166] HR); this touches THEORY, which stays 1. (2) Under full ranking EASE leads MF-192 by
-point estimate (−0.0031 [−0.0085, +0.0020] HR) where the sampled HR interval lies above 0; no interval reverses, and
-C3 to C5 stay superior under full ranking; this touches BASE, which stays 1.
-Open checks: a timing of `run --part base` on a rented CPU limited to 4 threads (COST); a calibration check of
-$\sigma(\phi)$ on held-out pairs (UNC); A10 at $d = 64$ with a longer budget (THEORY).
+**Score (pre-set): claimed 4 / 14 (29 %), verified 5 / 14 (36 %). Verdict: not elegant.** The BASE gate is clear and there are no flags. The reproducer's earlier verified card scored COST 1 and totalled 4 / 14, which contradicted its "Readings applied" text and `verified_readings`, both of which give 2; the card now reads COST 2 and 5 / 14, with the 4-thread reading kept as the alternative.
+
+**My alternative readings, stated separately:**
+- **COST.** My reading is 1, which gives 4 / 14 (29 %). It stays in not elegant.
+- **UNC.** An N/A reading (a ranking task with no uncertainty to report) would give 5 / 12 (42 %, partly elegant) with COST 2. I do not endorse it. The plan review fixed UNC at 0, and the outputs are probabilities whose calibration was never checked.
+- **BASE.** I reach 1 on the rubric alone, with no alternative. A BASE of 2 would need EASE's NDCG interval above 0, and full ranking leaves EASE ahead by point estimate.
+
+#### Contrast rows (verified, same method)
+
+| Code | NeuMF-pre-192 | EASE |
+|---|---|---|
+| GOAL | 1 (BCE on sampled negatives, judged on ranking) | 1 (ridge squared loss in closed form, judged on ranking) |
+| THEORY | 0 (generic MLP capacity; pretraining is a heuristic) | 1 (exact minimiser of a constrained ridge problem, verified by a KKT test; the linear item-item assumption is unchecked on the data) |
+| PARAMS | 0 (1,912,513 weights, no L2, early-stopped) | 0 (13,730,730 weights against 994,169 positives, only λ tuned) |
+| READ | 0 | 1 (score = X_u·B, each B_ij is an item-to-item weight; the case never inspected it) |
+| BASE | 0 (loses to MF-192 beyond noise on both metrics, and to the A1-tuned version too, so the gate says simplification) | 0 on the judged sampled protocol (iALS beats it on both metrics, MF on HR). It would be 1 under full ranking, where it leads by point estimate. |
+| COST | 2 (about 15 min per seed on 1 thread: 137 + 429 + 334 s) | 2 (3.2 s) |
+| UNC | 0 | 0 |
+| Score | 3 / 14 (21 %), simplification | 5 / 14 (36 %), simplification because BASE = 0 |
+
+#### What ablation A2 means
+
+A2 trains the same dot product with NCF's recipe: Adam 0.001, 4 negatives, no L2, epoch chosen on the holdout (epoch 3).
+- Against NeuMF-pre it scores 0.6959 / 0.4196, below beyond noise (−0.0139 [−0.0214, −0.0069], −0.0143 [−0.0188, −0.0100]).
+- Under Rendle's recipe the same model scores +0.0316 [+0.0251, +0.0385] more HR.
+- Against NeuMF trained from scratch under the same recipe it ties: +0.0085 [−0.0002, +0.0166] HR and +0.0039 [−0.0016, +0.0091] NDCG, on 2 seeds for NeuMF.
+- NeuMF's pretraining is worth +0.0225 (A8).
+
+1. **What the elegant solution is.** It is the dot product together with its training recipe: L2 on every parameter, 8 uniform all-item negatives, per-example SGD for 256 epochs, and λ, η and m tuned on a holdout. The recipe moves HR by 0.032, which is more than the combiner gap of 0.018 to 0.020. At about 165 interactions per user, the recipe weighs more in the comparison than the combiner. The card should say that the elegance is a simple structure plus a recipe that needs tuning. A reader who trains the dot product the NCF way lands below NeuMF-pre.
+2. **PARAMS.** It stays 0, and A2 adds evidence. Without L2, 1.87M parameters peak on the holdout at epoch 3, so regularisation alone holds p against n. The recipe's own knobs (d, η, m, λ, epochs) are fixed by a holdout search over at least 12 configurations. They are a cost the p count does not show, and the rubric's trap says to count them.
+3. **READ.** A2 does not touch it. The factor space changes with the recipe, so it carries no meaning of its own. READ stays 0.
+4. **BASE.** The pre-set BASE stays 1, because A2 enters the plan only as a red flag. The right reading is that BASE judges the pair of dot product and recipe against the strongest alternatives tuned with the same effort. If the solution were the dot product trained NCF-style, BASE would be 0 with the gate "simplification". I reject that definition because both the case and Rendle's paper define MF with its recipe. It does leave two soft spots in BASE:
+   - A1's 15-configuration NeuMF search covered learning rate, negatives and epochs, and left out L2 and all-item negatives. A2 shows those are what decide the result for the dot product.
+   - A1 uses 2 final seeds, with NeuMF-A1 seed SD 0.0088. The bootstrap resamples only 2 seeds and understates that spread. A1's interval is [+0.0117, +0.0336], and BASE stays at 1 either way.
+
+   A2 itself is one untuned configuration for MF, with its epoch chosen from one holdout run and applied to 4 seeds. It shows that this bundle loses; whether every NCF-style recipe loses stays open.
+
+#### Red flags found
+
+I found no leakage. The split, holdout and tie rule match the tests. The SGD step order has a unit test. Selection by holdout never reads the test curves. The flags that remain:
+1. A sampled metric over about 100 candidates reorders the arms: Kendall tau 0.55 for HR and 0.73 for NDCG between the sampled and full orders. EASE leads MF-192 on full ranking by point estimate. This touches BASE and is already reported.
+2. A1, A7 and A8 each use 2 final seeds. NeuMF-A1's seed SD is 0.0088, and the bootstrap over 2 seeds understates seed spread. This touches BASE.
+3. The NCF arms' search excluded L2, all-item negatives and dimension (the A2 point above). This touches BASE.
+4. A2 is a single untuned MF configuration whose epoch comes from one holdout run. This touches the reading of A2.
+5. MF's hyperparameters and 256 epochs come from Rendle's published search and were not re-run here. That is an asymmetry in NeuMF's favour, and it is small.
+6. The synthetic study draws its labels from the dot-product family. This touches THEORY, which stays 1.
+7. A10 fails at d = 64 in 4 of 4 cells, probably an optimisation residual. This touches THEORY.
+8. The reproducer's earlier verified card departed from the pre-set COST rule (see above); this pass replaces it.
+
+#### Open checks
+- COST: run `run --part base --workers 4` on a rented CPU limited to 4 threads (65 min is a linear projection). A time under 60 min makes the rubric reading 2 as well.
+- BASE: add a regularisation grid (L2 and all-item negatives) to the NeuMF, GMF and MLP search, with at least 4 seeds on the A1 arm.
+- UNC: reliability bins for σ(φ) on holdout pairs against a tolerance set before the run.
+- THEORY: A10 at d = 64 with a longer budget.
+
+#### Verdict lines
+- **Verdict:** not elegant, 5 / 14 (36 %) on the pre-set rules (4 / 14 under my COST reading). The dot product with Rendle's tuned recipe matches the strongest alternatives within noise at about 1.9M parameters. Its edge over NeuMF belongs to that recipe, which weighs more than the combiner.
+- **Weakest evidence:** COST. The pre-set 2 comes from a pod run with 8 workers, and the 4-thread reading rests on a linear projection of about 65 min that nobody ran.
+- **Check that would settle it:** a timed `run --part base --workers 4` on a 4-thread CPU. Under 60 min gives COST 2 under both readings, and over 60 min gives 1 for the rubric reading.
 
 ## Results
 
@@ -369,7 +458,8 @@ matches and another target misses, or when C3 is inconclusive with both point es
 
 **Readings applied** (`results/comparisons.json`, `verified_readings`): BASE 1 (EASE within noise on NDCG); THEORY
 1 (condition (i) fails at A10, $d = 64$; condition (ii) holds); COST 2 by the plan's rule, which the pod met on 8
-workers in 36.9 min, and 1 by the rubric's current anchor, which asks for a 4-thread run (the verified card uses 1).
+workers in 36.9 min, and 1 by the rubric's current anchor, which asks for a 4-thread run (the verified pass uses the
+pre-set 2 and records 1 as the judge's alternative reading).
 
 ### Ablation results
 
@@ -812,10 +902,11 @@ From the screen and the reproduction of 2026-12-17:
 - The NCF arms reproduce their reruns' level (NeuMF-pre 0.7098 against Dacrema's 0.7093) and stay 0.012 to 0.020
   HR below NCF's published values; test-epoch selection accounts for 0.002 to 0.007 of that (A6), and the rest of the
   gap has no explanation in this case.
-- The dot product wins as trained by Rendle: L2 on every parameter, 8 negatives drawn over all items, per-example
-  SGD for 256 epochs. Trained with NCF's recipe (Adam, 4 negatives, no L2, early stopping at epoch 3) the same model
-  scores 0.032 HR lower and falls below NeuMF-pre, whose pretraining from GMF and MLP adds 0.022 (A8). A claim that one
-  combiner beats another holds for the recipe it was trained with.
+- The elegant solution is the dot product together with Rendle's recipe: L2 on every parameter, 8 negatives drawn
+  over all items, per-example SGD for 256 epochs, settings tuned on a holdout. The recipe moves HR@10 by 0.032, more
+  than the combiner gap of 0.018 to 0.020. Trained with one untuned NCF-style configuration (A2: Adam, 4 negatives,
+  no L2, early stopping at epoch 3 from one holdout run) the same model falls below NeuMF-pre, whose pretraining from
+  GMF and MLP adds 0.022 (A8). A claim that one combiner beats another holds for the recipe it was trained with.
 - A holdout search for NeuMF as large as MF's (A1, 15 configurations) gains nothing on the test users over Dacrema's
   configuration (0.705 against 0.710, seed SD 0.009 over 2 seeds).
 - MF's dimension curve reproduces Figure 2 within 0.002 HR at every $d$ and flattens above $d = 96$ (+0.0002 HR from
@@ -861,6 +952,9 @@ From the screen and the reproduction of 2026-12-17:
 - A7 compares MLPs trained with NCF's recipe against MF-64 trained with Rendle's, so its gap mixes combiner and
   recipe; A2 separates them at $d = 192$ only.
 - A1, A7 and A8 use 2 final seeds, A2 uses 4; NeuMF-A1's seed SD (0.0088 HR) is the largest of any arm.
+- A2 is one untuned NCF-style configuration for MF, its epoch chosen from one holdout run and applied to 4 seeds; it
+  shows that this bundle loses to NeuMF-pre, and other NCF-style recipes stay untested. A1's search for the NCF arms
+  covered learning rate, negatives and epochs, and left out L2, all-item negatives and dimension.
 - Comparisons added after the runs: in A5, MF-192 minus EASE and iALS minus EASE on the full ranking (A5 covers every
   E1 arm); outside the plan, MF-192 with the NCF recipe minus NeuMF from scratch. They are appended after the planned
   comparisons, whose intervals stay identical to the pod's report (checked), and they decide no target.
@@ -868,8 +962,10 @@ From the screen and the reproduction of 2026-12-17:
   are removed); the code now writes LF on every platform.
 - A9's penalised control applies $\lambda$ per example to a shared vector, which collapses it; a penalty scaled to
   one application per epoch would test Rendle's Eq. 7 argument more directly. Open check, outside the plan.
-- Open checks for the verified card: a 4-thread timing of `run --part base` on a rented CPU (COST), a calibration
-  check of $\sigma(\phi)$ (UNC), A10 at $d = 64$ with a longer budget (THEORY).
+- Open checks for the verified pass: a timed `run --part base --workers 4` on a rented CPU limited to 4 threads
+  (COST); a regularisation grid (L2 and all-item negatives) in the NeuMF, GMF and MLP search, with at least 4 seeds on
+  the A1 arm (BASE); reliability bins for $\sigma(\phi)$ on holdout pairs against a tolerance set before the run
+  (UNC); A10 at $d = 64$ with a longer budget (THEORY).
 
 ## Sources
 
