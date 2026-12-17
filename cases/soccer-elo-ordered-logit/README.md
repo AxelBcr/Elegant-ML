@@ -19,7 +19,7 @@ data:
   sha256: 57d5d92b3cfdfdffaec8d9b53e6f349907cad580390140d3a246090fe1662eae
 score_claimed: 9/14
 score_verified: n/a
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # Elo ratings and an ordered logit fitted on the ranked probability score, against the boosted-tree winner of the 2017 Soccer Prediction Challenge
@@ -85,7 +85,10 @@ $$\hat\vartheta = \arg\min_{\vartheta}\ \frac{1}{\lvert T\rvert}\sum_{m \in T}\m
 with L-BFGS-B (Byrd et al. 1995), as R&D do ("This approach allows us to jointly optimize the parameters for both the
 rating systems and regression models", Section 3.3). The ratings entering $p_m$ come from a pass over every match
 before $m$, so each evaluation of the objective reruns the filter from the year 2000. All matches on one date are
-predicted from the ratings at the end of the previous date; updates are then applied in file order.
+predicted from the ratings at the end of the previous date; updates are then applied in file order. Starts:
+$(k_0, \gamma) \in \{(10, 0.5), (10, 1.5), (20, 0), (20, 1), (40, 0.5), (40, 1.5)\}$ with
+$(\beta, \theta_1, \theta_2) = (0.5, -1.0, 0.25)$; bounds $k_0 \in [1, 200]$, $\gamma \in [0, 3]$,
+$\beta \in [0.01, 5]$; $\theta_2 = \theta_1 + \exp(\eta)$ with $\theta_1$ and $\eta$ free; the lowest objective wins.
 
 **Theory it rests on.**
 - Paired comparisons: Elo's expected score is the Bradley-Terry win probability on a logistic scale (Bradley and
@@ -123,7 +126,7 @@ judged metric (validation or tuning-window RPS).
 | GBT-pi | XGBoost multi-class on the 5 pi-rating features of Hubáček et al. Table 2 | random search below | Hubáček et al. Table 5, first row; the family Bunker et al. call best |
 | GBT-all (strong baseline) | the challenge winner rebuilt: XGBoost multi-class on the 75 features of Hubáček et al. Table 2 | random search below | the winning entry of the 2017 challenge |
 | CatBoost-pi | CatBoost `MultiClass` on the same 5 pi-rating features | random search of the same size | the counter-claim of Razali et al. (0.1925) |
-| Fixed references, 206 matches only | Hubáček's submitted forecasts (0.2063), Constantinou's (0.2083), bookmakers' odds (0.2020), global priors (0.2261), league priors (0.2255) | taken as published | the challenge table; the two submitted files are rescored from OSF |
+| Fixed references, 206 matches only | Hubáček's submitted forecasts (0.2063), Constantinou's (0.2083), bookmakers' odds (0.2020), global priors (0.2261), league priors over the learning set (0.2255) | taken as published | the challenge table; the two submitted files are rescored from OSF |
 
 **GBT-all features** (Hubáček et al. Table 2; per team unless marked per match; history means matches dated before the
 match):
@@ -138,9 +141,10 @@ match):
   $M_{ij} = (3 w_{ij} + d_{ij})/g_{ij}$ (Hubáček et al. Eq. 5: wins and draws of $i$ against $j$ over games played),
   edges pointing to the team that earned the points, damping 0.85 (the paper gives no value), recomputed once per
   league and date.
-- Match importance, 10 per team plus 1 per match: $T_i(k) = (\pi_{\mathrm{rank}(k)} - \pi_i)/g_i$ for the first five and
-  last five ranks of the current table (3, 1, 0 points; ties by goal difference, then goals scored), and the round
-  number (matches played by the home team this season plus one).
+- Match importance, 10 per team plus 1 per match: $T_i(k) = (\pi_{\mathrm{rank}(k)} - \pi_i)/g_i$, with $\pi$ the
+  points in the current table and $g_i$ the number of games team $i$ has played this season (Hubáček et al. Eq. 6;
+  missing when 0), for the first five and last five ranks of the current table (3, 1, 0 points; ties by goal
+  difference, then goals scored), and the round number (matches played by the home team this season plus one).
 - League, 9 per match: over the league's two preceding completed seasons, mean and SD of home goals, mean and SD of
   away goals, home-win share, draw share and SD of goal difference; team count and round count of the last season.
 
@@ -156,10 +160,13 @@ $g_D - \hat g_D$), its away rating by $\gamma_\pi$ times that move, and the away
 sign. Published learning rates: $(\lambda_\pi, \gamma_\pi) = (0.035, 0.7)$ (Constantinou and Fenton, Table B.1) and
 $(0.06, 0.5)$ (Hubáček et al. Section 5.1).
 
-**Tuning budget.** Elo-OL and Pi-OL: L-BFGS-B on the tuning-window RPS from six starting points, refit before each
-test year. GBT arms: one random search of 30 configurations, scored on validation RPS, then the chosen configuration
-refit before each test year. The search includes Hubáček's published configuration as configuration 1, so it cannot
-end below the source's setting:
+**Tuning budget.** Elo-OL and Pi-OL: L-BFGS-B on the tuning-window RPS from the six starting points and within the
+bounds given under Estimation on the judged metric, refit before each test year. For Pi-OL, $(\lambda_\pi, \gamma_\pi)$
+take the place of $(k_0, \gamma)$, with starts $\{(0.02, 0.5), (0.035, 0.7), (0.06, 0.5), (0.06, 0.9), (0.1, 0.3),
+(0.1, 0.7)\}$, bounds $\lambda_\pi \in [0.001, 0.5]$ and $\gamma_\pi \in [0, 1]$, and $\beta$ (log-odds per goal of
+$\hat g_D$) starting at 1.0 within the same bounds. GBT arms: one random search of 30 configurations per arm (GBT-all,
+GBT-pi, CatBoost-pi), scored on validation RPS, then the chosen configuration refit before each test year. The XGBoost
+searches include Hubáček's published configuration as configuration 1, so they cannot end below the source's setting:
 - `max_depth` 3 to 8, `min_child_weight` 3 to 8, `subsample` 0.5 to 1.0 by 0.1, `colsample_bytree` 0.20 to 0.50 by
   0.05 (Hubáček's grid, Section 5.1);
 - `learning_rate` in {0.02, 0.05, 0.1}, `reg_lambda` in {1, 5, 20};
@@ -189,9 +196,9 @@ estimate made exact; one red flag resolved.
 | THEORY | 1 | Elo rests on Bradley-Terry paired comparisons (Bunker et al. Section 1.4.1.1) and the outcome model is McCullagh's ordered logit (R&D ref. 35); R&D check none of its assumptions (proportional odds, common home advantage, fixed $k$) on ISDB |
 | PARAMS | 1 | Five fitted parameters in league play ($k_0$, $\gamma$, slope, two cut points): $c$ and $d$ are fixed ("We set them respectively to 10 and 400", Section 3.1), $w$ is constant for league matches and the home-advantage covariate is constant; about $10^5$ tuning matches (Section 6: "about half of the training data"). Each has a meaning; the fitted values and their stability are unreported for ISDB |
 | READ | 2 | Rating points, a goal-margin exponent, a slope per 100 points and two cut points; the home advantage reads in rating points; an expert can say in advance how $p_W$ moves with the rating gap |
-| BASE | 1 | Table 5 of R&D: 0.2035 against 0.2063 for the challenge winner (Hubáček), 0.2054 (Berrar), 0.2083 (Constantinou) and 0.2020 for bookmakers' odds, all on the 206 challenge matches. The screen measured the SD of per-match RPS differences between the two best submitted forecasts at 0.036, so a paired mean difference over 206 matches has a standard error near 0.0025: the 0.0028 gap is a tie within noise. Razali et al. report 0.1925 for CatBoost on pi-ratings on the same 206 matches (Table 2), with a learning set of 218,916 matches (v2.0), which holds 145 of the 206 test matches (screen); unverifiable, so scored as absent and tested as C4 |
+| BASE | 1 | Table 5 of R&D: 0.2035 against 0.2063 for the challenge winner (Hubáček), 0.2054 (Berrar), 0.2083 (Constantinou) and 0.2020 for bookmakers' odds, all on the 206 challenge matches; bookmakers use odds, outside the goals-only inputs, so they serve as a reference. The screen measured the SD of per-match RPS differences between the two best submitted forecasts at 0.036, so a paired mean difference over 206 matches has a standard error near 0.0025: the 0.0028 gap is a tie within noise. Razali et al. report 0.1925 for CatBoost on pi-ratings on the same 206 matches (Table 2), with a learning set of 218,916 matches (v2.0), which holds 145 of the 206 test matches (screen); unverifiable, so scored as absent and tested as C4 |
 | COST | 1 | Data public under CC0 with a scripted download; no code released by R&D (none found); the method is specified well enough to rebuild in a few hundred lines and runs in minutes on a CPU. The one command with pinned dependencies comes from this case's project, a matter for the verified pass |
-| UNC | 1 | Outputs are W/D/L probabilities scored by a proper rule against baselines (Table 5); no reliability diagram, calibration check or interval on the RPS difference |
+| UNC | 1 | Outputs are W/D/L probabilities scored by a proper rule against baselines (Table 5); no reliability diagram, calibration check or interval on the RPS difference. Kept at 1 under the stricter of the two readings offered by the plan review (finding 9): the RPS, the discrete counterpart of the CRPS, already counts under BASE as the comparison with the challenge entries; it blends calibration with sharpness; and 206 matches resolve RPS differences of about 0.005 at best, so the calibration of the stated probabilities stays unchecked in the source. The calibration diagnostics under Protocol decide the verified UNC |
 
 Score: 9 / 14 (64 %). Verdict: elegant. Flags: none.
 Red flags: (1) a 206-match test: about 20 % power to detect the claimed 0.0028 gap (screen); (2) the evaluation came
@@ -227,22 +234,23 @@ All cells are pending; the tolerances were fixed before any model was run.
 
 **Statistics and how matches are combined.**
 - C1 and C4: mean RPS over the 206 matches (challenge Eq. 2). Uncertainty: 95 % paired bootstrap interval (2,000
-  resamples of the 206 matches) of the difference to Hubáček's submitted forecasts.
+  resamples of the 206 matches, seed 2017) of the difference to Hubáček's submitted forecasts.
 - C2: match-weighted mean RPS over the scored matches (55,163 after cleaning); the mean of per-season means as a
   sensitivity, since Hubáček et al. call their numbers "averages over seasons".
 - C3: $\Delta = \frac1N\sum_{m=1}^{N}\big[\mathrm{RPS}_m(\text{Elo-OL}) - \mathrm{RPS}_m(\text{GBT-all})\big]$ over the
   $N = 45{,}129$ test matches, each match weighted 1 as in the challenge. Uncertainty: cluster bootstrap over the 154
-  league-by-test-year blocks, 2,000 resamples, percentile 95 % interval (Davison and Hinkley 1997, Section 3.8);
-  sensitivities: a Diebold-Mariano statistic (1995) with cluster-robust variance, and the equal-weight mean of the
-  per-league $\Delta$.
-- Reading of C3, with the margin $m = 0.0010$ set now: **superior** when the whole interval lies below 0;
-  **non-inferior** (match) when its upper end lies below $+m$; **inconclusive** when it contains $+m$;
-  **contradicted** when its lower end lies above $+m$. The margin is smaller than the 0.0012 that all of Hubáček's
-  engineered features added to pi-ratings alone on their validation set (Table 5), and about 0.5 % of the RPS level.
-  The verified BASE follows: superior gives 2, non-inferior gives 1, contradicted gives 0 and the gate.
+  league-by-test-year blocks, 2,000 resamples, seed 2017, percentile 95 % interval (Davison and Hinkley 1997,
+  Section 3.8); sensitivities: a Diebold-Mariano statistic (1995) with cluster-robust variance, and the equal-weight
+  mean of the per-league $\Delta$.
+- Reading of C3, with the margin $m = 0.0010$ set now. C3 matches when the interval contains 0 or lies below it, and
+  its upper end lies below $+m$. The verified BASE follows the rubric: interval below 0 gives 2; interval containing 0
+  gives 1; interval above 0 gives 0 and the gate, whatever $m$. Labels used below: **superior** (interval below 0),
+  **tie** (interval contains 0, upper end below $+m$), **inconclusive** (interval contains 0, upper end at or above
+  $+m$), **contradicted** (interval above 0). The margin is smaller than the 0.0012 that all of Hubáček's engineered
+  features added to pi-ratings alone on their validation set (Table 5), and about 0.5 % of the RPS level.
 - Power, from the screen's paired SD of 0.036: over 206 matches the standard error of $\Delta$ is 0.0025 and the
   power to detect 0.0028 is 0.20. Over 45,129 matches it is 0.00017 for independent matches and 0.00029 with a design
-  effect of 3 for clustering; then a true $\Delta = 0$ is declared non-inferior with probability 0.93 or more, and a
+  effect of 3 for clustering; then a true $\Delta = 0$ matches (tie or superior) with probability 0.93 or more, and a
   superiority of 0.0005 to 0.0008 is detected with 80 % power.
 - Secondary comparisons (Elo-OL against League priors, Pi-OL, GBT-pi, CatBoost-pi; and C3's statistic on the C2
   protocol) use the same statistic and are reported without bearing on the verdict.
@@ -253,11 +261,11 @@ All cells are pending; the tolerances were fixed before any model was run.
 | C1, proxy | accuracy, same matches | 0.5146 (R&D Table 5) | pending | reported only | pending |
 | C2a | mean RPS, GBT-all rebuilt, Hubáček validation protocol | 0.2055 (Hubáček et al. Table 5) | pending | 0.2035 to 0.2075 | pending |
 | C2b | mean RPS, GBT-pi, same protocol | 0.2067 (Hubáček et al. Table 5) | pending | 0.2047 to 0.2087 | pending |
-| C3 (key) | $\Delta$ = RPS(Elo-OL) minus RPS(GBT-all), v2.0 rolling test, 45,129 matches | $\Delta < 0$ (R&D Section 6) | pending | upper end of the 95 % interval below +0.0010 | pending |
+| C3 (key) | $\Delta$ = RPS(Elo-OL) minus RPS(GBT-all), v2.0 rolling test, 45,129 matches | $\Delta < 0$ (R&D Section 6) | pending | 95 % interval contains 0 or lies below it, and its upper end lies below +0.0010 | pending |
 | C4 | mean RPS, 206 matches, CatBoost-pi learned on v1.0 | 0.1925 (Razali et al. Table 2) | pending | 0.1900 to 0.1950 | pending |
 
-Verdict rule: `reproduced` when C1, C2a, C2b and C3 match; `partly-reproduced` when C3 matches and a level target
-misses, or when C3 is inconclusive with the point estimate below $+m$; `not-reproduced` when C3 is contradicted.
+Verdict rule: `reproduced` when C1, C2a, C2b and C3 match; `not-reproduced` when the C3 interval lies above 0;
+`partly-reproduced` otherwise.
 
 ## Reproduction
 
@@ -280,10 +288,12 @@ script downloads them into `data/` and checks each hash; the hashes below equal 
 Cleaning, in code, each step logged with counts:
 - **Both versions**: tab-separated, nine fields (`Sea Lge Date HT AT HS AS GD WDL`), all read as text; dates
   `dd/mm/yyyy`; rows sorted by date, file order kept within a date.
-- **v1.0**: drop the 384 exact duplicates on (`Lge`, `Date`, `HT`, `AT`) (VEN1: 380 rows carried under both 15-16 and
-  16-17; NOR1: 4).
-- **Name collisions** (a team name in two leagues in one season): in RUS2, seasons 15-16 and 16-17, "Spartak Moscow"
-  becomes "Spartak Moscow 2" and "Zenit St Petersburg" becomes "Zenit St Petersburg 2" (the reserve sides, named so in
+- **v1.0**: drop the 384 rows duplicated on (`Lge`, `Date`, `HT`, `AT`) under two season labels (VEN1: 380 rows of the
+  2016 season under 15-16 and 16-17; NOR1: 4 rows under 13-14 and 14-15), keeping the later label, the one v2.0
+  assigns.
+- **Name collisions** (both versions; v2.0 keeps the RUS2 15-16 pair and the ENG3 16-17 Chester rows): a team name in
+  two leagues in one season. In RUS2, seasons 15-16 and 16-17, "Spartak Moscow" becomes "Spartak Moscow 2" and
+  "Zenit St Petersburg" becomes "Zenit St Petersburg 2" (the reserve sides, named so in
   v2.0's 16-17); in ENG3 16-17, "Chester" becomes "Chesterfield" (Chester played in ENG5 that season; Chesterfield was
   in ENG3 the season before). The cleaning step lists every team-season found in two leagues and stops if one is
   absent from this table.
@@ -345,8 +355,8 @@ hyperparameters stay fixed through a test period while ratings and features upda
   matches; R&D Section 6).
 - GBT-all and GBT-pi: Hubáček's configuration (configuration 1); training rows from season 02-03 (the features need
   two seasons of history) up to 2016-03-21; early stopping on 2016-03-22 to 2017-03-21; refit on all rows with the
-  stopped tree count. CatBoost-pi: the same split with CatBoost defaults and early stopping (Razali et al. give no
-  settings).
+  stopped tree count. CatBoost-pi (Razali et al. give no settings): the 30-configuration search of the Tuning budget
+  on the same split, validated on 2016-03-22 to 2017-03-21, then refit on all rows with the stopped tree count.
 - Scores: mean RPS and accuracy on the 206; paired 95 % bootstrap intervals against Hubáček's submitted forecasts;
   for GBT-all also the mean absolute difference of its probabilities from Hubáček's submitted ones, as a fidelity
   measure.
@@ -357,6 +367,11 @@ hyperparameters stay fixed through a test period while ratings and features upda
   online. Hubáček et al. evaluate "only the leagues which were known to be included in the challenge test set", which
   at the time were these 28.
 - Elo-OL fitted on the RPS of seasons 06-07 to 09-10 and scored on the same 55,163 matches.
+- Sensitivity: refits before each season from 10-11 (eight fits, one per season label 10-11 to 17-18; the 207 rows
+  labelled 17-18 belong to six calendar-year leagues among the 28). GBT-all and GBT-pi are trained on all preceding
+  seasons from 02-03, early-stopped on the last of them and refit on all of them with the stopped tree count; Elo-OL is
+  refit on the four preceding season labels. Hubáček chose configuration 1 on these seasons (Section 5.1), so E2's
+  $\Delta$ leans towards GBT-all; E3 carries C3.
 
 **E3, the rolling test (C3, key).**
 - Cleaned v2.0. Test years TY1 2014-07-01 to 2015-06-30, TY2 2015-07-01 to 2016-06-30, TY3 2016-07-01 to
@@ -382,11 +397,11 @@ for every arm):
   within $\pm 0.02$; (ii) proportional odds: a two-slope ordered logit (one slope per cut point) fitted on the TY1
   tuning window, slopes within 10 % of each other (Brant 1990 gives the formal test); (iii) league homogeneity: the
   share of leagues whose calibration-in-the-large for $p_W$ or $p_D$ in the test window lies more than two binomial
-  standard errors from 0, at most 15 % (about 10 % arises by chance with two outcomes per league). (i) and (ii) pass:
-  THEORY 2; (iii) decides how much ablation A5 matters.
+  standard errors from 0, at most 15 % (about 10 % arises by chance with two outcomes per league). (i), (ii) and (iii)
+  pass: THEORY 2; a failed (iii) caps THEORY at 1 and A5 measures its cost.
 - PARAMS, stability: the three yearly fits of $k_0$, $\gamma$ and $\beta$ within 20 % of their mean, $\theta_1$ and
-  $\theta_2$ within 0.10; 90 % intervals from 200 bootstrap refits of the TY1 objective with league-season blocks
-  resampled (the rating pass is kept whole, the RPS terms reweighted). Pass: PARAMS 2.
+  $\theta_2$ within 0.10; 90 % intervals from 200 bootstrap refits of the TY1 objective (seed 2017) with league-season
+  blocks resampled (the rating pass is kept whole, the RPS terms reweighted). Pass: PARAMS 2.
 
 ### Ablations: one per competing explanation of "a five-parameter filter ties or beats boosted trees"
 
@@ -404,9 +419,9 @@ names E1.
 | A6 | The GBT gains at season boundaries (promotions, transfers) | (a) season-start pull of every rating toward its league's mean, $R \leftarrow \mu_L + \rho(R - \mu_L)$, $\rho$ fitted; (b) a team entering a league starts at the mean rating of the teams that left it (the promoted and relegated swap used for GAP ratings, Bunker et al. Section 1.4.1.4) | 3 min |
 | A7 | The ordinal form costs accuracy (Hubáček et al. Section 6: the draw is the least likely outcome in about 30 % of their forecasts) | a multinomial logit on $(\Delta, \lvert\Delta\rvert)$ and a two-slope ordered logit, both fitted on RPS | 3 min |
 | A8 | The engineered features add little beyond one rating | GBT-all plus the Elo difference as a feature; GBT-pi; GBT-all without pi-ratings | 15 min |
-| A9 | Leakage explains the 0.1925 claim | E1 repeated with ratings, features and training rows from v2.0 (Razali et al.'s stated learning set) for CatBoost-pi and Elo-OL. Supported when CatBoost-pi on v2.0 scores 0.1975 or less on the 206 and at least 0.005 below CatBoost-pi on v1.0 | 5 min |
+| A9 | Leakage explains the 0.1925 claim | E1 repeated with ratings, features and training rows from v2.0 (Razali et al.'s stated learning set) for CatBoost-pi (the configuration chosen in E1, early stopping and refit redone on v2.0) and Elo-OL. Supported when CatBoost-pi on v2.0 scores 0.1975 or less on the 206 and at least 0.005 below CatBoost-pi on v1.0 | 5 min |
 | A10 | The tuning window is a hidden choice | Elo-OL tuned on 2, 4 and 8 preceding years | 2 min |
-| A11 | The library matters | CatBoost-pi against GBT-pi, same features and search size | 30 min |
+| A11 | The library matters | CatBoost-pi against GBT-pi, same features and search size | none extra (reuses the main run's E3 predictions) |
 
 Reading: the "few parameters suffice" reading of C3 stands if A8 leaves GBT-all with an advantage smaller than
 $m$ once it also sees the Elo rating; A1 tells whether the loss matters; A5 and A6 tell whether the remaining gap, if
@@ -436,7 +451,7 @@ the two Poisson laws.
 - No look-ahead: changing the score of one match on date $t$ leaves every arm's predictions for dates up to $t$
   unchanged.
 - Cluster bootstrap: on synthetic paired differences with mean 0 and intra-cluster correlation 0.05 in 150 clusters,
-  the 95 % interval covers 0 in 93 % to 97 % of 500 replications.
+  the 95 % interval covers 0 in 92 % to 98 % of 500 replications (seed 2017).
 - RPS objective for XGBoost: the custom gradient matches central finite differences to $10^{-6}$.
 - Data (skipped when `data/` is absent): rescoring the submitted files reproduces Table 8 of Dubitzky et al. (0.2063
   and 0.5243 for Hubáček, 0.2083 and 0.5146 for Constantinou).
@@ -466,11 +481,14 @@ CPU only, 8 threads, estimates before any run:
 | Cleaning and the Elo and pi passes (numba, about 219,000 matches) | under 1 min |
 | Elo-OL and Pi-OL fits, 3 test years plus E1 and E2, 6 starts each | about 3 min |
 | GBT features (75 values, PageRank per league and date, 6 pi variants) | about 5 min |
-| GBT random search, 30 configurations on about 141,000 rows | about 25 min |
-| GBT refits for E1, E2, E3 and CatBoost-pi on E1 | about 10 min |
+| GBT-all random search, 30 configurations on about 141,000 rows (E3) | about 25 min |
+| GBT-pi random search, 30 configurations, 5 features (E3) | about 5 min |
+| CatBoost-pi random searches, 30 configurations each, on E3 and on E1 | about 1 h (30 min each, the former A11 estimate) |
+| GBT refits for E1, E2 and E3 | about 10 min |
+| E2 sensitivity: eight refits each of GBT-all, GBT-pi and Elo-OL | about 20 min |
 | Bootstrap and diagnostics | about 5 min |
-| Main comparison in all | about 50 min |
-| Ablations A1 to A11 and the PARAMS bootstrap (200 refits) | about 1.5 h |
+| Main comparison in all | about 2 h 15 min |
+| Ablations A1 to A11 and the PARAMS bootstrap (200 refits) | about 1 h (A11 reuses the main run) |
 
 ### Risks
 
@@ -492,6 +510,41 @@ CPU only, 8 threads, estimates before any run:
   leagues.
 - **Bookmaker benchmark.** The 0.2020 of R&D comes from odds scraped from betexplorer for the 206 matches; it stays a
   fixed reference.
+
+### Plan changes after independent review (before any run)
+
+An independent review of this plan (2026-12-17) gave 15 findings, applied before any model was run. Each line names
+its finding. The one tolerance that changed is C3's, as finding 1 requires.
+
+- Finding 1 (major): C3 matches when its interval contains 0 or lies below it and its upper end lies below $+m$; the
+  verified BASE follows the rubric (below 0: 2; containing 0: 1; above 0: 0 and the gate, whatever $m$); the C3 row,
+  the labels, the power sentence and Limits follow.
+- Finding 2: verdict rule covers every C3 outcome: `not-reproduced` when the C3 interval lies above 0,
+  `partly-reproduced` otherwise.
+- Finding 3: v1.0 cleaning keeps the later season label of the 384 duplicated rows (the label v2.0 assigns), so
+  VEN1's 2016 matches enter the 16-17 season tables.
+- Finding 4: the name-collision fixes apply to both versions; v2.0 keeps the RUS2 15-16 pair and the ENG3 16-17
+  Chester rows.
+- Finding 5: L-BFGS-B starts, bounds and the ordered cut points $\theta_2 = \theta_1 + \exp(\eta)$ fixed for Elo-OL;
+  the same scheme is written out for Pi-OL, which the plan fits "exactly as Elo-OL".
+- Finding 6: CatBoost-pi on E1 (C4) gets the 30-configuration search, validated on 2016-03-22 to 2017-03-21; A9
+  reuses the configuration chosen there.
+- Finding 7: E2 gains a sensitivity with refits before each season label from 10-11, eight fits where the review
+  counted seven, since the 28 leagues hold 207 rows labelled 17-18; the lean of configuration 1 towards GBT-all on
+  these seasons is stated.
+- Finding 8: THEORY 2 needs diagnostics (i), (ii) and (iii); a failed (iii) caps THEORY at 1.
+- Finding 9: UNC stays at 1, the stricter of the two readings the review offered, with the reason in the scorecard;
+  the claimed score stays 9 / 14.
+- Finding 10: the compute budget lists the GBT-pi search, both CatBoost-pi searches (E3, and E1 from finding 6) and
+  the E2 refits (finding 7); the main run grows to about 2 h 15 min. Of the review's two options, listing the
+  searches is the stricter: every arm stays in the main run with its full search counted. A11 reuses those runs.
+- Finding 11: the cases index row in `cases/README.md` is applied by the Lead.
+- Finding 12: $\pi$ and $g_i$ in the match-importance feature are defined (Hubáček et al. Eq. 6).
+- Finding 13: the 0.2255 reference is renamed "league priors over the learning set", which sets it apart from the
+  previous-season League priors arm.
+- Finding 14: the cluster-bootstrap test band is 92 % to 98 % of 500 replications; every bootstrap uses seed 2017.
+- Finding 15: the BASE evidence says why the bookmakers (0.2020) stay a reference: they use odds, outside the
+  goals-only inputs.
 
 ## Lessons
 
@@ -521,7 +574,7 @@ To be confirmed by the reproduction; derived facts so far:
   survey leaves unstated) are left out of the main comparison; a dynamic Poisson model appears only as the test
   simulator.
 - The check that would change the verdict most: C3 with GBT-all at its C2 level. A GBT-all that misses C2 by more
-  than the tolerance makes a non-inferior C3 weak evidence.
+  than the tolerance makes a C3 match weak evidence.
 
 ## Sources
 
