@@ -7,6 +7,8 @@
 # Each part runs under its own timeout and writes out/status/<part>.done (seconds) or .failed; rerunning the script
 # skips finished parts. Everything ends in $WORKSPACE/msd-item-knn-asymmetric_out.tgz (out/ and results/).
 # SMOKE=1 runs only fetch, two quick test files and a deliberately failing part (local dry run of this logic).
+# COST4=1 adds --method-only at 4 threads (the rubric's laptop stand-in); with the other parts' status files present,
+# only that part runs.
 set -u
 cd "$(dirname "$0")/.."
 SLUG=msd-item-knn-asymmetric
@@ -49,6 +51,7 @@ else
   run_part ials_large 8h "$NT" $PY.run --part ials_large
   run_part e3 8h "$NT" $PY.run --part e3
   run_part method_only 4h 8 $PY.run --method-only  # COST is defined on 8 cores
+  if [ "${COST4:-0}" = 1 ]; then run_part method_only_threads4 4h 4 $PY.run --method-only; fi  # rubric's laptop stand-in
   for a in A2 A3 A4a A5 A7 A8 A9 A10; do
     run_part "$a" 4h "$NT" $PY.ablations --only "$a"
   done

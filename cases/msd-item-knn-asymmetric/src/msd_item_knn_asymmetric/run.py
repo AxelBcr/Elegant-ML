@@ -632,11 +632,30 @@ def method_only():
            "arms": {n: summary(a) for n, a in arms.items()}, "seed_maps": maps,
            "C5": metrics.paired(per[:, 0], arms[f"is_{key(PUB_IS)}"][:, 0], seed_var=seed_var(maps)),
            "wall_s_total": round(wall, 1), "wall_s_validation": round(t1 - t0, 1), "hardware": hardware()}
-    (RESULTS / "method_only.json").write_text(json.dumps(out, indent=1, default=float))
+    # 8 threads is the plan's COST definition; other counts (the rubric's 4-thread stand-in) are kept beside it
+    n = knn.get_num_threads()
+    name = "method_only" if n == 8 else f"method_only_threads{n}"
+    (RESULTS / f"{name}.json").write_text(json.dumps(out, indent=1, default=float))
     m = load_metrics()
-    m["method_only"] = out
+    m[name] = out
     save_metrics(m)
-    log(f"method only: {wall / 60:.1f} min, blend {out['arms']['blend_published']['map500']:.5f}")
+    log(f"method only ({n} threads): {wall / 60:.1f} min, blend {out['arms']['blend_published']['map500']:.5f}")
+
+
+def calib_support():
+    """Positive pairs behind A5's h_i per song, and the share of hidden test entries on thinly supported songs."""
+    d = data.load()
+    _, _, hid = data.calibration_users(d.train)
+    cnt = np.bincount(hid.indices, minlength=d.n_songs)
+    share = np.bincount(d.test_hid.indices, minlength=d.n_songs) / d.test_hid.nnz
+    few = (cnt > 0) & (cnt < 5)
+    m = load_metrics()
+    m["calibration_support"] = {
+        "songs_with_h": int((cnt > 0).sum()), "songs_one_pair": int((cnt == 1).sum()),
+        "songs_under_5_pairs": int(few.sum()), "test_hidden_share_no_h": float(share[cnt == 0].sum()),
+        "test_hidden_share_one_pair": float(share[cnt == 1].sum()), "test_hidden_share_under_5_pairs": float(share[few].sum())}
+    save_metrics(m)
+    log(f"calibration support: {m['calibration_support']}")
 
 
 
@@ -646,10 +665,13 @@ def main():
     ap.add_argument("--part", choices=["timing", "val", "e1", "e2", "calib", "ease41k", "ials_large", "e3"])
     ap.add_argument("--full-test", action="store_true")
     ap.add_argument("--method-only", action="store_true")
+    ap.add_argument("--calib-support", action="store_true")
     a = ap.parse_args()
     RESULTS.mkdir(exist_ok=True)
     if a.method_only:
         return method_only()
+    if a.calib_support:
+        return calib_support()
     parts = [a.part] if a.part else (["calib", "ease41k", "ials_large", "e3"] if a.full_test
                                      else ["timing", "val", "e1", "e2"])
     m = load_metrics()

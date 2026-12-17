@@ -1,7 +1,7 @@
 ---
 title: "Item-based nearest neighbours with an asymmetric cosine and a locality exponent, the Million Song Dataset Challenge winner, against EASE and implicit ALS on mAP@500"
 slug: msd-item-knn-asymmetric
-status: planned
+status: partly-reproduced
 domain: recommender systems (top-N recommendation from implicit feedback)
 problem: "rank 500 songs for each user from half of the user's listening history and the full histories of 1,019,318 other users, judged on the mean average precision truncated at 500 (mAP@500) over the hidden half"
 sources:
@@ -38,9 +38,13 @@ is a product of two co-listening conditional probabilities weighted by one expon
 power $q$ and summed over the user's songs, blended with a user-based ranker that fills one list position in five. The
 reproduction rebuilds the item-based ranker and the blend exactly, checks them on the official test users (whose hidden
 halves are public) and on a rebuild of the author's own validation split, and adds the two baselines the source never
-ran, EASE and tuned implicit ALS, each tuned on the same validation users. The lesson to be confirmed: when feedback is
-binary, the catalogue large and the query histories short, two readable exponents on co-occurrence counts are the
-baseline any learned model must beat on the judged ranking metric.
+ran, EASE and tuned implicit ALS, each tuned on the same validation users. Outcome (partly reproduced, 2026-12-17):
+every HV value of the source reproduces within 0.0006, and on all 100,000 test users the tuned item-based ranker beats
+the strongest baseline, EASE on 41,140 songs, by 0.0093 [0.0085, 0.0100]; the winning private score 0.17909 stays out
+of reach: 0.16932 for the uncalibrated blend and 0.16205 for the blend with the case's rebuild of the entry's per-song
+calibration, whose statistic was never published.
+The lesson: when feedback is binary, the catalogue large with targets deep in its tail and the query histories short,
+two readable exponents on co-occurrence counts are the baseline a learned model must beat on a deep ranking metric.
 
 ## The problem
 
@@ -212,8 +216,9 @@ values at 128 factors), READ 0 to 1.
 
 ## Results
 
-All cells are pending; the tolerances below were fixed before any method was run on these data and revised once, still
-before any run, after the independent plan review (end of Reproduction).
+The tolerances below were fixed before any method was run on these data and revised once, still before any run, after
+the independent plan review (end of Reproduction). The validation tuning ran locally; every test-user and HV number
+comes from the pod run of 2026-12-17 (`results/metrics.json`, written by the commands under "Project and commands").
 
 **Claims.**
 - **C1, the author's validation levels.** On a rebuild of the author's split (E2: 100,000 training users held out and
@@ -279,17 +284,17 @@ before any run, after the independent plan review (end of Reproduction).
 
 | Claim | Metric | Source's claim | Reproduced | Tolerance (match when) | Match |
 |---|---|---|---|---|---|
-| C1a | mAP@500, popularity, E2 (HV rebuild) | 0.02262 (RecSys Table 1a; PL-12 Table 1) | pending | 0.0196 to 0.0256 | pending |
-| C1b | mAP@500, IS $(\alpha, q) = (0, 3)$, E2 | 0.17144 (RecSys Table 1b) | pending | 0.1634 to 0.1794 | pending |
-| C1c | mAP@500, cosine IS $(0.5, 1)$, E2 | 0.16439 (RecSys Table 1c) | pending | 0.1564 to 0.1724 | pending |
-| C1d | mAP@500, IS $(0.15, 3)$, E2 | 0.17732 (RecSys Figure 1a: 0.177322; Table 3) | pending | 0.1693 to 0.1853 | pending |
-| C1e | mAP@500, blend IS $(0.15, 3)$ + US $(0.3, 5)$, $(0.8, 0.2)$, E2 | 0.17896 (RecSys Table 3) | pending | 0.1710 to 0.1870 | pending |
-| C1f | locality gain, IS $(0, 3)$ minus IS $(0, 1)$, E2 | +0.04920 (RecSys Table 1b) | pending | +0.0432 to +0.0552 | pending |
-| C2 | mAP@500, winning blend in either account (uncalibrated, RecSys Table 3 caption; calibrated, write-up and A5), all 100,000 official test users (E3) | 0.17909 (Kaggle private leaderboard) | pending | 0.1771 to 0.1811 for either account; the matching account is recorded | pending |
+| C1a | mAP@500, popularity, E2 (HV rebuild) | 0.02262 (RecSys Table 1a; PL-12 Table 1) | 0.02300 | 0.0196 to 0.0256 | match |
+| C1b | mAP@500, IS $(\alpha, q) = (0, 3)$, E2 | 0.17144 (RecSys Table 1b) | 0.17161 | 0.1634 to 0.1794 | match |
+| C1c | mAP@500, cosine IS $(0.5, 1)$, E2 | 0.16439 (RecSys Table 1c) | 0.16491 | 0.1564 to 0.1724 | match |
+| C1d | mAP@500, IS $(0.15, 3)$, E2 | 0.17732 (RecSys Figure 1a: 0.177322; Table 3) | 0.17716 | 0.1693 to 0.1853 | match |
+| C1e | mAP@500, blend IS $(0.15, 3)$ + US $(0.3, 5)$, $(0.8, 0.2)$, E2 | 0.17896 (RecSys Table 3) | 0.17850 (5 seeds, SD 0.00009) | 0.1710 to 0.1870 | match |
+| C1f | locality gain, IS $(0, 3)$ minus IS $(0, 1)$, E2 | +0.04920 (RecSys Table 1b) | +0.04893 [0.04774, 0.05012] | +0.0432 to +0.0552 | match |
+| C2 | mAP@500, winning blend in either account (uncalibrated, RecSys Table 3 caption; calibrated, write-up and A5), all 100,000 official test users (E3) | 0.17909 (Kaggle private leaderboard) | uncalibrated 0.16932 (5 seeds, SD 0.00007); calibrated 0.16205 | 0.1771 to 0.1811 for either account; the matching account is recorded | no match (both accounts below) |
 | C2b | mAP@500, IS $(0.15, 3)$, 10,000 official validation users | 0.16665 (write-up, public leaderboard; configuration inferred) | 0.16665 (0.166647) | 0.1647 to 0.1687 (reported only) | match (reported only) |
-| C3 | $\Delta$ = IS $(\alpha^*, q^*)$ minus cosine IS $(0.5, 1)$, E3 | +0.01293 on HV (Figure 1a against Table 1c) | pending | 95 % interval above 0 | pending |
-| C4 (key) | $\Delta$ = IS $(\alpha^*, q^*)$ minus the best baseline, E3 | $\Delta \ge 0$ (RecSys Section 5.4) | pending | lower end of the 95 % interval above $-0.002$ | pending |
-| C5 | $\Delta$ = blend minus IS $(0.15, 3)$, E3 | +0.00164 on HV (Table 3) | pending | 95 % interval above 0 | pending |
+| C3 | $\Delta$ = IS $(\alpha^*, q^*)$ minus cosine IS $(0.5, 1)$, E3 | +0.01293 on HV (Figure 1a against Table 1c) | +0.00993 [0.00945, 0.01041] | 95 % interval above 0 | match |
+| C4 (key) | $\Delta$ = IS $(\alpha^*, q^*)$ minus the best baseline, E3 | $\Delta \ge 0$ (RecSys Section 5.4) | +0.00926 [0.00851, 0.01002] against EASE-41K | lower end of the 95 % interval above $-0.002$ | match (superior) |
+| C5 | $\Delta$ = blend minus IS $(0.15, 3)$, E3 | +0.00164 on HV (Table 3) | +0.00143 [0.00129, 0.00157] | 95 % interval above 0 | match |
 
 **Validation users (local run, 2026-12-17).** mAP@500 on the 10,000 official validation users, the public-leaderboard
 users; values of tuned arms are in-sample, values of fixed configurations are clean.
@@ -303,6 +308,12 @@ users; values of tuned arms are in-sample, values of fixed configurations are cl
   between HV and the official users.
 - User-based: best $(\alpha_U, q_U) = (0.7, 6)$ at 0.14708 (grid edge); the published $(0.3, 5)$ gives 0.14027
   (RecSys Table 3: 0.14098 on HV).
+- Baselines (pod part `val` and the `--full-test` parts). EASE-20K for $\lambda$ = 50, 150, 400, 1000, 2500, 6000:
+  0.13336, 0.13438, 0.13564, 0.13589, 0.13408, 0.12988 ($\lambda^* = 1000$). EASE-41K (A4 b, float64) for
+  $\lambda$ = 150, 400, 1000: 0.15824, 0.15888, 0.15725. iALS at 128 factors, `alpha` 10 with `regularization` 1, 10,
+  100: 0.08887, 0.08878, 0.08785; `alpha` 51: 0.09953, 0.09934, 0.09893; log-count input at (51, 1): 0.09927; at
+  (51, 1) with 256, 512 and 1,024 factors: 0.11658, 0.13405, 0.14970. C4's pool therefore picks EASE-41K (0.15888),
+  ahead of iALS at 1,024 factors (0.14970) and EASE-20K (0.13589).
 - Blend of the tuned pair: $p_{IS} = 0.5$ to 1.0 give 0.17032, 0.17141, 0.17125, 0.17014, 0.16840, 0.16687 (mean
   over 5 seeds; seed SD about 0.0002); chosen $p^* = 0.6$. The published blend (0.15, 3) + (0.3, 5) at (0.8, 0.2)
   gives 0.16844, 0.0018 above its item-based ranker (HV: 0.00164).
@@ -319,12 +330,151 @@ inconclusive with every other target matching. A contradicted C4
 with matching C1 and C2 is recorded as "the 2012 result reproduces and a modern baseline overtakes it": the verified
 BASE is then 0 and the elegance verdict "simplification".
 
+**Official test users (pod run, 2026-12-17).** mAP@500 per arm on the validation users (in-sample for tuned arms), on
+E1's 20,000-user sample and on all 100,000 test users (E3), with E3's proxy metrics (`results/e1_arms.csv`,
+`results/e3_arms.csv`; the calibrated arms from A5). Each arm's configuration was chosen on validation.
+
+| Arm | Configuration | Validation | E1 | E3 | P@10 | R@500 | nDCG@500 | MRR |
+|---|---|---|---|---|---|---|---|---|
+| Popularity | none | 0.02225 | 0.02282 | 0.02320 | 0.0371 | 0.2016 | 0.0980 | 0.1123 |
+| IS, tuned | $(0.1, 3)$ | 0.16687 | 0.16679 | 0.16820 | 0.2149 | 0.5698 | 0.3751 | 0.4805 |
+| IS, published | $(0.15, 3)$ | 0.16665 | 0.16643 | 0.16789 | 0.2139 | 0.5703 | 0.3744 | 0.4762 |
+| Cosine item-kNN | $(0.5, 1)$ | 0.15698 | 0.15737 | 0.15828 | 0.2062 | 0.5664 | 0.3651 | 0.4689 |
+| User-kNN, tuned | $(0.7, 6)$ | 0.14708 | 0.14543 | 0.14629 | 0.1951 | 0.5037 | 0.3346 | 0.4718 |
+| User-kNN, published | $(0.3, 5)$ | 0.14027 | 0.13915 | 0.13983 | 0.1860 | 0.4949 | 0.3252 | 0.4525 |
+| Blend, published, uncalibrated | IS $(0.15, 3)$ + US $(0.3, 5)$ at $(0.8, 0.2)$ | 0.16844 | 0.16801 | 0.16932 | 0.2176 | 0.5735 | 0.3774 | 0.4801 |
+| Blend, tuned | IS $(0.1, 3)$ + US $(0.7, 6)$ at $(0.6, 0.4)$ | 0.17141 | 0.17054 | 0.17195 | 0.2219 | 0.5794 | 0.3826 | 0.4896 |
+| IS, calibrated (A5) | $(0.15, 3)$, $\theta = 0.5$ | 0.15373 | 0.15380 | 0.15443 | 0.2197 | 0.3361 | 0.2960 | 0.4900 |
+| Blend, calibrated (A5) | calibrated IS + US $(0.3, 5)$ at $(0.8, 0.2)$ | 0.16161 | 0.16125 | 0.16205 | 0.2240 | 0.4426 | 0.3347 | 0.4924 |
+| EASE-20K | $\lambda = 1000$ | 0.13589 | 0.13487 | 0.13603 | 0.1932 | 0.4374 | 0.3100 | 0.4615 |
+| EASE-41K (A4 b) | $\lambda = 400$, float64 | 0.15888 | 0.15808 | 0.15894 | 0.2177 | 0.4837 | 0.3462 | 0.4962 |
+| iALS | 256 factors, `alpha` 51, `regularization` 1, binary | 0.11658 | 0.11587 | 0.11660 | 0.1576 | 0.5280 | 0.3157 | 0.3891 |
+| iALS (A6) | 512 factors, same | 0.13405 | 0.13216 | E1 only | | | | |
+| iALS (A6) | 1,024 factors, same | 0.14970 | 0.14689 | E1 only | | | | |
+
+Blends are means over seeds 1 to 5 (seed SD 0.00007 for the published blend on E3, 0.00012 on E1). One test user per
+kNN arm has fewer than 500 positively scored songs and gets popularity fill; none of E1's users does.
+
+Paired differences, $\Delta$ with its normal 95 % interval, the paired bootstrap interval (2,000 resamples) and the
+per-user SD $s_\Delta$:
+
+| Comparison | Users | $\Delta$ | 95 % interval | Bootstrap | $s_\Delta$ |
+|---|---|---|---|---|---|
+| C3: IS $(0.1, 3)$ minus cosine $(0.5, 1)$ | E3 | +0.00993 | [0.00945, 0.01041] | [0.00944, 0.01041] | 0.077 |
+| C4: IS $(0.1, 3)$ minus EASE-41K | E3 | +0.00926 | [0.00851, 0.01002] | [0.00850, 0.01000] | 0.121 |
+| C5: published blend minus IS $(0.15, 3)$ | E3 | +0.00143 | [0.00129, 0.00157] | [0.00130, 0.00156] | 0.021 |
+| IS $(0.1, 3)$ minus EASE-20K | E3 | +0.03217 | [0.03129, 0.03305] | [0.03119, 0.03313] | 0.142 |
+| IS $(0.1, 3)$ minus iALS 256 | E3 | +0.05160 | [0.05071, 0.05249] | [0.05066, 0.05252] | 0.144 |
+| IS $(0.1, 3)$ minus iALS 512 | E1 | +0.03463 | [0.03285, 0.03642] | [0.03286, 0.03642] | 0.129 |
+| IS $(0.1, 3)$ minus iALS 1,024 | E1 | +0.01990 | [0.01828, 0.02152] | [0.01830, 0.02154] | 0.117 |
+| IS $(0.15, 3)$ minus EASE-41K | E3 | +0.00895 | [0.00821, 0.00969] | [0.00824, 0.00967] | 0.120 |
+| published blend minus EASE-41K | E3 | +0.01038 | [0.00967, 0.01110] | [0.00972, 0.01112] | 0.115 |
+| EASE-41K minus EASE-20K | E1 | +0.02320 | [0.02221, 0.02419] | [0.02227, 0.02417] | 0.072 |
+
+The seed spread of the published blend enters C5's interval (seed SD of the difference 0.00003, above 10 % of the
+user-sampling standard error 0.00007). E1's preliminary values, with C4's pool as it stood after the main run
+(EASE-20K and iALS 256): C3 +0.00942 [0.00837, 0.01048], C4 +0.03192 [0.02995, 0.03388] against EASE-20K, C5 +0.00157
+[0.00127, 0.00187]; the published blend's E1 level 0.16801 is C2's preliminary value.
+
+**Author's split (E2, 20,000 of the 100,000 rebuilt HV users, 919,318 training users).** Every HV value of the source
+that E2 scores lands within 0.0006 of it: IS at $\alpha = 0$ for $q = 1$ to 5 gives 0.12268, 0.16608, 0.17161,
+0.17036, 0.16852 (RecSys Table 1b: 0.12224, 0.16581, 0.17144, 0.17004, 0.16830); the cosine $(0.5, 1)$ 0.16491
+(0.16439); $(0.15, 3)$ 0.17716 (0.177322); US $(0.3, 5)$ 0.14094 (Table 3: 0.14098); the blend 0.17850 (0.17896). The
+$q = 3$ sweep gives 0.17535, 0.17701, 0.17716, 0.17595, 0.17135, 0.16437 for $\alpha$ = 0.05 to 0.4, with its peak at
+0.15 as in Figure 1a, and $\alpha = 0.5$ gives 0.16491, 0.16219, 0.15520, 0.14917, 0.14476 for $q = 1$ to 5
+(`results/e2_c1.csv`, `metrics.json` key `e2`).
+
+**Status: partly reproduced.** C1 (six of six rows), C3, C4 and C5 match, and C4 reads superior: on all 100,000 test
+users the tuned item-based ranker beats the strongest baseline of the pool, EASE on Steck's 41,140 songs, by 0.0093
+[0.0085, 0.0100]. C2 does not match: neither account of the winning entry reaches its private score 0.17909. The
+uncalibrated blend that RecSys Table 3 calls the winning configuration scores 0.16932 on the same users, 0.0098 below;
+the calibrated blend of the write-up, with the case's own estimate of the unpublished per-song statistic $h_i$ (A5),
+scores 0.16205. The write-up's public score for the similarity stage reproduces to the fifth decimal (C2b) and its
+calibrated public score (0.17712) does not (A5: 0.15373), so the gap sits in the calibration step, whose per-song
+statistic the source never released. A blend retuned on the public users reaches 0.17195 on the test users, equal to
+the second-placed entry's private score.
+
+### Readings for the verified scorecard (computed, applied by the verified pass)
+
+By the rules fixed in Protocol, "Diagnostics for the verified scorecard":
+- **BASE**: the item-based ranker alone minus the pool's best baseline (EASE-41K) on E3 is +0.0093 [0.0085, 0.0100],
+  above 0: the rule gives 2. The pool stops at 1,024 iALS factors, where iALS still gained 0.016 per doubling
+  (A6).
+- **THEORY**: (i) transfer slope 0.997 over 20 bins, inside $[0.85, 1.15]$: pass. (ii) The best of A2's 49 free
+  exponent pairs on validation is $(a, b) = (0.15, 0.85)$, on the $\alpha$ family, a gain of 0; on E1 A2's pick
+  minus IS $(0.1, 3)$ is $-0.00036$ $[-0.00059, -0.00012]$: below 0.001, pass. A3: the best top-$k$ rule (asymmetric
+  weights at $\alpha = 0.1$, $k = 20$, $q = 1$) scores 0.16015 on validation, 0.0067 below $(\alpha^*, q^*)$, outside
+  $\delta = 0.002$, so A3 does not support the soft-neighbourhood reading of $q$. The rule gives 1 ((i) and (ii)
+  alone).
+- **PARAMS**: $q^* = 3$ in 200 of 200 bootstrap resamples and $\alpha^*$ within 0.05 of 0.1 in 200 of 200: stable,
+  the criterion for 2 holds.
+- **COST**: one command (`run --method-only`), public data with a scripted download, dependencies pinned in `uv.lock`:
+  33.5 min wall (validation sweep 4.5 min, test scoring 29.0 min) at 8 numba threads on a rented AMD EPYC 4564P
+  (16 cores, 32 vCPU), with the data already downloaded and cached by earlier parts (download 24 s on the
+  pod, cache build 42 s on the desktop). This meets the plan's bar, under one hour on 8 cores. The rubric's current
+  anchor for 2 takes a rented CPU limited to 4 threads as the laptop's stand-in, and this run used 8 threads, so the
+  4-thread time is unmeasured; it is the optional pod part `COST4=1` (Limits). Scaling linearly in threads would
+  give about 67 min [inference]. The full comparison took 60.5 min locally (validation, 8 threads, loaded machine)
+  plus 101.3 min on the pod at 32 threads (E1, E2, E3, A4 b, A6, the calibration statistic and the rest of
+  validation).
+- **UNC**: 0; the method outputs rankings.
+
+### Ablation results
+
+On E1's 20,000 test users unless named; "best baseline" is EASE-41K, the pool's pick (`metrics.json` key
+`ablations`).
+- **A1** (factorial): the cosine, the asymmetry corner and the locality corner coincide at 0.15737 (the shrunk grid,
+  Limits); both exponents together give 0.16679. Main effects +0.0047 each and interaction +0.0094, which here means
+  that within the source's sweep neither exponent alone improves on the cosine and the pair does.
+- **A2** (free popularity exponents, 49 pairs on validation): the best pair is $(0.15, 0.85)$, on the $\alpha$
+  family; the best pair off it, $(0.1, 0.95)$, scores 0.16597 against 0.16665, and the surface's ridge runs along
+  $a + b$ between 1 and 1.05. On E1 the pick scores 0.16643: minus IS $(0.1, 3)$ $-0.0004$ $[-0.0006, -0.0001]$ (the
+  free grid lacks $(0.1, 0.9)$), minus EASE-41K +0.0084 [0.0067, 0.0100].
+- **A3** (top-$k$ neighbours per played song, $q = 1$, validation): cosine weights rise with $k$, 0.15172 at 20 to
+  0.15577 at 1,000 (all neighbours: 0.15698); weights at $\alpha = 0.1$ fall with $k$, 0.16015 at 20 to 0.14502 at
+  1,000, with the best at the grid's smallest $k$. On E1, $\alpha = 0.1$ with $k = 20$ minus IS $(0.1, 3)$:
+  $-0.0073$ $[-0.0080, -0.0065]$, minus EASE-41K +0.0015 $[-0.0003, +0.0032]$; the cosine with $k = 1{,}000$:
+  $-0.0107$ $[-0.0118, -0.0097]$ and $-0.0020$ $[-0.0036, -0.0004]$.
+- **A4 (a)** (IS restricted to EASE-20K's 20,000 songs as inputs and candidates): 0.11841; minus IS $(0.1, 3)$
+  $-0.0484$ $[-0.0502, -0.0466]$, minus EASE-20K $-0.0165$ $[-0.0173, -0.0156]$, minus EASE-41K $-0.0397$
+  $[-0.0410, -0.0383]$. On the same head of the catalogue, EASE ranks better; the item-based edge comes from the tail.
+  **A4 (b)** (EASE-41K): float64, 115.7 GB free; 0.15808 on E1, 0.15894 on E3, +0.0232 [0.0222, 0.0242] over EASE-20K
+  on E1. On E3 it beats IS $(0.1, 3)$ in P@10 (0.2177 against 0.2149) and MRR (0.4962, the highest of all arms,
+  against 0.4805) and trails it in R@500 (0.4837 against 0.5698).
+- **A5** (calibration): $h_i$ from 50,000 training users (seed 2016), 1,191,389 positive pairs, estimates for 157,258
+  songs (median 0.00035). Of these, 64,229 rest on one positive pair and 112,155 on fewer than five; 4.98 % of the
+  hidden test entries fall on songs with no estimate (scored 0 as in `PredSIc`) and 12.4 % on songs whose estimate
+  rests on fewer than five pairs (`run --calib-support`, computed after the results, outside the plan). Calibrated IS:
+  validation 0.15373 (write-up: 0.17712 public), E1 0.15380, E3 0.15443; minus uncalibrated IS $(0.15, 3)$ on E1
+  $-0.0126$ $[-0.0136, -0.0117]$. Calibrated blend: 0.16161, 0.16125, 0.16205; minus the uncalibrated blend on E1
+  $-0.0068$ $[-0.0076, -0.0060]$. Against EASE-41K on E1 the point differences are $-0.0043$ and +0.0032 (no
+  interval computed). Calibration lifts the top of the list (E3 P@10 0.2197 against 0.2139, MRR 0.4900 against
+  0.4762) and halves its depth (R@500 0.3361 against 0.5703).
+- **A6** (iALS capacity): 512 and 1,024 factors at (51, 1), validation 0.13405 and 0.14970, E1 0.13216 and 0.14689;
+  IS $(0.1, 3)$ leads them by +0.0346 [0.0329, 0.0364] and +0.0199 [0.0183, 0.0215]. Gains per doubling on validation
+  from 128 factors: +0.0171, +0.0175, +0.0156; over iALS 256 on E1 the point gains are +0.0163 and +0.0310. Fit times
+  at 32 threads: 93 s, 126 s, 250 s, 598 s.
+- **A7** (aggregation of the published pair at $(0.8, 0.2)$): stochastic 0.16801 (seed SD 0.00012), linear 0.16958,
+  Borda 0.16183; linear minus stochastic +0.0016 [0.0013, 0.0019], Borda minus stochastic $-0.0062$
+  $[-0.0071, -0.0053]$; point differences against EASE-41K +0.0115 (linear) and +0.0038 (Borda).
+- **A8** (training users subsampled, seed 2015), 25 %, 50 % and all users: IS $(0.1, 3)$ 0.15478, 0.16211, 0.16679;
+  EASE-20K 0.12853, 0.13265, 0.13487; iALS 256 0.11579, 0.11640, 0.11587; popularity 0.02280, 0.02274, 0.02282. The
+  order IS, EASE-20K, iALS, popularity holds at every size; IS minus EASE-20K is +0.0263 [0.0244, 0.0281] at 25 % and
+  +0.0295 [0.0275, 0.0314] at 50 %.
+- **A9** (the 110,000 evaluation users' visible halves added to training): IS $(0.1, 3)$ 0.16769, +0.0009
+  [0.0007, 0.0011] over the official setting; EASE-20K 0.13517; iALS 256 0.11570; same order.
+- **A10** (population): E2 minus E1 for the same configuration (different users, unpaired): popularity +0.0002,
+  cosine +0.0075, IS $(0.1, 3)$ +0.0102, IS $(0.15, 3)$ +0.0107, US $(0.3, 5)$ +0.0018, the blend +0.0105. Restricted
+  to the 17,994 HV users with at most 106 songs: +0.0000, +0.0030, +0.0034, +0.0037, $-0.0008$, +0.0034. The longer
+  histories of training users explain about two thirds of the HV-to-official gap; at a per-user AP SD near 0.2
+  [assumed] each of these unpaired differences carries a standard error near 0.002.
+
 ## Reproduction
 
-Status: code built and tested (28 pytest tests pass); the timing check and the validation tuning of the item-based
-ranker, the user-based ranker and the blend ran locally on 2026-12-17 (results under Results, "Validation users");
-every remaining part runs on a rented CPU pod with `pod/run_on_pod.sh` (section "Project and commands"). The case stays
-`planned` until the pod run returns C1 to C5.
+Status: partly reproduced (2026-12-17). Code built and tested (28 pytest tests pass, locally and on the pod); the
+timing check and the validation tuning of the item-based ranker, the user-based ranker and the blend ran locally; every
+other part ran on a rented CPU pod with `pod/run_on_pod.sh` (run logs under "Project and commands", results under
+Results).
 
 ### Data
 
@@ -547,9 +697,11 @@ matplotlib 3.11.2; dev: pytest 9.2.0 (pinned in `uv.lock`). Modules: `fetch`; `d
 checks, splits, the E2 and A5 rebuilds); `knn` (numba item-based, user-based, top-$k$ neighbour, linear-blend and
 popularity kernels, exact, parallel over users); `aggregate` (stochastic and Borda); `ease`; `ials`; `metrics` (AP,
 proxies, paired intervals, bootstrap, the C4 reading); `run` (parts `timing`, `val`, `e1`, `e2`, `calib`, `ease41k`,
-`ials_large`, `e3`, and `--method-only`); `ablations`; `report` (CSV and PNG from `results/metrics.json`); `simulate`
-(the test worlds). Per-user AP vectors stay in `data/cache/ap` for the paired statistics; `results/` holds
-`metrics.json`, the CSV tables and `val_is_grid.png`.
+`ials_large`, `e3`, `--method-only` and `--calib-support`); `ablations`; `report` (CSV and PNG from
+`results/metrics.json`); `simulate` (the test worlds). Per-user AP vectors stay in `data/cache/ap` for the paired
+statistics; `results/` holds `metrics.json`, `method_only.json`, the CSV tables (`val_is_grid.csv`, `e1_arms.csv`,
+`e2_c1.csv`, `e3_arms.csv`) and `val_is_grid.png`; the pod's logs and status files are in `out/` (git-ignored, from
+the archive kept in `data/pod/`).
 
 ```bash
 uv sync
@@ -558,10 +710,15 @@ uv run python -m msd_item_knn_asymmetric.run                        # timing, va
 uv run python -m msd_item_knn_asymmetric.run --part val             # one part: timing, val, e1, e2, calib, ease41k, ials_large, e3
 uv run python -m msd_item_knn_asymmetric.run --full-test            # calib, ease41k, ials_large, then E3 on all 100,000 test users
 uv run python -m msd_item_knn_asymmetric.run --method-only          # COST: fetch, IS grid, IS* and the published blend on E3
+uv run python -m msd_item_knn_asymmetric.run --calib-support        # A5: positive pairs behind each h_i (after calib), seconds
 uv run python -m msd_item_knn_asymmetric.ablations --only A2 A3     # A2, A3, A4a, A5, A7, A8, A9, A10 (default: all)
 uv run pytest                                                       # 28 tests
 bash pod/run_on_pod.sh                                              # every remaining part on a Linux pod, resumable
+COST4=1 bash pod/run_on_pod.sh                                      # adds --method-only at 4 threads (rubric's laptop stand-in)
 ```
+
+`--method-only` writes `results/method_only.json` and the `metrics.json` key `method_only` at 8 threads (the plan's
+COST definition) and `method_only_threads<n>` at any other count.
 
 Thread counts follow `NUMBA_NUM_THREADS` (numba and `implicit`) and `OPENBLAS_NUM_THREADS` (EASE). Each part skips the
 validation steps whose results `results/metrics.json` already holds, and rebuilds the E1 per-user vectors when a later
@@ -574,14 +731,21 @@ timing check 1.4 min; validation item-based sweep 16.0 min, user-based grid 9.7 
 was stopped during EASE-20K, when the machine's memory commit was nearly exhausted by other jobs; since then every run
 goes to the pod (Axel's rule for this shared PC: local work is limited to edits, unit tests and short smoke runs).
 
-**Pod run** (`pod/run_on_pod.sh`, Ubuntu 24.04, 16 vCPU, 64 GB): installs uv, `uv sync --frozen`, fetches and checks
-both zips, runs `pytest`, then the parts `val` (EASE-20K and iALS; the rest is in `metrics.json`), `e1`, `e2`, `calib`,
-`ease41k` (float64 when 22 GB are free, which 64 GB allows), `ials_large`, `e3`, `method_only` (8 threads, the COST
-definition), and the ablations A2, A3, A4a, A5, A7, A8, A9, A10, each under its own timeout with a status file in
-`out/status/`; rerunning skips finished parts. Output: `/workspace/msd-item-knn-asymmetric_out.tgz` (`out/` and
-`results/`). Estimates for the pod, scaled from the local per-user timings: `val` 0.7 to 1.5 h, `e1` 0.5 h, `e2` 1 h,
-`calib` 0.7 h, `ease41k` 0.5 h, `ials_large` 1 to 3 h, `e3` 2 to 3 h, `method_only` 1.5 to 2 h, ablations 3 to 4 h:
-about 11 to 16 h, about 200 CPU-hours; peak memory about 22 GB (EASE-41K in float64).
+**Pod run** (`pod/run_on_pod.sh`): installs uv, `uv sync --frozen`, fetches and checks both zips, runs `pytest`, then
+the parts `val` (EASE-20K and iALS; the rest is in `metrics.json`), `e1`, `e2`, `calib`, `ease41k` (float64 when 22 GB
+are free), `ials_large`, `e3`, `method_only` (8 threads, the COST definition), and the ablations A2, A3, A4a, A5, A7,
+A8, A9, A10, each under its own timeout with a status file in `out/status/`; rerunning skips finished parts. Output:
+`/workspace/msd-item-knn-asymmetric_out.tgz` (`out/` and `results/`). Estimates before the run, for 16 vCPU: about 11
+to 16 h.
+
+**Run log, pod** (2026-12-17, rented by the Lead: AMD EPYC 4564P, 16 cores and 32 vCPU, 124 GB, Linux 6.8 with glibc
+2.39, Python 3.12.3; 32 threads per part, 8 for `method_only`): 168.2 min wall, 3.14 USD, all
+18 parts with exit code 0 (`out/progress.log`). Minutes per part: `fetch` 0.4 (both hashes match), `tests` 1.0 (28
+passed), `val` 16.2 (EASE-20K 1.2, iALS 15.0), `e1` 4.7, `e2` 12.3, `calib` 5.5, `ease41k` 8.5 (float64, 115.7 GB
+free), `ials_large` 18.6 (512 factors 5.0, 1,024 factors 13.6), `e3` 35.4, `method_only` 33.5, A2 6.6, A3 3.4, A4a 1.1,
+A5 4.2, A7 5.5, A8 5.0, A9 5.2, A10 0.0. The two scorings of the method on E3, part `e3` at 32 threads and
+`method_only` at 8, agree to every printed digit (`metrics.json` keys `e3` and `method_only`). After the archive came
+back, `run --calib-support` ran locally (2 threads, 3 s; `metrics.json` key `calibration_support`).
 
 ### Compute budget
 
@@ -611,6 +775,11 @@ screen's work counts at 3 to 5 ns per counter increment in numba (unmeasured, he
 to the source's sweep as planned. The screen's work count was low: $\sum_{j \in V_u} s_j$ averages
 $2.56 \times 10^7$ counters per validation user (the screen gave $7.2 \times 10^6$), and the per-pair work of a grid
 adds to it.
+
+**Measured on the pod** (32 threads, run log above): the method-only command 33.5 min at 8 threads against the
+estimate of 25 min; E3 35.4 min against 30; EASE-41K 8.5 min against 25 (float64); iALS at 512 and 1,024 factors 18.6
+min against 40 to 90; the calibration statistic 5.5 min against 5; the ablations 31.2 min against 1.1 h. EASE-20K
+took 1.2 min for six values of $\lambda$ and the eight iALS configurations 15.0 min.
 
 Peak memory in the main run: training CSR and CSC near 0.8 GB, EASE-20K 3.2 GB (plus one 50,000-user Gram block of
 about $1.3 \times 10^8$ nonzeros on average, near 1.5 GB, while $G$ accumulates; two copies during inversion 6.4 GB),
@@ -667,30 +836,59 @@ Independent plan review of 2026-12-17, applied before any method ran on the data
 
 ## Lessons
 
-To be confirmed by the reproduction; derived facts so far:
+From the reproduction of 2026-12-17 (numbers under Results) and from the derivations of the method:
+- On the 100,000 official test users, an item-based ranker with two readable exponents on co-occurrence counts,
+  $(\alpha, q) = (0.1, 3)$, beats every baseline the case ran on mAP@500: EASE on the 41,140-song benchmark item set by
+  0.0093 [0.0085, 0.0100], iALS at 1,024 factors by 0.020 (E1), EASE on the 20,000 most popular songs by 0.032.
+  Nothing is trained; the ranking rests on counts and two numbers tuned on 10,000 users.
+- The edge comes from reach into the long tail. On the same 20,000 songs as inputs and candidates, EASE beats the
+  item-based ranker by 0.0165 [0.0156, 0.0173] (A4 a), and EASE-41K leads it in precision at 10 and reciprocal rank
+  while recalling 48.4 % of the hidden songs in 500 positions against 57.0 %. A learned dense item model ranks the head
+  of the catalogue better; co-occurrence counts over the whole catalogue win a metric that reads 500 positions deep
+  when 17.7 % of the targets lie outside the 41,140-song head.
+- Levels measured on a validation split carved out of training users overstate a leaderboard drawn from users with
+  shorter histories. The rebuilt HV split reproduces every HV value of the source within 0.0006, and the same
+  configurations score 0.010 to 0.011 lower on the official users; capping HV histories at 106 songs closes about two
+  thirds of that gap (A10). The choice of configuration transfers: $(0.1, 3)$ and $(0.15, 3)$ stay within 0.0003 of
+  each other on HV, validation and test users.
+- The probability product $\hat P(i \mid j)^{1-\alpha}\hat P(j \mid i)^{\alpha}$ is the popularity correction the
+  data select: the best of 49 free exponent pairs lies on the $\alpha$ family (A2), and conditional probabilities
+  estimated on training users predict the evaluation users' hidden songs in proportion (slope 0.997).
+- The locality exponent does more than a neighbourhood size: the best hard top-$k$ rule at $q = 1$ stays 0.0067 below
+  $q = 3$ on validation (A3).
+- A per-song calibration stands or falls with its statistic. Estimated from 50,000 held-out training users, 41 % of the
+  song estimates rest on one positive pair and 5 % of the hidden test entries fall on songs with none; the calibrated
+  ranker then lifts precision at 10 and loses 0.0126 mAP@500 (A5). The 2012 winner's calibration file was never
+  published, and neither account of the entry reaches its private score; retuning the blend's weights on the public
+  users reaches the second place's score (0.17195).
+- iALS gains about 0.016 mAP@500 per doubling of factors from 128 to 1,024 and has not levelled off there (A6): the
+  factor count is the lever a stronger baseline would pull first.
+- The order of arms holds with 25 % of the training users (A8), and adding the evaluation users' visible halves to
+  training moves the item-based ranker by 0.0009 (A9): cheaper reruns keep the conclusions.
+- Planning statistics: per-user SDs of paired differences ran from 0.021 (a blend against its own item ranker) to 0.19
+  (against popularity), 0.12 for C4, inside the planned working range of 0.10 to 0.25 for competing rankers. On 100,000
+  users the standard error of any mAP@500 difference is at most 0.0032 because AP lies in $[0, 1]$, so the 2012 winning
+  margin of 0.00714 is beyond noise on that bound alone.
+- Compute: the screen's counter estimate was low by a factor 3.5 ($2.56 \times 10^7$ against $7.2 \times 10^6$ per
+  validation user); timing 200 users before the grids caught it and shrank the grid as planned.
 - Ranking by $\sum_j w_{ij}^q$ equals ranking by the $\ell_q$ norm of the user's similarity vector: the locality
   exponent moves item-based scoring from a sum of evidence toward the single strongest neighbour, with no neighbourhood
   size to tune.
 - The asymmetric cosine splits one popularity correction between the candidate ($n_i^{-\alpha q}$) and the played song
   ($n_j^{-(1-\alpha)q}$); at $\alpha = 0$ it is the conditional probability of the candidate given the played song.
-- On 100,000 users the standard error of any mAP@500 difference is at most 0.0032, whatever the per-user variance,
-  because AP lies in $[0, 1]$; the winning margin of 0.00714 is beyond noise on that bound alone.
-- Validation splits carved from training users need not match a leaderboard drawn from another population: here the
-  evaluation users have 10 to 106 songs (median 22) against 10 to 4,400 (median 27) for training users.
-- Dense item-item models restricted to the head of the catalogue give up part of the targets: the 20,000 most popular
-  songs hold 70.2 % of the hidden test entries, the 41,140 with at least 200 listeners 82.3 %.
-- Problem features that call for this pattern: binary implicit feedback, a catalogue of hundreds of thousands of items
-  with a long tail, short query histories, a ranking metric that rewards the top of the list, and side information
-  (metadata) that adds little (the author and the 21st-placed team both found so in the write-up's comments). The
-  pattern is expected to lose ground where a learned model can exploit negative item-item weights on a dense head
-  (EASE on the Liang et al. benchmark), and with long query histories, where a sum of pairwise evidence double counts.
+- Problem features that call for this pattern: binary implicit feedback; a catalogue of hundreds of thousands of items
+  whose long tail holds a sizeable share of the targets; short query histories; a judged ranking metric deep enough
+  (here 500 positions) to reward recall in the tail; side information (metadata) that adds little (the author and the
+  21st-placed team both found so in the write-up's comments). The pattern loses ground on the head of the catalogue,
+  where a learned model with negative item-item weights ranks better (A4 a; EASE-41K's lead in precision at 10).
 
 ## Limits and open checks
 
 - The case covers the item-based ranker, the user-based ranker and their blend; the asymmetric prediction exponent
   $\beta$ (RecSys Table 2), the linear aggregation with the $\beta$ user-based ranker (Table 4) and the MovieLens
   results (Table 5) are outside the main comparison (A7 covers the aggregation rules).
-- Calibration follows the released code with an unpublished statistic file; A5's $h_i$ sample is the case's choice.
+- Calibration follows the released code with an unpublished statistic file; A5's $h_i$ sample is the case's choice,
+  and with it the calibrated account of the entry misses C2 by 0.017.
 - Mult-VAE, RecVAE and SLIM are left out; the published numbers on the Liang et al. benchmark (Steck Table 1; Rendle
   et al. Table 4) use another user set, another item set, Recall@20, Recall@50 and NDCG@100, and are cited for settings
   only.
@@ -701,7 +899,8 @@ To be confirmed by the reproduction; derived facts so far:
   serve as context.
 - The check that would change the verdict most lies outside the plan: iALS at Rendle et al.'s 8,192 factors with
   frequency-scaled regularisation, a published reference on another protocol (EASE-41K and iALS at 1,024 factors sit
-  in C4's baseline pool).
+  in C4's baseline pool). A6 found iALS still gaining 0.016 per doubling at 1,024 factors, 0.020 below the item-based
+  ranker on E1, so the question stays open.
 
 **Deviations from the plan, recorded before any test-user result.**
 - The timing rule fired (projected E1 plus E2: 207 min on the loaded machine), so the item-based grid is the source's
@@ -727,12 +926,40 @@ To be confirmed by the reproduction; derived facts so far:
 - The `implicit` fold-in uses its exact user step (`recalculate_user`, a Cholesky solve in float32), tested against a
   float64 closed form to $10^{-3}$ relative.
 - Wall times: the local ones are loaded-machine upper bounds; the COST check (`--method-only`, 8 threads) runs on the
-  pod, whose 16 vCPU are shared with nothing else.
+  pod.
+
+**Deviations and notes from the runs (after the test-user results).**
+- The pod was larger than planned: AMD EPYC 4564P with 32 vCPU and 124 GB (planned: 16 vCPU, 64 GB); parts ran at 32
+  threads and `method_only` at 8, the plan's COST definition. The rubric's current COST anchor asks for a rented CPU
+  limited to 4 threads; that time is unmeasured (open points).
+- C4's pool on E1 held EASE-20K and iALS 256 only, since EASE-41K and iALS at 512 and 1,024 factors ran in later
+  parts; C4 is read on E3 as planned, where the full pool picked EASE-41K, and every ablation's "minus best baseline"
+  uses EASE-41K.
+- A5 and A7 give their difference against EASE-41K, and A6 its gain over iALS 256, as point differences of E1 levels
+  with no interval; the plan asked for paired intervals there. A8 retrains EASE-20K and iALS 256, the pool as it stood
+  in the main run, so its $\Delta$ is against EASE-20K; EASE-41K was not retrained on the subsamples.
+- EASE-41K ran in float64 (115.7 GB free), the first branch of the Lead's rule; the float32 check ran only in the
+  smoke run.
+- `implicit` warned on the pod that OpenBLAS was configured for 32 threads (its check when a model is built); fits and
+  fold-ins run under `threadpool_limits(1, "blas")`, so the warning bears on wall time only.
+- One E3 user per kNN arm gets popularity fill. A3's best $k$ at $\alpha = 0.1$ is the grid's smallest (20).
+- `run --calib-support` (A5's support counts) was added after the results and ran locally from the cache; it reads
+  the calibration split and the test users' hidden halves only.
 
 **Open points.**
-- Every test-user result (C1 to C5, the verdict, BASE, COST and the ablations) waits for the pod run.
-- On the validation users the uncalibrated published blend scores 0.16844, near 0.01 below the write-up's "roughly
-  0.178" for the calibrated entry; C2 on E3 tests both accounts.
+- C2's calibrated account: the author's $h_i$ file is unpublished. A statistic with more support per song (from all
+  training users with their own rows removed, or shrunk toward a common value for songs with few positive pairs) would
+  test whether the write-up's public gain of 0.0105 reproduces; this lies outside the plan and would be read as
+  exploratory. From all 1,019,318 training users the statistic would take about 2 h on the pod at 32 threads
+  [estimate from the 5.5 min for 50,000 users].
+- COST at 4 threads: `COST4=1 bash pod/run_on_pod.sh` with the archive's `out/status/` in place runs only
+  `--method-only` at 4 threads, writing `results/method_only_threads4.json`; about 1 h and under 8 GB of RAM
+  [estimate].
+- iALS beyond 1,024 factors (Limits).
+- Long query histories: on E2 only the kNN arms ran on HV users with more than 106 songs, so whether a sum of pairwise
+  evidence loses ground to EASE there stays untested.
+- The user-based optimum $(0.7, 6)$ sits on the edge of its grid; a wider grid could lift the tuned blend, which stays
+  outside the verdict.
 
 ## Sources
 
