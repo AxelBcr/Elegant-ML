@@ -103,6 +103,14 @@ def test_spectral_heat_and_fronts():
     assert np.abs(v - fronts(pb.AC_X)).max() < 1e-8
 
 
+@pytest.mark.parametrize("Ns,M", [(64, 101), (100, 101), (101, 101), (150, 101), (257, 101), (8192, 7993)])
+def test_to_grid_any_ns(Ns, M):
+    # A8 asks for Ns = 8192 on the 7993-point grid; Ns > M once broke the zero padding
+    u = lambda x: 0.3 + np.sin(2 * np.pi * x) + 0.5 * np.cos(14 * np.pi * x) - 0.2 * np.sin(62 * np.pi * x)  # noqa: E731
+    coeffs = np.fft.rfft(u(np.arange(Ns) / Ns))[None, :]
+    assert np.abs(spectral.to_grid(coeffs, Ns, M)[0] - u(np.arange(M + 1) / M)).max() < 1e-12
+
+
 @pytest.mark.slow
 def test_spectral_self_convergence():
     ref = spectral.reference(2048)

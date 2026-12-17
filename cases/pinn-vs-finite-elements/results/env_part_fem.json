@@ -1,0 +1,32 @@
+{
+ "cpu": "AMD EPYC 4564P 16-Core Processor",
+ "logical_cpus": 32,
+ "os": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+ "python": "3.12.3",
+ "workers": 8,
+ "threads_per_worker": 1,
+ "torch_threads": 1,
+ "cpu_lock": "not declared",
+ "versions": {
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "scikit-fem": "12.0.2",
+  "pyamg": "5.4.1",
+  "torch": "2.16.0+cpu",
+  "matplotlib": "3.11.2"
+ },
+ "torch_build": "2.16.0+cpu",
+ "loadavg_1_5_15_min": [
+  10.037109375,
+  15.35791015625,
+  16.30078125
+ ],
+ "part": "fem",
+ "finished": "2026-12-17T12:40:04+00:00",
+ "wall_seconds": {
+  "ref": 14.610353796742857,
+  "fem": 460.7447237437591,
+  "fem extension": 0.1053462028503418,
+  "fem total": 461.80805145855993
+ }
+}

@@ -49,10 +49,14 @@ def etdrk4(Ns, steps_per_unit, eps=pb.EPS, u0=pb.u0_ac, reaction_on=True, M_cont
 
 
 def to_grid(coeffs, Ns, M=7993):
-    """Values on the periodic grid j/M, j = 0..M-1, by zero padding (Nyquist mode dropped), plus x = 1 = x = 0."""
-    padded = np.zeros((coeffs.shape[0], M // 2 + 1), complex)
-    padded[:, : Ns // 2] = coeffs[:, : Ns // 2]
-    vals = np.fft.irfft(padded, n=M, axis=1) * (M / Ns)
+    """Values of the trigonometric interpolant (Nyquist mode dropped) on the periodic grid j/M, j = 0..M-1, plus
+    x = 1 = x = 0: zero padding to P = c M >= Ns points, then every c-th value, so any Ns works against any M."""
+    c = -(-Ns // M)
+    P = c * M
+    padded = np.zeros((coeffs.shape[0], P // 2 + 1), complex)
+    keep = (Ns + 1) // 2
+    padded[:, :keep] = coeffs[:, :keep]
+    vals = np.fft.irfft(padded, n=P, axis=1)[:, ::c] * (P / Ns)
     return np.concatenate([vals, vals[:, :1]], axis=1)
 
 

@@ -38,10 +38,11 @@ strong PINN (exact boundary conditions, Fourier or periodic input features, floa
 al. 2025). The key claim is that every PINN state, vanilla or strong, is dominated: some finite element run is at
 least as accurate and at least twice as fast. The lesson to be confirmed: for a forward problem in low dimension with a
 known PDE, a discretisation with an error theory is the baseline an ML solver has to beat at equal accuracy, and a
-published timing ratio deserves a reading of its timing code first. Outcome of the local run (2026-12-17): not
-reproduced. Every PINN state that the planned P1 and P2 ladders can match is slower by 1.2 decades or more, and a
-tuned float64 PINN on 1D Poisson reaches $5\times10^{-13}$, below the $5.4\times10^{-11}$ round-off floor of those
-h-refined ladders; elements of degree 5 and 6 reach below it (a post-hoc sensitivity that leaves the verdict as set).
+published timing ratio deserves a reading of its timing code first. Outcome (2026-12-17, the local main run and the
+ablations on a CPU pod): not reproduced. Every PINN state that the planned P1 and P2 ladders can match is slower by 1.2
+decades or more, and a tuned float64 PINN on 1D Poisson reaches $5\times10^{-13}$, below the $5.4\times10^{-11}$
+round-off floor of those h-refined ladders; elements of degree 5 and 6 reach below it in about 1.4 ms, which makes
+every PINN state dominated again (a post-hoc sensitivity that leaves the verdict as set).
 
 ## The problem
 
@@ -271,7 +272,7 @@ READ 0, UNC 0 (without the true solution, the training loss bounds no error).
 The independent judge's verified pass on this case's code and results, inserted as written: its scorecard, contrast
 row, red flags and closing lines. Its spot-check found 14 of 14 numbers of the write-up equal to `results/`; that list
 and its weighing of the floor and the post-hoc check stay in the judge's report. Five phrases are reworded to the
-repository's writing rules (listed at the end of this subsection). The judge's headings sit one level down; the two
+repository's writing rules (listed at the end of this subsection). The judge's headings sit one level down; the three
 "Case owner's notes" are the only added text.
 
 #### Scorecard: finite elements with an a priori error theory, P1/P2 on uniform meshes (case `pinn-vs-finite-elements`)  (pass: claimed and verified)
@@ -319,20 +320,34 @@ Score 3/14 (21 %): not elegant.
 
 Leakage, splits and feature construction were checked and found clean. Evaluation points are fixed, the references are independent (analytic, or spectral ETDRK4 with self-checks of 2.8e-16 and 4.8e-14), and the tests are meaningful (patch tests, order tests, quadratic Newton convergence).
 
-Case owner's note on red flag 1: the pod's FEM rerun resolves it. Part `fem` of `pod/run_on_pod.sh` reruns every FEM
-ladder with the committed code, a residual check on every AMG solve and the direct fallback, and writes
-`results/fem_runs_part_fem.csv`; when its archive arrives, its ladders replace the FEM table and C1b and C4 are read
-again from them. The AMG switch is the one difference left: a post-hoc edit had raised the P2 quadrature order from 6
-to 8, which moves the P-1D P2 floor (Verdict), and order 6 is back, pinned by
-`test_p1d_p2_quadrature_is_the_main_runs`; with it, `floor` reproduces the P-1D P2 errors of `fem_runs.csv` at
-$n = 256$ to 2048 to every printed digit.
+Case owner's note on red flag 1: resolved by the pod's FEM rerun. Part `fem` of `pod/run_on_pod.sh` reran every FEM
+ladder with the committed code (classical AMG with a residual check on every solve and the direct fallback, P2
+quadrature of order 6, pinned by `test_p1d_p2_quadrature_is_the_main_runs`) on the pod's hardware. Its table is now
+`results/fem_runs.csv`; the main run's desktop table, which the judge read under that name, is kept as
+`results/fem_runs_main_desktop.csv`. The two tables agree on every error to the six printed digits except the two
+stalled rows (P-2D P1 $n = 900$: $1.91\times10^{-5}$; P2 $n = 512$: $1.23\times10^{-8}$). From the pod's table C1b
+reads 1.999 [1.997, 2.001], and C4 keeps its five readings on either machine's FEM times (Results;
+`results/metrics_pod_fem.json`, `podfem`).
 
 Case owner's note on red flag 2 and the weakest evidence: measured since this pass (`floor`,
 `results/floor_condition.json`; Results, Verdict). The floor comes from round-off in the assembled stiffness matrix and
 load, inside the bound $\kappa(K)\,\varepsilon_{\mathrm{mach}}$ ($2.0\times10^{-9}$ at $n = 2048$, 37 times the floor);
-iterative refinement with exact residuals removes the linear solve's share and leaves $4.4\times10^{-11}$. This meets
-one of the two conditions the judge names for THEORY 2; the other, a converged C1b in `results/`, waits for the pod.
-The verified score stays as the judge set it.
+iterative refinement with exact residuals removes the linear solve's share and leaves $4.4\times10^{-11}$. The pod's
+ladder gives the same floor, $5.41382\times10^{-11}$, on Linux and an AMD EPYC.
+
+Case owner's note, evidence added since this pass (for the judge; the scores above stay as the judge set them):
+- THEORY: both conditions the judge names for 2 are now in `results/`: the converged C1b (1.999 from the committed
+  code's ladder) and the measured round-off bound against the floor. The P2 orders on P-2D now run 2.86 to 3.12 up to
+  $n = 512$.
+- UNC: with $n = 512$ solved, the P-2D P2 pair at $n = 256$ joins the asymptotic range (error ratio 8.69) with
+  effectivity 1.13; every asymptotic pair lies in [1.00, 1.19].
+- COST: the committed code regenerates the FEM table (red flag 1); the pod ran the FEM ladders in 464 s.
+- BASE, the judge's sensitivity: the timed `posthoc` file exists. With P3 to P6 in the frontier,
+  $L$(P2, P-1D) reads 2.55, dominated, with no state left below FEM. A2 leaves P-2D and AC dominated with no crossing
+  after 40 and 60 min, A3's four optimisers all read dominated there, and A5 ran on P-1D alone (its best,
+  $4.0\times10^{-14}$, lies above P6's $3.0\times10^{-15}$).
+- Red flags 4 and 5: A0 puts the PINN run-to-run spread at 0.02 decades (median) and A2 tests the capped arm (Results,
+  Ablations on the pod).
 
 #### Verdict, weakest criterion, settling check
 
@@ -351,8 +366,11 @@ absent problems after the red flags ("checked and found clean").
 
 Local main run of 2026-12-17 (`run --part base`: 50 min on 8 single-thread workers under the CPU lock, on a machine
 that other jobs also used; Reproduction, Commands run). The tolerances were fixed before any model ran. Every number
-below comes from `results/metrics.json` unless stated; the ablations other than A6 and A9 run on a rented CPU pod and
-are pending.
+below comes from `results/metrics.json` unless stated. The FEM ladders were rerun with the committed code on a rented
+16-vCPU pod (`results/fem_runs.csv`; the main run's desktop table is `results/fem_runs_main_desktop.csv`); the claims
+are read again from that table in `results/metrics_pod_fem.json`, on two timing bases: the desktop's FEM times (one
+machine for both arms) and the pod's. The ablations other than A6 and A9 ran on the same pod
+(`results/ablations_pod.json`); A8 failed on a bug, since fixed, and waits for a second pod run.
 
 **Claims.**
 - **C1, convergence order of FEM** (THEORY): P1 converges at order 2 in $L^2$ on the source's ladders, P-1D
@@ -420,17 +438,17 @@ gives 1, a contradiction on any problem gives 0 and the gate ("simplification").
 | Claim | Metric | Source's claim | Reproduced | Tolerance (match when) | Match |
 |---|---|---|---|---|---|
 | C1a | P1 $L^2$ order, P-1D, $n$ 64 to 4096 | 2 (theory, Sec. 3.1); 2.02 (Fig. 2a, read) | 2.001, 95 % interval [1.993, 2.008] | slope in [1.9, 2.1] | yes |
-| C1b | P1 $L^2$ order, P-2D, $n$ 100 to 1000 | 2 (theory); 2.0 (Fig. 4a, read) | 1.88 [1.61, 2.16] as run: the $n = 900$ solve stalled (smoothed-aggregation AMG, relative residual $6\times10^{-8}$ after 1000 iterations, $e = 4.4\times10^{-5}$); with that mesh solved to $10^{-12}$ (classical AMG, $e = 1.91\times10^{-5}$, interrupted rerun), 1.999 [1.997, 2.001] | slope in [1.9, 2.1] | no as run (the pod's FEM rerun gives the converged value) |
+| C1b | P1 $L^2$ order, P-2D, $n$ 100 to 1000 | 2 (theory); 2.0 (Fig. 4a, read) | 1.999 [1.997, 2.001] from the committed code's ladder on the pod ($n = 900$ solved to $10^{-12}$ by classical AMG, $e = 1.91\times10^{-5}$); 1.88 [1.61, 2.16] in the main run, whose $n = 900$ solve stalled (smoothed-aggregation AMG, relative residual $6\times10^{-8}$ after 1000 iterations, $e = 4.4\times10^{-5}$) | slope in [1.9, 2.1] | yes with the committed code; no as run |
 | C2a | $e$ of F1, P-1D, $n$ = 64 and 4096 | 1.6e-4 and 3.6e-8 (Fig. 2a) | 1.58e-4 and 3.80e-8 (ratios 0.99 and 1.06) | each within a factor 2 | yes |
 | C2b | $e$ of F1, P-2D, $n$ = 100 and 1000 | 1.5e-3 and 1.5e-5 (Fig. 4a) | 1.55e-3 and 1.56e-5 (1.03 and 1.04) | each within a factor 2 | yes |
 | C2c | $e$ of F1, AC, $n$ = 32, 128, 512, 2048 | 0.118, 0.018, 0.0085, 0.0077 (Fig. 8a) | 0.117, 0.0181, 0.0087, 0.0081 (0.99, 1.01, 1.03, 1.06) | each within a factor 2 | yes |
 | C3a | best architecture-mean $e$ of P0, P-1D | about 2e-6 (Fig. 2a) | 5.1e-6 ([40,1], mean of 3 seeds); best single run 1.1e-6 | 2e-7 to 2e-5 | yes |
 | C3b | best architecture-mean $e$ of P0, P-2D | 4.7e-3 (Fig. 4a) | 0.040 ([20,20,1]); best single run 0.017; the 60-node networks reach the 480 s cap inside Adam (means 0.21 and 0.23) | 4.7e-4 to 4.7e-2 | yes |
-| C4 (key) | $L(p, a)$ for P2 on P-1D, P-2D, AC and P0 on P-1D, P-2D | FEM "faster at the same or at a higher accuracy" in every example (Sec. 7) | P2: P-1D $-\infty$ (9 of 269 states lie below every FEM error), P-2D 2.42, AC 1.22; P0: P-1D 2.54, P-2D 2.43 | $L \ge 0.3$ for all five pairs | no: contradicted on (P2, P-1D) |
+| C4 (key) | $L(p, a)$ for P2 on P-1D, P-2D, AC and P0 on P-1D, P-2D | FEM "faster at the same or at a higher accuracy" in every example (Sec. 7) | P2: P-1D $-\infty$ (9 of 269 states lie below every FEM error), P-2D 2.42, AC 1.22; P0: P-1D 2.54, P-2D 2.43. Unchanged with the corrected FEM rows; against the pod's FEM times: $-\infty$, 2.42, 1.47, 2.56, 2.43 | $L \ge 0.3$ for all five pairs | no: contradicted on (P2, P-1D) |
 | C5a | $L_{\mathrm{src}}$, P-1D | 2 to 3 (Sec. 4.1.3); 3.75 (Fig. 2a, read) | 4.56 ([40,1]: 39 s for 5.1e-6 against F1 at $n = 512$ in 1.1 ms) | 2.75 to 4.75 | yes |
-| C5b | $L_{\mathrm{src}}$, P-2D | 1 to 3 (Sec. 4.2.3); 2.45 (Fig. 4a, read) | 3.46 ([20,20,1]: 315 s for 0.040 against F1 at $n = 100$ in 0.108 s) | 1.45 to 3.45 | no (0.01 above the band) |
-| C5c | $L_{\mathrm{src}}$, AC, P0 [20,20,20,1] (ablation A11) | 5 to 6 (Sec. 5.0.3); 4.70 (Fig. 8a, read); 3.70 with the FEM time of a whole run | pending (A11, pod) | 3.70 to 5.70 | pending |
-| C6 | $\log_{10}$ FEM over PINN evaluation time, P-2D, 1000 points | 2 to 3 (Sec. 4.2.3); 2.6 (Fig. 4b, read) | 1.96 (FEM point evaluation with element search 0.25 s, median over the F1 meshes; P0 network 2.7 ms) | 1.6 to 3.6 | yes |
+| C5b | $L_{\mathrm{src}}$, P-2D | 1 to 3 (Sec. 4.2.3); 2.45 (Fig. 4a, read) | 3.46 ([20,20,1]: 315 s for 0.040 against F1 at $n = 100$ in 0.108 s); 3.74 against the pod's FEM times | 1.45 to 3.45 | no (0.01 above the band) |
+| C5c | $L_{\mathrm{src}}$, AC, P0 [20,20,20,1] (ablation A11) | 5 to 6 (Sec. 5.0.3); 4.70 (Fig. 8a, read); 3.70 with the FEM time of a whole run | 5.27 (A11 on the pod: 3 seeds stopped by the 1 h cap at end errors 0.596 to 0.601, against the pod's F1 ladder) | 3.70 to 5.70 | yes |
+| C6 | $\log_{10}$ FEM over PINN evaluation time, P-2D, 1000 points | 2 to 3 (Sec. 4.2.3); 2.6 (Fig. 4b, read) | 1.96 (FEM point evaluation with element search 0.25 s, median over the F1 meshes; P0 network 2.7 ms); 1.65 with the pod's FEM evaluation times | 1.6 to 3.6 | yes |
 
 The C5 bands are the figure values plus or minus one order of magnitude: the hardware (one CPU core for both methods,
 against a GPU for the PINNs and FEniCS on a 12-core Xeon) and the software (PyTorch and scikit-fem against JAX and
@@ -444,7 +462,9 @@ and on the Lessons.
 ### Verdict: not-reproduced
 
 The pre-set rule gives `not-reproduced`: C4, the key claim, is contradicted on one of its five pairs, the strong PINN
-on P-1D. C1b (a stalled linear solve at one mesh) and C5b (0.01 above its band) also miss; C5c waits for A11.
+on P-1D. C5b misses by 0.01 above its band; C1b missed in the main run on one stalled linear solve and matches on the
+committed code's ladder (1.999); C5c matches (5.27). On the pod's FEM times the five C4 readings, and with them the
+verdict, stay the same.
 
 What the contradiction on P-1D means. P2 configuration 12 of the search (tanh, 3 hidden layers of 20, input $x$, hard
 boundary values $u = xe^{-1} + x(1-x)N_\theta$, 1000 Adam steps, then BFGS on $\sqrt{J}$ with 256 points resampled
@@ -468,15 +488,21 @@ float64 precision and leaves $4.4\times10^{-11}$, so the linear solve's share is
 order (6, 7, 8, 10), which rounds the same integrals differently, moves the error by 0.23 % at most up to $n = 512$,
 and by factors 1.9 at $n = 1024$ and 10 at $n = 2048$ ($3.7\times10^{-11}$ to $3.8\times10^{-10}$). The floor's value
 is therefore a matter of rounding, and every value measured lies above the PINN's $3.3\times10^{-12}$, so the
-contradiction holds under each quadrature order tested.
+contradiction holds under each quadrature order tested. The pod's rerun of the ladder (Linux, AMD EPYC 4564P) gives
+the same floor to six digits: $5.41382\times10^{-11}$ at $n = 2048$ and $5.87697\times10^{-11}$ at $n = 1024$.
 
 Sensitivity, post hoc and outside the plan (the verdict stays as set): elements of higher degree on the same uniform
-meshes move the floor below the PINN. P5 at $n = 32$ gives $2.3\times10^{-13}$ (161 unknowns), P6 at $n = 16$ gives
-$1.3\times10^{-13}$ (97 unknowns) and P6 at $n = 32$ gives $2.9\times10^{-15}$. In one untimed call each on the
-loaded machine, P6 at $n = 16$ took 0.20 s and P5 at $n = 32$ 1.1 s (upper bounds, first-call overhead included);
-against them the 9 undominated states (16 to 120 s) sit at $\log_{10} D \ge 1.9$, so $L$(P2, P-1D) would read
-dominated. A higher-degree FEM removes the contradiction; the timed check runs on the pod (`posthoc`, results in
-`results/posthoc_high_degree.json`).
+meshes move the floor below the PINN. Timed on the pod like the ladders (`posthoc`,
+`results/posthoc_high_degree.json`): P4 at $n = 64$ gives $1.6\times10^{-12}$ in 1.24 ms, P5 at $n = 32$
+$2.3\times10^{-13}$ in 1.30 ms (161 unknowns), P6 at $n = 16$ $1.3\times10^{-13}$ in 1.43 ms (97 unknowns) and P6 at
+$n = 32$ $3.0\times10^{-15}$ in 1.44 ms, where double precision stops (P6 at $n = 64$: $6.0\times10^{-15}$). The
+earlier single calls on the desktop (0.20 s and 1.1 s) carried first-call overhead. With P3 to P6 in the frontier,
+$L$(P2, P-1D) reads 2.55, dominated, with no state left below FEM; the 9 states below the P2 floor (16 to 120 s) sit
+at $\log_{10} D \ge 4.0$. These are the desktop's PINN states against the pod's FEM times; a factor 2 between the
+machines moves $\log_{10} D$ by 0.3. A higher-degree FEM removes the contradiction. A5's best PINN on P-1D
+($4.0\times10^{-14}$, pod) also lies above P6's $3.0\times10^{-15}$: since every state comes at 0.25 s or later and
+P6 at $n = 32$ meets any error above $3.0\times10^{-15}$ in 1.44 ms, each A5 state reads $\log_{10} D \ge 2.2$ against
+that frontier.
 
 ### C4 per problem and arm
 
@@ -492,13 +518,19 @@ restricts the states to errors of $10^{-2}$ or less.
 | P0, P-1D | 2.54 | dominated | 121 | 0 | 2.54, 4.02, 5.04 | 3.72 (56 states) |
 | P0, P-2D | 2.43 | dominated | 117 | 0 | 2.43, 4.23, 5.63 | no state reaches $10^{-2}$ |
 
-Best states of each arm against FEM (`results/pinn_runs.csv`, `results/fem_runs.csv`):
+With the committed code's FEM table (`podfem`, `results/metrics_pod_fem.json`): on the desktop's FEM times, the two
+corrected rows (P-2D P1 $n = 900$ and P2 $n = 512$, at their pod times) change no value above, since a cheaper FEM run
+meets every error a PINN state reaches. On the pod's FEM times the readings stay the same: $L$ is $-\infty$ (9 states
+below FEM), 2.42, 1.47, 2.56 and 2.43, the AC value rising because BDF2 runs 2 to 3.4 times faster on the pod. These
+compare desktop PINN states with pod FEM times; the pod's own PINN runs (Ablations on the pod) give the same readings.
+
+Best states of each arm against FEM (`results/pinn_runs.csv`, `results/fem_runs_main_desktop.csv`):
 
 | Problem | P0 best | P2 best | FEM at a comparable error |
 |---|---|---|---|
 | P-1D | $1.1\times10^{-6}$ at 45 s | $5.0\times10^{-13}$ at 27 s | P2 $n = 128$: $2.9\times10^{-8}$ in 1.0 ms; floor $5.4\times10^{-11}$ in 5.5 ms |
 | P-2D | 0.017 at 316 s | $1.3\times10^{-3}$ at 301 s | P1 $n = 100$: $1.55\times10^{-3}$ in 0.108 s; P2 $n = 256$: $1.1\times10^{-7}$ in 18 s |
-| AC | (A11, pod) | $7.6\times10^{-4}$ at 451 s | BDF2 $n = 512$: $7.2\times10^{-4}$ in 1.1 s; $n = 4096$: $1.1\times10^{-5}$ in 51 s |
+| AC | end error 0.596 at 3600 s (A11, pod) | $7.6\times10^{-4}$ at 451 s | BDF2 $n = 512$: $7.2\times10^{-4}$ in 1.1 s; $n = 4096$: $1.1\times10^{-5}$ in 51 s |
 
 The search picked, by the best checkpoint error: P-1D configuration 12 (above); P-2D configuration 4 (40 by 2,
 exact boundary features with $K_f = 4$, $w_N = 100$, L-BFGS on $\sqrt J$, 5000 Adam steps; best errors 1.6 to
@@ -511,16 +543,19 @@ configuration on P-1D and AC, and configuration 6 on P-2D ($L = 2.46$). Figures:
 
 ### Checks for the verified scorecard (outcomes)
 
-- THEORY: C1a matches (2.001); C1b misses as run (1.88, one stalled solve) and gives 1.999 with that solve converged;
-  the BDF2 ladder for AC falls at order 1.996 [1.991, 2.001] over $n = 256$ to 4096, inside [1.8, 2.2]. P2 elements
-  give successive orders 2.99 to 3.02 on P-1D (up to $n = 512$, then round-off) and 2.86 to 3.06 on P-2D (up to
-  $n = 256$). THEORY reads 1 as run, 2 if the pod's FEM rerun confirms C1b. The P-1D P2 floor comes from round-off
-  in the assembled system, inside $\kappa_2(K)\,\varepsilon_{\mathrm{mach}}$ (Verdict; `results/floor_condition.json`).
+- THEORY: C1a matches (2.001); C1b matches on the committed code's ladder (1.999 [1.997, 2.001]; 1.88 in the main
+  run, one stalled solve); the BDF2 ladder for AC falls at order 1.996 [1.991, 2.001] over $n = 256$ to 4096, inside
+  [1.8, 2.2]. P2 elements give successive orders 2.99 to 3.02 on P-1D (up to $n = 512$, then round-off) and 2.86 to
+  3.12 on P-2D (up to $n = 512$ with the committed code). The pre-set rule reads THEORY 1 on the main run's table and
+  2 on the committed code's. The P-1D P2 floor comes from round-off in the assembled system, inside
+  $\kappa_2(K)\,\varepsilon_{\mathrm{mach}}$ (Verdict; `results/floor_condition.json`).
 - UNC: 2. Richardson effectivities on every pair in the asymptotic range lie in [0.8, 1.25]: P-1D P1 1.01 to 1.03,
   P-1D P2 1.13 to 1.14, P-2D P1 1.00 to 1.19, P-2D P2 1.11 to 1.14, AC BDF2 1.005 to 1.016
-  (`results/metrics.json`, key `diagnostics.richardson`).
+  (`results/metrics.json`, key `diagnostics.richardson`). On the committed code's table the P-2D P2 pair at
+  $n = 256$ joins the asymptotic range at 1.13 (`results/metrics_pod_fem.json`, key `richardson`).
 - COST: the main comparison is one command and took 3,003 s (50 min) on 8 cores: under the hour.
-- BASE: 0, from the contradiction on P-1D; A3 and A5 (pod) can only confirm it.
+- BASE: 0, from the contradiction on P-1D; A3 and A5 confirm it (A3's BFGS and self-scaled Broyden arms and A5's
+  search also go below the P2 floor).
 
 ### Ablations run locally (post-processing of the main run)
 
@@ -532,19 +567,39 @@ configuration on P-1D and AC, and configuration 6 on P-2D ($L = 2.46$). Figures:
 - A9, AC against the source's FEM reference: FEM errors change by up to $2.7\times10^{-4}$ (the source's reference
   carries an error near $2.7\times10^{-4}$, so BDF2 at $n = 4096$ reads $2.6\times10^{-4}$ against it and
   $1.1\times10^{-5}$ against the spectral one); $L$(AC, P2) stays 1.22.
-- A0, A1, A2, A3, A4, A5, A7, A8, A10, A11 and the post-hoc check: pending on the pod (Limits and open checks).
+
+### Ablations on the pod
+
+`pod/run_on_pod.sh` on a 16-vCPU pod (AMD EPYC 4564P, Linux), 246 min, 2.30 USD; `results/ablations_pod.json`,
+part times and load averages in `results/pod_parts.csv` (Reproduction, Commands run). Each ablation's PINN runs are
+scored against the pod's own FEM ladder, so both arms share the pod's hardware.
+
+| Ablation | Result | Reading |
+|---|---|---|
+| A0, timing noise | 9 configurations run twice: spread of the Adam step rate 0.02 decades (median), 0.05 (max); FEM, ratio of slowest to fastest repeat 0.19 decades (median), 0.83 (max; the time used is the median of the repeats) | far below the 1.22-decade margin |
+| A1, one core | best P2 configuration with 8 threads, alone: $L$ P-1D $-\infty$ (best $4.5\times10^{-13}$), P-2D 2.47, AC 1.47 against FEM with 8 threads; 2.42 and 1.47 against one-core FEM | readings unchanged |
+| A2, cap | best P2 configuration alone, 8 threads, caps 20, 40, 60 min: P-1D stops at 110 s ($4.5\times10^{-13}$, $L = -\infty$); P-2D $1.37\times10^{-3}$ after 40 min, flat after Adam (slope of $\log e$ on $\log t$ 0.00 against FEM's frontier $-1.15$), $L = 2.42$; AC $4.6\times10^{-5}$ after 60 min (slope $-0.34$ against $-1.21$), $L = 1.47$ | no crossing on any problem |
+| A3, optimiser | 2 seeds each, main caps; best $e$ and $L$: P-1D Adam $1.7\times10^{-5}$ (2.54), L-BFGS $2.0\times10^{-8}$ (2.54), BFGS $5.5\times10^{-13}$ ($-\infty$), self-scaled Broyden $4.5\times10^{-11}$ ($-\infty$); P-2D Adam $6.0\times10^{-3}$, L-BFGS $1.2\times10^{-3}$, BFGS 0.17, Broyden 0.15 ($L$ 2.42 to 2.43); AC Adam 0.15, L-BFGS $6.7\times10^{-4}$, BFGS $7.4\times10^{-5}$, Broyden $7.8\times10^{-5}$ ($L$ 1.48 to 1.52) | dominated on P-2D and AC for every optimiser; on P-1D the dense quasi-Newton updates go below the P2 floor |
+| A4, design | best of 2 seeds: P-1D float32 $5.7\times10^{-8}$ ($L = 2.54$), no hard constraints $9.5\times10^{-13}$ ($-\infty$); P-2D float32, no features, no hard constraints: $6.3\times10^{-4}$ to $6.3\times10^{-3}$ ($L$ 2.43 to 2.44); AC float32 $1.7\times10^{-4}$ (1.46), no hard initial condition 0.024 (1.56), no periodic features 0.23 (1.19) | dominated except where float64 BFGS reaches the floor; float32 removes the P-1D contradiction |
+| A5, search | triggered on P-1D only, the one problem with $L(p, \mathrm{P2}) < 1$: 48 further configurations at a quarter cap, then the top 4 with 3 seeds; best $4.0\times10^{-14}$, $L = -\infty$ | confirms the contradiction; above P6's floor (Verdict) |
+| A7, solvers | P1-only frontier: $-\infty$, 2.42, 1.47, 2.56, 2.43; on the 2D ladder direct, CG + Jacobi and CG + classical AMG agree on $e$ to 6 digits or better; at $n = 1000$ they take 57 s, 116 s and 43 s | readings unchanged |
+| A10, source artefacts | P0 on P-1D with points resampled every epoch: architecture means $5.1\times10^{-6}$ to $1.2\times10^{-5}$, $L = 2.56$, $L_{\mathrm{src}}$ 3.96 (4.56 with the fixed sample of the main run); the source's AC FEM loop (the last run divided by 10) divides every FEM time by 10 by construction; the source's JAX script was left out | resampling lowers $L_{\mathrm{src}}$ on P-1D by 0.6 decades; the timing loop moves the AC ratio by one decade |
+| A11, vanilla AC | P0 [20,20,20,1], full schedule, 3 seeds at 1 h: end errors 0.596 to 0.601; C5c 5.27, $L$(AC, P0) 1.46 | C5c matches |
+| A8, FEM's home ground | failed after 21 s: the spectral reference at $N_s = 8192$ exceeded the 7993-point evaluation grid in `spectral.to_grid`; fixed (padding to a multiple of the grid) with a test for any $N_s$; the reference step now runs (self-check against $N_s = 4096$: $8.9\times10^{-14}$) | pending: second pod run |
+| Post-hoc P3 to P6 | Verdict, Sensitivity | $L$(P2, P-1D) 2.55 with P3 to P6 in the frontier |
 
 ## Reproduction
 
-Status: not-reproduced (2026-12-17), from the local main run; the ablations other than A6 and A9 and a FEM rerun on
-the pod's hardware are queued on a rented CPU pod (`pod/run_on_pod.sh`). The plan below ran as written apart from the
+Status: not-reproduced (2026-12-17), from the local main run; the FEM ladders with the committed code and the
+ablations other than A6 and A9 ran on a rented CPU pod (`pod/run_on_pod.sh`), A8 apart, which waits for a second pod
+run after a bug fix. The plan below ran as written apart from the
 choices listed under "Plan changes" and "Limits and open checks". Code in `src/pinn_vs_finite_elements/`: `fetch`,
 `problems` (equations, solutions, evaluation points, judged error), `fem_poisson` (scikit-fem P1 to P6), `fem_ac`
 (periodic P1, implicit Euler and BDF2, Newton), `spectral` (ETDRK4 reference), `pinn` (features, output transforms,
 networks with Taylor-mode derivatives, losses), `optim` (in-place BFGS and self-scaled Broyden updates), `train`
 (Adam, quasi-Newton phase, caps, checkpoints), `search` (ladders, P0 recipe, P2 grid), `tasks` (the worker pool),
 `score` and `report` (statistics, tables, figures), `run`, `ablations`, `posthoc`, `floor` (the P-1D P2 floor's
-cause).
+cause), `podfem` (the claims read again from the pod's FEM table).
 
 ### Commands run
 
@@ -557,15 +612,39 @@ workers (BLAS and torch threads set to 1).
 |---|---|---|
 | `uv sync` | 65 s (first sync, torch CPU wheel downloaded) | environment from `uv.lock` |
 | `uv run python -m pinn_vs_finite_elements.fetch` | 1 s (files already present) | four sha256 equal to the Data table |
-| `uv run pytest` | 39 s on 2 threads, loaded machine (upper bound) | 26 passed; 27 after the quadrature test of the verified pass |
+| `uv run pytest` | 39 s on 2 threads, loaded machine (upper bound) | 26 passed; 27 after the quadrature test of the verified pass; 33 after the `to_grid` tests of the pod run (37 s) |
 | `uv run python -m pinn_vs_finite_elements.run --smoke --workers 4` | about 1 min | pipeline check into `data/cache/smoke/` |
 | `ELEGANT_ML_CPU_LOCK=held flock <lock> uv run python -m pinn_vs_finite_elements.run --part base --workers 8` | 3,003 s (50 min) once the lock was free (14 min wait) | `results/` |
 | `uv run python -m pinn_vs_finite_elements.ablations --only A6,A9 --workers 1` | 4 s | `results/ablations_local.json` |
 | `SMOKE=1 WORKERS=2 bash pod/run_on_pod.sh` (logic check of the pod script, parts sync to fem, smoke base, A11, A2) | 116 s, then 0 s on the second pass (every part skipped) | status files, archive |
 | `OMP_NUM_THREADS=2 uv run python -m pinn_vs_finite_elements.floor` (after the verified pass) | 5 s, loaded machine (upper bound) | `results/floor_condition.json` |
+| `OMP_NUM_THREADS=2 uv run python -m pinn_vs_finite_elements.podfem` (after the pod run; solves the two corrected rows again for their nodal values) | 150 s, loaded machine (upper bound) | `results/metrics_pod_fem.json` |
 
 Per part of the main run (`results/metrics.json`, key `env.wall_seconds`): reference 20 s, FEM ladders 528 s, P0
 and P2 stage 1 together 1,082 s, P2 stage 2 1,363 s, F2 extension 0.2 s.
+
+On the pod (`bash pod/run_on_pod.sh`, 246 min in all, 2.30 USD): AMD EPYC 4564P with 16 vCPU allotted (the container
+reports 32 logical CPUs), 124 GB of RAM, Linux 6.8, Python 3.12.3 and the same package versions from `uv.lock`
+(`uv sync --frozen`; `results/env_part_fem.json`, `results/pod_machine.txt`). Parts in order, with the wall time and
+the 1-minute load average when each ended (`results/pod_parts.csv`):
+
+| Part | Command | Wall time | Load at the end |
+|---|---|---|---|
+| sync, fetch, ref | `uv sync --frozen`; `fetch`; `run --part ref` | 7 s, 3 s, 17 s | 21.6, 21.3, 22.8 |
+| fem | `run --part fem --workers 8` | 464 s | 10.0 |
+| A3 | `ablations --tag pod --only A3 --workers 8` | 778 s | 9.9 |
+| A5 | `--only A5 --workers 8` | 317 s | 10.5 |
+| A0, A4, A10 | `--only A0,A4,A10 --workers 8` | 1,559 s (A0 769 s, A4 762 s, A10 26 s) | 10.6 |
+| A1 | `--only A1 --workers 1` (8 threads) | 1,464 s | 8.7 |
+| A7 | `--only A7 --workers 8` | 361 s | 7.7 |
+| posthoc | `posthoc` (8 workers) | 5 s | 7.8 |
+| A11 | `--only A11 --workers 8` | 3,612 s | 17.1 |
+| A8 | `--only A8 --workers 8` | failed after 21 s (exit 1, `spectral.to_grid`) | 15.0 |
+| A2 | `--only A2 --workers 1` (8 threads) | 6,119 s | 13.9 |
+
+The load averages exceed what the case's own jobs account for (A11 ran three single-thread jobs at a load of 17), so
+they count other work on the host; the pod's times carry that load, and the two machines' times enter no ratio
+together except where Results says so.
 
 Machine load. The base run held the CPU lock, which kept out the other cases' long runs; their tests and smoke runs
 could still run, and the load was not sampled during the base run. A sample taken at 13:00 during the (later
@@ -762,7 +841,11 @@ The test problems are chosen apart from the benchmark problems, so the tests do 
   fronts $u = 1/\big(1 + e^{\mp\sqrt2\,(x - x_0)/\varepsilon}\big)$ (an exact stationary profile on the line) stay
   within $10^{-3}$ of themselves to $T$ at $n = 1024$; Newton's residuals fall quadratically.
 - Spectral reference: the heat-equation solution above to $10^{-12}$; the stationary fronts to $10^{-8}$; the
-  self-convergence of the Data section.
+  self-convergence of the Data section. Added after the pod run (A8's failure): a band-limited function is evaluated
+  exactly, to $10^{-12}$, on the grid $j/M$ from $N_s$ samples for $N_s$ below, equal to and above $M$, odd and even
+  ($M = 101$; and $N_s = 8192$ on the 7993-point grid).
+- FEM quadrature, added with the verified pass: P2 elements use the main run's quadrature order 6, which the P-1D P2
+  floor depends on.
 - PINN machinery: the autograd Laplacian of $\sin x\cos 2y$ matches the analytic one to $10^{-12}$ in float64; the
   hard-constraint outputs meet their boundary conditions to $10^{-14}$ (P-1D both ends, P-2D $u(x,0) = 0$ and the
   three zero slopes for the exact features), the periodic features give $u(t, 0) = u(t, 1)$ exactly, and the hard
@@ -907,7 +990,7 @@ Review of 2026-12-17, 17 findings. Every change precedes any run; every toleranc
 
 ## Lessons
 
-From the local main run (the pod's ablations may add to them):
+From the local main run and the ablations on the pod:
 - The finite element side behaves as its theory says, so it can be planned blind: the source's FEM errors reproduce
   within 6 % at every listed mesh (C2), the fitted orders are 2.00 (P1), 3.0 (P2) and 2.00 (BDF2 with $\delta t$
   proportional to $h$), Richardson estimates land within 0 to 19 % of the true errors, and two coarse solves plus the
@@ -916,27 +999,36 @@ From the local main run (the pod's ablations may add to them):
   or more (2.4 or more on the Poisson problems; 2.6 to 3.75 over the states with errors of $10^{-2}$ or less). The
   strong recipe (float64, BFGS on $\sqrt J$, exact boundary conditions and features) improved the PINN's accuracy and
   left the time gap: on P-2D its best error, $1.3\times10^{-3}$ after 300 s, is what P1 at $n = 100$ gives in 0.11 s;
-  on Allen-Cahn its $7.6\times10^{-4}$ after 451 s is what BDF2 at $n = 512$ gives in 1.1 s.
+  on Allen-Cahn its $7.6\times10^{-4}$ after 451 s is what BDF2 at $n = 512$ gives in 1.1 s. More budget leaves the
+  gap: 40 min on 8 threads stop P-2D at $1.4\times10^{-3}$, flat after Adam, and 60 min take Allen-Cahn to
+  $4.6\times10^{-5}$ while the FEM frontier falls 3.5 times faster in $\log e$ per $\log t$ (A2); 8 threads, four
+  optimisers and the design switches leave every P-2D and Allen-Cahn reading dominated (A1, A3, A4).
 - "At the same or a higher accuracy" breaks at the bottom of the accuracy scale: a 901-parameter float64 PINN reached
   $5\times10^{-13}$ on P-1D in 27 s, below the $5.4\times10^{-11}$ round-off floor of h-refined P1 and P2 elements in
-  double precision. Elements of degree 5 and 6 reach $10^{-13}$ to $3\times10^{-15}$ with 100 to 200 unknowns, so the
-  floor belongs to the element family the plan fixed: a comparison at equal accuracy needs a FEM family whose accuracy
-  range covers the PINN's; a P1-only ladder, as in the source, stops higher still ($2.4\times10^{-9}$ at $n = 16384$
-  here).
+  double precision. Elements of degree 5 and 6 reach $10^{-13}$ to $3\times10^{-15}$ with 100 to 200 unknowns in
+  about 1.4 ms, and with them in the frontier every PINN state is dominated again ($L = 2.55$), so the floor belongs to
+  the element family the plan fixed: a comparison at equal accuracy needs a FEM family whose accuracy range covers the
+  PINN's; a P1-only ladder, as in the source, stops higher still ($2.4\times10^{-9}$ at $n = 16384$ here). Precision
+  decides the PINN's side of it: in float32, the source's precision, the same configuration stops at
+  $5.7\times10^{-8}$ (A4).
 - The source's gaps hold and widen on a CPU: with its vanilla networks against P1 on its meshes, the gaps are 4.56
-  decades (P-1D) and 3.46 (P-2D), against 3.75 and 2.45 read from its GPU figures.
+  decades (P-1D) and 3.46 (P-2D), against 3.75 and 2.45 read from its GPU figures. On Allen-Cahn the vanilla
+  [20,20,20,1] network with the source's schedule ends at errors near 0.6 after an hour on one core (A11), a gap of
+  5.27 decades against 4.70 read from Fig. 8a.
 - The PINN's evaluation-speed advantage in 2D shrinks with a faster interpolation: scikit-fem's point probes (element
   search included) take 0.25 s at 1000 points, where the source's Fig. 4b shows 36 to 42 s; the network's 2.7 ms keeps
-  a lead of 1.96 decades.
+  a lead of 1.96 decades (1.65 with the pod's FEM evaluation times).
 - One unchecked linear solve moved a claim: smoothed-aggregation AMG stalled at one 2D mesh (relative residual
   $6\times10^{-8}$ after 1000 iterations), and that point alone pulled the fitted order from 2.00 to 1.88; classical
-  AMG solved the same matrix to $10^{-12}$ in about 10 iterations. A residual check on every timed solve belongs in a
-  FEM ladder.
+  AMG solved the same matrix to $10^{-12}$ in about 10 iterations, and the committed code's ladder, which checks the
+  residual of every solve, gives 1.999. A residual check on every timed solve belongs in a FEM ladder.
 - From the source, kept: a timing ratio needs equal accuracy (in 2D the source's coarsest mesh beat every PINN), and
   reading the code moved a headline ratio by an order of magnitude (the Allen-Cahn FEM loop reports one run divided by
-  ten; the collocation points are sampled once under `jax.jit`).
+  ten; the collocation points are sampled once under `jax.jit`, and resampling every epoch lowers the P-1D gap by
+  0.6 decades, A10).
 - For P1 elements with a solver linear in the unknowns, the time to reach error $e$ grows as $e^{-d/2}$, so dimension
-  is the axis along which PINNs could turn the comparison (A8 runs the source's 3D problem on the pod).
+  is the axis along which PINNs could turn the comparison (A8, with the source's 3D problem, waits for a second pod
+  run).
 - Problem features that call for the classical solver: a forward problem with a known PDE, dimension 3 or below, a
   simple geometry, a smooth or moderately sharp solution, an accuracy target between about $10^{-2}$ and $10^{-10}$
   for low-order elements (below that, higher degree), and a single solve. The pattern should lose ground in high
@@ -953,37 +1045,45 @@ From the local main run (the pod's ablations may add to them):
   this single-solve comparison leaves open; the source names them for future work (Sec. 7).
 - Spectral and higher-order methods: a spectral method serves as the Allen-Cahn reference and P2 elements join the
   FEM frontier; P3 to P6 enter only through the post-hoc check on P-1D; adaptive meshes are left out.
-- Pending on the pod (queued under the 50 USD cap): the FEM ladders on the pod's hardware with the committed code
-  (they replace the local FEM table, and C1b and C4 are read again from them; red flag 1 of the verified pass), A0,
-  A1, A2, A3, A4, A5 (triggered on P-1D, where $L = -\infty$), A7, A8, A10, A11 (C5c) and the timed post-hoc P3 to
-  P6 check. Their timings are reported apart from the local ones; BASE and the verdict stay as set, a
-  contradiction on one pair already fixing both.
-- Machine load: every local time is a loaded-machine upper bound (Reproduction, Commands run).
+- Pending: A8 (Allen-Cahn with $\varepsilon = 0.001$ and 3D Poisson). It failed on the pod in its spectral reference
+  ($N_s = 8192$ above the 7993-point grid in `spectral.to_grid`); the fix pads to a multiple of the grid and
+  `test_to_grid_any_ns` covers $N_s$ below, at and above the grid, odd and even. It needs about 1 h on a 16-vCPU pod
+  (`ONLY="sync fetch ref fem A8" bash pod/run_on_pod.sh`, with `results/ablations_pod.json` pushed so the result joins
+  it). BASE and the verdict stay as set, a contradiction on one pair already fixing both.
+- Machine load: every local time is a loaded-machine upper bound (Reproduction, Commands run); the pod's times carry
+  the host's load (load averages 8 to 23 on 16 vCPU).
 - Linear solvers: smoothed-aggregation AMG stalled on P-2D at $n = 900$ (P1, $e = 4.4\times10^{-5}$ in 115 s) and
-  $n = 512$ (P2, $e = 7.7\times10^{-7}$, above the $1.1\times10^{-7}$ at $n = 256$, in 157 s). Both rows stay in the
-  local tables as run; a cheaper and more accurate run dominates each, so $T_F$ and C4 are unchanged, and C1b moves.
-  After the main run the code switched to classical (Ruge-Stuben) AMG with a residual check and a direct fallback
-  (classical AMG also stalls on P2 in 2D, at $9.7\times10^{-11}$ after 1000 iterations); the pod runs that version.
+  $n = 512$ (P2, $e = 7.7\times10^{-7}$, above the $1.1\times10^{-7}$ at $n = 256$, in 157 s). Both rows stay as run in
+  the main run's table (`results/fem_runs_main_desktop.csv`) and in `metrics.json`; a cheaper and more accurate run
+  dominates each, so $T_F$ and C4 are unchanged, and C1b moved. After the main run the code switched to classical
+  (Ruge-Stuben) AMG with a residual check and a direct fallback (classical AMG also stalls on P2 in 2D, at
+  $9.7\times10^{-11}$ after 1000 iterations, and the direct solver finishes those solves); the pod's rerun with that
+  code is the FEM table now (`results/fem_runs.csv`, `results/metrics_pod_fem.json`).
 - The caps shaped the strong arm: every P-2D and Allen-Cahn run of stage 1 reached its quarter cap (75 s, 112 s), the
   runs with 5000 Adam steps mostly inside Adam, so stage 1 favoured $n_A = 1000$, the value of every stage-2
-  configuration on those problems; A2 (pod) gives the long-budget view. P0's 60-node networks on P-2D reach the 480 s
-  cap inside their 20,000 Adam steps, and P0's L-BFGS on P-1D stops on its relative tolerance after 44 to 64 s.
+  configuration on those problems; A2 (pod) ran the best configurations with caps of 20, 40 and 60 min (P-1D, P-2D,
+  AC) and found no crossing. P0's 60-node networks on P-2D reach the 480 s cap inside their 20,000 Adam steps, and
+  P0's L-BFGS on P-1D stops on its relative tolerance after 44 to 64 s.
 - PyTorch's L-BFGS skips curvature pairs with $y^\top s \le 10^{-10}$ (a hard-coded threshold), which can stall it at
   tiny losses; this limit belongs to the L-BFGS arm of the grid and to P0, while the BFGS arm uses its own update.
 - A10's optional run of the source's own JAX script was left out (no JAX dependency group); A7 uses CG with a Jacobi
   preconditioner in place of CG with ILU (Plan changes).
 - Code changed after the main run, for the pod only: the AMG switch above; elements of degree 3 to 6 in 1D
   (`posthoc`); A0 measures the run-to-run spread between its two reruns on the pod's hardware; a FEM-only run writes
-  `results/fem_runs_part_fem.csv` beside the main table; the environment record adds the load average; A1 and A2 take
-  their thread count from `PINN_ALONE_THREADS` (8 by default, as planned). The post-hoc edit raised the P2 quadrature
-  order from 6 to 8 for a few hours; order 6, the main run's, is back and pinned by a test, since the P-1D P2 floor
-  moves with it (Verdict). `discretise_and_solve` takes a solver callable and a quadrature order for `floor`.
+  `results/fem_runs_part_fem.csv` beside the main table (copied to `results/fem_runs.csv` after the pod run); the
+  environment record adds the load average; A1 and A2 take their thread count from `PINN_ALONE_THREADS` (8 by
+  default, as planned). The post-hoc edit raised the P2 quadrature order from 6 to 8 for a few hours; order 6, the
+  main run's, is back and pinned by a test, since the P-1D P2 floor moves with it (Verdict), and the pod ran order 6
+  (its P-1D P2 errors equal the main run's). `discretise_and_solve` takes a solver callable and a quadrature order for
+  `floor`. After the pod run: `spectral.to_grid` handles any $N_s$ (A8), and `podfem` reads the claims again from the
+  pod's table.
 - Causal training and adaptive loss weights for Allen-Cahn PINNs (Wang, Sankaran and Perdikaris) are outside P2's
   grid; the periodic features, hard initial condition and BFGS cover the recipe of Urbán et al.
 - The four source files carry no licence; the run regenerates equivalent point sets without them.
-- The checks that would change the reading most: the timed post-hoc P3 to P6 check (whether a higher-degree FEM
-  dominates the 9 states below the P2 floor in time as well as in accuracy) and A2 (whether longer training lets the
-  P2 frontier cross FEM's on P-2D or Allen-Cahn).
+- The two checks named here as the most likely to change the reading ran on the pod and left it as it was: the timed
+  post-hoc P3 to P6 check dominates the 9 states below the P2 floor by 4 decades or more, and A2 finds no crossing on
+  P-2D or Allen-Cahn. Open: A8, where dimension could turn the comparison, and a spectral collocation arm on the smooth
+  P-1D (the verified pass's fifth open check), which would add a classical competitor to BASE.
 
 ## Sources
 
