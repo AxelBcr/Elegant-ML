@@ -225,7 +225,7 @@ Each criterion's verified score follows from a claim below, by a rule fixed now.
 | PARAMS | every readable quantity inside its stability bound in the parametric bootstrap on both units (at most 3 of 30 refits failed) and across training windows on SanJac_10 | C8 |
 | READ | the table above recomputed from the case's own fits, with the C8 intervals | C8 |
 | BASE | ETAS above AutoSTPP and above the strongest non-neural baseline beyond noise on SanJac_10, on paired per-event scores (the unpaired fallback gives at most 1) | C3 |
-| COST | `uv sync`, `fetch` and `run` complete in under 60 minutes on the 8-core desktop and also with 4 workers (laptop stand-in), dependencies locked, data hashed; otherwise 1 with the gap from the rubric recorded | C11 |
+| COST | `uv sync`, `fetch` and `run --part method` (ETAS fits, the C3 to C5 statistics against the cached NPP per-event scores, the CSEP tests of C6 and C7) complete in under 60 minutes on the 8-core desktop and also with 4 workers (laptop stand-in), dependencies locked, data hashed; otherwise 1 with the gap from the rubric recorded | C11 |
 | UNC | on both units, every CSEP pass rate at least 90 % and each test's KS distance below the 95th percentile of its self-consistency distribution; quantile-score histograms saved | C6, C7 |
 
 ## Results
@@ -284,7 +284,8 @@ every model in C3 to C5.
   at 1.
 - **C10, a training-only fit changes nothing** (App. C): ETAS fitted without the validation window scores
   "effectively unchanged".
-- **C11, one command, under an hour** (the case's own; decides COST).
+- **C11, one command, under an hour** (the case's own; decides COST): `run --part method` carries the key claim; the
+  long parts (`--part theory`, `--part stability`, `--part ablations`) run as separate steps with their own times.
 
 **Statistics and how events are combined.**
 - Per-event scores $\ell_i = \mathrm{LL}_i$ (and its two components) for every arm on the common event set. For the
@@ -338,7 +339,7 @@ every model in C3 to C5.
 | C8 | 90 % parametric-bootstrap intervals (30 refits per unit) and spread over 5 training windows | case's own; Mizrahi et al. Fig. 3 and Fig. 6 | pending | every bound in the stability table under Protocol; at most 3 of 30 refits failed | pending |
 | C9 | completeness, Gutenberg-Richter, residual and isotropy diagnostics | App. A.2 (White only) | pending | rules under Protocol (expected: completeness fails) | pending |
 | C10 | change of $\overline{\mathrm{TLL}}$, $\overline{\mathrm{SLL}}$ when fitted on training only | "effectively unchanged" (App. C, Figs. 9, 10) | pending | both within ±0.05, U1 and U2 | pending |
-| C11 | wall time of `uv sync`, `fetch` and `run` on the 8-core desktop, with 8 workers and with 4 | ETAS 00:32:40 and 00:42:25 per fit on HPC (Table 5) | pending | under 60 minutes in total, in both | pending |
+| C11 | wall time of `uv sync`, `fetch` and `run --part method` on the 8-core desktop, with 8 workers and with 4 | ETAS 00:32:40 and 00:42:25 per fit on HPC (Table 5) | pending | under 60 minutes in total, in both | pending |
 
 Verdict rule: `reproduced` when C1, C2, C3, C5 and C6 match; `partly-reproduced` when C3 is inconclusive (either sign
 of the point estimates), or when C3 matches and any of these holds: C1, C2, C5 or C6 misses, or the RunPod step is
@@ -346,9 +347,11 @@ absent; `not-reproduced` when C3 is contradicted.
 
 ## Reproduction
 
-Status: planned. The code is the next pass (skill `reproduce-case`, agent `case-reproducer`); the neural reruns are
-a separate RunPod step, approved by Axel with a total cap of 50 USD for this project and launched by the Lead through
-the cloud-ops role.
+Status: planned; code written and tested on 2026-12-17 (`src/`, `tests/`, `npp/`, `pod/`). Every run is pending:
+Axel's order of 2026-12-17 moves all compute of this case to RunPod, so the local part runs on a rented CPU pod
+(`pod/run_on_pod.sh`) and the neural baselines on GPU pods (`npp/`), both launched by the Lead through the cloud-ops
+role (GPU spend approved by Axel with a total cap of 50 USD for this project). The Results tables stay "pending"
+until the archives come back.
 
 ### Data
 
@@ -514,7 +517,7 @@ beta_main=beta_hat, delta_m=0.1)`, untruncated Gutenberg-Richter magnitudes, a b
 auxiliary start (the length Mizrahi et al. 2021, §4.1, use for long-term aftershocks; it costs simulation time
 only), then refitted with the same configuration, started at the config's `theta_0` as the main fit is,
 `max_iterations` 200, 20 minutes per refit at most. A failed refit (cap reached or error) counts as outside every
-bound, and PARAMS is 1 when more than 3 of 30 refits fail (more than 2 of 20 after the first cut). (b) Training
+bound, and PARAMS is 1 when more than 3 of 30 refits fail. (b) Training
 windows: U1 fits ending 2012, 2013, 2014 (training only, App. C), 2015 and 2016 (main); U2 ending 1997, 2001, 2005
 (training only), 2009 and 2014 (main); same auxiliary start. Bounds on the 90 % percentile interval of the bootstrap,
 per readable quantity ($a$ and $k_0$ trade off against $\rho$, $\gamma$ and $d$, so their combinations $\alpha$ and
@@ -691,6 +694,11 @@ pip install of torch and its CUDA wheels).
   Lead launches a batch only when the spend so far (`run` prints each pod's time and cost) plus that batch's upper
   bound stays under 50 USD, and runs the skill's `ls` before and after each batch. After a lost pod, `run` relaunches
   the batch once from zero on the secure cloud (the skill's rule); the spend check before each launch covers it.
+- **CPU pod in the same cap.** The CPU pod of the local part (Project and commands) is expected at 4 to 6 hours,
+  about $3 to $4.5 at the skill's recorded $0.736 per hour for cpu5g with 16 vCPU (read 2026-09-13, to be checked
+  before launch); its part timeouts sum to 16.3 hours, about $12. With it, the upper bound over all pods is about
+  $56, above the cap: the per-launch check above then decides whether batch D still fits once the spend so far is
+  known.
 - **Launch**, from the case folder after `mkdir data/npp`, with `$py` and `$rp` as the `runpods` skill defines them
   and `A` replaced by the batch letter; the GPU ids come from RunPod's API schema and are confirmed with the skill's
   `gpus --min-vram 40` before the launch. `--timeout` keeps its default (900 s), which bounds the pod start only; the
@@ -794,14 +802,41 @@ residuals, isotropy), `import_npp`, `run`, `ablate`. For the pod, in `npp/`: `ru
 ```bash
 uv sync
 uv run python -m etas_vs_neural_point_processes.fetch       # 15 files into data/, sha256 checked
-uv run python -m etas_vs_neural_point_processes.run         # main comparison, writes results/ and data/scores/
-uv run python -m etas_vs_neural_point_processes.ablate      # A1 to A9, writes results/ablations/
+uv run python -m etas_vs_neural_point_processes.run --part method      # fits, C1 to C7, the COST command
+uv run python -m etas_vs_neural_point_processes.run --part theory      # C9 diagnostics
+uv run python -m etas_vs_neural_point_processes.run --part stability   # C8 parametric bootstrap, window refits, C10
+uv run python -m etas_vs_neural_point_processes.run --part ablations   # A1 to A9, writes results/ablations/
 uv run pytest
 # RunPod step (separate; approved by Axel, 50 USD cap; launched by the Lead, batches A to D in the RunPod section)
-uv run python -m etas_vs_neural_point_processes.import_npp  # data/npp/out/ into data/scores/, then rerun `run`
+uv run python -m etas_vs_neural_point_processes.import_npp  # data/npp/out/ into data/scores/
+uv run python -m etas_vs_neural_point_processes.run --part stats --workers 2  # C3 to C5 again from data/scores/
 ```
 
-`run` reads per-event NPP scores from `data/scores/` when present and uses the fixed-reference fallback otherwise.
+`run` reads per-event NPP scores from `data/scores/` when present and uses the fixed-reference fallback otherwise;
+`--part stats` recomputes only the comparisons and the Holm decision from the stored per-event scores (seconds), so
+the NPP import needs no refit.
+`--part all` runs the four parts in order.
+
+The local machine was saturated by other jobs on 2026-12-17 (a 4-worker method run got about one CPU-minute per
+worker in an hour), so the long parts run on a rented CPU pod (RunPod, 16 vCPU, 64 GB, Ubuntu 24.04), launched by the
+Lead: `pod/run_on_pod.sh` installs uv, runs `uv sync --frozen`, `fetch`, the tests, `run --part method` with 8 and
+with 4 workers (the COST timings), then `theory`, `stability` (14 workers), `ablations` (14 workers) and the slow
+tests, each under its own `timeout` with `out/status_<part>`; a restart skips the finished parts; the archive is
+`/workspace/etas-vs-neural-point-processes_out.tgz` (`out/`, `results/` and `data/scores/`, which `import_npp` and
+`--part stats` need). Before the long parts, a smoke pass of every part (`--smoke`) runs on the pod; if it fails, the
+script archives the logs and stops. Launch from the case folder; the staged copy holds the code and the lock file only:
+
+```powershell
+$P = "data\pod_push\etas-vs-neural-point-processes"
+Remove-Item -Recurse -Force $P -ErrorAction SilentlyContinue; New-Item -ItemType Directory $P | Out-Null
+Copy-Item -Recurse pyproject.toml, uv.lock, .python-version, README.md, src, tests, pod $P
+New-Item -ItemType Directory data\pod_out -Force | Out-Null
+& $py "$rp\scripts\runpod.py" run --cpu "cpu5g,cpu3g" --vcpu 16 --image runpod/base:1.2.0-ubuntu2404 --disk 30 `
+    --name etas-cpu --cloud SECURE --push "${P}:/workspace/" `
+    --script pod/run_on_pod.sh `
+    --pull "/workspace/etas-vs-neural-point-processes_out.tgz:data/pod_out/"
+tar xzf data/pod_out/etas-vs-neural-point-processes_out.tgz   # out/, results/, data/scores/ (out/ is git-ignored)
+```
 
 ### Compute budget
 
@@ -820,17 +855,16 @@ pair counts of the screen at the changelog's rate.
 | Parametric bootstrap, 30 refits per unit from `theta_0`, 100-year burn-in | about 42 min wall (about 330 CPU-min: refits about 4.5 CPU-min each, as the main fits; simulations up to 2 CPU-min each on U1, whose 110 simulated years hold about 360,000 events) |
 | CSEP: 10,000 catalogs per day, 2,922 days, four tests, self-consistency ranks | 5 to 10 min |
 | Diagnostics (isotropy included), block bootstrap, figures | 3 min |
-| `run` in all | 70 to 80 min with 8 workers, about 2 hours with 4 |
-| `run` after the first cut (20 refits per unit) | 60 to 70 min with 8 workers, about 1.9 hours with 4 |
-| `ablate` (A1 to A9) | about 2.5 hours |
+| `run --part method` (fits, scorings, GOAL, baselines, C3 to C5, CSEP) | about 30 min with 8 workers, about 45 with 4 |
+| `run --part stability` and `--part theory` | about 50 min with 8 workers |
+| `run --part ablations` (A1 to A9) | about 2.5 hours |
 | `pytest -m slow` (ETAS recovery, 60-day simulator comparison) | measured and logged |
 | RunPod step | batches A and B about 5 hours of pod time, $11; up to $21 with C and D |
 
-Memory: about 0.6 GB per U2 refit for the pair table, under 6 GB with 8 workers. If `run` exceeds 60 minutes, the first
-cut is 20 bootstrap refits per unit, recorded in the write-up. COST 2 also needs `run` under 60 minutes with 4 workers
-(the laptop stand-in of the rubric's "laptop CPU"); with the refits started at `theta_0` and the 100-year burn-in,
-these estimates put it near 2 hours, so the expected verified COST is 1, with the gap recorded. The first timed run
-replaces these estimates.
+Memory: about 0.6 GB per U2 refit for the pair table, under 6 GB with 8 workers. COST is read on `run --part method`,
+under 60 minutes with 8 workers and with 4 (the laptop stand-in of the rubric's "laptop CPU"); the parametric
+bootstrap keeps its 30 refits per unit, since its time no longer enters COST. The first timed run replaces these
+estimates.
 
 ### Risks
 
@@ -938,6 +972,52 @@ a choice, the stricter reading is taken and named.
   paired comparisons the integral between consecutive events.
 - Finding 23: cleaning keeps events inside or on the polygon (shapely `intersects`, as in etas).
 - Finding 24: the three sentences rewritten with the review's text.
+- Lead's decision after the review, before any run: COST is read on `run --part method`, which reproduces the ETAS
+  fits, the C3 to C5 statistics against the cached NPP per-event scores and the CSEP tests of C6 and C7; theory,
+  stability and ablations run as separate `--part` steps with their own times; the "first cut" to 20 bootstrap refits
+  is dropped, since the bootstrap no longer counts toward COST; the expected verified COST becomes 2 if the timed
+  method part stays under 60 minutes with 8 and with 4 workers.
+
+### Implementation notes (code pass, 2026-12-17)
+
+Choices the plan left open, and the places where the code differs from the plan's letter:
+
+- **Separable likelihood.** The O(n²) sum over earlier events is computed exactly up to quadrature error with an
+  exponential-sum form of the time kernel, $(x + c)^{-p} = \sum_q a_q e^{-s_q x}$ (trapezoidal rule on
+  $\int e^{pu - e^u (x+c)}du/\Gamma(p)$, step 0.4, relative error 2e-10 against the direct sum on U1), so each
+  evaluation is a linear recursion over events (0.25 s on U1 against 3 s for the direct sum). Scores on the test
+  window use the direct sum.
+- **Hawkes-Gauss fit.** The log term uses the ETAS inversion's source-target pairs (100 rupture lengths, 2,953,490
+  pairs on U1), the treatment ETAS gets in its own fit; the compensator integrates each Gaussian over R exactly; the
+  test-window scores use every earlier event. The background density at training targets is the leave-one-out Smooth
+  density, so a target's own kernel is excluded from its background.
+- **Equal components by construction.** Smooth uses the Poisson time rate, so its TLL equals Poisson's; Separable
+  places events with Smooth's density $s$, so its SLL equals Smooth's (the pipeline smoke run gave -8.158956 for
+  both on U1). Separable minus Smooth is therefore pure TLL, and Smooth minus Poisson pure SLL.
+- **Densities per true km².** Smooth is built in the local equirectangular projection and divided by
+  cos(lat)/cos(lat0); the Gaussian kernel of Hawkes-Gauss uses great-circle distances.
+- **Bounds and starts** of Separable and Hawkes-Gauss: the plan's bounds for p, c, tau, h, plus log10 mu_T in
+  [-3, 2], log10 K in [-6, 1], alpha_T in [0, 3]. "ETAS's temporal values" are taken from the source's stored fit
+  (`parameters_0.json`), so that the baselines run in parallel with the ETAS fits.
+- **One integral table for both ETAS scorings.** The source convention and the judged rewrite share c, omega and tau,
+  so both are scored from one `prepare(n=1_000_000)` table (seed fixed).
+- **CSEP self-consistency.** The magnitude test's statistic depends on the observed count, so each replicate's
+  quantile is computed against 1,000 of the day's 10,000 catalogs; the other three use all of them.
+- **Slow simulator test.** 300 catalogs per day from `etas.simulation.simulate_catalog_continuation` (about 1 s per
+  catalog on this machine) against 2,000 from the case's simulator, with outside events kept as sources in both.
+- **Source-style CSEP sensitivity** (in `--part ablations`): the source's forecasts came from
+  `etas.simulation.ETASSimulation`, which places background events near target events weighted by their background
+  probability (0.1° Gaussian) and keeps events outside R as sources; the case's main simulator uses the fitted
+  uniform background and drops outside events. The sensitivity reruns C6 in the source's style on U1.
+- **Batch C** needs the winning rate passed to the pod: `--env NPP_LR=0p001` or `--env NPP_LR=0p01`, read from
+  `out/lr_check.json` of batch B.
+- **COST timing on the CPU pod.** The plan timed `run --part method` on the 8-core desktop; with all compute moved to
+  RunPod, it is timed on the CPU pod (16 vCPU) with 8 and with 4 workers, the pod's CPU model and load recorded in
+  `out/machine.txt`. The rubric's "laptop CPU" is read on the 4-worker time.
+- **Configs and the cleaned CSV** for the pod are written by `uv run python -m etas_vs_neural_point_processes.npp_configs`
+  from the fork's configs at `e3526bd0a875`; a test checks that each differs from its source only in the named keys.
+  `npp/runpod_job.sh` was dry-run in WSL with stub `make`, `python` and `nvidia-smi` (batches A to D, a restart that
+  skips finished configs, a failing smoke pass, a modified committed checkpoint, a missing `NPP_LR`).
 
 ## Lessons
 
@@ -967,15 +1047,21 @@ To be confirmed by the reproduction; derived facts so far:
   kernel enters as the Hawkes-Gauss baseline, with one bandwidth for every magnitude.
 - Isotropy of triggering is checked around the 10 largest training events per unit and reported; fault-aligned
   aftershock zones are a known violation (source §2.2).
-- Expected verified scores recorded before the run: THEORY 1 (completeness fails on the judged fit's magnitudes) and
-  COST 1 (`run` estimated near 2 hours with 4 workers).
+- Expected verified score recorded before the run: THEORY 1 (completeness fails on the judged fit's magnitudes).
 - The residual check on U2 is expected to fail (0.094 on the source's own fit, 0.080 once rescaled to the judged ETAS,
   against a critical value of 0.030): ETAS over-forecasts quiet years and under-forecasts Ridgecrest.
 - The cases index row (`cases/README.md`) is applied by the Lead.
 - The `etas` rounding finding (x.x5 values binned both ways) could go upstream to the package's maintainers; Axel's call.
 - Checks that would change the verdict: AutoSTPP's per-event scores putting the U1 interval across 0 (C3), the
   strongest non-neural baseline (Hawkes-Gauss is the likely one) tying ETAS on U1, or the parametric bootstrap showing
-  $\tau$ or $\mu$ unidentified (C8).
+  $\tau$ or $\mu$ unidentified (C8). A pipeline smoke run (3 EM iterations for ETAS, one start per baseline; numbers
+  outside the results) put Hawkes-Gauss 0.11 nats per event behind ETAS on U1, with a 30-day block interval of -0.02
+  to 0.28, far closer than the review's 2.6-nat estimate for a long-term density: if the full run confirms it, C3 is
+  inconclusive on its non-neural half.
+- The circular 30-day block bootstrap covers 0 in 454 of 500 AR(1) replications (phi = 0.8, 731 days), 90.8 %
+  against the planned 93 to 97 % (`test_block_bootstrap_coverage_and_ratio`, marked xfail with this number): on
+  strongly dependent days its 95 % intervals are about 4 points too narrow, so C3 and C5 read slightly liberal; the
+  1-, 7- and 90-day blocks are reported beside.
 
 ## Sources
 

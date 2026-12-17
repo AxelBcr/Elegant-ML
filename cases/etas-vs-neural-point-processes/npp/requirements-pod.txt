@@ -1,0 +1,30 @@
+# Imports of the AutoSTPP fork (e3526bd0a875) on the training path, at the versions of EarthquakeNPP's
+# environment.yml (26d18048e1ca); Python 3.11. torch 2.6.0 from PyPI is the CUDA 12.4 build.
+torch==2.6.0
+pytorch-lightning==2.1.4
+lightning-utilities==0.14.2
+torchmetrics==1.7.0
+jsonargparse[signatures]==4.38.0
+docstring-parser==0.16
+typeshed-client==2.7.0
+aim==3.20.1
+numpy==1.26.4
+pandas==2.2.3
+scipy==1.15.1
+scikit-learn==1.6.1
+matplotlib==3.10.0
+plotly==5.24.1
+rose-colormap==1.0.0
+loguru==0.7.2
+tqdm==4.67.1
+pyyaml==6.0.2
+dotwiz==0.4.0
+python-dotenv==1.0.1
+typeguard==2.13.3
+torchtyping==0.1.5
+geopandas==0.14.4
+shapely==2.0.6
+pyproj==3.6.1
+boto3==1.36.3
+botocore==1.36.3
+einops==0.8.1

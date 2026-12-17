@@ -1,0 +1,48 @@
+{
+ "SanJac_10_etas": {
+  "file_events": 21291,
+  "outside_region": [
+   "2009-03-19 M1.14",
+   "2010-07-10 M1.18",
+   "2016-03-23 M1.32"
+  ],
+  "kept": 21288,
+  "auxiliary": 1672,
+  "training": 15217,
+  "test": 4399
+ },
+ "SanJac_10_int": {
+  "file_events": 21291,
+  "outside_region": [
+   "2009-03-19 M1.14",
+   "2010-07-10 M1.18",
+   "2016-03-23 M1.32"
+  ],
+  "kept": 21288,
+  "auxiliary": 1672,
+  "training": 15217,
+  "test": 4399
+ },
+ "SCEDC_30_etas": {
+  "file_events": 130424,
+  "outside_region": [
+   "1981-01-07 M4.24",
+   "2000-05-21 M3.04"
+  ],
+  "kept": 14487,
+  "auxiliary": 1271,
+  "training": 11153,
+  "test": 2063
+ },
+ "SCEDC_30_int": {
+  "file_events": 130424,
+  "outside_region": [
+   "1981-01-07 M4.24",
+   "2000-05-21 M3.04"
+  ],
+  "kept": 14487,
+  "auxiliary": 1271,
+  "training": 11153,
+  "test": 2063
+ }
+}
