@@ -60,6 +60,36 @@ def matched(unit, prefix, etas_times):
     return out
 
 
+def a8_paired():
+    """A8: ETAS on WHITE_06 (per-event scores from ``--part ablations``) against batch A's AutoSTPP and DeepSTPP,
+    paired over the test events both sets hold (the NPP pipeline cuts raw magnitudes, ETAS rounded ones)."""
+    from . import bootstrap as bs
+    from .run import SEED
+    f = SCORES / "ablations" / "A8_WHITE_WHITE_06.csv"
+    if not f.exists():
+        return None
+    etas = pd.read_csv(f, parse_dates=["time"])[["time", "LL", "TLL", "SLL"]]
+    t0 = pd.Timestamp(clean.UNITS["WHITE_06"].timewindow_end)
+    n_days = clean.test_days("WHITE_06")
+    idx = bs.resample_index(n_days, 30, seed=SEED)
+    out = {}
+    for model, prefix in (("AutoSTPP", "WHITE_06_autoint_stpp"), ("DeepSTPP", "WHITE_06_deep_stpp")):
+        runs = [read_run(f"{prefix}_seed_{s}") for s in SEEDS]
+        if any(r is None for r in runs):
+            out[model] = "missing"
+            continue
+        m = etas
+        for s, r in zip(SEEDS, runs):
+            r = r[["time", "LL", "TLL", "SLL"]].rename(columns={c: f"{c}_{s}" for c in ("LL", "TLL", "SLL")})
+            m = m.merge(r, on="time", validate="one_to_one")
+        day = ((m["time"] - t0) // pd.Timedelta(days=1)).astype(int).to_numpy()
+        out[model] = {"n_shared": int(len(m)), "n_etas": int(len(etas)), "n_npp": int(len(runs[0]))}
+        for c in ("LL", "TLL", "SLL"):
+            npp = m[[f"{c}_{s}" for s in SEEDS]].mean(axis=1)
+            out[model][c] = bs.compare((m[c] - npp).to_numpy(), day, n_days, idx)
+    return out
+
+
 def main():
     df, means = published()
     report = {"C2a_AutoSTPP": {}, "C2b_DeepSTPP": {}, "imported": {}}
@@ -99,6 +129,7 @@ def main():
             m.to_csv(SCORES / f"{model}_{unit}.csv", index=False)
             report["imported"][f"{model}_{unit}"] = {"source": prefix, "n": int(len(m)),
                                                     "mean": {c: float(m[c].mean()) for c in ("LL", "TLL", "SLL")}}
+    report["A8_paired"] = a8_paired()
     write_json("npp.json", report)
     print(json.dumps(report["imported"], indent=1))
 

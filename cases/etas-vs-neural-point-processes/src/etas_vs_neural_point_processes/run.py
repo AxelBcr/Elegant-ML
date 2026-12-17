@@ -110,8 +110,8 @@ def etas_task(unit, workers, max_iterations=None, n_table=1_000_000):
     md = etasfit.metadata(unit, **({"max_iterations": max_iterations} if max_iterations else {}))
     calc, iterates, fit_s = etasfit.invert(md)
     params = etasfit.theta_dict(calc)
-    goal = [etasfit.training_loglik(calc, th) for th in iterates]
     t1 = time.perf_counter()
+    goal = [etasfit.training_loglik(calc, th) for th in iterates]
     out = {"unit": unit, "params": params, "beta": float(calc.beta), "n_iterations": int(calc.i),
            "n_target_events": int(len(calc.target_events)), "n_pairs": int(len(calc.distances)),
            "n_hat": float(calc.n_hat), "area": float(calc.area), "goal_loglik": goal, "fit_seconds": fit_s,

@@ -1,0 +1,68 @@
+{
+ "SanJac_10": {
+  "number": {
+   "days": 731,
+   "pass_rate": 0.9521203830369357,
+   "ks": 0.03202941176470586,
+   "ks_self_p95": 0.1048376744186047,
+   "ks_below_self_p95": true
+  },
+  "spatial": {
+   "days": 717,
+   "pass_rate": 0.9428172942817294,
+   "ks": 0.08788336541241859,
+   "ks_self_p95": 0.04904857117884176,
+   "ks_below_self_p95": false
+  },
+  "pseudolikelihood": {
+   "days": 717,
+   "pass_rate": 0.9735006973500697,
+   "ks": 0.10966596931659689,
+   "ks_self_p95": 0.05052628325802124,
+   "ks_below_self_p95": false
+  },
+  "magnitude": {
+   "days": 718,
+   "pass_rate": 0.9136490250696379,
+   "ks": 0.1350298092052276,
+   "ks_self_p95": 0.05511516558341076,
+   "ks_below_self_p95": false
+  },
+  "number_one_sided_0.05": 0.9233926128590971,
+  "n_catalogs": 10000,
+  "cpu_seconds": 31.90362792671658
+ },
+ "SCEDC_30": {
+  "number": {
+   "days": 2191,
+   "pass_rate": 0.9922409858512095,
+   "ks": 0.49074824281150164,
+   "ks_self_p95": 0.5254227909630306,
+   "ks_below_self_p95": true
+  },
+  "spatial": {
+   "days": 462,
+   "pass_rate": 0.9848484848484849,
+   "ks": 0.11410979458788223,
+   "ks_self_p95": 0.14259178365353778,
+   "ks_below_self_p95": true
+  },
+  "pseudolikelihood": {
+   "days": 462,
+   "pass_rate": 0.9523809523809523,
+   "ks": 0.4293757575757576,
+   "ks_self_p95": 0.538501297348485,
+   "ks_below_self_p95": true
+  },
+  "magnitude": {
+   "days": 671,
+   "pass_rate": 0.9135618479880775,
+   "ks": 0.262217335288107,
+   "ks_self_p95": 0.15091071022368255,
+   "ks_below_self_p95": false
+  },
+  "number_one_sided_0.05": 0.9835691465084436,
+  "n_catalogs": 10000,
+  "cpu_seconds": 29.822946892119944
+ }
+}

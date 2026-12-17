@@ -71,24 +71,38 @@ def gutenberg_richter(unit, ev_etas, ev_int):
             "pass": bool(all(abs(v[0] - b0) <= 0.1 for v in cut.values()) and abs(b_train - b_test) <= 0.1)}
 
 
+WINDOW = 200
+
+
 def mc_maxc(m):
     h = np.bincount(np.rint(m * 10).astype(int))
-    return np.argmax(h) / 10 + 0.2
+    return round(np.argmax(h) / 10 + 0.2, 1)
+
+
+def window_mc(m, start, n=WINDOW):
+    """Maximum-curvature Mc of m[start:start + n]; None when the window would leave m, since the method's windows
+    hold exactly n events."""
+    if start < 0 or start + n > len(m):
+        return None
+    return float(mc_maxc(m[start:start + n]))
 
 
 def short_term(unit, ev_int):
     u = UNITS[unit]
     test = ev_int[ev_int["window"] == "test"].reset_index(drop=True)
-    allm = ev_int["magnitude"].to_numpy()
     first = int(np.flatnonzero(ev_int["window"].to_numpy() == "test")[0])
-    mct = np.array([mc_maxc(allm[max(0, first + k - 199):first + k + 1]) for k in range(len(test))])
+    allm = ev_int["magnitude"].to_numpy()[:first + len(test)]
+    mct = [window_mc(allm, first + k - WINDOW + 1) for k in range(len(test))]
+    done = np.array([v for v in mct if v is not None])
     big = test.nlargest(3, "magnitude")
     profiles = {}
     for i, row in big.iterrows():
-        seg = [float(mc_maxc(allm[first + i + k:first + i + k + 200])) for k in range(0, 1000, 100)]
-        profiles[f"{row['time']:%Y-%m-%d} M{row['magnitude']:.1f}"] = seg
-    return {"share_test_events_window_mc_above_Mc": float(np.mean(mct > u.mc + 1e-9)),
-            "after_largest_test_events_mc_every_100_events": profiles}
+        profiles[f"{row['time']:%Y-%m-%d} M{row['magnitude']:.1f}"] = {
+            "mc_every_100_events": [window_mc(allm, first + i + k) for k in range(0, 1000, 100)],
+            "events_to_test_end": int(len(test) - i)}
+    return {"share_test_events_window_mc_above_Mc": float(np.mean(done > u.mc + 1e-9)) if len(done) else None,
+            "n_trailing_windows": int(len(done)),
+            "after_largest_test_events": profiles}
 
 
 def background(unit, etas_scores):

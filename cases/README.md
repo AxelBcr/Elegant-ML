@@ -7,7 +7,7 @@ primary source, verified by an independent judge after the reproduction (n/a unt
 | Case | Domain | Status | Claimed | Verified | Updated |
 |---|---|---|---|---|---|
 | [Forecast accuracy versus decision cost: XGBoost + CQR against a seasonal OU SDE](inventory-sde-vs-xgboost-cqr/README.md) | inventory control | not-reproduced | 6/14 | 7/14 | 2026-12-17 |
-| [ETAS, a nine-parameter Hawkes process, against five neural point processes for earthquake forecasting](etas-vs-neural-point-processes/README.md) | earthquake forecasting | planned | 11/14 | n/a | 2026-12-17 |
+| [ETAS, a nine-parameter Hawkes process, against five neural point processes for earthquake forecasting](etas-vs-neural-point-processes/README.md) | earthquake forecasting | partly-reproduced | 11/14 | n/a | 2026-12-17 |
 | [Tail risk from a theorem: a GARCH filter plus a generalised Pareto tail for VaR and expected shortfall](garch-evt-tail-risk/README.md) | financial risk measurement | reproduced | 10/14 | 8/14 | 2026-12-17 |
 | [The error metric picks the winner on intermittent spare-parts demand](intermittent-demand-metric-decides/README.md) | intermittent demand and inventory | not-reproduced | 4/14 | 7/14 | 2026-12-17 |
 | [In-season batting averages: James-Stein shrinkage against the MLE, empirical Bayes and boosted trees](james-stein-batting-averages/README.md) | sports analytics (empirical Bayes) | partly-reproduced | 7/14 | 9/14 | 2026-12-17 |

@@ -66,7 +66,7 @@ def region_bounds(unit):
 
 def load_raw(unit):
     """The EarthquakeNPP catalog file, times as naive UTC datetimes."""
-    df = pd.read_csv(DATA / UNITS[unit].catalog)
+    df = pd.read_csv(DATA / UNITS[unit].catalog).rename(columns={"id": "index"})
     df["time_str"] = df["time"]
     df["time"] = pd.to_datetime(df["time"], format="ISO8601")
     return df

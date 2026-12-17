@@ -1,0 +1,103 @@
+{
+ "C2a_AutoSTPP": {
+  "SanJac_10_1553": {
+   "tll": 1.0702560870484872,
+   "sll": -6.39485261277719,
+   "n": 4400,
+   "published_tll": 1.0699876546859741,
+   "published_sll": -6.388810634613037,
+   "match": false
+  },
+  "SanJac_10_1554": {
+   "tll": 1.0701554409482263,
+   "sll": -6.394033565196124,
+   "n": 4400,
+   "published_tll": 1.0494425296783447,
+   "published_sll": -6.4000630378723145,
+   "match": false
+  },
+  "SanJac_10_1555": {
+   "tll": 1.0688732489401644,
+   "sll": -6.3894109087640585,
+   "n": 4400,
+   "published_tll": 1.0661945343017578,
+   "published_sll": -6.400831699371338,
+   "match": false
+  },
+  "SCEDC_30_1553": {
+   "tll": 1.3674220874716965,
+   "sll": -8.228217746135051,
+   "n": 1896,
+   "published_tll": 1.3210835456848145,
+   "published_sll": -8.201204299926758,
+   "match": false
+  },
+  "SCEDC_30_1554": {
+   "tll": 1.3760585009674482,
+   "sll": -8.230888068173002,
+   "n": 1896,
+   "published_tll": 1.3761672973632812,
+   "published_sll": -8.229401588439941,
+   "match": false
+  },
+  "SCEDC_30_1555": {
+   "tll": 1.3332821526230638,
+   "sll": -8.200150212909602,
+   "n": 1896,
+   "published_tll": 1.4250067472457886,
+   "published_sll": -8.225261688232422,
+   "match": false
+  }
+ },
+ "C2b_DeepSTPP": {
+  "SanJac_10": {
+   "rerun_tll": 1.0895859926668081,
+   "rerun_sll": -6.9336362865476895,
+   "published_tll": 1.0818538665771484,
+   "published_sll": -6.930318196614583,
+   "tolerance_tll": 0.1,
+   "tolerance_sll": 0.1,
+   "match": true
+  },
+  "SCEDC_30": {
+   "rerun_tll": 1.253290379684518,
+   "rerun_sll": -8.8564930418205,
+   "published_tll": 1.3561838865280151,
+   "published_sll": -8.844608306884766,
+   "tolerance_tll": 0.45380567766144475,
+   "tolerance_sll": 0.1,
+   "match": true
+  }
+ },
+ "imported": {
+  "DeepSTPP_SanJac_10": {
+   "source": "SanJac_10_deep_stpp",
+   "n": 4399,
+   "mean": {
+    "LL": -5.8446317541244275,
+    "TLL": 1.0893970217010671,
+    "SLL": -6.934028843148889
+   }
+  },
+  "AutoSTPP_SanJac_10": {
+   "source": "SanJac_10_autoint_stpp",
+   "n": 4399,
+   "mean": {
+    "LL": -5.323329113392774,
+    "TLL": 1.0695810792951448,
+    "SLL": -6.392910192236266
+   }
+  },
+  "DeepSTPP_SCEDC_30": {
+   "source": "SCEDC_30c_deep_stpp",
+   "n": 2063,
+   "mean": {
+    "LL": -7.560474342282089,
+    "TLL": 1.3008475101211763,
+    "SLL": -8.861321848993983
+   }
+  },
+  "AutoSTPP_SCEDC_30": "missing"
+ },
+ "lr_check": null
+}

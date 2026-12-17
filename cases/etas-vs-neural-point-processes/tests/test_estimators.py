@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 from etas.inversion import _time_integral, branching_ratio, parameter_dict2array
 
-from etas_vs_neural_point_processes import baselines, bootstrap, clean, csep, kernels, simulate
+from etas_vs_neural_point_processes import baselines, bootstrap, clean, csep, kernels, simulate, theory
 from etas_vs_neural_point_processes.fetch import DATA
 
 U1_PARAMS = {"log10_mu": -4.126677948224415, "log10_iota": None, "log10_k0": -3.478640310550184,
@@ -295,6 +295,24 @@ def test_pod_configs_change_only_the_named_keys():
             assert key in npp_configs.CHANGEABLE, (stem, a, b)
         assert any("name: " + stem in b for _, b in changed)
         assert ("deep" in stem) == ("deep" in src)
+
+
+def test_short_term_mc_leaves_out_windows_past_the_test_end():
+    rng = np.random.default_rng(3)
+    n_before, n_test, late = 300, 450, 440
+    m = np.round(1.0 + rng.exponential(0.45, n_before + n_test), 1)
+    m[n_before + 50] = 6.0
+    m[n_before + late] = 5.0
+    ev = pd.DataFrame({"time": pd.date_range("2015-01-01", periods=len(m), freq="h"), "magnitude": m,
+                       "window": ["training"] * n_before + ["test"] * n_test})
+    res = theory.short_term("SanJac_10", ev)
+    prof = {k[11:]: v for k, v in res["after_largest_test_events"].items()}
+    early = prof["M6.0"]["mc_every_100_events"]
+    assert early[0] == theory.mc_maxc(m[n_before + 50:n_before + 250])
+    assert early[2] is not None and early[3] is None and all(v is None for v in early[3:])
+    assert prof["M5.0"] == {"mc_every_100_events": [None] * 10, "events_to_test_end": n_test - late}
+    assert res["n_trailing_windows"] == n_test
+    assert theory.window_mc(m, -1) is None and theory.window_mc(m, len(m) - 199) is None
 
 
 @pytest.mark.skipif(not HAVE_DATA, reason="needs data/")
