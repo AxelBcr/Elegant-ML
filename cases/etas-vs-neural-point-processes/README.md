@@ -379,16 +379,35 @@ judge's):
 | COST | 2: `uv sync`, `fetch` and `run --part method` in 2.6 minutes on 4 workers of a rented CPU (the stand-in for a laptop CPU), lock file and hashed data | C11 |
 | UNC | 1: every pass rate at least 90 % on both units; four KS distances above their self-consistency 95th percentiles (U1 spatial, pseudo-likelihood and magnitude; U2 magnitude) | C6, C7 |
 
+**Ablation results** (`results/ablations/`, `results/npp.json`). $\Delta$ is ETAS minus the arm on total LL, nats per
+event, 30-day blocks, 95 % intervals, paired over the same events; the NPP arms are batch A's (AutoSTPP's committed
+checkpoints, DeepSTPP retrained).
+
+| # | U1 SanJac_10 | U2 SCEDC_30 | Reading |
+|---|---|---|---|
+| A0 | C3's Hawkes-Gauss $p$: 0.054, 0.108, 0.101, 0.082 for blocks of 1, 7, 30, 90 days; AutoSTPP intervals [0.992, 1.128] to [0.968, 1.142] | | C3's decision is the same at every block length |
+| A1 | main minus no magnitude scaling 0.025 [-0.000, 0.056]; without it ETAS still leads AutoSTPP by 1.035 [0.972, 1.097] and DeepSTPP by 1.556 [1.323, 1.752] | 0.085 [0.012, 0.117]; leads DeepSTPP by 1.697 [1.230, 2.200] | magnitude scaling carries 0.025 of U1's 1.060-nat lead over AutoSTPP |
+| A2 | history cut to the last 20 events: 1.587 [1.524, 1.654]; to the last 30 days: 0.649 [0.533, 0.767]. With 20 events of history ETAS sits 0.53 below AutoSTPP (point estimate, 1.060 - 1.587) | 1.241 [1.040, 1.317]; 0.523 [0.234, 1.260] | long memory carries the lead |
+| A3 | ETAS minus Hawkes-Gauss 0.108 [-0.020, 0.272]; Hawkes-Gauss minus Separable 2.634; Separable minus Smooth 0.360 | 0.152 [0.085, 0.187]; 4.002; 2.978 | spatial clustering of any shape carries most of the lead over long-term models; the power-law kernel adds 0.11 to 0.15 |
+| A4 | main minus flETAS 0.002 [0.001, 0.003]; minus flETAS with the smoothed background -0.096 [-0.117, -0.078] | 0.152 [0.040, 0.454]; 0.087 [0.001, 0.357] | a smoothed, non-stationary background gains 0.10 on U1 and loses on U2 |
+| A5 | (a) judged minus source convention 0.002 [-0.001, 0.007]; (b) judged minus kernel normalised over $R$ -0.006 [-0.008, -0.004]; (d) $\Delta m$ 0.01: means within 0.0004, magnitude-test KS 0.095 (0.135 in the main run); (e) integer rounding 0.0001 [-0.0002, 0.0004] | (a) 0.001 [-0.022, 0.012]; (b) -0.002 [-0.004, -0.001]; (c) on the NPP pipeline's 1,896 events, against its own runs: AutoSTPP 1.047 [0.681, 1.192], DeepSTPP 1.790 [1.156, 2.033]; (e) 0.000 | conventions move scores by less than 0.01; the published U2 gap (1.064) holds on matched events |
+| A6 | $M_c$ 1.2: $b$ 1.05, $\alpha$ 0.82, $\eta$ 0.89, $p$ 0.81; $M_c$ 1.5: 1.04, 0.80, 0.86, 0.81 (main: 0.97, 0.86, 0.91, 0.82) | $M_c$ 3.3: 1.02, 1.13, 0.89, 0.99 (main: 1.03, 1.06, 0.91, 0.98) | $b$ rises by 0.07 above U1's $M_c$; the others move by 0.07 at most |
+| A7 | C10: TLL +0.004, SLL -0.024 | -0.0005, -0.005 | |
+| A8 | on WHITE_06, the third unit (24,080 test events; fit 510 s): AutoSTPP 1.233 [1.179, 1.280] (TLL 0.164, SLL 1.070), DeepSTPP 1.470 [1.352, 1.571] (TLL 0.012 [-0.024, 0.037], SLL 1.458); published gaps 1.150 and 1.486 | | the lead over both NPPs holds on a third catalog |
+| A9 | $n$ from $10^5$ to $10^7$, five seeds: mean nll spread below $2 \times 10^{-7}$ | the same | the random integral table moves nothing |
+
 ## Reproduction
 
-Status: CPU part run; GPU part pending. Axel's order of 2026-12-17 moves all compute of this case to RunPod: the CPU
+Status: CPU part run; GPU batch A run, batches B, C and D pending. Axel's order of 2026-12-17 moves all compute of this case to RunPod: the CPU
 part ran on a rented CPU pod (`pod/run_on_pod.sh`; cpu5c, 16 vCPU AMD EPYC 4565P, 125 GB; 49.6 minutes, 0.46 USD) on
 2026-12-17, and `method`, `theory`, `stability` and `ablations` finished (outputs in `results/`). Its slow tests
-failed; their causes and fixes are under Implementation notes, and they rerun on the next CPU pod with the A8
-ablation (WHITE_06), which stopped on a column name. The neural baselines run on GPU pods launched by the Lead through
+failed and A8 (WHITE_06) stopped on a column name; after the fixes under Implementation notes, a second CPU pod
+(61.9 minutes, 0.58 USD) ran `method` again with identical results, the ablations with A8, and the slow tests (3
+passed, 1 xfailed as recorded). The neural baselines run on GPU pods launched by the Lead through
 the cloud-ops role (GPU spend approved by Axel with a total cap of 50 USD for this project): batch A finished
 (NVIDIA L40S, 90 minutes, 1.19 USD; 23 configs, all exit 0) and is imported; batch B was running when this was
-written, and the AutoSTPP arm of C3 waits for it (and for batch D, which the plan calls for since C2a misses).
+written, batch D (AutoSTPP retrained on the six source configs, which the plan calls for since C2a misses) was
+running, and batch C waits for batch B's learning-rate check; the AutoSTPP arm of C3 waits for them.
 
 ### Data
 
@@ -1051,18 +1070,26 @@ Choices the plan left open, and the places where the code differs from the plan'
   run used a chi-square on pooled events, and events of one catalog cluster in space, so that test rejected the
   case's simulator against itself (p 1e-11 for two seeds, 2,000 against 300 catalogs per day). With catalogs as the
   unit (1,000 permutations within days), the simulator gives p 0.39 against itself and 0.11 against the package (300
-  package catalogs per day); the daily-count KS p-values (0.25 to 0.69) and the b-values (0.971 against 0.965) agree.
+  package catalogs per day). On the second CPU pod, at 2,000 package catalogs per day, it passes: cells p 0.53,
+  daily-count KS p 0.39 to 0.97, b 0.971 against 0.968 (`out/simulator_vs_package.json`, 365 s).
 - **60-day CSEP pass-rate test** (planned under Tests, written in this pass): 60 U1 test days (every 12th from day 6),
-  1,000 catalogs per day from each simulator, pass rates within 5 points per test. A local wiring check at 60
-  catalogs per day gave number 91.7 against 96.7 %, spatial 97.7 against 100 %, pseudo-likelihood 100 against 100 %,
-  magnitude 89.7 against 91.4 % (case against package); the 1,000-catalog run is on the next CPU pod.
+  1,000 catalogs per day from each simulator, pass rates within 5 points per test. It passed on the second CPU pod,
+  which puts every per-test gap at 5 points or less; the per-test rates (`data/tmp/csep_60_days.json`) were left out
+  of that archive, whose copy step named two files, and `pod/run_on_pod.sh` now copies every `data/tmp/*.json`. A
+  local wiring check at 60 catalogs per day gave number 91.7 against 96.7 %, spatial 97.7 against 100 %,
+  pseudo-likelihood 100 against 100 %, magnitude 89.7 against 91.4 % (case against package).
+- **Slow tests on the second CPU pod**: 3 passed, 1 xfailed in 47 minutes (`pytest -m slow`): the simulator test, the
+  60-day test, the recovery with every pair kept; the recovery at the source's cutoff xfailed as recorded.
 - **A8 on WHITE_06.** The WHITE catalog names its id column `id`; `clean.load_raw` renames it to `index`. The first
   pod run stopped A8 with a `KeyError` there; the other ablations finished. The paired comparison against batch A's
-  WHITE_06 scores (the plan's A8) is computed by `import_npp` once the A8 ETAS scores are back
-  (`data/scores/ablations/A8_WHITE_WHITE_06.csv`), over the test events both sets hold.
+  WHITE_06 scores (the plan's A8) is computed by `import_npp` from `data/scores/ablations/A8_WHITE_WHITE_06.csv`,
+  over the test events both sets hold, with the paired A1 and A5c comparisons (`ablation_pairs` in `npp.json`).
+  The second CPU pod ran A8 (ETAS fit 510 s; ablations part 640 s); the other ablations reproduced the first run's
+  values exactly.
 - **Two COST timings on one pod.** Stage A of `run --part method` (ETAS fits and baselines) took 421 s with 8 workers
   and 114 s with 4, on the same pod one after the other, with no cached step; the cause is open. COST is read on the
-  4-worker run, the rubric's laptop stand-in.
+  4-worker run, the rubric's laptop stand-in. The second CPU pod (AMD EPYC 9575F) ran `--part method` with 4 workers
+  in 126 s and gave the same fits, scores and CSEP results to the last digit.
 - **Source-style CSEP sensitivity** (in `--part ablations`): the source's forecasts came from
   `etas.simulation.ETASSimulation`, which places background events near target events weighted by their background
   probability (0.1° Gaussian) and keeps events outside R as sources; the case's main simulator uses the fitted
@@ -1091,7 +1118,11 @@ From the screen and the CPU run of 2026-12-17 (the GPU batches may add to them):
   source's pinned environment, AutoSTPP's three U1 seeds give TLL 1.069 to 1.070 where `out_metrics.csv` lists 1.049
   to 1.070, and U2's seed 1555 moves by 0.092; the 3-seed means move by less than 0.01 on U1 and by 0.015 (TLL) on U2.
 - Memory is where the information sits: scoring ETAS with only the last 20 events as history costs 1.59 nats per event
-  on U1 and 1.24 on U2; the last 30 days, 0.65 and 0.52 (A2).
+  on U1 and 1.24 on U2; the last 30 days, 0.65 and 0.52 (A2). With 20 events of history ETAS falls 0.53 below
+  AutoSTPP on U1, while dropping magnitude scaling leaves it 1.035 ahead (A1): of the source's two actions, long
+  memory explains the gap and magnitude scaling explains 0.025 of it.
+- The lead replicates: on WHITE_06, a third catalog, ETAS leads AutoSTPP by 1.233 and DeepSTPP by 1.470 nats per
+  event on paired scores (A8), and on U2's matched 1,896 events AutoSTPP by 1.047 (A5c).
 - Clustered events break tests that count events as independent: a chi-square on pooled simulated events rejected a
   simulator against itself (p 1e-11). The catalog is the unit; permuting whole catalogs restores the level.
 - Simulate, refit, compare: on catalogs simulated from the fitted values, the package's estimator at the source's
@@ -1149,8 +1180,7 @@ From the screen and the CPU run of 2026-12-17 (the GPU batches may add to them):
   events lie within.
 - **Short-term completeness**, as defined (maximum curvature + 0.2 in windows of 200 events), sits above $M_c$ in every
   window on both units (U1 1.3 to 1.4), so its "share above $M_c$" is 1 and carries no contrast between periods.
-- **Reruns on the next CPU pod**: the three slow tests as fixed in this pass, and the A8 ablation (WHITE_06), whose
-  paired comparison also needs GPU batch A's WHITE_06 DeepSTPP scores.
+- The 60-day CSEP test's per-test pass rates were lost with that archive; the test's pass bounds each gap at 5 points.
 - The cases index row (`cases/README.md`) is applied by the Lead.
 - The `etas` rounding finding (x.x5 values binned both ways) could go upstream to the package's maintainers; Axel's call.
 - The verdict's open branch: C3 is inconclusive on its non-neural arm (Hawkes-Gauss 0.108 behind ETAS on U1,

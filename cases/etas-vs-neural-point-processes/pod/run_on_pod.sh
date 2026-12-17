@@ -67,5 +67,5 @@ part theory 3600 $RUN --part theory --workers 4 $SMOKE
 part stability 14400 $RUN --part stability --workers "$WMANY" $SMOKE
 part ablations 14400 $RUN --part ablations --workers "$WMANY" $SMOKE
 part slow_tests 7200 uv run pytest -m slow -q -p no:warnings
-cp data/tmp/recovery.json data/tmp/simulator_vs_package.json "$OUT/" 2>/dev/null
+cp data/tmp/*.json "$OUT/" 2>/dev/null
 finish

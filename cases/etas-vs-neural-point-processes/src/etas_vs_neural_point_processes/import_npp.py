@@ -9,9 +9,10 @@ import json
 import numpy as np
 import pandas as pd
 
+from . import bootstrap as bs
 from . import clean
 from .clean import SCORES
-from .run import published, write_json
+from .run import SEED, published, write_json
 
 NPP_OUT = clean.DATA / "npp" / "out"
 SEEDS = (1553, 1554, 1555)
@@ -60,20 +61,39 @@ def matched(unit, prefix, etas_times):
     return out
 
 
-def a8_paired():
-    """A8: ETAS on WHITE_06 (per-event scores from ``--part ablations``) against batch A's AutoSTPP and DeepSTPP,
-    paired over the test events both sets hold (the NPP pipeline cuts raw magnitudes, ETAS rounded ones)."""
-    from . import bootstrap as bs
-    from .run import SEED
-    f = SCORES / "ablations" / "A8_WHITE_WHITE_06.csv"
-    if not f.exists():
-        return None
-    etas = pd.read_csv(f, parse_dates=["time"])[["time", "LL", "TLL", "SLL"]]
-    t0 = pd.Timestamp(clean.UNITS["WHITE_06"].timewindow_end)
-    n_days = clean.test_days("WHITE_06")
+ABLATION_PAIRS = {
+    "A1_SanJac_10": ("A1_no_magnitude_scaling_SanJac_10.csv", "SanJac_10",
+                     {"AutoSTPP": "SanJac_10_autoint_stpp", "DeepSTPP": "SanJac_10_deep_stpp"}),
+    "A1_SCEDC_30": ("A1_no_magnitude_scaling_SCEDC_30.csv", "SCEDC_30",
+                    {"AutoSTPP": "SCEDC_30c_autoint_stpp", "DeepSTPP": "SCEDC_30c_deep_stpp"}),
+    "A5c_SCEDC_30": ("A5c_dm001_mc300_SCEDC_30.csv", "SCEDC_30",
+                     {"AutoSTPP": "SCEDC_30_autoint_stpp", "DeepSTPP": "SCEDC_30_deep_stpp"}),
+    "A8_WHITE_06": ("A8_WHITE_WHITE_06.csv", "WHITE_06",
+                    {"AutoSTPP": "WHITE_06_autoint_stpp", "DeepSTPP": "WHITE_06_deep_stpp"}),
+}
+
+
+def ablation_pairs():
+    """ETAS variants of ``--part ablations`` (per-event scores in data/scores/ablations/) against the RunPod NPP runs,
+    mean over seeds, paired over the test events both sets hold: A1 and A5c on the source's units, A8 on WHITE_06
+    (the NPP pipeline cuts raw magnitudes, ETAS rounded ones, so the sets can differ)."""
+    out = {}
+    for name, (fname, unit, prefixes) in ABLATION_PAIRS.items():
+        f = SCORES / "ablations" / fname
+        if not f.exists():
+            out[name] = "missing"
+            continue
+        out[name] = paired(pd.read_csv(f, parse_dates=["time"]), unit, prefixes)
+    return out
+
+
+def paired(etas, unit, prefixes):
+    etas = etas[["time", "LL", "TLL", "SLL"]]
+    t0 = pd.Timestamp(clean.UNITS[unit].timewindow_end)
+    n_days = clean.test_days(unit)
     idx = bs.resample_index(n_days, 30, seed=SEED)
     out = {}
-    for model, prefix in (("AutoSTPP", "WHITE_06_autoint_stpp"), ("DeepSTPP", "WHITE_06_deep_stpp")):
+    for model, prefix in prefixes.items():
         runs = [read_run(f"{prefix}_seed_{s}") for s in SEEDS]
         if any(r is None for r in runs):
             out[model] = "missing"
@@ -129,7 +149,7 @@ def main():
             m.to_csv(SCORES / f"{model}_{unit}.csv", index=False)
             report["imported"][f"{model}_{unit}"] = {"source": prefix, "n": int(len(m)),
                                                     "mean": {c: float(m[c].mean()) for c in ("LL", "TLL", "SLL")}}
-    report["A8_paired"] = a8_paired()
+    report["ablation_pairs"] = ablation_pairs()
     write_json("npp.json", report)
     print(json.dumps(report["imported"], indent=1))
 
