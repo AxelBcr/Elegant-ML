@@ -533,5 +533,42 @@
    }
   },
   "seconds": 220
+ },
+ "A5checks": {
+  "explanation": "Calibration and league homogeneity of the A5 arm, the open checks of the verified pass",
+  "penalty": [
+   0.0001,
+   1e-05,
+   1e-05
+  ],
+  "rps": 0.2100605717653897,
+  "calibration": {
+   "W_intercept": -0.009005877209276302,
+   "W_slope": 0.9815103280615252,
+   "L_intercept": 0.06241406272049876,
+   "L_slope": 1.0577156991371548,
+   "D_observed_minus_forecast": -0.0010726162137030815,
+   "pass": false
+  },
+  "homogeneity": {
+   "leagues": 52,
+   "flagged": [
+    "ARG1",
+    "AUT1",
+    "BRA1",
+    "DZA1",
+    "ENG4",
+    "FRA3",
+    "ISR1",
+    "ITA2",
+    "JPN2",
+    "NZL1",
+    "SPA2"
+   ],
+   "share": 0.21153846153846154,
+   "pass_": false
+  },
+  "offsets": "results/a5_league_offsets.csv",
+  "seconds": 2
  }
 }

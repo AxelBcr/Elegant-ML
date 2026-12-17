@@ -199,6 +199,40 @@ def league_cut_probs(z, x, lg, n_lg):
     return np.column_stack([1 - s2, s2 - s1, s1])
 
 
+def a5_arm(v2: dict, fits: list[dict]) -> tuple[np.ndarray, list[dict], pd.DataFrame]:
+    """A5 over the three test years: E3 probabilities, the chosen penalties and the fitted league cut points."""
+    arr = v2["arr"]
+    lg, n_lg = arr["lg"], int(arr["lg"].max()) + 1
+    names = np.array(sorted(v2["df"]["Lge"].unique()))
+    chosen, tables = [], []
+
+    def one(tune, test, lo):
+        i = [t[1] for t in R.TEST_YEARS].index(lo)
+        f = fits[i]
+        x = elo_x(arr, f)
+        last = R.between(v2, R.shift_year(lo, -1), str((pd.Timestamp(lo) - pd.Timedelta(days=1)).date()))
+        first = tune & ~last
+        start = [f["beta"], f["theta1"], np.log(f["theta2"] - f["theta1"])]
+        score = {}
+        for lam in LAMBDAS:
+            z = league_cut_fit(x, arr["y"], first.astype(float), lg, n_lg, lam, start)
+            score[lam] = float(rps(league_cut_probs(z, x, lg, n_lg)[last], arr["y"][last]).mean())
+        lam = min(score, key=score.get)
+        chosen.append(dict(lambda_=lam, validation=score))
+        z = league_cut_fit(x, arr["y"], tune.astype(float), lg, n_lg, lam, start)
+        beta, th1, eta = z[:3]
+        u, v = z[3:3 + n_lg], z[3 + n_lg:]
+        t1 = th1 + u
+        t2 = t1 + np.exp(eta + v)
+        tables.append(pd.DataFrame(dict(
+            test_year=R.TEST_YEARS[i][0], league=names, n_tune=np.bincount(lg[tune], minlength=n_lg), penalty=lam,
+            beta=beta, u=u, v=v, theta1=t1, theta2=t2, home_win_equal=1 - expit(t2),
+            draw_equal=expit(t2) - expit(t1), away_win_equal=expit(t1),
+            home_adv_points=-100 * (t1 + t2) / (2 * beta))))
+        return league_cut_probs(z, x, lg, n_lg)[test]
+    return per_year(v2, one), chosen, pd.concat(tables, ignore_index=True)
+
+
 def run_ablations(only: list[str]) -> None:
     path = RESULTS / "ablations.json"
     out = json.loads(path.read_text()) if path.exists() else {}
@@ -261,28 +295,19 @@ def run_ablations(only: list[str]) -> None:
                             arm="E_h with R_h - R_a + H, H fitted", k0_gamma_H=fitted, rps=float(rps(p, y).mean()),
                             delta_vs_elo_ol=delta(p, main, y, cl)), t0)
         elif name == "A5":
-            lg, n_lg = arr["lg"], int(arr["lg"].max()) + 1
-            chosen = []
-
-            def one(tune, test, lo):
-                f = fits[[t[1] for t in R.TEST_YEARS].index(lo)]
-                x = elo_x(arr, f)
-                last = R.between(v2, R.shift_year(lo, -1), str((pd.Timestamp(lo) - pd.Timedelta(days=1)).date()))
-                first = tune & ~last
-                start = [f["beta"], f["theta1"], np.log(f["theta2"] - f["theta1"])]
-                score = {}
-                for lam in LAMBDAS:
-                    z = league_cut_fit(x, arr["y"], first.astype(float), lg, n_lg, lam, start)
-                    score[lam] = float(rps(league_cut_probs(z, x, lg, n_lg)[last], arr["y"][last]).mean())
-                lam = min(score, key=score.get)
-                chosen.append(dict(lambda_=lam, validation=score))
-                z = league_cut_fit(x, arr["y"], tune.astype(float), lg, n_lg, lam, start)
-                return league_cut_probs(z, x, lg, n_lg)[test]
-            p = per_year(v2, one)
+            p, chosen, _ = a5_arm(v2, fits)
             save(name, dict(explanation="The GBT gains from league context",
                             arm="league-specific cut points with an L2 pull, penalty chosen on the year before",
                             penalty=chosen, rps=float(rps(p, y).mean()), delta_vs_elo_ol=delta(p, main, y, cl),
                             gbt_all_minus_variant=delta(e3["GBT-all"], p, y, cl)), t0)
+        elif name == "A5checks":
+            p, chosen, table = a5_arm(v2, fits)
+            table.to_csv(RESULTS / "a5_league_offsets.csv", index=False, float_format="%.6g")
+            save(name, dict(explanation="Calibration and league homogeneity of the A5 arm, the open checks of the "
+                                        "verified pass", penalty=[c["lambda_"] for c in chosen],
+                            rps=float(rps(p, y).mean()), calibration=R.calibration(p, y),
+                            homogeneity=R.homogeneity(df, p, e3["idx"]),
+                            offsets="results/a5_league_offsets.csv"), t0)
         elif name == "A6":
             si = season_inputs(df, arr)
             base_args = (arr["block"], arr["h"], arr["a"], arr["gh"], arr["ga"], arr["n_teams"])
