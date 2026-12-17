@@ -1,7 +1,7 @@
 ---
 title: "1/N against optimised portfolios: naive diversification judged out of sample"
 slug: naive-diversification
-status: planned
+status: not-reproduced
 domain: portfolio choice
 problem: "monthly allocation across N equity portfolios from rolling 120-month estimates, judged on out-of-sample Sharpe ratio, with certainty-equivalent return and turnover beside it"
 sources:
@@ -296,10 +296,14 @@ PARAMS 1 at best.
 
 ## Results
 
-Status: planned; every reproduced cell is pending. Targets and tolerances were fixed on 2026-12-16, before any
-strategy statistic was computed. The independent plan review then computed 1/N, vw and mv in sample on V2005 and the
-13 critical windows of C5 (values in the plan changes, end of Reproduction); those cells are known before the run, so
-C1a, C2a, C3a and C5 serve as pipeline checks.
+Status: not reproduced under the plan's fixed rules (run 2026-12-17); partly reproduced with the source's own form of
+the constrained mean-variance rule (convention B, a sensitivity identified after the run). Targets and tolerances were
+fixed on 2026-12-16, before any strategy statistic was computed. The independent plan review then computed 1/N, vw
+and mv in sample on V2005 and the 13 critical windows of C5 (values in the plan changes, end of Reproduction); those
+cells are known before the run, so C1a, C2a, C3a and C5 serve as pipeline checks. Every reproduced number below comes
+from `uv run python -m naive_diversification.run` and `... run --ablations` (file `results/metrics.json`; the targets
+with their misses in `results/targets.json`; per-cell tables in `results/table3_sharpe.csv` to
+`results/table6_simulated.csv`).
 
 ### Claims
 
@@ -347,27 +351,27 @@ datasets; 2 when 1/N beats both with $p < 0.05$ in two or more datasets and trai
 
 | Claim | Metric | Source's claim | Reproduced | Tolerance (match when) | Match |
 |---|---|---|---|---|---|
-| C1a | Sharpe: 1/N and vw (5 cells) | Table 3 rows 1/N, vw | pending | at most 0.010 in at least 4 of 5 | pending |
-| C1b | Sharpe: min, min-c, g-min-c, ew-min (16 cells) | Table 3 | pending | at most 0.020 in at least 13 of 16 | pending |
-| C1c | Sharpe: mv-c, bs-c (8 cells) | Table 3 | pending | at most 0.030 in at least 7 of 8 | pending |
-| C1d | Sharpe: mv, bs, mv-min (12 cells) | Table 3 | pending | at most 0.080 in at least 10 of 12 | pending |
-| C1e | Sharpe significance class against 1/N (10 arms incl. vw, 40 cells) | Table 3 p-values | pending | same class in at least 32 of 40 | pending |
-| C2a | CEQ: 1/N and vw (5 cells) | Table 4 | pending | at most 0.0005 in at least 4 of 5 | pending |
-| C2b | CEQ: min, min-c, g-min-c, ew-min (16) | Table 4 | pending | at most 0.0010 in at least 13 of 16 | pending |
-| C2c | CEQ: mv-c, bs-c (8) | Table 4 | pending | at most 0.0015 in at least 7 of 8 | pending |
-| C2d | CEQ: mv, bs, mv-min (12) | Table 4 | pending | where the published value is at least 0.01 in absolute value: same sign and within a factor of 10; elsewhere abs. diff. at most 0.003; in at least 10 of 12 | pending |
-| C2e | CEQ significance class against 1/N (40 cells) | Table 4 p-values | pending | same class in at least 32 of 40 | pending |
-| C3a | 1/N turnover (4 cells) | Table 5: 0.0216, 0.0237, 0.0162, 0.0198 | pending | within 10 % (relative) in all 4 | pending |
-| C3b | turnover relative to 1/N: min, min-c, g-min-c, ew-min, mv-c, bs-c (24) | Table 5 panel A | pending | within 25 % (relative) in at least 20 of 24 | pending |
-| C3c | turnover relative to 1/N: mv, bs, mv-min (12) | Table 5 panel A | pending | within a factor of 10 in at least 10 of 12 | pending |
-| C3d | every optimising arm trades more than 1/N (9 arms, 36 cells) | section 3.3 | pending | holds in all 36 | pending |
-| **C4** | **$K_{max}$, Sharpe; CEQ (paper arms, four datasets)** | **1; 1 (Tables 3-4)** | **pending** | **holds when both at most 1; contradicted when either at least 2** | **pending** |
-| C5 | critical windows $M^*$ (13 statements, table below) | Figure 1, section 4 | pending | exact values within 2 %; "more than X": X at most $M^*$, below 2X; "about X": within 20 %; all 13 | pending |
-| C6a | Table 6 Sharpe ratios, 5-path mean (11 arms x 9 settings = 99 cells) | Table 6 | pending | abs. diff. at most 0.020 in at least 80 of 99 | pending |
-| C6b | cells where an arm beats 1/N (5-path mean, mv (true) excluded) | mv, bs, mv-min at $N = 10$, $M = 6000$ only | pending | identical set | pending |
-| C7a | $K_{max}$, V2024, out-of-sample 1973-07 to 2024-12 | prediction from C4 | pending | at most 1 for both metrics | pending |
-| C7b | $K_{max}$, V2024, out-of-sample 2005-01 to 2024-12 | prediction from C4 | pending | at most 1 for both metrics | pending |
-| C4+, C7+ | $K_{max}$ with lw-min and vt added | prediction | pending | same rule, reported | pending |
+| C1a | Sharpe: 1/N and vw (5 cells) | Table 3 rows 1/N, vw | 1/N 0.1353, 0.2321, 0.1622, 0.1755; vw 0.1133; 5 of 5 | at most 0.010 in at least 4 of 5 | yes |
+| C1b | Sharpe: min, min-c, g-min-c, ew-min (16 cells) | Table 3 | 14 of 16; misses: min and ew-min on FF-4-factor, 0.0460 and 0.0498 (source -0.0183, -0.0161) | at most 0.020 in at least 13 of 16 | yes |
+| C1c | Sharpe: mv-c, bs-c (8 cells) | Table 3 | convention A: 4 of 8; misses: both arms on MKT/SMB/HML (0.2256, 0.2458) and FF-4-factor (0.3497, 0.3476). Convention B: 8 of 8 | at most 0.030 in at least 7 of 8 | no (B: yes) |
+| C1d | Sharpe: mv, bs, mv-min (12 cells) | Table 3 | 9 of 12; misses: the three arms on FF-4-factor, 0.0938, 0.0892, 0.0862 (source 0.1841, 0.1791, 0.1757) | at most 0.080 in at least 10 of 12 | no |
+| C1e | Sharpe significance class against 1/N (10 arms incl. vw, 40 cells) | Table 3 p-values | convention A: 36 of 40; misses: mv-c on Industry, MKT/SMB/HML and FF-4-factor, bs-c on FF-4-factor. Convention B: 39 of 40 | same class in at least 32 of 40 | yes |
+| C2a | CEQ: 1/N and vw (5 cells) | Table 4 | 1/N 0.0050, 0.0041, 0.0073, 0.0072; vw 0.0042; 5 of 5 | at most 0.0005 in at least 4 of 5 | yes |
+| C2b | CEQ: min, min-c, g-min-c, ew-min (16) | Table 4 | 16 of 16 | at most 0.0010 in at least 13 of 16 | yes |
+| C2c | CEQ: mv-c, bs-c (8) | Table 4 | 8 of 8 under either convention | at most 0.0015 in at least 7 of 8 | yes |
+| C2d | CEQ: mv, bs, mv-min (12) | Table 4 | 12 of 12 | where the published value is at least 0.01 in absolute value: same sign and within a factor of 10; elsewhere abs. diff. at most 0.003; in at least 10 of 12 | yes |
+| C2e | CEQ significance class against 1/N (40 cells) | Table 4 p-values | 38 of 40; misses: bs and mv-min on FF-4-factor fall below 1/N at $p = 0.027$ (source 0.06, 0.07) | same class in at least 32 of 40 | yes |
+| C3a | 1/N turnover (4 cells) | Table 5: 0.0216, 0.0237, 0.0162, 0.0198 | 0.0217, 0.0237, 0.0163, 0.0199; 4 of 4 | within 10 % (relative) in all 4 | yes |
+| C3b | turnover relative to 1/N: min, min-c, g-min-c, ew-min, mv-c, bs-c (24) | Table 5 panel A | convention A: 19 of 24; misses: mv-c and bs-c on MKT/SMB/HML and FF-4-factor, bs-c on FF-1-factor (A trades 1.3 to 12.5 times 1/N there, the source 3.7 to 17.3). Convention B: 24 of 24 | within 25 % (relative) in at least 20 of 24 | no (B: yes) |
+| C3c | turnover relative to 1/N: mv, bs, mv-min (12) | Table 5 panel A | 11 of 12; miss: mv on Industry, 18,577 (source 606,594) | within a factor of 10 in at least 10 of 12 | yes |
+| C3d | every optimising arm trades more than 1/N (9 arms, 36 cells) | section 3.3 | 35 of 36; g-min-c on MKT/SMB/HML trades 0.9996 times 1/N (source 1.09) | holds in all 36 | no |
+| **C4** | **$K_{max}$, Sharpe; CEQ (paper arms, four datasets)** | **1; 1 (Tables 3-4)** | **convention A: 2; 1 (mv-c and bs-c above 1/N on FF-1-factor and FF-4-factor, $p \le 0.003$). Convention B: 1; 1** | **holds when both at most 1; contradicted when either at least 2** | **contradicted (B: holds)** |
+| C5 | critical windows $M^*$ (13 statements, table below) | Figure 1, section 4 | 13 of 13: A 320, 633, 1260; B 270, 534, 1061; C 947, 1888; D 1540; E 3239, 6470; F 1669, 3331 | exact values within 2 %; "more than X": X at most $M^*$, below 2X; "about X": within 20 %; all 13 | yes |
+| C6a | Table 6 Sharpe ratios, 5-path mean (11 arms x 9 settings = 99 cells) | Table 6 | 97 of 99 under either convention; misses: ew-min at (25, 120) and (50, 120), 0.1062 and 0.1191 (source 0.0810, 0.0496) | abs. diff. at most 0.020 in at least 80 of 99 | yes |
+| C6b | cells where an arm beats 1/N (5-path mean, mv (true) excluded) | mv, bs, mv-min at $N = 10$, $M = 6000$ only | convention A: mv, bs, mv-min, mv-c and bs-c at (10, 6000). Convention B: mv, bs, mv-min at (10, 6000) | identical set | no (B: yes) |
+| C7a | $K_{max}$, V2024, out-of-sample 1973-07 to 2024-12 | prediction from C4 | convention A: 2; 1 (mv-c and bs-c above 1/N on FF-1-factor and FF-4-factor). Convention B: 1; 1 | at most 1 for both metrics | no (B: yes) |
+| C7b | $K_{max}$, V2024, out-of-sample 2005-01 to 2024-12 | prediction from C4 | 1; 1 under either convention | at most 1 for both metrics | yes |
+| C4+, C7+ | $K_{max}$ with lw-min and vt added | prediction | C4+: 2; 1 (lw-min and vt above 1/N on FF-1-factor and FF-4-factor); C7+ (a): 2; 1 (vt on FF-1-factor and FF-4-factor); C7+ (b): 1; 1 | same rule, reported | reported |
 
 Every number, and C4, uses the common out-of-sample months (convention P1); the WP's in-sample panel for 1/N and vw
 uses the same months (its 1/N mean 0.00595, variance 0.00193 and Sharpe 0.13531 are the 1973-07 to 2004-11 values).
@@ -375,6 +379,262 @@ mv in sample (Sharpe and CEQ) is reported without a target, under three windows:
 months (eq. 13), both on the 377 out-of-sample months, and estimates on all $T$ months with evaluation on the 377.
 P-values are one-sided, $p = 1 - \Phi(\lvert z\rvert)$: every p-value in Tables 3-4 is at most 0.50,
 and the working paper lists 0.50000 for 1/N against itself [INFERENCE from the tables].
+
+### Verdict
+
+**Not reproduced** under the plan's rules, because C4 is contradicted on the paper sample; one rule carries the
+contradiction. The mv-c convention rule, fixed before the run, found neither convention within 0.005 of both
+working-paper in-sample values (A: 0.1659 and 0.2739 on the 377 months, 0.1524 and 0.2501 on all $T$; B: 0.1626 and
+0.2218, 0.1496 and 0.2256; targets 0.15995 and 0.27391) and fell to its default, A, the long-only tangency portfolio.
+Under A, mv-c and bs-c beat 1/N beyond noise on FF-1-factor (Sharpe ratio 0.2085 and 0.2083 against 0.1622,
+JK-Memmel $p = 0.003$, HAC $p \le 0.005$, 90 % bootstrap interval of the difference 0.017 to 0.080) and on
+FF-4-factor (0.3497 and 0.3476 against 0.1755, $p = 0.002$, interval 0.094 to 0.259), so $K_{max} = 2$.
+
+The source's out-of-sample tables follow convention B, the working paper's constraint "that prohibits short sales
+and/or borrowing" ($x \ge 0$, $\mathbf{1}^\top x \le 1$, $\gamma = 1$): with B, mv-c and bs-c land within 0.008 of
+Table 3 in all 8 cells, within 25 % of Table 5's relative turnover in all 8, and in the source's significance class in 7
+of 8. With B, C1c, C3b, C4 (1; 1), C6b and C7a match, and the verdict reads **partly reproduced**, with C1d (the
+mean-based arms on FF-4-factor) and C3d (one near tie) missing. The working paper's in-sample panel follows A
+(MKT/SMB/HML 0.27388 against 0.27391), so the source used both constraint forms for one rule, and a reader who
+rebuilds mv-c from the article's text (problem 2 with $x \ge 0$) gets A. B stands as a sensitivity because it was
+identified from the targets after the run.
+
+Beyond the paper's rules, both extensions beat 1/N on the same two datasets under either convention: lw-min
+(FF-1-factor 0.2724, $p < 0.001$; FF-4-factor 0.3480, $p = 0.002$) and vt (0.1737, $p = 0.007$; 0.2059,
+$p < 0.001$), with HAC p-values at most 0.011 and bootstrap intervals above zero, so C4+ gives 2. On Industry and
+MKT/SMB/HML no rule beats 1/N beyond noise. For CEQ, $K_{max} = 1$ on the paper sample under either convention (mv-c
+and bs-c on FF-1-factor). The three tests (JK-Memmel, HAC, block bootstrap) disagree only on five borderline cells,
+with p-values from 0.027 to 0.073; every win counted above passes all three.
+
+Verified BASE by the plan's rule (C7a, HAC p-values on the Sharpe ratio against min-c and lw-min): **1**. lw-min beats
+1/N on FF-1-factor (0.240 against 0.151, HAC $p = 0.001$) and on no other dataset; 1/N beats both on MKT/SMB/HML (HAC
+$p = 0.031$ and 0.037); the gate stays off.
+
+### Reproduced values (V2005, out-of-sample months 1973-07 to 2004-11)
+
+Sharpe ratio per month, convention A unless named; in parentheses the one-sided JK-Memmel and HAC p-values against
+1/N. FF-3-factor carries no target. The last row gives mv in sample under the three windows of Protocol step 5.
+
+| Arm | Industry | MKT/SMB/HML | FF-1-factor | FF-3-factor | FF-4-factor |
+| --- | --- | --- | --- | --- | --- |
+| 1/N | 0.1353 | 0.2321 | 0.1622 | 0.1677 | 0.1755 |
+| mv | 0.0589 (0.151; 0.101) | 0.1990 (0.265; 0.277) | 0.0107 (0.015; 0.016) | 0.1594 (0.454; 0.449) | 0.0938 (0.130; 0.083) |
+| bs | 0.0606 (0.156; 0.104) | 0.2401 (0.423; 0.430) | 0.0225 (0.022; 0.025) | 0.1646 (0.482; 0.480) | 0.0892 (0.118; 0.071) |
+| min | 0.1541 (0.310; 0.304) | 0.2473 (0.326; 0.347) | 0.2753 (0.008; 0.016) | 0.0537 (0.048; 0.081) | 0.0460 (0.027; 0.058) |
+| vw | 0.1133 (0.009; 0.015) | 0.1133 (0.001; 0.003) | 0.1133 (0.011; 0.020) | 0.1133 (0.009; 0.016) | 0.1133 (0.003; 0.007) |
+| mv-c | 0.0869 (0.056; 0.050) | 0.2256 (0.444; 0.447) | 0.2085 (0.003; 0.005) | 0.2543 (0.047; 0.066) | 0.3497 (0.002; <0.001) |
+| bs-c | 0.0920 (0.073; 0.054) | 0.2458 (0.366; 0.375) | 0.2083 (0.003; 0.004) | 0.2525 (0.051; 0.071) | 0.3476 (0.002; <0.001) |
+| min-c | 0.1425 (0.406; 0.406) | 0.2473 (0.326; 0.347) | 0.1534 (0.326; 0.320) | 0.2538 (0.045; 0.068) | 0.3593 (<0.001; <0.001) |
+| g-min-c | 0.1451 (0.313; 0.311) | 0.2451 (0.348; 0.367) | 0.1597 (0.409; 0.407) | 0.2601 (0.003; 0.007) | 0.3027 (<0.001; <0.001) |
+| mv-min | 0.0618 (0.160; 0.106) | 0.2381 (0.442; 0.448) | 0.0472 (0.047; 0.051) | 0.1670 (0.496; 0.495) | 0.0862 (0.110; 0.063) |
+| ew-min | 0.1567 (0.216; 0.206) | 0.2511 (0.247; 0.277) | 0.2588 (0.003; 0.009) | 0.0570 (0.051; 0.085) | 0.0498 (0.029; 0.061) |
+| lw-min | 0.1486 (0.345; 0.338) | 0.2515 (0.259; 0.287) | 0.2724 (<0.001; 0.003) | 0.2269 (0.138; 0.153) | 0.3480 (0.002; 0.001) |
+| vt | 0.1435 (0.056; 0.073) | 0.2157 (0.281; 0.297) | 0.1737 (0.007; 0.011) | 0.1883 (0.004; 0.018) | 0.2059 (<0.001; 0.002) |
+| mv-c, convention B | 0.0653 (0.025; 0.036) | 0.1052 (0.009; 0.018) | 0.1984 (0.022; 0.027) | 0.1869 (0.242; 0.232) | 0.2036 (0.262; 0.259) |
+| bs-c, convention B | 0.0820 (0.058; 0.066) | 0.1434 (0.045; 0.067) | 0.1973 (0.023; 0.029) | 0.1994 (0.164; 0.176) | 0.2109 (0.215; 0.210) |
+| mv in sample (all $T$; 377 months; $T$ then 377) | 0.2051; 0.2161; 0.2031 | 0.2501; 0.2739; 0.2726 | 0.4755; 0.5252; 0.4977 | 0.4792; 0.5289; 0.4967 | 0.5200; 0.5613; 0.5358 |
+
+![Table 3 against the reproduction, Sharpe ratio per arm and dataset](results/fig_sharpe.png)
+
+CEQ per month ($\gamma = 1$), delta-method p-value against 1/N in parentheses ($\gamma = 2, 3, 5, 10$ and the
+return-loss at 50 basis points are in `results/metrics.json` and `results/table5_turnover.csv`):
+
+| Arm | Industry | MKT/SMB/HML | FF-1-factor | FF-3-factor | FF-4-factor |
+| --- | --- | --- | --- | --- | --- |
+| 1/N | 0.00498 | 0.00411 | 0.00728 | 0.00707 | 0.00718 |
+| mv | -4.9139 (<0.001) | 0.00396 (0.442) | -1.0315 (<0.001) | 0.0127 (0.261) | -0.0477 (0.007) |
+| bs | -2.0721 (<0.001) | 0.00400 (0.439) | -0.2465 (<0.001) | 0.0128 (0.202) | -0.0281 (0.027) |
+| min | 0.00513 (0.463) | 0.00385 (0.327) | 0.00988 (0.124) | 0.00021 (0.003) | 0.00018 (0.002) |
+| vw | 0.00421 (0.040) | 0.00421 (0.479) | 0.00421 (0.003) | 0.00421 (0.005) | 0.00421 (0.003) |
+| mv-c | 0.00315 (0.109) | 0.00390 (0.398) | 0.00934 (0.009) | 0.00512 (0.188) | 0.00666 (0.410) |
+| bs-c | 0.00321 (0.095) | 0.00403 (0.453) | 0.00931 (0.009) | 0.00511 (0.187) | 0.00665 (0.409) |
+| min-c | 0.00465 (0.397) | 0.00385 (0.327) | 0.00599 (0.108) | 0.00395 (0.081) | 0.00509 (0.170) |
+| g-min-c | 0.00480 (0.415) | 0.00379 (0.287) | 0.00659 (0.138) | 0.00609 (0.282) | 0.00677 (0.398) |
+| mv-min | -1.5886 (<0.001) | 0.00402 (0.450) | -0.0516 (0.001) | 0.0129 (0.190) | -0.0271 (0.027) |
+| ew-min | 0.00517 (0.434) | 0.00389 (0.322) | 0.00925 (0.129) | 0.00022 (0.003) | 0.00020 (0.002) |
+| lw-min | 0.00482 (0.453) | 0.00388 (0.328) | 0.00948 (0.104) | 0.00132 (0.009) | 0.00243 (0.020) |
+| vt | 0.00513 (0.270) | 0.00339 (0.072) | 0.00761 (0.113) | 0.00660 (0.228) | 0.00679 (0.281) |
+| mv-c, convention B | 0.00213 (0.087) | 0.00303 (0.243) | 0.00907 (0.029) | 0.00749 (0.373) | 0.00773 (0.390) |
+| bs-c, convention B | 0.00308 (0.154) | 0.00361 (0.345) | 0.00886 (0.042) | 0.00738 (0.417) | 0.00765 (0.406) |
+
+Turnover: 1/N's absolute monthly turnover, then each arm's relative to 1/N's:
+
+| Arm | Industry | MKT/SMB/HML | FF-1-factor | FF-3-factor | FF-4-factor |
+| --- | --- | --- | --- | --- | --- |
+| 1/N (absolute) | 0.0217 | 0.0237 | 0.0163 | 0.0186 | 0.0199 |
+| mv | 18577.06 | 2.58 | 10999.29 | 586.76 | 1009.87 |
+| bs | 59654.67 | 1.57 | 6128.91 | 529.22 | 787.61 |
+| min | 20.97 | 1.02 | 45.08 | 6.84 | 6.52 |
+| vw | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| mv-c | 7.60 | 1.48 | 13.76 | 4.34 | 3.41 |
+| bs-c | 6.59 | 1.30 | 12.49 | 4.48 | 3.53 |
+| min-c | 2.48 | 1.02 | 4.11 | 1.62 | 1.69 |
+| g-min-c | 1.47 | 1.00 | 1.92 | 1.54 | 1.68 |
+| mv-min | 15744.24 | 1.68 | 6631.58 | 500.62 | 730.05 |
+| ew-min | 15.23 | 1.02 | 33.80 | 6.82 | 6.50 |
+| lw-min | 5.92 | 0.99 | 17.24 | 4.93 | 4.70 |
+| vt | 1.06 | 0.96 | 1.02 | 1.25 | 1.25 |
+| mv-c, convention B | 7.13 | 3.60 | 18.38 | 17.13 | 13.89 |
+| bs-c, convention B | 6.91 | 3.55 | 17.09 | 13.02 | 11.85 |
+
+Logged windows: the normalisation $\lvert\mathbf{1}^\top x\rvert$ fell below 1 % of its median in 1 window on Industry
+and 11 on FF-1-factor (mv, bs and mv-min alike); no window had every $\hat\mu_i \le 0$ (no min-c fallback) and none
+had $\hat\psi_a^2 \le 0$. C5 beyond the 13 statements, $M^*$ for $N = 10, 20, \dots, 100$ and the two partial cases
+per panel are in `results/metrics.json` (panel E: $M^* = 1301$ at $N = 10$ to 12,932 at $N = 100$).
+
+### Extension after publication (C7, V2024)
+
+Sharpe ratio per month and JK-Memmel p-value against 1/N, (a) out-of-sample 1973-07 to 2024-12 (618 months) /
+(b) 2005-01 to 2024-12 (240 months):
+
+| Arm | Industry | MKT/SMB/HML | FF-1-factor | FF-4-factor |
+| --- | --- | --- | --- | --- |
+| 1/N | 0.155 / 0.181 | 0.172 / 0.096 | 0.151 / 0.133 | 0.159 / 0.133 |
+| mv | -0.043 (<0.001) / -0.032 (0.015) | 0.079 (0.052) / 0.124 (0.383) | -0.036 (<0.001) / 0.174 (0.310) | 0.116 (0.218) / 0.018 (0.083) |
+| bs | -0.041 (<0.001) / -0.027 (0.015) | 0.089 (0.074) / 0.138 (0.324) | -0.035 (<0.001) / 0.201 (0.187) | 0.116 (0.217) / 0.016 (0.082) |
+| min | 0.162 (0.415) / 0.163 (0.367) | 0.122 (0.015) / -0.028 (<0.001) | 0.241 (0.005) / 0.223 (0.046) | -0.005 (0.001) / -0.043 (0.026) |
+| vw | 0.141 (0.026) / 0.179 (0.431) | 0.141 (0.132) / 0.179 (0.018) | 0.141 (0.257) / 0.179 (0.033) | 0.141 (0.150) / 0.179 (0.038) |
+| mv-c | 0.129 (0.141) / 0.187 (0.433) | 0.187 (0.324) / 0.167 (0.066) | 0.186 (0.006) / 0.157 (0.163) | 0.262 (0.004) / 0.167 (0.238) |
+| bs-c | 0.132 (0.170) / 0.187 (0.434) | 0.178 (0.421) / 0.138 (0.181) | 0.191 (0.002) / 0.156 (0.176) | 0.260 (0.005) / 0.167 (0.233) |
+| min-c | 0.167 (0.289) / 0.200 (0.288) | 0.126 (0.020) / -0.021 (<0.001) | 0.161 (0.260) / 0.167 (0.079) | 0.220 (0.056) / 0.022 (0.022) |
+| g-min-c | 0.169 (0.166) / 0.200 (0.179) | 0.149 (0.116) / 0.032 (<0.001) | 0.158 (0.202) / 0.150 (0.081) | 0.237 (<0.001) / 0.134 (0.477) |
+| mv-min | -0.040 (<0.001) / -0.023 (0.015) | 0.090 (0.076) / 0.140 (0.318) | -0.033 (<0.001) / 0.211 (0.137) | 0.115 (0.213) / 0.013 (0.077) |
+| ew-min | 0.170 (0.266) / 0.178 (0.469) | 0.135 (0.023) / -0.003 (<0.001) | 0.228 (0.002) / 0.209 (0.027) | -0.002 (0.001) / -0.041 (0.026) |
+| lw-min | 0.171 (0.281) / 0.188 (0.441) | 0.133 (0.024) / -0.006 (<0.001) | 0.240 (<0.001) / 0.209 (0.032) | 0.230 (0.057) / 0.026 (0.062) |
+| vt | 0.162 (0.074) / 0.187 (0.264) | 0.133 (0.013) / 0.028 (<0.001) | 0.160 (0.002) / 0.139 (0.008) | 0.169 (0.041) / 0.116 (0.009) |
+| mv-c, convention B | 0.105 (0.043) / 0.172 (0.422) | 0.139 (0.189) / 0.179 (0.048) | 0.177 (0.049) / 0.134 (0.485) | 0.171 (0.327) / 0.124 (0.392) |
+| bs-c, convention B | 0.120 (0.101) / 0.182 (0.494) | 0.158 (0.342) / 0.175 (0.049) | 0.182 (0.021) / 0.146 (0.310) | 0.177 (0.265) / 0.130 (0.473) |
+
+$K_{max}$ (Sharpe; CEQ): (a) 2; 1 under A, the same with HAC p-values, 1; 1 under B, 2; 1 with lw-min and vt (vt on
+FF-1-factor and FF-4-factor); (b) 1; 1 in every variant (min, ew-min, lw-min and vt each win on FF-1-factor only). On
+2005-2024 1/N holds its ground against every optimiser, while the market (vw) beats it on MKT/SMB/HML, FF-1-factor and
+FF-4-factor ($p$ from 0.018 to 0.038). Live CIZ files (202610 release, 1973-07 to 2026-10): 2; 2 under A (mv-c also
+wins on CEQ twice), 1; 0 under B.
+
+### Ablations
+
+**0, noise.** HAC p-values give the same $K_{max}$ as JK-Memmel (2; 1 on the paper sample); the three tests split only
+on the five borderline cells named in the verdict. The tests' size checks on simulated i.i.d. normal data pass
+(Tests). The gaps that decide C4 and C4+ are beyond noise by every test.
+
+**1, estimation error in the means.** Proposition 1 calibrated per dataset ($S_*$ = mv in sample on all $T$, $S_{ew}$ =
+1/N on all $T$), and mv minus 1/N in Sharpe ratio by window (JK-Memmel p):
+
+| Dataset | $S_*$ | $S_{ew}$ | $M^*$ | $M^*$, means only | $M = 60$ | 120 | 240 | 360 | expanding |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Industry | 0.205 | 0.125 | 471 | 414 | -0.047 (0.241) | -0.076 (0.151) | -0.040 (0.304) | -0.174 (0.046) | -0.159 (0.018) |
+| MKT/SMB/HML | 0.250 | 0.207 | 179 | 151 | -0.078 (0.118) | -0.033 (0.265) | -0.006 (0.462) | -0.068 (0.237) | +0.001 (0.491) |
+| FF-1-factor | 0.475 | 0.143 | 190 | 102 | -0.169 (0.006) | -0.152 (0.015) | +0.357 (<0.001) | +0.316 (0.006) | -0.109 (0.068) |
+| FF-4-factor | 0.520 | 0.156 | 197 | 98 | +0.050 (0.235) | -0.082 (0.130) | +0.009 (0.457) | -0.114 (0.191) | -0.139 (0.030) |
+
+Every $M^*$ exceeds the paper's 120 months, and mv trails 1/N at $M = 120$ on all four datasets, as predicted. Past
+$M^*$, FF-1-factor flips to a large win (+0.357 at 240 months, +0.316 at 360); MKT/SMB/HML reaches a tie; FF-4-factor
+stays level or behind; Industry ($M^* = 471$) stays behind at every window. mv's CEQ falls below 1/N's at $M = 120$ on
+Industry, FF-1-factor and FF-4-factor and ties on MKT/SMB/HML. Each window evaluates different months (from
+1968-07 at $M = 60$ to 1993-07 at $M = 360$), and the in-sample $S_*$ overstates the true one, so these $M^*$ are lower
+bounds. The mechanism shows cleanly on one dataset (FF-1-factor) and in the $M = 120$ losses; the window sweep alone
+does not separate it from period effects on the other three.
+
+**2, estimation error in the covariances.** Information ladder; Sharpe ratio, monthly volatility and JK-Memmel p
+against 1/N:
+
+| Rung | Industry | MKT/SMB/HML | FF-1-factor | FF-4-factor |
+| --- | --- | --- | --- | --- |
+| 1/N (none) | 0.135, 4.40 % | 0.232, 1.84 % | 0.162, 5.38 % | 0.176, 4.73 % |
+| vt (variances) | 0.144, 4.19 %; 0.056 | 0.216, 1.63 %; 0.281 | 0.174, 5.14 %; 0.007 | 0.206, 3.62 %; <0.001 |
+| lw-min (shrunk covariance) | 0.149, 3.71 %; 0.345 | 0.251, 1.59 %; 0.259 | 0.272, 3.74 %; <0.001 | 0.348, 0.70 %; 0.002 |
+| min-c (constrained) | 0.143, 3.76 %; 0.406 | 0.247, 1.61 %; 0.326 | 0.153, 4.59 %; 0.326 | 0.359, 1.45 %; <0.001 |
+| min (sample covariance) | 0.154, 3.80 %; 0.310 | 0.247, 1.61 %; 0.326 | 0.275, 3.86 %; 0.008 | 0.046, 0.41 %; 0.027 |
+| min, evaluation-month covariance (look-ahead) | 0.137, 3.60 %; 0.475 | 0.269, 1.59 %; 0.097 | 0.291, 3.36 %; 0.002 | -0.022, 0.37 %; 0.002 |
+
+Every covariance rung has lower volatility than 1/N and vt, and the look-ahead rung the lowest everywhere. The Sharpe
+ratio follows only on the FF datasets: on FF-1-factor it rises with lw-min (0.272) and min (0.275) while min-c stays
+level with 1/N (0.153); on FF-4-factor it peaks with min-c (0.359) and lw-min (0.348) and collapses with the sample
+covariance (0.046). On Industry and MKT/SMB/HML every rung ties 1/N. "lw-min and min-c above min" holds on FF-4-factor
+and is a tie elsewhere. The look-ahead rung has a negative Sharpe ratio on FF-4-factor: correlation information buys
+variance, and the Sharpe ratio gains only where the low-variance portfolio also earns a positive mean.
+
+**3, research design.** mv, bs and mv-min as total portfolios with the T-bill as complement, scaled to 1/N's in-window
+expected return (Sharpe ratio, JK-Memmel p against 1/N):
+
+| Dataset | 1/N | mv normalised | mv target | bs target | mv-min target | T-bill months | near-zero $\mathbf{1}^\top x$ windows |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Industry | 0.135 | 0.059 | 0.031 (0.047) | 0.058 (0.083) | 0.068 (0.101) | 40 | 1 |
+| MKT/SMB/HML | 0.232 | 0.199 | 0.226 (0.452) | 0.260 (0.250) | 0.259 (0.255) | 0 | 0 |
+| FF-1-factor | 0.162 | 0.011 | 0.287 (0.034) | 0.234 (0.143) | 0.284 (0.031) | 2 | 11 |
+| FF-4-factor | 0.176 | 0.094 | 0.380 (0.001) | 0.355 (0.004) | 0.360 (0.003) | 0 | 0 |
+
+The target-return versions close the whole gap on MKT/SMB/HML, FF-1-factor and FF-4-factor and pass 1/N beyond noise
+on FF-4-factor (all three) and FF-1-factor (mv and mv-min); on Industry they stay behind. Their CEQ stays below 1/N's
+on every dataset (Industry 0.0004 to 0.0012 against 0.0050; FF-4-factor 0.0046 to 0.0064 against 0.0072), so the
+design reading holds for the Sharpe ratio on the FF datasets and leaves the CEQ ranking to estimation error.
+
+**4, diversified assets with low idiosyncratic risk.** The market model with every asset's idiosyncratic volatility
+fixed at 20 % or 75 % a year (5-path means, the shocks shared between the two levels):
+
+| $N$, idiosyncratic volatility, $M$ | 1/N | min-c | min | ew-min | g-min-c | mv-c | mv | mv (true) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 10, 20 %, 120 | 0.134 | 0.125 | 0.113 | 0.126 | 0.125 | 0.109 | 0.001 | 0.145 |
+| 10, 20 %, 360 | 0.134 | 0.125 | 0.115 | 0.119 | 0.124 | 0.118 | 0.007 | 0.144 |
+| 10, 75 %, 120 | 0.081 | 0.140 | 0.137 | 0.136 | 0.116 | 0.072 | -0.001 | 0.145 |
+| 10, 75 %, 360 | 0.081 | 0.141 | 0.139 | 0.139 | 0.116 | 0.098 | 0.021 | 0.144 |
+| 25, 20 %, 120 | 0.140 | 0.117 | 0.082 | 0.117 | 0.131 | 0.116 | 0.002 | 0.145 |
+| 25, 20 %, 360 | 0.139 | 0.117 | 0.089 | 0.101 | 0.131 | 0.124 | -0.001 | 0.144 |
+| 25, 75 %, 120 | 0.106 | 0.133 | 0.122 | 0.126 | 0.124 | 0.076 | 0.000 | 0.145 |
+| 25, 75 %, 360 | 0.105 | 0.138 | 0.132 | 0.133 | 0.128 | 0.091 | 0.001 | 0.144 |
+
+At 20 % 1/N leads every estimating rule; at 75 % the minimum-variance rules (min, min-c, ew-min) pass it by 0.016 to
+0.060 in Sharpe ratio at both sizes and both windows, while mv stays near zero. The optimisers gain on 1/N as
+idiosyncratic risk rises, as the source's footnote 23 reports. On 48 industries plus Mkt-RF (V2024, out of sample
+1979-07 to 2024-12, 546 months) only vt beats 1/N (0.169 against 0.159, $p = 0.025$); g-min-c (0.183, $p = 0.068$)
+and min-c (0.174, $p = 0.29$) lead without significance, and mv, bs and mv-min fall below 1/N beyond noise.
+
+**5, data vintage.**
+
+| Vintage | 1/N Sharpe (Industry, MKT/SMB/HML, FF-1, FF-4) | mv-c (A) Sharpe | $K_{max}$ Sharpe; CEQ | with lw-min, vt | lowest rank correlation with V2005 |
+| --- | --- | --- | --- | --- | --- |
+| V2005 | 0.1353, 0.2321, 0.1622, 0.1755 | 0.0869, 0.2256, 0.2085, 0.3497 | 2; 1 | 2; 1 | 1.000 |
+| V2005-alt industries | 0.1333, 0.2321, 0.1622, 0.1755 | 0.0902, 0.2256, 0.2085, 0.3497 | 2; 1 | 2; 1 | 0.962 |
+| V2005, size/book-to-market to 2004-12 | 0.1370, 0.2333, 0.1637, 0.1769 | 0.0881, 0.2267, 0.2099, 0.3505 | 2; 1 | 2; 1 | 0.999 |
+| V2024 | 0.1361, 0.2342, 0.1618, 0.1750 | 0.0964, 0.2345, 0.2042, 0.3610 | 2; 1 | 3; 1 | 0.962 |
+| live CIZ (202610) | 0.1354, 0.2347, 0.1613, 0.1745 | 0.0942, 0.2381, 0.2023, 0.3621 | 2; 1 | 3; 1 | 0.971 |
+
+$K_{max}$ and the ranking of the 13 arms survive every vintage (rank correlation at least 0.962); on the 2024 and
+live data vt beats 1/N on three of four datasets. 1/N moves by at most 0.004 across vintages, so its MKT/SMB/HML gap
+to Table 3 (0.2321 against 0.2240) persists on every vintage. The FF-4-factor mean-based arms move most: mv gives
+0.094 on V2005, 0.148 on V2024 and 0.086 on the live files (Table 3: 0.1841; the three FF-4-factor cells fall within
+the C1d tolerance on V2024), so the C1d misses track the vintage of the FF-4-factor inputs, the dataset on which the
+working paper and the article also disagree.
+
+**6, one period.** C7 above: on 2005-2024 1/N meets $K_{max} = 1$, and on 1973-2024 mv-c, bs-c (A) and vt beat it on
+two datasets.
+
+### Simulated market model (C6)
+
+Sharpe ratio per month, mean over 5 paths of 24,000 months (convention A unless named; the largest Monte Carlo
+standard error of a cell is 0.0084):
+
+| Arm | 10, 120 | 10, 360 | 10, 6000 | 25, 120 | 25, 360 | 25, 6000 | 50, 120 | 50, 360 | 50, 6000 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1/N | 0.1347 | 0.1341 | 0.1325 | 0.1395 | 0.1389 | 0.1374 | 0.1426 | 0.1419 | 0.1397 |
+| mv (true) | 0.1446 | 0.1440 | 0.1419 | 0.1446 | 0.1440 | 0.1419 | 0.1446 | 0.1440 | 0.1419 |
+| mv | -0.0008 | 0.0130 | 0.1358 | 0.0030 | -0.0030 | 0.1288 | 0.0033 | 0.0037 | 0.1219 |
+| bs | -0.0019 | 0.0162 | 0.1364 | 0.0030 | -0.0027 | 0.1296 | 0.0036 | 0.0042 | 0.1235 |
+| min | 0.1048 | 0.1065 | 0.1072 | 0.0709 | 0.0779 | 0.0780 | 0.0549 | 0.0644 | 0.0677 |
+| mv-c | 0.1114 | 0.1206 | 0.1383 | 0.1152 | 0.1213 | 0.1364 | 0.1183 | 0.1242 | 0.1362 |
+| bs-c | 0.1132 | 0.1243 | 0.1384 | 0.1146 | 0.1203 | 0.1365 | 0.1176 | 0.1237 | 0.1356 |
+| min-c | 0.1207 | 0.1214 | 0.1205 | 0.1166 | 0.1179 | 0.1160 | 0.1259 | 0.1258 | 0.1243 |
+| g-min-c | 0.1279 | 0.1282 | 0.1268 | 0.1307 | 0.1310 | 0.1292 | 0.1362 | 0.1369 | 0.1352 |
+| mv-min | -0.0027 | 0.0189 | 0.1363 | 0.0032 | -0.0022 | 0.1294 | 0.0039 | 0.0054 | 0.1233 |
+| ew-min | 0.1183 | 0.1113 | 0.1075 | 0.1062 | 0.0895 | 0.0787 | 0.1191 | 0.0841 | 0.0687 |
+| mv-c, convention B | 0.0999 | 0.1103 | 0.1237 | 0.0991 | 0.1107 | 0.1315 | 0.0979 | 0.1104 | 0.1321 |
+| bs-c, convention B | 0.1071 | 0.1175 | 0.1261 | 0.1092 | 0.1186 | 0.1328 | 0.1124 | 0.1197 | 0.1341 |
+
+Largest gap to Table 6 per arm: 1/N 0.007, mv (true) 0.006, mv 0.009, bs 0.010, min 0.018, mv-c 0.014 (B 0.013),
+bs-c 0.009 (B 0.006), min-c 0.013, g-min-c 0.006, mv-min 0.019, ew-min 0.070. The paths' factor Sharpe ratio averages
+0.142 to 0.145 against the population 0.144, while the source's single draw gives 0.1477, which explains most of the
+uniform shortfall of 1/N and mv (true) [INFERENCE]. At (10, 6000) mv-c and bs-c under A edge past 1/N (0.1383 and
+0.1384 against 0.1325), which breaks C6b; under B they stay below (0.1237, 0.1261), as in Table 6.
 
 ### Source values: four public datasets (RFS Tables 3-5)
 
@@ -471,7 +731,7 @@ Monthly Sharpe ratio; columns $(N, M)$:
 
 ## Reproduction
 
-Status: planned. The code is the next pass (skill `reproduce-case`, agent `case-reproducer`).
+Status: run on 2026-12-17 (code in `src/naive_diversification/`, tests in `tests/`, outputs in `results/`).
 
 ### Data
 
@@ -647,26 +907,45 @@ ablation 3 leaves the ranking intact; the design reading is supported when ablat
 
 A uv project in this folder, Python 3.12, package `naive_diversification`; dependencies checked on PyPI on 2026-12-16:
 numpy 2.5.5, pandas 3.1.2, scipy 1.18.1, scikit-learn 1.10.0, quadprog 0.1.14 (Goldfarb-Idnani active set, Windows
-and Linux wheels for CPython 3.12), pytest 9.2.0 (dev).
+and Linux wheels for CPython 3.12), pytest 9.2.0 (dev); matplotlib (3.11, pinned in `uv.lock`) draws the figures.
 
 ```bash
 cd cases/naive-diversification
 uv init --package --python 3.12 --name naive_diversification --vcs none --author-from none .
-uv add numpy==2.5.5 pandas==3.1.2 scipy==1.18.1 scikit-learn==1.10.0 quadprog==0.1.14
+uv add numpy==2.5.5 pandas==3.1.2 scipy==1.18.1 scikit-learn==1.10.0 quadprog==0.1.14 matplotlib
 uv add --dev pytest==9.2.0
 
 uv sync
-uv run python -m naive_diversification.fetch          # V2005, V2005-alt, V2024; checks sha256
-uv run python -m naive_diversification.fetch --live   # optional: live CIZ files, hashes recorded
-uv run python -m naive_diversification.run            # C1-C7, writes results/
+uv run python -m naive_diversification.fetch          # V2005, V2005-alt, V2024; checks bytes and sha256
+uv run python -m naive_diversification.fetch --live   # optional: replaces the live CIZ files, records their hashes
+uv run python -m naive_diversification.run            # C1-C7 and the mv-c convention B rows, writes results/
 uv run python -m naive_diversification.run --ablations
+uv run python -m naive_diversification.run --part base --part abl3   # any subset: base, base_B, c6, c6_B, c7, abl1-abl5
 uv run pytest
 ```
 
-Suggested modules: `fetch.py`, `data.py` (parsers, dataset assembly), `strategies.py` (one function per arm),
-`metrics.py` (Sharpe, CEQ, turnover, return-loss), `inference.py` (JK-Memmel, delta method, HAC, bootstrap),
-`theory.py` (Proposition 1, Kan-Zhou formulas), `simulate.py` (market model), `run.py`. `results/` holds
-`metrics.json`, `targets.json` (each target with its reproduced value and match flag) and figures.
+Modules: `fetch.py`, `data.py` (parsers, dataset assembly), `strategies.py` (every arm's weights from one window),
+`metrics.py` (rolling backtest, Sharpe, CEQ, turnover, return-loss), `inference.py` (JK-Memmel, delta method, HAC,
+bootstrap), `theory.py` (Proposition 1), `simulate.py` (market model), `source.py` (the published values),
+`run.py` (parts, targets, tables, figures). Each run updates `results/metrics.json` part by part (with hardware and
+wall times) and rewrites `results/targets.json` (every target with its reproduced value, match flag and misses, plus
+the convention B rows), four CSV tables (published against reproduced, per cell), `fig_sharpe.png` (Table 3 against
+the reproduction) and `fig_windows.png` (ablation 1); `results/log_*.txt` keep the console output with wall times.
+Committed outputs hold summary statistics only.
+
+**Run on 2026-12-17** (AMD Ryzen 7 7700, 8 logical processors, 32 GB, Windows 11, Python 3.12.4; 6 worker processes
+for the simulations). The committed run shared the machine with other cases' jobs, so its wall times are upper bounds
+on a loaded machine (`results/log_*.txt`):
+
+| Command | Parts (seconds) | Wall time, loaded machine, upper bound |
+| --- | --- | --- |
+| `fetch` | hash check of the 10 fixed files (already present) | about 1 s |
+| `run` | base 23.0, base_B 14.6, c6 284.7, c6_B 178.9, c7 44.2 | 10 min 6 s |
+| `run --ablations` | abl1 2.2, abl2 0.9, abl3 0.5, abl4 184.4, abl5 52.7 | 4 min 14 s |
+| `pytest` | 21 tests | 20 s |
+
+An earlier run of the same code that held the machine-wide CPU lock took 3 min 38 s for base, c6 and c7 (parts 7.4,
+189.1 and 15.5 s) and 1 min 51 s for the ablations; its logs were replaced by the committed run.
 
 ### Compute budget
 
@@ -674,7 +953,9 @@ CPU only. The empirical comparison (four datasets, 14 arms, 377 months; the exte
 resamples) takes under 2 minutes. C6 dominates: 5 paths x 3 values of $N$ x about 65,500 windows x 4 constrained arms
 is about 3.9 million small quadratic programmes, near 20 minutes on one core, so the run spreads the paths over the
 cores. Expected main run: 15 to 30 minutes on an 8-core laptop. Ablations: about 30 minutes, mostly the 75 %
-idiosyncratic-volatility simulation.
+idiosyncratic-volatility simulation. Measured (table above): 10 min 6 s for the main run with the convention B rows
+and 4 min 14 s for the ablations on a loaded machine; 3 min 38 s (without the B rows) and 1 min 51 s while holding the
+CPU lock. quadprog solves a 50-asset programme in about a millisecond, well under the plan's estimate.
 
 ### Risks
 
@@ -741,31 +1022,71 @@ Made on 2026-12-17 from the independent plan review (1 blocker, 3 major, 6 minor
 
 ## Lessons
 
-To be confirmed by the reproduction; derived facts so far:
+From the reproduction (V2005 paper sample unless named; numbers in Results):
 
-- An optimiser pays for every moment it estimates. With means estimated over $M$ months, the expected utility loss is
-  $N/(2\gamma M)$ (Kan and Zhou 2007), against a gain of $(S_*^2 - S_{ew}^2)/(2\gamma)$; monthly equity Sharpe ratios
-  near 0.15 make the gain small, so the window must exceed $N/(S_*^2 - S_{ew}^2)$, thousands of months for 25 assets.
-- Problem features that call for 1/N: assets with low and similar Sharpe ratios, assets that are already diversified,
-  many assets against a short window, costly turnover. Features that favour optimisation: few assets (MKT/SMB/HML),
-  assets of very different risk such as zero-cost factor portfolios (FF-4-factor, where min-c doubles 1/N's Sharpe
-  ratio), high idiosyncratic volatility, long windows.
+- An optimiser pays for every moment it estimates, and the means cost most. With means estimated over $M$ months, the
+  expected utility loss is $N/(2\gamma M)$ (Kan and Zhou 2007), against a gain of $(S_*^2 - S_{ew}^2)/(2\gamma)$. On
+  these data the rules that estimate means (mv, bs, mv-min) trail 1/N on all four datasets at the paper's 120-month
+  window, and Proposition 1 calibrated on each dataset puts the break-even window between 179 and 471 months. Past it
+  the plug-in rule can win by a wide margin (FF-1-factor, +0.36 in monthly Sharpe ratio at 240 months); where it lies
+  beyond the data (Industry, 471 months) the rule loses at every window tried.
+- 1/N's lead depends on the asset menu. On Industry and MKT/SMB/HML no rule beats it beyond noise, and on 48
+  industries only volatility timing does ($p = 0.02$). On the two FF datasets (20 size and book-to-market portfolios
+  plus factors), rules that estimate covariances and regularise them beat 1/N beyond noise by every test (Ledoit-Wolf
+  minimum variance and inverse-variance weights on both, constrained minimum variance on FF-4-factor), and so does the
+  long-only tangency portfolio on both.
+  In the market model, raising idiosyncratic volatility from 20 % to 75 % a year turns minimum variance from a loser
+  into a clear winner, as the source predicts.
+- The form of a constraint can decide the comparison. The same rule, mean-variance with $x \ge 0$, beats 1/N on two of
+  four datasets as the long-only tangency portfolio and on one as the fully invested $\gamma = 1$ portfolio the source
+  ran; a rebuild from the article's text gets the first.
 - Constraints and covariance shrinkage carry most of an optimiser's value on these data; estimated means carry most
-  of its loss (in Table 3, min-c beats mv on all four public datasets, and min beats mv on three).
-- Normalising weights by $\lvert\mathbf{1}^\top x\rvert$ makes mean-based rules explode when the estimated tangency
-  nears the asymptote; an evaluation design choice can decide the comparison.
+  of its loss (in Table 3, min-c beats mv on all four public datasets, and min beats mv on three; the reproduction
+  agrees on both counts).
+- Normalising weights by $\lvert\mathbf{1}^\top x\rvert$ hides part of what mean-based rules know: scaled to 1/N's
+  expected return with the T-bill as complement, mv beats 1/N on both FF datasets in Sharpe ratio, while its CEQ stays
+  below 1/N's. An evaluation design choice can decide the comparison.
+- After publication the record splits by period: over 2005-2024 no optimiser beats 1/N on more than one dataset, while
+  the market portfolio beats it on three; over 1973-2024 the long-only tangency and volatility timing beat it on two.
+- Problem features that call for 1/N: assets with low and similar Sharpe ratios, assets that are already diversified,
+  many assets against a short window, costly turnover, means that must be estimated. Features that favour
+  optimisation: assets that differ in risk and correlation structure (the size and book-to-market grid with factors),
+  high idiosyncratic volatility, windows long against the number of means estimated, a shrunk or constrained
+  covariance estimate.
 
 ## Limits and open checks
 
 - The S&P sector and MSCI datasets are private; dm and mp are kept as published values; their cells stay outside the
   targets.
-- The 90-day T-bill rate named by the source was out of reach (FRED timed out); a sensitivity with FRED TB3MS remains
-  open.
-- Return-loss (Table 5 panel B), $M = 60$, other risk aversions and the expanding window appear in the source's
-  separate robustness appendix; they are reported here without targets.
+- The mv-c convention decides C4, C7a and the verdict. The rule fixed before the run chose A (the long-only tangency
+  portfolio); the source's out-of-sample tables follow B (fully invested with $\gamma = 1$) and its working paper's
+  in-sample panel follows A. Both versions are reported; the status follows the fixed rule, and B is a sensitivity
+  identified after the run.
+- The FF-4-factor misses (min and ew-min in C1b, mv, bs and mv-min in C1d) track the data vintage (ablation 5); the
+  authors' download remains unarchived.
+- C3d misses on one near tie: g-min-c on MKT/SMB/HML trades 0.9996 times 1/N (source 1.09). The tolerance "all 36"
+  stays as fixed.
+- ew-min in the simulation: the closed form passes its Monte Carlo test (it minimises the expected variance of
+  eq. A29) and matches Table 3 within 0.002 on Industry, MKT/SMB/HML and FF-1-factor, yet keeps more weight on 1/N at
+  $M = 120$ than Table 6 shows (C6a misses at $N = 25$ and 50). The source's simulation may build ew-min's inputs
+  differently; open.
+- HAC: Bartlett kernel with the plan's bandwidth (5 lags at 377 months). Ledoit and Wolf (2008) recommend a
+  prewhitened quadratic-spectral kernel and a studentised bootstrap; both remain open. The bootstrap intervals are
+  percentile intervals.
+- Verified BASE uses the HAC test of the Sharpe ratio, the judged metric; the rule's text names no metric.
+- Ablation 1's $M^*$ use in-sample Sharpe ratios, which overstate $S_*$, so they are lower bounds; the window sweep also
+  changes the evaluation months.
+- Ablation 2's look-ahead rung minimises variance; its Sharpe ratio is a side effect.
+- The live files are the 202610 release already in `data/live/` (hashes equal the front matter); `fetch --live` was
+  left unrun because it replaces them with the current month's release.
+- The 90-day T-bill sensitivity (FRED TB3MS) remains open; with the library's 1-month RF, 1/N reproduces Table 3
+  within 0.0002 on three datasets, so it is low priority.
+- Return-loss (Table 5 panel B), other risk aversions, $M = 60$ and the expanding window appear in the source's
+  separate robustness appendix; they are reported without targets (`results/metrics.json`, ablation 1).
 - Tu and Zhou (2011) combination rules and Kritzman, Page and Turkington's (2010) long-run mean inputs are left for a
   later pass; either could move BASE.
-- The mv-c convention rests on the evidence quoted above; the run reports both versions.
+- The verified scorecard is left to the independent judge; the claimed scorecard above stands as written before the
+  run.
 
 ## Sources
 

@@ -1,0 +1,386 @@
+{
+ "rows": [
+  {
+   "claim": "C1a",
+   "metric": "sharpe: 1/N and vw (5 cells)",
+   "reproduced": "5 of 5 within 0.01",
+   "tolerance": "at least 4 of 5",
+   "match": true,
+   "misses": []
+  },
+  {
+   "claim": "C1b",
+   "metric": "sharpe: min, min-c, g-min-c, ew-min (16 cells)",
+   "reproduced": "14 of 16 within 0.02",
+   "tolerance": "at least 13 of 16",
+   "match": true,
+   "misses": [
+    "min FF-4-factor: 0.0460 vs -0.0183",
+    "ew-min FF-4-factor: 0.0498 vs -0.0161"
+   ]
+  },
+  {
+   "claim": "C1c",
+   "metric": "sharpe: mv-c, bs-c (8 cells)",
+   "reproduced": "4 of 8 within 0.03",
+   "tolerance": "at least 7 of 8",
+   "match": false,
+   "misses": [
+    "mv-c MKT/SMB/HML: 0.2256 vs 0.1084",
+    "mv-c FF-4-factor: 0.3497 vs 0.2024",
+    "bs-c MKT/SMB/HML: 0.2458 vs 0.1514",
+    "bs-c FF-4-factor: 0.3476 vs 0.2062"
+   ]
+  },
+  {
+   "claim": "C1d",
+   "metric": "sharpe: mv, bs, mv-min (12 cells)",
+   "reproduced": "9 of 12 within 0.080",
+   "tolerance": "at least 10 of 12",
+   "match": false,
+   "misses": [
+    "mv FF-4-factor: 0.0938 vs 0.1841",
+    "bs FF-4-factor: 0.0892 vs 0.1791",
+    "mv-min FF-4-factor: 0.0862 vs 0.1757"
+   ]
+  },
+  {
+   "claim": "C1e",
+   "metric": "sharpe significance class (40 cells)",
+   "reproduced": "36 of 40 same class",
+   "tolerance": "at least 32 of 40",
+   "match": true,
+   "misses": [
+    "mv-c Industry: neither (p = 0.056) vs below (p = 0.03)",
+    "mv-c MKT/SMB/HML: neither (p = 0.444) vs below (p = 0.02)",
+    "mv-c FF-4-factor: above (p = 0.002) vs neither (p = 0.27)",
+    "bs-c FF-4-factor: above (p = 0.002) vs neither (p = 0.25)"
+   ]
+  },
+  {
+   "claim": "C2a",
+   "metric": "ceq: 1/N and vw (5 cells)",
+   "reproduced": "5 of 5 within 0.0005",
+   "tolerance": "at least 4 of 5",
+   "match": true,
+   "misses": []
+  },
+  {
+   "claim": "C2b",
+   "metric": "ceq: min, min-c, g-min-c, ew-min (16 cells)",
+   "reproduced": "16 of 16 within 0.001",
+   "tolerance": "at least 13 of 16",
+   "match": true,
+   "misses": []
+  },
+  {
+   "claim": "C2c",
+   "metric": "ceq: mv-c, bs-c (8 cells)",
+   "reproduced": "8 of 8 within 0.0015",
+   "tolerance": "at least 7 of 8",
+   "match": true,
+   "misses": []
+  },
+  {
+   "claim": "C2d",
+   "metric": "ceq: mv, bs, mv-min (12 cells)",
+   "reproduced": "12 of 12 same sign and factor 10 (|pub| >= 0.01), else within 0.003",
+   "tolerance": "at least 10 of 12",
+   "match": true,
+   "misses": []
+  },
+  {
+   "claim": "C2e",
+   "metric": "ceq significance class (40 cells)",
+   "reproduced": "38 of 40 same class",
+   "tolerance": "at least 32 of 40",
+   "match": true,
+   "misses": [
+    "bs FF-4-factor: below (p = 0.027) vs neither (p = 0.06)",
+    "mv-min FF-4-factor: below (p = 0.027) vs neither (p = 0.07)"
+   ]
+  },
+  {
+   "claim": "C3a",
+   "metric": "1/N turnover (4 cells)",
+   "reproduced": "4 of 4 within 10 %: 0.0217, 0.0237, 0.0163, 0.0199",
+   "tolerance": "all 4",
+   "match": true,
+   "misses": []
+  },
+  {
+   "claim": "C3b",
+   "metric": "turnover relative to 1/N: min, min-c, g-min-c, ew-min, mv-c, bs-c",
+   "reproduced": "19 of 24 within 25 %",
+   "tolerance": "at least 20 of 24",
+   "match": false,
+   "misses": [
+    "mv-c MKT/SMB/HML: 1.48 vs 4.12",
+    "mv-c FF-4-factor: 3.41 vs 13.82",
+    "bs-c MKT/SMB/HML: 1.30 vs 3.65",
+    "bs-c FF-1-factor: 12.49 vs 17.32",
+    "bs-c FF-4-factor: 3.53 vs 13.07"
+   ]
+  },
+  {
+   "claim": "C3c",
+   "metric": "turnover relative to 1/N: mv, bs, mv-min",
+   "reproduced": "11 of 12 factor 10",
+   "tolerance": "at least 10 of 12",
+   "match": true,
+   "misses": [
+    "mv Industry: 18577.06 vs 606594.36"
+   ]
+  },
+  {
+   "claim": "C3d",
+   "metric": "every optimising arm trades more than 1/N (36 cells)",
+   "reproduced": "35 of 36",
+   "tolerance": "all 36",
+   "match": false,
+   "misses": []
+  },
+  {
+   "claim": "C4",
+   "metric": "K_max, Sharpe; CEQ (paper arms, four datasets)",
+   "reproduced": "2; 1",
+   "tolerance": "holds when both at most 1; contradicted when either at least 2",
+   "match": "contradicted",
+   "misses": []
+  },
+  {
+   "claim": "C5",
+   "metric": "critical windows M* (13 statements)",
+   "reproduced": "13 of 13 hold",
+   "tolerance": "all 13",
+   "match": true,
+   "misses": []
+  },
+  {
+   "claim": "C6a",
+   "metric": "Table 6 Sharpe ratios, 5-path mean (99 cells)",
+   "reproduced": "97 of 99 within 0.020",
+   "tolerance": "at least 80 of 99",
+   "match": true,
+   "misses": [
+    "ew-min (25, 120): 0.1062 vs 0.081",
+    "ew-min (50, 120): 0.1191 vs 0.0496"
+   ]
+  },
+  {
+   "claim": "C6b",
+   "metric": "cells where an arm beats 1/N",
+   "reproduced": "bs (10, 6000); bs-c (10, 6000); mv (10, 6000); mv-c (10, 6000); mv-min (10, 6000)",
+   "tolerance": "identical set: mv, bs, mv-min at (10, 6000)",
+   "match": false,
+   "misses": []
+  },
+  {
+   "claim": "C7a",
+   "metric": "K_max, V2024, a_1973_2024",
+   "reproduced": "2; 1",
+   "tolerance": "at most 1 for both metrics",
+   "match": false,
+   "misses": []
+  },
+  {
+   "claim": "C7b",
+   "metric": "K_max, V2024, b_2005_2024",
+   "reproduced": "1; 1",
+   "tolerance": "at most 1 for both metrics",
+   "match": true,
+   "misses": []
+  },
+  {
+   "claim": "C4+, C7+",
+   "metric": "K_max with lw-min and vt added",
+   "reproduced": "C4+ 2; 1 | C7+ a_1973_2024 2; 1 | C7+ b_2005_2024 1; 1",
+   "tolerance": "same rule, reported",
+   "match": "reported",
+   "misses": []
+  }
+ ],
+ "verdict": "not-reproduced",
+ "convention_B_sensitivity": {
+  "rows": [
+   {
+    "claim": "C1a",
+    "metric": "sharpe: 1/N and vw (5 cells)",
+    "reproduced": "5 of 5 within 0.01",
+    "tolerance": "at least 4 of 5",
+    "match": true,
+    "misses": []
+   },
+   {
+    "claim": "C1b",
+    "metric": "sharpe: min, min-c, g-min-c, ew-min (16 cells)",
+    "reproduced": "14 of 16 within 0.02",
+    "tolerance": "at least 13 of 16",
+    "match": true,
+    "misses": [
+     "min FF-4-factor: 0.0460 vs -0.0183",
+     "ew-min FF-4-factor: 0.0498 vs -0.0161"
+    ]
+   },
+   {
+    "claim": "C1c",
+    "metric": "sharpe: mv-c, bs-c (8 cells)",
+    "reproduced": "8 of 8 within 0.03",
+    "tolerance": "at least 7 of 8",
+    "match": true,
+    "misses": []
+   },
+   {
+    "claim": "C1d",
+    "metric": "sharpe: mv, bs, mv-min (12 cells)",
+    "reproduced": "9 of 12 within 0.080",
+    "tolerance": "at least 10 of 12",
+    "match": false,
+    "misses": [
+     "mv FF-4-factor: 0.0938 vs 0.1841",
+     "bs FF-4-factor: 0.0892 vs 0.1791",
+     "mv-min FF-4-factor: 0.0862 vs 0.1757"
+    ]
+   },
+   {
+    "claim": "C1e",
+    "metric": "sharpe significance class (40 cells)",
+    "reproduced": "39 of 40 same class",
+    "tolerance": "at least 32 of 40",
+    "match": true,
+    "misses": [
+     "bs-c MKT/SMB/HML: below (p = 0.045) vs neither (p = 0.09)"
+    ]
+   },
+   {
+    "claim": "C2a",
+    "metric": "ceq: 1/N and vw (5 cells)",
+    "reproduced": "5 of 5 within 0.0005",
+    "tolerance": "at least 4 of 5",
+    "match": true,
+    "misses": []
+   },
+   {
+    "claim": "C2b",
+    "metric": "ceq: min, min-c, g-min-c, ew-min (16 cells)",
+    "reproduced": "16 of 16 within 0.001",
+    "tolerance": "at least 13 of 16",
+    "match": true,
+    "misses": []
+   },
+   {
+    "claim": "C2c",
+    "metric": "ceq: mv-c, bs-c (8 cells)",
+    "reproduced": "8 of 8 within 0.0015",
+    "tolerance": "at least 7 of 8",
+    "match": true,
+    "misses": []
+   },
+   {
+    "claim": "C2d",
+    "metric": "ceq: mv, bs, mv-min (12 cells)",
+    "reproduced": "12 of 12 same sign and factor 10 (|pub| >= 0.01), else within 0.003",
+    "tolerance": "at least 10 of 12",
+    "match": true,
+    "misses": []
+   },
+   {
+    "claim": "C2e",
+    "metric": "ceq significance class (40 cells)",
+    "reproduced": "38 of 40 same class",
+    "tolerance": "at least 32 of 40",
+    "match": true,
+    "misses": [
+     "bs FF-4-factor: below (p = 0.027) vs neither (p = 0.06)",
+     "mv-min FF-4-factor: below (p = 0.027) vs neither (p = 0.07)"
+    ]
+   },
+   {
+    "claim": "C3a",
+    "metric": "1/N turnover (4 cells)",
+    "reproduced": "4 of 4 within 10 %: 0.0217, 0.0237, 0.0163, 0.0199",
+    "tolerance": "all 4",
+    "match": true,
+    "misses": []
+   },
+   {
+    "claim": "C3b",
+    "metric": "turnover relative to 1/N: min, min-c, g-min-c, ew-min, mv-c, bs-c",
+    "reproduced": "24 of 24 within 25 %",
+    "tolerance": "at least 20 of 24",
+    "match": true,
+    "misses": []
+   },
+   {
+    "claim": "C3c",
+    "metric": "turnover relative to 1/N: mv, bs, mv-min",
+    "reproduced": "11 of 12 factor 10",
+    "tolerance": "at least 10 of 12",
+    "match": true,
+    "misses": [
+     "mv Industry: 18577.06 vs 606594.36"
+    ]
+   },
+   {
+    "claim": "C3d",
+    "metric": "every optimising arm trades more than 1/N (36 cells)",
+    "reproduced": "35 of 36",
+    "tolerance": "all 36",
+    "match": false,
+    "misses": []
+   },
+   {
+    "claim": "C4",
+    "metric": "K_max, Sharpe; CEQ (paper arms, four datasets)",
+    "reproduced": "1; 1",
+    "tolerance": "holds when both at most 1; contradicted when either at least 2",
+    "match": "holds",
+    "misses": []
+   },
+   {
+    "claim": "C5",
+    "metric": "critical windows M* (13 statements)",
+    "reproduced": "13 of 13 hold",
+    "tolerance": "all 13",
+    "match": true,
+    "misses": []
+   },
+   {
+    "claim": "C6a",
+    "metric": "Table 6 Sharpe ratios, 5-path mean (99 cells)",
+    "reproduced": "97 of 99 within 0.020",
+    "tolerance": "at least 80 of 99",
+    "match": true,
+    "misses": [
+     "ew-min (25, 120): 0.1062 vs 0.081",
+     "ew-min (50, 120): 0.1191 vs 0.0496"
+    ]
+   },
+   {
+    "claim": "C6b",
+    "metric": "cells where an arm beats 1/N",
+    "reproduced": "bs (10, 6000); mv (10, 6000); mv-min (10, 6000)",
+    "tolerance": "identical set: mv, bs, mv-min at (10, 6000)",
+    "match": true,
+    "misses": []
+   },
+   {
+    "claim": "C7a",
+    "metric": "K_max, V2024, a_1973_2024",
+    "reproduced": "1; 1",
+    "tolerance": "at most 1 for both metrics",
+    "match": true,
+    "misses": []
+   },
+   {
+    "claim": "C7b",
+    "metric": "K_max, V2024, b_2005_2024",
+    "reproduced": "1; 1",
+    "tolerance": "at most 1 for both metrics",
+    "match": true,
+    "misses": []
+   }
+  ],
+  "verdict": "partly-reproduced"
+ }
+}

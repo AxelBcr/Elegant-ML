@@ -1,0 +1,36 @@
+part abl1 ...
+part abl1: 2.2 s
+part abl2 ...
+part abl2: 0.9 s
+part abl3 ...
+part abl3: 0.5 s
+part abl4 ...
+part abl4: 184.4 s
+part abl5 ...
+part abl5: 52.7 s
+C1a      True          5 of 5 within 0.01
+C1b      True          14 of 16 within 0.02
+C1c      False         4 of 8 within 0.03
+C1d      False         9 of 12 within 0.080
+C1e      True          36 of 40 same class
+C2a      True          5 of 5 within 0.0005
+C2b      True          16 of 16 within 0.001
+C2c      True          8 of 8 within 0.0015
+C2d      True          12 of 12 same sign and factor 10 (|pub| >= 0.01), else within 0.003
+C2e      True          38 of 40 same class
+C3a      True          4 of 4 within 10 %: 0.0217, 0.0237, 0.0163, 0.0199
+C3b      False         19 of 24 within 25 %
+C3c      True          11 of 12 factor 10
+C3d      False         35 of 36
+C4       contradicted  2; 1
+C5       True          13 of 13 hold
+C6a      True          97 of 99 within 0.020
+C6b      False         bs (10, 6000); bs-c (10, 6000); mv (10, 6000); mv-c (10, 6000); mv-min (10, 6000)
+C7a      False         2; 1
+C7b      True          1; 1
+C4+, C7+ reported      C4+ 2; 1 | C7+ a_1973_2024 2; 1 | C7+ b_2005_2024 1; 1
+verdict: not-reproduced
+
+real	4m14.436s
+user	0m0.000s
+sys	0m0.000s

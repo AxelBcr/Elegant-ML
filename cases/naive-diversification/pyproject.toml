@@ -1,0 +1,23 @@
+[project]
+name = "naive-diversification"
+version = "0.1.0"
+description = "Reproduction of the case: 1/N against optimised portfolios, naive diversification judged out of sample"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy==2.5.5",
+    "pandas==3.1.2",
+    "quadprog==0.1.14",
+    "scikit-learn==1.10.0",
+    "scipy==1.18.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.8,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+]
