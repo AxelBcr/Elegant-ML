@@ -19,9 +19,9 @@ data:
   url: https://raw.githubusercontent.com/hexiangnan/neural_collaborative_filtering/4aab159e81c44b062c091bdaed0ab54ac632371f/Data/
   licence: "MovieLens 1M terms of GroupLens (research use only, no redistribution, no commercial use, citation of Harper and Konstan 2015); the NCF repository is Apache-2.0 and its split files are derived from ML-1M, so the GroupLens terms apply to them"
   sha256: ddef1a89cba79b99b92225148eb360dfda463d65c4b75432ff8d5bdee6ccad91  # manifest of the 4 files, defined under Reproduction > Data
-score_claimed: 4/12
+score_claimed: 4/14
 score_verified: n/a
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # A tuned dot product against learned MLP similarities (NCF) on MovieLens 1M, with EASE, iALS and a synthetic test of how much data an MLP needs to learn a dot product
@@ -39,8 +39,8 @@ published split with the published settings, adds the two strongest simple model
 and a tuned iALS), decides every comparison with a two-way bootstrap over users and seeds fixed before any run, checks
 the ordering under full-ranking metrics, and reruns the synthetic study at reduced size. The screen already
 reproduced the popularity baseline exactly (0.4535 and 0.2543) and found that the test file holds 99 negatives per
-user, 156 of which are the user's own test item. The lesson to be confirmed: when interactions are close to a
-low-rank bilinear structure and the data are moderate, the combiner's inductive bias matters more than its
+user, and for 156 users one of them is the user's own test item. The lesson to be confirmed: when interactions are
+close to a low-rank bilinear structure and the data are moderate, the combiner's inductive bias matters more than its
 flexibility, and a reported gain of a flexible combiner counts only after a tuned simple baseline and a stopping rule
 that never sees the test set.
 
@@ -159,7 +159,7 @@ All arms train on the same rows, use the item universe 0 to 3705, and are scored
 | MLP-128 | embeddings of 128 per side, concatenation (256) → ReLU 128 → ReLU 64 → $\sigma(\mathbf h^\top \mathbf a + b_o)$ | NCF Sec. 3.3 at predictive factor 64; the MLP stage of Dacrema's NeuMF configuration (code layers `[256,128,64]`, first entry the concatenation); second stage of the pipeline | the learned similarity alone, at $d = 2k = 128$, where Rendle places NCF's MLP-3 at factor 64 (App. A.3) |
 | NeuMF-pre-192 (strong baseline) | GMF-64 and MLP-128 fused at the output, $\hat y = \sigma(\mathbf h^\top[\mathbf p^G \odot \mathbf q^G;\ \mathbf a^M] + b_o)$, initialised from the two trained stages with $\mathbf h = [0.5\,\mathbf h_G;\ 0.5\,\mathbf h_M]$ and $b_o = 0.5(b_G + b_M)$ | NCF Sec. 3.4 and 3.4.1, `NeuMF.py`; configuration of Dacrema et al. (additional material, Table 60): GMF factors 64, layers `[256,128,64]`, no L2, 4 negatives, batch 256, Adam lr 0.001 for the two stages, SGD lr 0.001 for NeuMF, 10 epochs per stage chosen by early stopping on their validation set | NCF's headline model; $d = 64 + 128 = 192$ per side, 1,912,513 parameters |
 | EASE | $\hat B = \mathbb I - \hat P\,\mathrm{diagMat}(\vec 1 \oslash \mathrm{diag}\,\hat P)$, $\hat P = (X^\top X + \lambda\mathbb I)^{-1}$, score $X_{u\cdot}\hat B$ (Steck Eq. 4, 7, 8) | $\lambda$ chosen on the holdout from {100, 200, 500, 1000, 1320, 2000, 3000, 5000, 10000}; also $\lambda = 1{,}320$, Dacrema's value (additional material, Table 59) | the strongest model outside the dot-product family reported under this protocol (0.7192 / 0.4494, Dacrema Table 7); 13.7 million weights |
-| Fixed references (published, never rerun here) | NCF NeuMF-pre factor 64: 0.730 / 0.447 (NCF Table 2); NCF MLP-3 factor 64: 0.702 / 0.426 (Tables 3, 4); NCF GMF factor 64: 0.705 / 0.430 (Fig. 4, read from its vector paths, about ±0.002); SLIM 0.7162 / 0.4468 and iALS 0.7111 / 0.4383 (Rendle Table 1, from Dacrema); NeuMF reruns 0.7120 / 0.4369 (Dacrema 2019 Table 6) and 0.6952 / 0.4211 (Anelli Table 1) | as published | the NCF numbers were selected on the test set (Rendle Sec. 3.4; `GMF.py`, `MLP.py`, `NeuMF.py` keep the epoch with the best test HR), so they are optimistic for NCF |
+| Fixed references (published, never rerun here) | NCF NeuMF-pre factor 64: 0.730 / 0.447 (NCF Table 2); NCF MLP-3 factor 64: 0.702 / 0.426 (Tables 3, 4); NCF GMF factor 64: 0.705 / 0.430 (Fig. 4, read 0.704 / 0.430 from its vector paths with a calibration that reads 0.001 low; HR corrected to 0.705; about ±0.002); SLIM 0.7162 / 0.4468 and iALS 0.7111 / 0.4383 (Rendle Table 1, from Dacrema); NeuMF reruns 0.7120 / 0.4369 (Dacrema 2019 Table 6) and 0.6952 / 0.4211 (Anelli Table 1) | as published | the NCF numbers were selected on the test set (Rendle Sec. 3.4; `GMF.py`, `MLP.py`, `NeuMF.py` keep the epoch with the best test HR), so they are optimistic for NCF |
 
 **NCF training recipe** (all three NCF arms, from `GMF.py`, `MLP.py`, `NeuMF.py` at commit `4aab159` and Dacrema's
 Table 60): each epoch, every training pair gives one positive and 4 negatives drawn uniformly from the items absent
@@ -182,9 +182,12 @@ the dot product with the NCF recipe.
 
 Claimed-pass scorecard, scored by the independent judge (batch B, candidate B5, 5 / 12) from the sources alone and
 re-checked here against the rubric's current anchors and gates. Changes: COST lowered from 2 to 1 (the reason is in
-its row), which moves the verdict from partly elegant to not elegant; the PARAMS count made exact with the item count
-from the screen (3,706); the BASE noise figure computed from the screen. The case is kept for its BASE question and
-for its lesson, which the verified pass can move (see the reading rules under Results).
+its row); UNC scored 0 after the independent plan review (the judge had N/A; the model outputs interaction
+probabilities), which sets the maximum at 14; the PARAMS count made exact with the item count from the screen
+(3,706); the BASE noise figure computed from the screen. Each of the two score changes alone takes the judge's
+5 / 12 (42 %, partly elegant) under 40 %: 4 / 12 (33 %) with COST at 1, 5 / 14 (36 %) with UNC at 0; together they
+give 4 / 14 (29 %), not elegant. The case is kept for its BASE question and for its lesson, which the verified pass
+can move (see the reading rules under Results).
 
 ### Scorecard: tuned dot-product matrix factorisation (pass: claimed)
 
@@ -196,22 +199,24 @@ for its lesson, which the verified pass can move (see the reading rules under Re
 | READ | 0 | Latent factors without domain meaning; the paper reads none of them. The item bias, a popularity offset, is the one readable parameter. |
 | BASE | 1 | Table 1: 0.7294 / 0.4523 against NeuMF 0.7093 / 0.4349 (Dacrema's validation-selected rerun), SLIM 0.7162 / 0.4468, iALS 0.7111 / 0.4383; against NCF's own pretrained NeuMF (test-selected) 0.730 / 0.447, HR ties (Fig. 2). The MF value is an 8-run mean without spread (App. A.2), the others single runs, and no comparison has an interval. Over 6,040 users the binomial SE of HR at 0.73 is 0.0057 (screen): the 0.020 gap to NeuMF is 3.5 times that SE, the gap to EASE (0.7192 / 0.4494, Dacrema Table 7), the strongest model outside the dot-product family under this protocol, is 0.010 (1.8 times) and 0.003. A later tuned iALS ties MF (0.730 / 0.453, Rendle 2022 Table 5). |
 | COST | 1 | Adjusted from 2. Data public under the GroupLens research terms and code public (Apache-2.0), but the MF script needs the NCF code, which "assumes a Python 2 runtime" (README of `dot_vs_learned_similarity`), unpinned requirements (`keras>=2.3.1`, `numpy>=1.16.4`), manual download and copy steps, and per-example SGD in a pure Python loop ("The code is not optimized for speed", same README): about 9 million Python-level updates per epoch for 256 epochs, hours per run [inference from the loop]. This case's project aims at 2. |
-| UNC | N/A | The judged output is a ranked list; the problem asks for no uncertainty statement. |
+| UNC | 0 | The logistic outputs $\sigma(\phi)$ are interaction probabilities; the source ranks by them and leaves their calibration unchecked. |
 
-Score: 4 / 12 (33 %). Verdict: not elegant. Flags: none.
+Score: 4 / 14 (29 %). Verdict: not elegant. Flags: none.
 Red flags: (1) a sampled metric over 100 candidates, which Krichene and Rendle (2020, Table 3) show can reverse the
 order of recommenders on this very split; (2) an asymmetric comparison: MF tuned on a holdout and averaged over 8
 runs against NCF numbers selected on the test set (Sec. 3.4), conservative for MF, with no NCF arm retrained under
 the same budget; (3) no spread over seeds and no interval anywhere; (4) Sec. 3.5 concedes that the MLP setups "could
 be further improved"; (5) the synthetic study draws its labels from the dot-product family; (6) its text says "In all
 cases, the approximation error is well above" 0.01, while its own Figure 3 shows 0.0050 to 0.0087 for $d = 16$ with
-the two wider MLPs and at least 32,000 users (vector values under Results).
-Open checks: C3 to C5 with intervals (BASE), A5 sampled against full ranking, S1, S3, A10 and the low-rank
+the two wider MLPs and at least 32,000 users (vector values under Results). Red flags (1) and (3) touch BASE, which
+stays 1 because tuned iALS ties MF; (5) touches THEORY, which stays 1; (2), (4) and (6) lower no score.
+Open checks: C3 to C5 and A1 with intervals (BASE), A5 sampled against full ranking, S1, S3, A10 and the low-rank
 diagnostics (THEORY), the project's one timed command (COST).
 
 For contrast, NeuMF on the same rubric: GOAL 1 (log loss on sampled negatives, judged on ranking), THEORY 0 (generic
 capacity: "a neural architecture that can learn an arbitrary function from data", NCF abstract),
-PARAMS 0 (1,912,513 weights, no L2), READ 0, and its published numbers rest on test-set epoch selection.
+PARAMS 0 (1,912,513 weights, no L2), READ 0, UNC 0 (sigmoid outputs with unchecked calibration), and its published
+numbers rest on test-set epoch selection.
 
 ## Results
 
@@ -313,17 +318,19 @@ matches and another target misses, or when C3 is inconclusive with both point es
 `not-reproduced` when C3 is contradicted on either metric, or inconclusive with a point estimate at or below 0.
 
 **Reading for the verified scorecard** (decided now, applied by the verified pass):
-- BASE: 2 when C3 is superior on both metrics and MF-192 − EASE (holdout $\lambda$) has both intervals above 0; 0
-  when an interval of MF-192 − NeuMF-pre or MF-192 − EASE lies below 0 (gate: simplification); 1 in every other case
-  (MF matches the strongest alternative within noise). iALS counts as the same family (dot product, other loss), so
-  a tie with it leaves BASE unchanged. A reversal under full ranking (A5) enters the red flags.
+- BASE: 2 when C3 is superior on both metrics and both intervals of MF-192 minus the A1 NeuMF and of MF-192 minus
+  EASE (holdout $\lambda$) lie above 0; 0 when an interval of MF-192 minus NeuMF-pre, minus the A1 NeuMF, or minus
+  EASE lies below 0 (gate: simplification); 1 in every other case (MF matches the strongest alternative within
+  noise). iALS counts as the same family (dot product, other loss), so a tie with it leaves BASE unchanged. A
+  reversal under full ranking (A5) enters the red flags.
 - COST: 2 when `uv run python -m ncf_vs_dot_product.run` completes E1 from the fetched data within 60 minutes on the
   8-core CPU (wall time in `results/timing.json`); 1 otherwise.
 - THEORY: 2 when (i) S1 and S3 match and the bilinear control (A10) stays within 0.002 of its least-squares floor in
   every cell, so the MLP's gap is one of structure, and (ii) the low-rank check holds on MovieLens: MF's HR@10 gain from
-  $d = 96$ (A4) to $d = 192$ (C1a) is below 0.003, and no MF − EASE interval lies below 0, so a full-rank item-item
-  model finds no structure the rank-192 model misses; 1 otherwise.
-- GOAL 1, PARAMS 0, READ 0 and UNC N/A carry over unless the runs give new evidence.
+  $d = 96$ (A4) to $d = 192$ (C1a) has a two-way bootstrap 95 % interval whose upper end lies below 0.005, and no MF
+  minus EASE interval lies below 0, so a full-rank item-item model finds no structure the rank-192 model misses;
+  1 otherwise.
+- GOAL 1, PARAMS 0, READ 0 and UNC 0 carry over unless the runs give new evidence.
 
 ## Reproduction
 
@@ -389,8 +396,8 @@ computed were item popularity counts, as a check of the evaluation rule against 
   test item removed from its own negatives and ties scored by their expected value, equal to Rendle Table 1; the same
   dedupe with ties counted against the test item (the order of NCF's `evaluate.py` under Python 3) gives 0.4531 /
   0.2541 (Dacrema 2019 Table 6: 0.4531 / 0.2542); ties in its favour give 0.4538 / 0.2545; without the dedupe and
-  with ties against it, 0.4520 / 0.2526. 556 users have a popularity tie between their test item and a negative. A
-  random ranker's expected HR@10 is 0.1000.
+  with ties against it, 0.4520 / 0.2526. 409 users have a popularity tie between their test item and a negative
+  after the dedupe (556 before it, the 156 duplicates included). A random ranker's expected HR@10 is 0.1000.
 - **Noise scale**: per-user NDCG@10 SD for ItemPop 0.329; binomial SE of HR over 6,040 users 0.0059 at 0.70 and
   0.0057 at 0.73.
 - **Published figures read from their vector paths** (PyMuPDF on the arXiv PDFs; the axis calibration uses the
@@ -418,8 +425,8 @@ $N_u$ its negatives: $g_u = \#\{j \in N_u : s_j > s_t\}$, $e_u = \#\{j \in N_u :
 
 $$h_u = \frac{1}{e_u + 1}\sum_{k=0}^{e_u}\mathbb 1\{g_u + k < 10\}, \qquad n_u = \frac{1}{e_u + 1}\sum_{k=0}^{e_u}\frac{\mathbb 1\{g_u + k < 10\}}{\log_2(g_u + k + 2)} .$$
 
-Scores in float64 for ItemPop, MF, iALS and EASE, float32 for the torch arms. Full ranking (A5): $N_u$ = every item
-absent from the user's train-file rows other than the held-out item.
+Scores in float64 for ItemPop, MF, iALS and EASE; the torch arms are scored by their logits (pre-sigmoid) cast to
+float64. Full ranking (A5): $N_u$ = every item absent from the user's train-file rows other than the held-out item.
 
 **E1 arms** (settings as in The elegant solution and Baselines):
 
@@ -435,10 +442,12 @@ absent from the user's train-file rows other than the held-out item.
   number of epochs. For A6 only, the NCF arms and MF also log the test metrics after every epoch (MF every 16 epochs)
   to `results/test_curves/`; no choice reads these files.
 - Seeds: arm $a$, seed $s$ uses `SeedSequence([2026, a_id, d, s])` for NumPy draws and its first 32-bit word for
-  `torch.manual_seed`; numba kernels draw nothing.
+  `torch.manual_seed`, with `a_id` the arm's row in the E1 arms table counted from 0 (ItemPop 0 to the NCF
+  pipeline 4) and $d$ the arm's embedding dimension (192 for the NCF pipeline); numba kernels draw nothing.
 - Scheduling: one `ProcessPoolExecutor` with 8 single-threaded workers (`OMP_NUM_THREADS`, `MKL_NUM_THREADS`,
   `OPENBLAS_NUM_THREADS` and `NUMBA_NUM_THREADS` set to 1 before imports, `torch.set_num_threads(1)`), jobs sorted
-  longest first: the four NCF pipelines, then MF-192, MF-128, MF-64, iALS seeds and EASE.
+  longest first: the four NCF pipelines, then MF-192, MF-128, MF-64, iALS seeds and EASE. The fallback under Compute
+  budget can give the pipelines 2 threads each.
 - Outputs: `results/metrics.json` (per arm and seed: HR, NDCG, training loss, wall time), `results/per_user/`
   (per-user $h$ and $n$ as float32 `.npz`, 48 kB per run), `results/comparisons.json` (each $\Delta$ with its
   interval and reading), `results/figures/fig2_mf_vs_ncf.png` (reproduced points beside Figure 2's), and
@@ -464,7 +473,8 @@ absent from the user's train-file rows other than the held-out item.
   overlaid.
 
 **Diagnostics for the verified scorecard** (computed by `run` and `ablations`, thresholds under Results): the MF
-dimension curve (C1 and A4), the MF − EASE intervals, S1 and S3, the bilinear control A10, and the wall time of E1.
+dimension curve (C1 and A4), the MF − EASE intervals, the MF-192 minus A1 NeuMF intervals, S1 and S3, the bilinear
+control A10, and the wall time of E1.
 
 ### Ablations: one per competing explanation of "a tuned dot product beats learned similarities"
 
@@ -488,6 +498,11 @@ stated.
 Reading: C3 stands as a statement about combiners when A1 and A2 leave MF superior; A5 says whether it also holds
 on the full ranking; A6 measures how much of the published NCF level came from test-set selection; A7, A9 and A10
 test the two mechanisms Rendle et al. offer (MLP data hunger, GMF's broken regularisation).
+
+Run order (Lead decision, 2026-12-17): every ablation is planned; A1, A2, A5 and A10 run first (A1 feeds the
+verified BASE, A2 the reading of C3, A5 the red flags, A10 THEORY), then A3, A4, A6, A7, A8, A9 and A11. The four
+ablations estimated at an hour or more (A1, A2, A7, A8) run on a rented multi-core CPU machine, the others on the
+8-core machine of E1.
 
 ### Tests (pytest, before the full run)
 
@@ -556,7 +571,7 @@ uv run pytest
 ### Compute budget
 
 CPU only, 8 cores, estimates before any run; per-step costs are assumptions, and the first action of `run` is a
-one-epoch timing of each job type, logged to `results/timing.json`.
+one-epoch timing of each job type with all 8 workers busy, logged to `results/timing.json`.
 
 | Step | Estimate |
 |---|---|
@@ -568,10 +583,12 @@ one-epoch timing of each job type, logged to `results/timing.json`.
 | Sampled evaluation, per-user arrays, bootstrap | ~2 min |
 | E1 wall time on 8 workers (the NCF pipelines are the critical path) | ~55 min |
 | E2, 24 cells × 2 repeats plus the A10 control | ~35 min |
-| Ablations A1 to A11 | ~8 h; A1 (~3 h) and A7 (~2 h) the largest |
+| Ablations A1 to A11 | ~8 h; A1 (~3 h) and A7 (~2 h) the largest; A1, A2, A7 and A8 on rented CPU (order under Ablations) |
 
-Fallback, decided now: if the timing projects E1 above 75 minutes, the NCF arms drop from 4 seeds to 3, then MF-64
-and MF-128 move to A4 (C4 and C5 then read those runs). Hyperparameters never change for time.
+Fallback, decided now: the first action of `run` times one epoch of each job type with all 8 workers busy; if one
+NCF pipeline projects above 60 minutes, the pipelines get 2 threads each (`torch.set_num_threads(2)`) and run first,
+with MF and iALS on the cores left; if E1 still projects above 75 minutes, MF-64 and MF-128 move to A4 (C4 and C5
+then read those runs). Hyperparameters never change for time.
 
 ### Risks
 
@@ -598,6 +615,23 @@ and MF-128 move to A4 (C4 and C5 then read those runs). Hyperparameters never ch
 - **Hidden capacity.** EASE carries 13.7 million weights; parameter counts are reported beside every arm.
 - **Data access.** GroupLens' TLS chain needs the `certifi` bundle; a change of the hosted files would break the
   hashes, and the fetch stops on a mismatch.
+
+### Plan changes after independent review (before any run)
+
+Independent plan review of 2026-12-17 (reviewer `ReviewPlans4`, section 3), applied with the review's replacement
+text. No finding offered a choice between readings. The tolerances of the Targets table are unchanged.
+- Finding 1: the verified BASE rule reads MF-192 minus the A1 NeuMF beside NeuMF-pre and EASE; the diagnostics list and the claimed card's open checks name A1.
+- Finding 2: UNC scored 0 (interaction probabilities with unchecked calibration) in the claimed card, the verified reading and the NeuMF contrast; claimed score 4 / 14 (29 %), verdict not elegant as before (Lead decision: it stands because the rubric gives it); front matter and the note above the card updated.
+- Finding 3: fallback rewritten for the critical path (timing with all 8 workers busy, 2 threads per NCF pipeline above 60 minutes, MF-64 and MF-128 to A4 above 75 minutes); the NCF arms keep 4 seeds; the scheduling bullet points to the fallback.
+- Finding 4: the torch arms are scored by their logits cast to float64 (a float32 sigmoid rounds to 1.0 from a logit of about 16.6, checked here).
+- Finding 5: THEORY (ii) compares the upper end of the bootstrap 95 % interval of MF's $d = 96$ to $d = 192$ HR@10 gain with 0.005 (previously the point gain with 0.003).
+- Finding 6: the red flags name the criterion each touches.
+- Finding 7: popularity ties counted after the dedupe, 409 users (556 before it), both recomputed here from `data/`.
+- Finding 8: the count of duplicate negatives in the opening paragraph reworded (156 users).
+- Finding 9: `a_id` defined, and $d$ of the seed sequence with it.
+- Finding 10: the Baselines table states the GMF factor-64 reading (0.704 / 0.430) and its +0.001 HR correction.
+- Finding 11: the index row (4 / 14) is applied by the Lead.
+- Lead decision: every ablation stays planned, A1, A2, A5 and A10 run first, and A1, A2, A7 and A8 run on rented CPU (Ablations, Compute budget).
 
 ## Lessons
 
