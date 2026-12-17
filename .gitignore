@@ -11,3 +11,4 @@ cases/*/data/
 # Scratch space of skill-creator iterations and plugin eval runs.
 *-workspace/
 evals/results/
+cases/*/out/

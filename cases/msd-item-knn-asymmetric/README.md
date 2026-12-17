@@ -286,10 +286,31 @@ before any run, after the independent plan review (end of Reproduction).
 | C1e | mAP@500, blend IS $(0.15, 3)$ + US $(0.3, 5)$, $(0.8, 0.2)$, E2 | 0.17896 (RecSys Table 3) | pending | 0.1710 to 0.1870 | pending |
 | C1f | locality gain, IS $(0, 3)$ minus IS $(0, 1)$, E2 | +0.04920 (RecSys Table 1b) | pending | +0.0432 to +0.0552 | pending |
 | C2 | mAP@500, winning blend in either account (uncalibrated, RecSys Table 3 caption; calibrated, write-up and A5), all 100,000 official test users (E3) | 0.17909 (Kaggle private leaderboard) | pending | 0.1771 to 0.1811 for either account; the matching account is recorded | pending |
-| C2b | mAP@500, IS $(0.15, 3)$, 10,000 official validation users | 0.16665 (write-up, public leaderboard; configuration inferred) | pending | 0.1647 to 0.1687 (reported only) | pending |
+| C2b | mAP@500, IS $(0.15, 3)$, 10,000 official validation users | 0.16665 (write-up, public leaderboard; configuration inferred) | 0.16665 (0.166647) | 0.1647 to 0.1687 (reported only) | match (reported only) |
 | C3 | $\Delta$ = IS $(\alpha^*, q^*)$ minus cosine IS $(0.5, 1)$, E3 | +0.01293 on HV (Figure 1a against Table 1c) | pending | 95 % interval above 0 | pending |
 | C4 (key) | $\Delta$ = IS $(\alpha^*, q^*)$ minus the best baseline, E3 | $\Delta \ge 0$ (RecSys Section 5.4) | pending | lower end of the 95 % interval above $-0.002$ | pending |
 | C5 | $\Delta$ = blend minus IS $(0.15, 3)$, E3 | +0.00164 on HV (Table 3) | pending | 95 % interval above 0 | pending |
+
+**Validation users (local run, 2026-12-17).** mAP@500 on the 10,000 official validation users, the public-leaderboard
+users; values of tuned arms are in-sample, values of fixed configurations are clean.
+- Popularity 0.02225. Item-based, the source's 16-configuration sweep (the timing rule shrank the grid, Limits):
+  $\alpha = 0$: 0.12689, 0.15912, 0.16300, 0.16235, 0.16132 for $q = 1$ to 5; $\alpha = 0.5$: 0.15698, 0.15077,
+  0.14498, 0.14065, 0.13748; $q = 3$: 0.16594, 0.16687, 0.16665, 0.16541, 0.16086, 0.15381 for
+  $\alpha = 0.05, 0.1, 0.15, 0.2, 0.3, 0.4$. Chosen $(\alpha^*, q^*) = (0.1, 3)$; the published $(0.15, 3)$ gives
+  0.166647, the write-up's public score 0.16665 to the fifth decimal (C2b). The sweep has the shape of RecSys Table 1
+  and Figure 1a (best $q = 3$ at $\alpha = 0$, best $q = 1$ for the cosine, a peak near $\alpha = 0.1$ to 0.15 at
+  $q = 3$), with levels 0.007 to 0.011 below the HV values except $(0, 1)$, 0.005 above: the gap red flag (2) predicts
+  between HV and the official users.
+- User-based: best $(\alpha_U, q_U) = (0.7, 6)$ at 0.14708 (grid edge); the published $(0.3, 5)$ gives 0.14027
+  (RecSys Table 3: 0.14098 on HV).
+- Blend of the tuned pair: $p_{IS} = 0.5$ to 1.0 give 0.17032, 0.17141, 0.17125, 0.17014, 0.16840, 0.16687 (mean
+  over 5 seeds; seed SD about 0.0002); chosen $p^* = 0.6$. The published blend (0.15, 3) + (0.3, 5) at (0.8, 0.2)
+  gives 0.16844, 0.0018 above its item-based ranker (HV: 0.00164).
+- THEORY diagnostic (i), transfer of conditional probabilities: 0.97 billion pairs with $c_{ij} \ge 10$ in 20 bins
+  (every bin above 100 hits); the weighted slope of log hit rate on log $\hat P(i \mid j)$ is 0.997, inside
+  $[0.85, 1.15]$: pass.
+- PARAMS diagnostic, 200 bootstrap resamples of the validation users: $q^* = 3$ in 200 of 200, $\alpha^* = 0.1$ in
+  186 and 0.15 in 14 (all within 0.05): stable, PARAMS 2 on this criterion.
 
 Verdict rule: `reproduced` when C4 is non-inferior or superior and C1 (at least five of its six rows, the row rule
 fixed now), C2, C3 and C5 match; `not-reproduced` when C4 is contradicted or no target matches; `partly-reproduced` in
@@ -300,7 +321,10 @@ BASE is then 0 and the elegance verdict "simplification".
 
 ## Reproduction
 
-Status: planned. The code is the next pass (skill `reproduce-case`, agent `case-reproducer`).
+Status: code built and tested (28 pytest tests pass); the timing check and the validation tuning of the item-based
+ranker, the user-based ranker and the blend ran locally on 2026-12-17 (results under Results, "Validation users");
+every remaining part runs on a rented CPU pod with `pod/run_on_pod.sh` (section "Project and commands"). The case stays
+`planned` until the pod run returns C1 to C5.
 
 ### Data
 
@@ -519,20 +543,45 @@ Synthetic data come from generators of known structure, from families different 
 A uv project in this folder (Python 3.12), package `msd_item_knn_asymmetric`. Dependencies, versions checked on PyPI on
 2026-12-16, all with Windows wheels for CPython 3.12: numpy 2.5.5 (numba 0.68.1 requires numpy below 2.6), scipy
 1.18.1, pyarrow 26.0.1, numba 0.68.1, implicit 0.7.3, threadpoolctl 3.8.0 (BLAS threads off while numba runs),
-matplotlib 3.11.2; dev: pytest 9.2.0. Suggested modules: `fetch`, `data` (read, index, splits, the E2 rebuild),
-`metrics` (AP, mAP, proxies, paired intervals, bootstrap), `knn` (numba item-based and user-based scoring over a grid),
-`aggregate` (stochastic, Borda, linear), `ease`, `ials`, `popularity`, `run` (E1, E2; `--full-test` for E3),
-`ablations`, `simulate` (the test generators).
+matplotlib 3.11.2; dev: pytest 9.2.0 (pinned in `uv.lock`). Modules: `fetch`; `data` (read, index, the screen's
+checks, splits, the E2 and A5 rebuilds); `knn` (numba item-based, user-based, top-$k$ neighbour, linear-blend and
+popularity kernels, exact, parallel over users); `aggregate` (stochastic and Borda); `ease`; `ials`; `metrics` (AP,
+proxies, paired intervals, bootstrap, the C4 reading); `run` (parts `timing`, `val`, `e1`, `e2`, `calib`, `ease41k`,
+`ials_large`, `e3`, and `--method-only`); `ablations`; `report` (CSV and PNG from `results/metrics.json`); `simulate`
+(the test worlds). Per-user AP vectors stay in `data/cache/ap` for the paired statistics; `results/` holds
+`metrics.json`, the CSV tables and `val_is_grid.png`.
 
 ```bash
 uv sync
-uv run python -m msd_item_knn_asymmetric.fetch               # two zips into data/, sha256 checked
-uv run python -m msd_item_knn_asymmetric.run --method-only   # COST check: fetch if needed, IS grid, IS (alpha*, q*) and the published blend on all 100,000 test users
-uv run python -m msd_item_knn_asymmetric.run                 # E1 and E2, about one hour; C3 to C5 preliminary on 20,000 users
-uv run python -m msd_item_knn_asymmetric.run --full-test     # A4 (b), A5's h_i and A6 on validation, then E3 on all 100,000 test users
-uv run python -m msd_item_knn_asymmetric.ablations           # A1 to A10 (reuses the --full-test arms), writes results/ablations/
-uv run pytest
+uv run python -m msd_item_knn_asymmetric.fetch                      # two zips into data/, sha256 checked
+uv run python -m msd_item_knn_asymmetric.run                        # timing, val, e1, e2 (E1 and E2)
+uv run python -m msd_item_knn_asymmetric.run --part val             # one part: timing, val, e1, e2, calib, ease41k, ials_large, e3
+uv run python -m msd_item_knn_asymmetric.run --full-test            # calib, ease41k, ials_large, then E3 on all 100,000 test users
+uv run python -m msd_item_knn_asymmetric.run --method-only          # COST: fetch, IS grid, IS* and the published blend on E3
+uv run python -m msd_item_knn_asymmetric.ablations --only A2 A3     # A2, A3, A4a, A5, A7, A8, A9, A10 (default: all)
+uv run pytest                                                       # 28 tests
+bash pod/run_on_pod.sh                                              # every remaining part on a Linux pod, resumable
 ```
+
+Thread counts follow `NUMBA_NUM_THREADS` (numba and `implicit`) and `OPENBLAS_NUM_THREADS` (EASE). Each part skips the
+validation steps whose results `results/metrics.json` already holds, and rebuilds the E1 per-user vectors when a later
+part runs on a clean clone.
+
+**Run log, local machine** (Ryzen 7 7700, 8 cores, 32 GB, Windows 11; shared with other agents and saturated, so every
+wall time is a loaded-machine upper bound): building the data cache 42 s; `pytest` 28 passed (first run 5 min, mostly
+numba compilation; with the compiled cache and 2 threads, 24 unit tests in 9 s and the 4 known-truth worlds in 38 s);
+timing check 1.4 min; validation item-based sweep 16.0 min, user-based grid 9.7 min, blend tuning 34.8 min. The run
+was stopped during EASE-20K, when the machine's memory commit was nearly exhausted by other jobs; since then every run
+goes to the pod (Axel's rule for this shared PC: local work is limited to edits, unit tests and short smoke runs).
+
+**Pod run** (`pod/run_on_pod.sh`, Ubuntu 24.04, 16 vCPU, 64 GB): installs uv, `uv sync --frozen`, fetches and checks
+both zips, runs `pytest`, then the parts `val` (EASE-20K and iALS; the rest is in `metrics.json`), `e1`, `e2`, `calib`,
+`ease41k` (float64 when 22 GB are free, which 64 GB allows), `ials_large`, `e3`, `method_only` (8 threads, the COST
+definition), and the ablations A2, A3, A4a, A5, A7, A8, A9, A10, each under its own timeout with a status file in
+`out/status/`; rerunning skips finished parts. Output: `/workspace/msd-item-knn-asymmetric_out.tgz` (`out/` and
+`results/`). Estimates for the pod, scaled from the local per-user timings: `val` 0.7 to 1.5 h, `e1` 0.5 h, `e2` 1 h,
+`calib` 0.7 h, `ease41k` 0.5 h, `ials_large` 1 to 3 h, `e3` 2 to 3 h, `method_only` 1.5 to 2 h, ablations 3 to 4 h:
+about 11 to 16 h, about 200 CPU-hours; peak memory about 22 GB (EASE-41K in float64).
 
 ### Compute budget
 
@@ -555,6 +604,13 @@ screen's work counts at 3 to 5 ns per counter increment in numba (unmeasured, he
 | Method-only command (COST check: IS grid, IS $(\alpha^*, q^*)$ and the published blend on all 100,000 test users) | about 25 min after the download |
 | `--full-test`: A4 (b) 25 min, A5's $h_i$ about 5 min and A6 40 to 90 min on validation, then E3 on all 100,000 test users about 30 min | about 1.7 to 2.5 h |
 | Remaining ablations (A2, A3, A4 a, A5 scoring, A7 to A9; A1 and A10 come with the main run) | about 1.1 h |
+
+**Measured** (timing check on 200 validation users, 8 threads, loaded machine): item-based grid of 66 configurations
+172 ms per user, the 16-configuration sweep 72 ms, two configurations with lists of 1,000 58 ms; user-based grid of 9
+68 ms, two configurations 24 ms. Projected E1 plus E2: 207 min, above the 90-minute line, so the item-based grid shrank
+to the source's sweep as planned. The screen's work count was low: $\sum_{j \in V_u} s_j$ averages
+$2.56 \times 10^7$ counters per validation user (the screen gave $7.2 \times 10^6$), and the per-pair work of a grid
+adds to it.
 
 Peak memory in the main run: training CSR and CSC near 0.8 GB, EASE-20K 3.2 GB (plus one 50,000-user Gram block of
 about $1.3 \times 10^8$ nonzeros on average, near 1.5 GB, while $G$ accumulates; two copies during inversion 6.4 GB),
@@ -607,6 +663,7 @@ Independent plan review of 2026-12-17, applied before any method ran on the data
 - 17 (nit): the iALS fold-in test compares with float64 numpy to a relative $10^{-3}$.
 - 18 (nit): the EASE Gram matrix accumulates densely over blocks of 50,000 users (EASE-41K too), and the block enters the peak-memory line.
 - 19 (nit): two sentences restated as positive facts.
+- Lead decision (before any run): EASE-41K is solved in float64 when it fits in memory (order 41,140: about 13.5 GB per matrix), else in float32 checked against float64 on a 5,000-song subset, with the agreement reported.
 
 ## Lessons
 
@@ -645,6 +702,37 @@ To be confirmed by the reproduction; derived facts so far:
 - The check that would change the verdict most lies outside the plan: iALS at Rendle et al.'s 8,192 factors with
   frequency-scaled regularisation, a published reference on another protocol (EASE-41K and iALS at 1,024 factors sit
   in C4's baseline pool).
+
+**Deviations from the plan, recorded before any test-user result.**
+- The timing rule fired (projected E1 plus E2: 207 min on the loaded machine), so the item-based grid is the source's
+  16-configuration sweep: $\alpha^*$ comes from $\{0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5\}$ at $q = 3$ and $q^*$
+  from 1 to 5 at $\alpha \in \{0, 0.5\}$; $q = 6$ and $\alpha \in \{0.25, 0.75, 1\}$ are left out. A consequence for
+  A1: the $q = 1$ row and the $\alpha = 0.5$ column both peak at the cosine $(0.5, 1)$ on validation, so two corners of
+  the factorial coincide with the cosine and A1 reads as "neither exponent alone improves on the cosine within the
+  sweep; together they do" (main effects and interaction computed as planned).
+- The user-based optimum $(0.7, 6)$ sits on the edge of its grid; the grid stays as planned.
+- The EASE Gram matrix is accumulated by a pair loop over users straight into one dense float32 array (exact counts)
+  in place of 50,000-user sparse blocks; the peak memory is lower than the plan's.
+- EASE-41K follows the Lead's rule: float64 when 22 GB are free (the pod), else float32 with the 5,000-song float64
+  check stored in `metrics.json`. In a local smoke run the float32 inverse differed from float64 by $1.3 \times
+  10^{-6}$ relative, with equal mAP to $10^{-7}$.
+- The stochastic blend draws 1,000 uniforms per user from `numpy.random.default_rng([seed, user index])` with seeds 1
+  to 5; at most 500 draws come from each list (a skip from list 1 needs a song placed from list 2), so lists of 1,000
+  never run out. Borda (A7) scores lists of 1,000 with $p_k (L - \text{rank} + 1)$ and 0 for absent songs; the linear
+  rule normalises each ranker's scores over the candidate songs (visible songs excluded).
+- THEORY (i) bins $\log_{10} \hat P(i \mid j)$ on 20 equal bins over $[-4.05, 0]$ (the smallest value with
+  $c_{ij} \ge 10$ is $\log_{10}(10/110{,}479) = -4.04$) and regresses on the bin centres. PARAMS uses resampling seed
+  200; A5 draws its 50,000 users with seed 2016; E2 draws users, then each user's shuffle, from one generator seeded
+  2013.
+- The `implicit` fold-in uses its exact user step (`recalculate_user`, a Cholesky solve in float32), tested against a
+  float64 closed form to $10^{-3}$ relative.
+- Wall times: the local ones are loaded-machine upper bounds; the COST check (`--method-only`, 8 threads) runs on the
+  pod, whose 16 vCPU are shared with nothing else.
+
+**Open points.**
+- Every test-user result (C1 to C5, the verdict, BASE, COST and the ablations) waits for the pod run.
+- On the validation users the uncalibrated published blend scores 0.16844, near 0.01 below the write-up's "roughly
+  0.178" for the calibrated entry; C2 on E3 tests both accounts.
 
 ## Sources
 
