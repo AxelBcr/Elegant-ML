@@ -16,7 +16,7 @@ data:
   licence: MIT (repository); the images underneath are CIFAR-10/100 (no licence stated, citation requested) and SVHN (non-commercial use)
   sha256: 12cea18e37d6f6ade39e503f1e4955a96332ff285e774a457fe3245ec78c7cda  # manifest of the 11 files, defined under Reproduction > Data
 score_claimed: 9/14
-score_verified: n/a
+score_verified: 11/14
 updated: 2026-12-17
 ---
 
@@ -133,6 +133,111 @@ moment condition, C5 and ablation 6 (THEORY); one timed command (COST).
 For contrast, unregularised matrix scaling on 100 classes fits 10,100 parameters on 5,000 images (PARAMS 0), and Guo
 reports it worse than no calibration on every CIFAR-100 row (Table 1).
 
+### Verified pass (independent judge, 2026-12-17)
+
+The judge's pass as delivered, with these rewordings for the writing rules: the headings moved one level down;
+"That figure is derived, not measured" written as "That figure is derived from CPU-seconds"; "supported in direction,
+not isolated, and incomplete" written as "supported in direction, with its cause left unseparated, and incomplete";
+the heading "What is not isolated" written as "Left open"; the tag "[INFERENCE]" written as "(inference)"; "The
+verdict depends on the level, not the family" written as "The verdict depends on the level; the two families agree at
+the pre-set level"; "this affects the reading, not the pre-set score" written as "this affects the reading and leaves
+the pre-set score as it is"; "a post-hoc variant, not the pre-set 15-bin row" written as "a post-hoc variant; the
+pre-set row has 15 bins"; each open question closed with the Lead's ruling; the closing status line of the judge's
+message left out. The scores stand as the judge set them.
+
+#### Scorecard: temperature scaling (pass: claimed beside verified)
+
+Problem: calibrated class probabilities from a frozen image classifier, judged on 15-bin ECE and on NLL, with accuracy unchanged. Fitted: NLL of σ(z/T) on 5,000 held-out images. Judged: ECE-15 (primary) and NLL on the test set. Contrast rows: conf-HB, which ties TS on ECE, and MS-ODIR, which beats TS on NLL.
+
+| Code | Claimed | Verified | Evidence for the verified score |
+|---|---|---|---|
+| GOAL | 1 | 1 | TS fits NLL, which is the second judged metric. The primary metric, ECE-15, is a proxy, and no theorem links the two. conf-HB bins the confidence against correctness and reaches mean ECE 1.10 against TS 1.20 (`summary.csv`, 11 G networks). No rule was pre-set for this row. |
+| THEORY | 1 | 2 (pre-set rule) | The plan rule needs C5a to match and the moment-residual interval to contain 0 on at least 9 of 11 G networks. C5a: S = 0.943 to 0.987 on the 8 non-LeNet CIFAR networks, all at least 0.90. Residual: 9 of 11 contain 0 (`claims.json`, `verified_readings.THEORY`). The two exceptions are c10_densenet40, below 0, and SVHN, above 0. My reading is 1; see open question 2. |
+| PARAMS | 1 | 2 (pre-set rule) | The plan rule needs the 90% bootstrap half-width of T within 5% of T on every network. The maximum over all 19 networks is 4.20% (c10_resnet110_SD) and 4.18% (c10_densenet40). T runs from 1.255 (c10_lenet5) to 3.194 (c100_densenet40). T is one unitless scalar with a meaning. |
+| READ | 2 | 2 | T above 1 softens the softmax and T = 1 recovers the network. There are 0 changed predictions on all 19 networks (C3a). VS weights have a coefficient of variation of 10 to 21% (`vs_w_cv`), so one common factor is a fair reading. |
+| BASE | 1 | 1 (pre-set rule) | The strongest ECE alternative by D̄ is conf-HB, with D̄ = −0.097 and an interval at level 1−0.10/3 of [−0.294, 0.267]. That interval contains 0, so TS does not beat it beyond noise. TS does not lose beyond noise on ECE either (no interval has its upper end below 0). On NLL, TS loses to MS-ODIR (C7: +0.029 [0.012, 0.018]; MS-ODIR lower on 10 of 11). The rule gives 1, and the code computes it the same way (`analysis.py::readings`). |
+| COST | 1 | 1 | Public data, pinned data hashes and a frozen uv lock. The measured run was `run_on_pod.sh` on 16 vCPU: base 1,402 s, and 2,656 s for all parts (`times.tsv`). The base part used 3,720 + 16,354 CPU-seconds, which is about 84 min on 4 threads. That figure is derived from CPU-seconds and is above the 1 h line for COST 2. The plan's own pilot rule would drop B to 100 on a 4-thread machine, which changes the intervals. The CIFAR-100 tarball stalled on the pod and the files were copied in by hand. A 4-thread run is still to do. |
+| UNC | 2 | 2 | The pre-set tolerance (C2: ECE < 3% on the four non-LeNet CIFAR-100 networks, and within 0.2 ECE points and 0.002 nats of Kull on all 11) passes. TS ECE is 2.380, 1.214, 1.472 and 0.902 %. The test sets are held out. Ablation 6 (shift) has no pre-set tolerance; see open question 3. |
+
+**Verified score: 11 / 14 (79%). Verdict: elegant, one point under the 80% line for exemplary.** The BASE gate does not fire because BASE is 1. Flags: none of the rubric's flags apply under the pre-set scores. The claimed row is 9 / 14 (64%), and the gap comes from THEORY and PARAMS.
+
+#### Number checks against `results/`
+
+I checked 20 numbers and all match, including the key claim:
+- C4 point estimates and intervals for HB, Iso, BBQ, VS and MS: +2.89 [2.33, 2.87], +1.88 [2.05, 2.51], +0.31 [0.72, 1.18], +0.09 [0.17, 0.55] and +18.18 [21.45, 22.31].
+- C7: +0.0290 [0.0124, 0.0181]. I recomputed this from `summary.csv` as 0.02896.
+- C8: +0.097 [−0.204, 0.236].
+- All five C9 rows.
+- C3b: +1.21 to +1.45, with a lowest interval of [0.94, 1.88].
+- C5: S = 0.943 to 0.987 for the modern networks, and 0.296 and 0.435 for the two LeNets.
+- C6: the LeNet-5 NLL point is +2.40 with a replicate mean of 14.99.
+- Mean ECE over the G networks: TS 1.196 and conf-HB 1.099 (my sums from `summary.csv`). conf-HB is ahead on 6 of 11 networks.
+- BASE intervals for VS, MS-ODIR and conf-HB.
+- T range and the 4.2% half-width maximum.
+- 9 of 11 residual intervals contain 0.
+- The test-only intervals for HB, Iso, BBQ, VS, MS and C7.
+- Ablation 6 ECE ratios (2.18 and 5.46) and the TS ranks.
+- Ablation 4 conf-HB-5: −0.338 [−0.470, −0.068].
+
+#### The bootstrap-drift explanation, checked against the code
+
+**Verdict: supported in direction, with its cause left unseparated, and incomplete.** The README says duplicates in a resampled calibration set cost the flexible maps more than TS. The Lead's brief phrases this as "favour flexible refits", which is the opposite direction. The code and numbers match the README: the competitor-minus-TS gap grows in the replicates.
+
+**Mechanism in the code.** `draw_indices` draws calibration indices with `rng.integers(0, n, n)`, with replacement. `fit_all(net.zc[ic], ...)` refits every method on that resample, with MS-ODIR keeping its tuned (λ, μ) and a warm start. The test set is resampled with its own indices.
+
+**Decomposition.** `testboot` fixes the fit and reuses the same test indices. Subtracting its replicate mean from the plan bootstrap's replicate mean isolates the calibration-refit effect (arm G, ECE points):
+
+| Competitor minus TS | HB | Iso | BBQ | VS | MS | MS-ODIR | conf-HB |
+|---|---|---|---|---|---|---|---|
+| Refit effect | −0.08 | +0.51 | +0.67 | +0.25 | +3.85 | +0.24 | +0.17 |
+
+Six of seven shift upward, so the direction holds. The NLL gap in C7 shifts the same way: the plan bootstrap mean is 0.0149, the test-only mean is 0.0289, and the point is 0.0290.
+
+**Left open.** No run separates duplicates from fewer distinct images. A back-of-envelope link supports "fewer distinct images" (inference). A bootstrap sample has about 3,160 distinct images. Interpolating ablation 1 (without replacement) for VS minus TS gives about +0.30 between n = 1,000 (+1.41) and n = 5,000 (+0.16), against a replicate mean of 0.34.
+
+**Gaps in the write-up:**
+- HB shifts slightly down. The replicate mean is 2.61 against a point of 2.89, and the interval top is 2.872, below the point. The "tied scores" story does not cover HB.
+- The README lists "several" intervals that exclude their own point. In C4 all five exclude it (HB, Iso, BBQ, VS and MS). In C9, HB, Iso and BBQ exclude it. In C6, five of the ten values exclude it. C7 excludes it as well.
+- The README says the test-only intervals "centre on the point estimates". For HB on arm G the interval is [2.47, 2.85] and the point is 2.89.
+- The README's BASE bullet says TS beats VS and MS-ODIR beyond noise on ECE. That follows from drift. At the same level, test-only intervals are [−0.053, 0.322] for VS and [−0.138, 0.211] for MS-ODIR, and both contain 0. The score does not use these two comparisons.
+- C9 BBQ has a point of −0.25, so BBQ is ahead of TS on the 8 independent networks. The row is marked "reproduced" because the plan interval is [0.40, 1.12]. The test-only interval is [−0.40, 0.12]. This row rests on drift.
+
+#### Which interval family BASE should rest on
+
+**The plan's percentile bootstrap at level 1−0.10/3** (the 1.67th and 98.33rd percentiles). The pre-set rule names this level and these replicates. `testboot` is not in the plan's uncertainty section or in the plan-change list, and it was added after the drift appeared, so it is a sensitivity run. The score is 1 under both families at the pre-set level:
+- Plan bootstrap: conf-HB [−0.294, 0.267] contains 0.
+- Test-only at the same level: conf-HB [−0.371, 0.027] contains 0, so TS does not lose beyond noise on ECE and does not beat conf-HB.
+
+The verdict depends on the level; the two families agree at the pre-set level. At 90% test-only, conf-HB beats TS (C8 [0.015, 0.325] in the README's sign). Combined with the NLL loss to MS-ODIR, that would reach the rule's 0 branch and the BASE gate. The 90% level is not pre-set. The README's Limits line "C8 holds under the test-only intervals" holds only at 90%.
+
+#### Red flags in the code and write-up
+
+1. **Plan-bootstrap intervals drift off their point estimates** (see above). Several pass/fail marks (C4 BBQ and VS, C9 BBQ, C6) rest on intervals that exclude the point.
+2. **The conf-HB comparison depends on the estimator.** Equal-width ECE-15 suits a piecewise-constant output. Under equal-mass ECE, ECE-30 and the debiased error, TS leads conf-HB (e.g. equal-mass 15-bin D̄ = +0.20 [0.11, 0.54]). On classwise-ECE and Brier, VS and MS-ODIR beat TS. The plan fixed ECE-15, so this affects the reading and leaves the pre-set score as it is.
+3. **C7 is dominated by two weak networks.** The two LeNets give 0.229 of the 0.319 total nats. On the modern networks the mean gap is about 0.010 nats. No practical-size threshold was pre-set.
+4. **Checkpoint selection on test data.** The arm Z weights are the best test epochs, and the evaluation half comes from the test set. Some arm G stochastic-depth `_best` files may have been chosen on the calibration set. Both are disclosed.
+5. **Multiplicity.** The conf-HB bin-count sweep (5, 10, 20 and 30 bins) is reported at 90% with no correction. The conf-HB-5 win is a post-hoc variant; the pre-set row has 15 bins.
+6. **MS-ODIR bootstrap.** It keeps the tuned (λ, μ) and warm-starts from the full-sample solution, so its intervals omit tuning variance. This is disclosed.
+7. **Test with a chosen seed.** `test_ts_calibrates_a_fresh_sample` is marked xfail for K = 10 after seeds were tried (it holds on 13 of 20 and 16 of 20 seeds). This is disclosed and low severity.
+8. **SVHN S = 1.75.** The value above 1 sits in the C5 table without comment. It is excluded from C5a and C5b.
+
+#### Open questions for Axel
+
+1. **BASE.** On a literal rubric reading, TS loses beyond noise on a judged metric (NLL, 10 of 11 networks, C7 interval above 0 in both bootstrap families). That reads as BASE 0 and the "simplification" gate. The pre-set rule requires a loss on both metrics, so the verified score is 1. Judge's alternative reading; pre-set rule kept (Axel's standing decision).
+2. **THEORY.** Rubric THEORY 2 needs the key assumptions checked and holding. A1 (same distribution) fails under shift in ablation 6. A2 (low-dimensional miscalibration) fails on the LeNets (S = 0.30 and 0.43). Guo's max-entropy claim restates the likelihood first-order condition. My reading is 1, which would make the total 10 / 14 (71%). The moment-residual intervals also come from the plan bootstrap. Several upper ends sit close to 0: 0.0021, 0.0025 and 0.009. Judge's alternative reading; pre-set rule kept (Axel's standing decision).
+3. **UNC.** In ablation 6, TS ECE on CIFAR-10.1 is 2.80, 4.28 and 4.70 on the three of four networks I read, so two of those three exceed the 3% C2 tolerance. No tolerance was pre-set for shift. Applying one would give UNC 1. Judge's alternative reading; pre-set rule kept (Axel's standing decision).
+
+#### Verdict lines
+
+- **Verdict:** elegant, 11 / 14 (79%) under the pre-set rules, with BASE 1 because conf-HB ties TS on ECE and MS-ODIR beats it on NLL.
+- **Weakest evidence:** BASE. The ECE comparison with conf-HB depends on the estimator and on the interval level. The plan bootstrap drifts and the test-only runs use a different level.
+- **Check that would settle it:** a bootstrap that refits on calibration subsamples of about 3,160 distinct images drawn without replacement, with the test set held fixed. Adding the 1−0.10/3 intervals for conf-HB, MS-ODIR and VS, an equal-mass ECE and a threshold for practical size, preferably pre-set.
+
+Case owner's note on the drift list: `results/claims.json` gives six of the ten C6 values outside their intervals
+(ECE on c100_resnet110_SD, c100_resnet_wide32, c100_densenet40 and c100_lenet5; NLL on c100_resnet110 and
+c100_lenet5), and two of the five C3b intervals as well. The write-up gaps the judge lists are corrected under
+Results ("Bootstrap drift and a sensitivity check" and the BASE reading) and under Limits.
+
 ## Results
 
 Targets and tolerances, fixed before any run. Two kinds of source numbers serve as targets. Guo's Table 1 and Tables
@@ -213,12 +318,17 @@ tightly.
 | C9 | $\bar D_m$ over 8 Z networks | Guo abstract (direction) | +3.82 [2.89, 3.75], +1.41 [1.42, 2.12], −0.25 [0.40, 1.12], +0.14 [0.02, 0.59], +20.67 [20.22, 21.39] points | as C4 | yes |
 
 Point estimates from the full calibration and test sets; 90 % paired-bootstrap percentile intervals in brackets,
-$B = 200$ (`results/claims.json`, written by `run --part base`). Several intervals do not contain their own point
-estimate (C4's BBQ and VS rows, C9's BBQ row, C7, the LeNet-5 row of C6); the cause and a sensitivity check are under
-"Bootstrap drift" below.
+$B = 200$ (`results/claims.json`, written by `run --part base`). These intervals exclude their own point estimate: C4
+in all five rows (HB, Iso, BBQ, VS, MS, also without the LeNets); C9 for HB, Iso and BBQ; C6 in six of ten values (ECE
+on c100_resnet110_SD, c100_resnet_wide32, c100_densenet40 and c100_lenet5; NLL on c100_resnet110 and c100_lenet5);
+C7; C3b on c100_resnet110_SD and c100_lenet5; and the BASE intervals for VS and MS-ODIR. The cause and a sensitivity
+check are under "Bootstrap drift" below. C9's BBQ row rests on that drift: its point is −0.25, BBQ ahead of TS, and
+its plan interval [0.40, 1.12] lies above 0 only because the replicates drift.
 
 **Key claim C4: reproduced.** Every competitor's interval lies above 0, as the tolerance requires, and no interval lies
-below 0. The margins differ from Guo's: one-vs-all histogram binning trails by more (+2.89 against +0.93 points), BBQ
+below 0. All five intervals exclude their point; under the test-only intervals HB, Iso, BBQ and MS still lie above 0
+and VS contains 0, so the tolerance holds in both families. The margins differ from Guo's: one-vs-all histogram
+binning trails by more (+2.89 against +0.93 points), BBQ
 by less (+0.31 against +1.44), and unregularised matrix scaling by far more (+18.18 against +8.93), while vector
 scaling is level with TS on the point estimate (+0.09 against +0.07). Without the two LeNet-5 networks the five
 intervals stay above 0 (`claims.json`, `C4.sensitivity_without_lenets`).
@@ -243,8 +353,11 @@ at least 9 of 11 G networks; ablation 6's result goes with THEORY's evidence as 
 The values:
 
 - **BASE**: the strongest ECE alternative by $\bar D$ is conf-HB ($\bar D$ = −0.10 points, interval at level
-  $1 - 0.10/3$: [−0.29, 0.27], contains 0); TS beats VS ([0.13, 0.61]) and MS-ODIR ([0.04, 0.52]) beyond noise on
-  ECE and loses to none; on NLL TS loses to MS-ODIR beyond noise (C7). The rule gives 1.
+  $1 - 0.10/3$: [−0.29, 0.27], contains 0), and TS loses to none of the three ECE alternatives beyond noise; on NLL TS
+  loses to MS-ODIR beyond noise (C7). The rule gives 1. The plan intervals for VS ([0.13, 0.61]) and MS-ODIR
+  ([0.04, 0.52]) lie above 0 through drift alone: both exclude their points (+0.09 and −0.02), and the test-only
+  intervals at the same level contain 0 (VS [−0.05, 0.32], MS-ODIR [−0.14, 0.21]); the rule reads only the strongest
+  alternative, so these two leave the score as it is.
 - **PARAMS**: $\hat T$ runs from 1.26 (c10_lenet5) to 3.19 (c100_densenet40); the half-width of its 90 % interval is
   at most 4.2 % of $\hat T$ on all 19 networks (`results/temperatures.csv`). The condition for 2 holds.
 - **THEORY**: C5a matches, and the moment-residual interval contains 0 on 9 of 11 G networks (below 0 on
@@ -252,26 +365,33 @@ The values:
 
 ### Bootstrap drift and a sensitivity check
 
-The plan's bootstrap refits every method on a resampled calibration set. A resample holds about 63 % distinct images
-and many exact duplicates, which costs the flexible maps more than the single temperature: they fit the duplicates, and
-binning maps also see tied scores. Their replicate ECE and NLL are therefore worse than on the original set, and the
-percentile intervals of "competitor minus TS" shift upward, away from the point estimate (BBQ in C4: point +0.31,
-replicate mean +0.94; unregularised MS on c100_lenet5 in C6: point +2.40 nats, replicate mean +14.99). The ECE
-estimator adds a second, smaller shift on resampled test sets. The claims above follow the plan as fixed.
+The plan's bootstrap refits every method on a resampled calibration set, which holds about 63 % distinct images
+(about 3,160 of 5,000) and many exact duplicates. In the replicates, the gap "competitor minus TS" grows for six of
+seven competitors, so the percentile intervals shift upward, away from the point estimate (BBQ in C4: point +0.31,
+replicate mean +0.94; unregularised MS on c100_lenet5 in C6: point +2.40 nats, replicate mean +14.99). The judge's
+decomposition (plan replicate mean minus test-only replicate mean, arm G, ECE points) puts the refit effect at +0.51
+(Iso), +0.67 (BBQ), +0.25 (VS), +3.85 (MS), +0.24 (MS-ODIR) and +0.17 (conf-HB), and at −0.08 for HB, whose interval
+top (2.87) still sits below its point (2.89). The C7 NLL gap shifts the same way (plan replicate mean 0.0149, test-only
+0.0289, point 0.0290). Two causes fit: the flexible maps fit the duplicates and tied scores, or they fit fewer distinct
+images; no run separates them yet (Limits), and the tied-score account leaves HB's shift unexplained. The ECE
+estimator adds a smaller shift on resampled test sets. The claims above follow the plan as fixed; the intervals that
+exclude their point are listed under Targets.
 
 `run --part testboot` repeats the main statistics with the calibration fit held at the full sample and only the test
-set resampled, with the same indices (`results/test_only_bootstrap.json`). Its intervals centre on the point estimates
-and cover test-set noise only. On arm G: HB [2.47, 2.85], Iso [1.59, 1.95], BBQ [0.12, 0.45], VS [−0.03, 0.23],
-MS [17.73, 18.30] points, so C4 still holds; C7 becomes [0.027, 0.031] nats; and C8 becomes [0.015, 0.325] points,
-above 0, so conf-HB beats TS on ECE-15 beyond test-set noise. On arm Z, BBQ minus TS is −0.25 [−0.40, 0.12] and
-conf-HB minus TS −0.45 [−0.76, −0.26]: under this reading C9 is not established and conf-HB beats TS on the
-independent networks too.
+set resampled, with the same indices (`results/test_only_bootstrap.json`). Its intervals cover test-set noise only and
+sit close to the point estimates, though HB on arm G ([2.47, 2.85] against +2.89) still excludes its point. On arm G at
+90 %: HB [2.47, 2.85], Iso [1.59, 1.95], BBQ [0.12, 0.45], VS [−0.03, 0.23], MS [17.73, 18.30] points, so C4 still
+holds; C7 becomes [0.027, 0.031] nats; and C8 becomes [0.015, 0.325] points, above 0. C8 holds at that 90 % level only:
+at the pre-set BASE level $1 - 0.10/3$ the same test-only interval is [−0.03, 0.37] and contains 0. On arm Z, BBQ
+minus TS is −0.25 [−0.40, 0.12], so C9's BBQ row holds only through drift, and conf-HB minus TS is −0.45
+[−0.76, −0.26] at 90 % and [−0.86, −0.19] at $1 - 0.10/3$, so on the independent networks conf-HB beats TS on ECE-15
+beyond test-set noise at both levels.
 
 ### Ablation results
 
 | # | Explanation | Result | Reading |
 |---|---|---|---|
-| 0 | Noise of one split of one network | per-network intervals in `results/metrics.json`; C4's five intervals above 0 | TS's lead over HB, Iso, BBQ and MS exceeds bootstrap noise; VS is level on the point estimate |
+| 0 | Noise of one split of one network | per-network intervals in `results/metrics.json`; C4's five intervals above 0, each excluding its point (drift) | TS's lead over HB, Iso, BBQ and MS exceeds bootstrap noise in both interval families; VS is level on the point estimate and its test-only interval contains 0 |
 | 1 | Variance: larger maps overfit 5,000 images | mean over the 11 G networks of ECE(method) − ECE(TS), points, at $n$ = 250 / 1,000 / 5,000 / 10,000: VS +10.06 / +1.41 / +0.16 / +0.06; MS-ODIR +3.06 / +0.47 / +0.03 / +0.01; BBQ +1.24 / +0.69 / +0.22 / +0.27; conf-HB +2.22 / +0.53 / −0.20 / −0.44; MS +26.7 / +25.5 / +18.3 / +10.8. On NLL, MS-ODIR is below TS from $n$ = 1,000 (−0.005 nats) and VS from 2,500 (−0.008); beyond the draws' 90 % spread MS-ODIR beats TS on NLL on 10 of 11 networks, at $n$ = 250 to 5,000 | supported: every larger map closes on TS as $n$ grows; on NLL the matrix map overtakes TS at a few thousand images; on ECE, beyond the spread, conf-HB does on 4 networks (from 2,500 or 5,000 images) and BBQ on one |
 | 2 | Bias: one-dimensional miscalibration | $S$ = 0.94 to 0.99 on the 8 non-LeNet CIFAR G networks and 0.87 to 0.98 on the 8 Z networks; VS weights vary by 10 to 21 % (coefficient of variation); MS-ODIR's off-diagonal norm 0.03 to 0.25 on modern G networks against 2.15 and 0.91 on the LeNets, and zeroing it costs 0.44 and 0.11 nats there against at most 0.036 elsewhere | supported: on the modern networks one scalar captures nearly all of the gain; the LeNets' extra gain sits in class-to-class terms of $W$ |
 | 3 | Estimator artefact | C4's signs hold for HB, Iso, BBQ, VS and MS under equal-mass ECE (15, 30, 100 bins), ECE-sweep and the debiased $\ell_2$ error; conf-HB's lead on ECE-15 turns into a TS lead under equal-mass ECE (15 and 30 bins) and the debiased error; classwise-ECE puts HB, Iso, BBQ, VS and MS-ODIR below TS (−0.06 to −0.15 points), and Brier (×100) puts VS (−0.49) and MS-ODIR (−0.69) below TS | the top-label ranking against Guo's baselines survives the estimator change; conf-HB's edge depends on the estimator; TS loses on the classwise and Brier criteria, which judge every class probability |
@@ -639,14 +759,15 @@ From the reproduction (numbers in Results and `results/`):
   independent networks the same holds except for BBQ, which is level (−0.25 points). It changes no prediction, while
   one-vs-all histogram binning raises the CIFAR-100 error by 1.2 to 1.5 points.
 - Against the stronger alternatives the judged metric decides: on ECE-15 MS-ODIR (mean 1.18 points) is level with TS
-  (1.20) and confidence binning (1.10) is slightly ahead, a lead that exceeds test-set noise and stays inside the
-  plan's refit-bootstrap interval; on NLL MS-ODIR is ahead on 10 of 11 networks (+0.029 nats); on classwise-ECE and
+  (1.20) and confidence binning (1.10) is slightly ahead, a lead beyond test-set noise at 90 % and within noise at the
+  pre-set level $1 - 0.10/3$ in both interval families; on NLL MS-ODIR is ahead on 10 of 11 networks (+0.029 nats,
+  0.010 on the modern networks); on classwise-ECE and
   Brier, which score every class probability, vector and matrix maps beat TS.
 - The size of the calibration set decides between them: below about 1,000 images every larger map trails TS by a wide
   margin on both metrics; from a few thousand images MS-ODIR overtakes TS on NLL and confidence binning on ECE-15.
 - The measurement needs as much care as the method: confidence binning beats TS under equal-width ECE-15 and loses
   under equal-mass ECE, and percentile intervals from a bootstrap that refits on resampled calibration sets drift
-  away from the point estimate for the flexible maps.
+  away from the point estimate, far enough that all five key-claim intervals exclude their own point.
 - Calibration fitted in distribution does not carry over to shifted images: on CIFAR-10.1 the ECE after TS grows 2.2
   to 5.5 times (ablation 6; Ovadia et al. 2019 find post-hoc calibration falls short under shift).
 - Problem features that call for this pattern: a high-capacity model whose training loss fell far below its test
@@ -667,11 +788,14 @@ From the reproduction (numbers in Results and `results/`):
   ablation 6.
 - The check that would change the verdict: C8 or C7 holding while C4 holds would mean TS wins Guo's comparison yet
   loses to a stronger alternative on one judged metric, which caps BASE at 1. Result: C7 holds and C4 holds, so this
-  case is that one; C8 holds under the test-only intervals.
-- Bootstrap drift: percentile intervals of the refit methods drift from their point estimates because a resampled
-  calibration set holds about 63 % distinct images plus duplicates, which the flexible maps fit and the single
-  temperature barely notices; the claims follow the plan's intervals, and `run --part testboot` gives the
-  test-resampling-only intervals as a sensitivity (Results, "Bootstrap drift and a sensitivity check").
+  case is that one; C8 holds under the test-only intervals at 90 % only (at the pre-set $1 - 0.10/3$ it contains 0).
+- Bootstrap drift: the percentile intervals of the refit methods drift from their point estimates (listed under
+  Targets); the claims follow the plan's intervals, and `run --part testboot` gives the test-resampling-only intervals
+  as a sensitivity added after the drift appeared (Results, "Bootstrap drift and a sensitivity check").
+- The cause of the drift is open: the plan bootstrap mixes duplicated images with fewer distinct images (about 3,160
+  of 5,000), and no run separates the two. Open check (the judge's settling check): refit on calibration subsamples of
+  about 3,160 distinct images drawn without replacement, with the test set fixed, and report the $1 - 0.10/3$
+  intervals for conf-HB, MS-ODIR and VS, an equal-mass ECE, and a practical-size threshold, set before the run.
 - Timing: the base part ran on 16 jobs of a rented EPYC (23.4 min). A clean timing on 4 threads, the laptop stand-in
   for COST, is still to do; the CPU-seconds put it near 84 min.
 - MS-ODIR against Kull: this case refits MS-ODIR once on the whole calibration set, while Kull averages the five fold
