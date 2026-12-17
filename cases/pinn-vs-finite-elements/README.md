@@ -15,9 +15,9 @@ data:
   url: https://raw.githubusercontent.com/TamaraGrossmann/FEM-vs-PINNs/f295ec6bb4b746e0029bff5b5f512fb949603256/Eval_Points/1D_Allen-Cahn/eval_solution_mat.json
   licence: "generated data need none; the source repository has no licence file (all rights reserved by default), so its four files are read locally for the cross-check and never committed or redistributed"
   sha256: a1716df61794fbb0d8244d921bab57a6e366013975cc0dbae0cad720a6405c74
-score_claimed: 8/14
+score_claimed: 7/14
 score_verified: n/a
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # Finite elements with an a priori error theory against physics-informed neural networks: relative error against solve time on one CPU, for Poisson in 1D and 2D and Allen-Cahn in 1D
@@ -56,11 +56,11 @@ published timing ratio deserves a reading of its timing code first.
     $u \approx 1$ are stable, $u = \tfrac12$ is unstable with growth rate $1/\varepsilon = 100$, and the interfaces
     have width of order $\varepsilon$.
 - **Judged metric**: each solve yields an error $e$ and a time $t$.
-  - Error on a fixed set of evaluation points $X = \{x_1, \dots, x_M\}$, the source's sets (Sec. 4.1.3, 5.0.3 and the
-    repository files):
+  - Error on a fixed set of evaluation points $X = \{x_1, \dots, x_{\lvert X\rvert}\}$, the source's sets (Sec. 4.1.3,
+    5.0.3 and the repository files):
     $$e = \frac{\lVert u_h(X) - u(X)\rVert_2}{\lVert u(X)\rVert_2},$$
-    with $M = 512$ Latin-hypercube points for P-1D and $M = 1000$ for P-2D. For AC, the mean over the source's 100
-    output times $t_k$ of the relative error on the $7994$ points $X = \{j/7993\}_{j=0}^{7993}$:
+    with $\lvert X\rvert = 512$ Latin-hypercube points for P-1D and $\lvert X\rvert = 1000$ for P-2D. For AC, the mean
+    over the source's 100 output times $t_k$ of the relative error on the $7994$ points $X = \{j/7993\}_{j=0}^{7993}$:
     $$e = \frac{1}{100}\sum_{k=1}^{100}\frac{\lVert u_h(t_k, X) - u_{\mathrm{ref}}(t_k, X)\rVert_2}{\lVert u_{\mathrm{ref}}(t_k, X)\rVert_2}, \qquad t_k = \frac{\lfloor \mathrm{linspace}(1, 1500, 100)_k \rfloor}{30000}.$$
   - Solve time $t$: wall-clock seconds on one CPU core, from the problem data to the discrete solution. FEM: mesh,
     basis, assembly, boundary conditions and solves (every time step for AC). PINN: network construction and
@@ -155,13 +155,15 @@ The FEM arms are the method; the PINN arms are the alternatives.
   $(x_g, y_g)$, as in the code; Adam, learning rate $10^{-3}$, 20,000 steps; then L-BFGS on 1000 + 25 points.
 - Collocation points: one Latin-hypercube sample per run for Adam, as the published code does in effect (Screen, code
   reading 1); the per-epoch resampling that Sec. 3.1 describes is ablation A10.
-- L-BFGS: PyTorch `LBFGS`, history 50, strong Wolfe line search, at most 50,000 iterations, gradient tolerance
-  $10^{-8}$ (tfp's default, which the source used, with a Hager-Zhang line search: a documented difference).
+- L-BFGS: PyTorch `LBFGS`, history 50, strong Wolfe line search, at most 50,000 iterations, `tolerance_grad` $10^{-8}$
+  (tfp's default) and `tolerance_change` equal to float32 machine epsilon, the counterpart of the
+  `f_relative_tolerance` the source passed; tfp's Hager-Zhang line search is a documented difference; each run records
+  its stopping reason and iteration count.
 - Seeds 1, 2, 3 with different initial weights (the source's 10 repeats shared one initialisation, Screen).
 - Wall-clock caps: 120 s (P-1D), 480 s (P-2D); a capped run is flagged and still scored.
-- AC with the source's recipe ([20,20,20,1], 7000 Adam steps on the initial-condition loss, 50,000 on the full loss
-  with weight 1000 on it, 20,000 + 250 + 500 points, then L-BFGS) costs about an hour per run on one core: ablation
-  A11.
+- AC with the source's recipe ([20,20,20,1], Adam at learning rate $10^{-4}$: 7000 steps on the initial-condition
+  loss, 50,000 on the full loss with weight 1000 on it, 20,000 + 250 + 500 points, then L-BFGS) costs about an hour per
+  run on one core: ablation A11.
 
 **P2, the strong recipe.** Each element comes from the PINN literature: hard boundary constraints (Lagaris, Likas and
 Fotiadis 1998; Sukumar and Srivastava 2022), random Fourier features (Tancik et al. 2020; Wang, Wang and Perdikaris
@@ -170,21 +172,27 @@ resampling schedule of Urbán, Stefanou and Pons (2025), who report that "compac
 layers of 20-30 neurons) achieve accuracies comparable to finite difference schemes employing thousands of grid
 points" and a relative error of $2.2\times10^{-6}$ on an Allen-Cahn benchmark.
 - Network: tanh, Glorot uniform weights and zero biases (Keras's default), float64.
-- Phase 1: Adam ($\beta = (0.9, 0.999)$), initial learning rate $\eta_0$ decayed by 0.98 every 1000 steps (Urbán et
-  al., Table 1), $n_A$ steps, Latin-hypercube collocation points resampled every 500 steps.
-- Phase 2: a quasi-Newton optimiser on the loss $J$ or on $\sqrt{J}$ (their $\mathcal{J}_{1/2}$): scipy's BFGS (Wolfe
-  line search, dense inverse Hessian; only for networks with at most 8,000 parameters, else L-BFGS) or PyTorch's
-  L-BFGS (history 50, strong Wolfe); optionally resampled every 500 iterations, carrying the inverse Hessian
-  (`hess_inv0`) or the L-BFGS history across samples; it runs until the cap or until the line search fails.
+- Phase 1: Adam with $(\beta_1, \beta_2) = (0.99, 0.999)$ and $\epsilon_{\mathrm{Adam}} = 10^{-20}$, initial learning
+  rate $\eta_0$ decayed by 0.98 every 1000 steps (Urbán et al.'s code, `Examples/AC/AC_hparams.py`), $n_A$ steps,
+  Latin-hypercube collocation points resampled every 500 steps.
+- Phase 2: a quasi-Newton optimiser on the loss $J$ or on $\sqrt{J}$ (their $\mathcal{J}_{1/2}$): BFGS with a dense
+  inverse Hessian $H$ updated in place, in $O(N^2)$ for $N$ parameters, by
+  $H \leftarrow H - \rho\,(H y s^\top + s y^\top H) + \rho\,(1 + \rho\, y^\top H y)\, s s^\top$, $\rho = 1/(y^\top s)$,
+  with step $s$ and gradient change $y$, as in Urbán et al.'s `modified_optimize.py` (BSD-3), with
+  `scipy.optimize.line_search` (strong Wolfe), for networks with at most 8,000 parameters, else L-BFGS; or PyTorch's
+  L-BFGS (history 50, strong Wolfe); optionally resampled every 500 iterations, carrying $H$ or the L-BFGS history
+  across samples; it runs until the cap or until the line search fails. SciPy's `minimize(method='BFGS')` costs
+  $O(N^3)$ per iteration (0.87 s at 2,000 parameters and 26 s at 7,600 on one thread), so P2 uses the update above.
 - Problem-specific inputs and outputs:
   - P-1D: features $x$, or $[\cos 2\pi Bx, \sin 2\pi Bx]$ with $B \in \mathbb{R}^{16}$, $B_j \sim N(0, \sigma^2)$;
     output $u = x e^{-1} + x(1-x)\,N_\theta$, so both boundary values hold exactly.
   - P-2D: (a) features $(x, y)$, output $u = y\,N_\theta$ (exact Dirichlet), Neumann terms in the loss with weight
-    $w_N$; (b) the same with 32 Fourier features; (c) exact boundary features $\cos(k\pi x)$, $k = 0..K$, and
-    $\sin\big((2l+1)\pi y/2\big)$, $l = 0..K$, with output $u = \sin(\pi y/2)\,N_\theta$: every one of the four boundary
+    $w_N$; (b) the same with 32 random Fourier frequencies $B \in \mathbb{R}^{32\times 2}$, $B_{jk} \sim N(0, \sigma^2)$
+    (64 input features); (c) exact boundary features $\cos(k\pi x)$, $k = 0..K_f$, and
+    $\sin\big((2l+1)\pi y/2\big)$, $l = 0..K_f$, with output $u = \sin(\pi y/2)\,N_\theta$: every one of the four boundary
     conditions holds exactly (each $x$-feature has zero slope at $x = 0$ and $x = 1$; each $y$-feature and
     $\sin(\pi y/2)$ have zero slope at $y = 1$), and the loss is the residual alone.
-  - AC: time scaled to $\tau = t/T$; features $\tau$, $\cos 2\pi kx$, $\sin 2\pi kx$ for $k = 1..K$ (exactly periodic;
+  - AC: time scaled to $\tau = t/T$; features $\tau$, $\cos 2\pi kx$, $\sin 2\pi kx$ for $k = 1..K_f$ (exactly periodic;
     the initial condition holds the mode $k = 8$); residual written in $\tau$,
     $\partial_\tau u - \varepsilon T\,\partial_{xx}u + \tfrac{2T}{\varepsilon}\,g(u)$; initial condition soft with
     weight $\lambda$ on 512 points, or hard, $u = u_0(x) + \tau N_\theta$.
@@ -196,16 +204,16 @@ points" and a relative error of $2.2\times10^{-6}$ on an Allen-Cahn benchmark.
 | $\eta_0$, $n_A$ | {1e-3, 5e-3}, {1000, 5000} |
 | quasi-Newton, loss, phase-2 resampling | {BFGS, L-BFGS}, {$J$, $\sqrt J$}, {none, every 500 iterations} |
 | P-1D inputs, $N_f$ | {$x$; Fourier $\sigma = 1$; Fourier $\sigma = 3$}, {256, 1024} |
-| P-2D inputs and output, $w_N$, $N_f$ | {(a); (b) $\sigma = 1$; (b) $\sigma = 3$; (c) $K = 4$; (c) $K = 8$}, {1, 100}, {1000, 4000}; 200 points per Neumann edge |
-| AC $K$, initial condition, $N_f$ | {8, 16}, {soft $\lambda = 100$; soft $\lambda = 1000$; hard}, {4000, 8000} |
+| P-2D inputs and output, $w_N$, $N_f$ | {(a); (b) $\sigma = 1$; (b) $\sigma = 3$; (c) $K_f = 4$; (c) $K_f = 8$}, {1, 100}, {1000, 4000}; 200 points per Neumann edge |
+| AC $K_f$, initial condition, $N_f$ | {8, 16}, {soft $\lambda = 100$; soft $\lambda = 1000$; hard}, {4000, 8000} |
 
-- Configuration 1 (the literature default, after Urbán et al. Tables 1 and 4): width 30, 3 hidden layers,
-  $\eta_0 = 5\times10^{-3}$, $n_A = 5000$, BFGS on $J$, resampling every 500 iterations in both phases; P-1D inputs $x$,
-  $N_f = 1024$; P-2D (a) with $w_N = 1$, $N_f = 4000$; AC $K = 8$, soft $\lambda = 100$, $N_f = 8000$.
-- Tuning budget, per problem, by successive halving: stage 1 runs configuration 1 and 15 configurations drawn
-  uniformly from the grid (seed 2026), one seed each, at a quarter of the cap; stage 2 reruns the 4 configurations with
-  the lowest stage-1 test error with seeds 1, 2 and 3 at the full cap. Caps: 120 s (P-1D), 300 s (P-2D), 450 s (AC).
-  Every run of both stages is scored.
+- Configuration 1 (the literature default, after Urbán et al.'s Table 4 and `AC_hparams.py`): width 30, 3 hidden
+  layers, $\eta_0 = 5\times10^{-3}$, $n_A = 5000$, BFGS on $J$, resampling every 500 iterations in both phases; P-1D
+  inputs $x$, $N_f = 1024$; P-2D (a) with $w_N = 1$, $N_f = 4000$; AC $K_f = 8$, soft $\lambda = 100$, $N_f = 8000$.
+- Tuning budget, per problem, by successive halving: stage 1 runs configuration 1 and 15 further configurations drawn
+  uniformly without replacement from the rest of the grid (seed 2026), one seed each, at a quarter of the cap; stage 2
+  reruns the 4 configurations with the lowest stage-1 test error over their checkpoints with seeds 1, 2 and 3 at the
+  full cap. Caps: 120 s (P-1D), 300 s (P-2D), 450 s (AC). Every run of both stages is scored.
 - Selection by test error is oracle selection, and the time charged to a PINN state is that run's time alone, without
   the search: both favour the PINN, so they make the key claim harder to pass. The configuration a practitioner would
   pick, by the lowest final training loss, is reported beside it.
@@ -219,9 +227,10 @@ That is deliberate: the claim under test is that the classical method dominates 
 ## Why it is elegant
 
 Claimed-pass scorecard, scored by the independent judge (batch A, candidate A4: 9/12, 75 %, elegant) from the sources
-alone, re-checked here against the rubric's anchors and gates. Changes: BASE lowered from 2 to 1 by the weak-baseline
-red flag, as the rubric requires of a red flag that touches a criterion; UNC changed from N/A to 0, since the rubric
-reserves N/A for problems with no uncertainty to report and a discretisation error is one; the BASE evidence made
+alone, re-checked here against the rubric's anchors and gates. Changes: BASE lowered from 2 to 0, since the rubric's
+anchor for 0 names a weak or untuned baseline and the source's PINNs are vanilla with a heuristic learning rate, and in
+a claimed pass BASE 0 for want of a strong baseline makes the verdict unverified; UNC changed from N/A to 0, since the
+rubric reserves N/A for problems with no uncertainty to report and a discretisation error is one; the BASE evidence made
 exact with figure readings; four red flags added from the code reading.
 
 ### Scorecard: P1 finite elements with an a priori error theory  (pass: claimed)
@@ -232,12 +241,12 @@ exact with figure readings; four red flags added from the code reading.
 | THEORY | 1 | "extensive theoretical foundations for the convergence for large classes of PDEs" (Sec. 3.1), with references for FEM and for Allen-Cahn; the study never fits the convergence order on its meshes. Its own figures fall at order 2 (pixel readings of Fig. 2a and 4a: slopes 2.02 and 2.0, Screen), an unstated check that scores as absent |
 | PARAMS | 2 | The unknowns are nodal values fixed by one sparse solve, "$Ba = b$" (Sec. 2.1); the design choices are the mesh size (and $\delta t$ for Allen-Cahn). For contrast, the PINNs reach [120,120,120,120,120,1] in 2D and [500,500,500,500,500,500,1] for Allen-Cahn (Sec. 4.2.2, 5.0.2) |
 | READ | 2 | Each unknown is the value of $u$ at a node; the a priori estimate says the $L^2$ error falls fourfold when $h$ halves, so an expert predicts how the output moves with the mesh before running it |
-| BASE | 1 | FEM dominates the vanilla PINNs in all three problems: at equal or better accuracy the PINNs train 3.75 (P-1D), 2.45 (P-2D) and 4.70 (AC) orders of magnitude slower at least (pixel readings of Fig. 2a, 4a, 8a; text: "two to three", "one to three", "five to six orders of magnitude", Sec. 4.1.3, 4.2.3, 5.0.3), far beyond timing noise. Lowered from 2 by the red flag "weak baseline": the PINNs are vanilla ("we focus on vanilla PINNs", Sec. 1.2), the learning rate "heuristically chosen" (Sec. 3.1), float32, while later recipes reach much lower errors with small networks (Urbán et al. 2025: $2.2\times10^{-6}$ on an Allen-Cahn benchmark) |
+| BASE | 0 | FEM dominates the vanilla PINNs in all three problems: at equal or better accuracy the PINNs train 3.75 (P-1D), 2.45 (P-2D) and 4.70 (AC) orders of magnitude slower at least (pixel readings of Fig. 2a, 4a, 8a; text: "two to three", "one to three", "five to six orders of magnitude", Sec. 4.1.3, 4.2.3, 5.0.3), far beyond timing noise. Weak baseline: the PINNs are vanilla ("we focus on vanilla PINNs", Sec. 1.2), the learning rate "heuristically chosen" (Sec. 3.1), float32, while later recipes reach much lower errors with small networks (Urbán et al. 2025: $2.2\times10^{-6}$ on an Allen-Cahn benchmark). The rubric scores a weak or untuned baseline 0 (red flag 1) |
 | COST | 1 | FEM solves take milliseconds to seconds (Fig. 2a, 4a, 8a) on analytic data, but the code needs "FEniCS based on dolfin version 2019.1.0" (repository README), which pip does not provide on Windows, and the repository has no licence file and no pinned environment; the PINN side ran on a GPU |
 | UNC | 0 | Point solutions: the FEM error is measured against known solutions and never estimated (no a posteriori estimate, no Richardson extrapolation); "a finely meshed finite element solution can therefore guarantee accuracy up to a small error" (Sec. 3.1) comes without a computed bound |
 
-Score: 8 / 14 (57 %). Verdict: partly elegant. Flags: none.
-Red flags: (1) weak baseline, as above; lowers BASE. (2) Circular reference for Allen-Cahn: "we use FEM on a very fine
+Score: 7 / 14 (50 %). Verdict: unverified (claimed pass; BASE is 0 for want of a strong baseline). Flags: none.
+Red flags: (1) weak baseline, as above; sets BASE to 0. (2) Circular reference for Allen-Cahn: "we use FEM on a very fine
 mesh to compute a very accurate reference solution" (Sec. 3.1); it favours FEM, and the case replaces it with a
 spectral reference. (3) Timing code: in the Allen-Cahn FEM script the solve time is one run divided by 10 and the
 evaluation time one time slice divided by 100 (Screen, code reading 3), which favours FEM on Allen-Cahn by an order of
@@ -246,8 +255,8 @@ ten repeats share their initial weights. (4) Elegance by omission in FEM's favou
 problems on a square or an interval; the source notes that PINNs "were good at the transition into higher
 dimensions" (Sec. 7). Two asymmetries favour the PINN: the GPU for training (Sec. 3.1), and a 2D ladder whose coarsest
 mesh is more accurate than every PINN, which overstates FEM's time at equal accuracy (Rule 1 of McGreivy and Hakim).
-Open checks: C1 slopes (THEORY), C4 against the strong arm P2 (BASE), Richardson effectivity (UNC), the project's one
-command (COST).
+Open checks: C1 slopes (THEORY), C4 against the strong arm P2 and the A3 and A5 arms (BASE), Richardson effectivity
+(UNC), the project's one command (COST).
 
 For contrast, P2 on the same rubric: GOAL 1 (residual mean squared error, evaluated on the error), THEORY 1 (the PDE's
 strong form sits in the loss; convergence results for PINNs, such as Shin, Darbon and Karniadakis 2020, rest on
@@ -266,9 +275,9 @@ All cells are pending; the tolerances were fixed before any model was run.
   $3.6\times10^{-8}$ ($n = 4096$), Fig. 2a; P-2D $1.5\times10^{-3}$ ($n = 100$) and $1.5\times10^{-5}$ ($n = 1000$),
   Fig. 4a; AC with $\delta t = 10^{-3}$: 0.118, 0.018, 0.0085 and 0.0077 for $n = 32, 128, 512, 2048$, Fig. 8a.
   These numbers depend on the discretisation alone, so they test the FEM rebuild independently of hardware.
-- **C3, vanilla PINN level**: P0's best error over its architectures and seeds is about $2\times10^{-6}$ for P-1D
-  (Fig. 2a) and $4.7\times10^{-3}$ for P-2D (Fig. 4a). If P0 misses, C4 and C5 compare FEM with a weaker vanilla PINN
-  than the source's, and the write-up says so.
+- **C3, vanilla PINN level**: P0's best architecture, by its error averaged over seeds, reaches about $2\times10^{-6}$
+  for P-1D (Fig. 2a) and $4.7\times10^{-3}$ for P-2D (Fig. 4a). If P0 misses, C4 and C5 compare FEM with a weaker
+  vanilla PINN than the source's, and the write-up says so.
 - **C4, key claim, dominance**: "In all the examples that we have studied, the FEM solutions were faster at the same or
   at a higher accuracy" (Sec. 7), tested here on one CPU for both methods and extended to the strong arm: every PINN
   state (every run, every checkpoint) of P2 on P-1D, P-2D and AC, and of P0 on P-1D and P-2D, is dominated by a FEM
@@ -287,7 +296,8 @@ All cells are pending; the tolerances were fixed before any model was run.
   interval.
 - C2: $e$ at each listed mesh; a row matches when every listed value lies within a factor 2 of the figure value (the
   figure readings carry about $\pm 10$ %; the load quadrature and the triangle diagonal may differ from FEniCS's).
-- C3: the minimum over the P0 runs (architectures times 3 seeds) of the end-of-training $e$.
+- C3: the minimum over the P0 architectures of the mean over seeds of the end-of-training $e$ (the source plots
+  per-architecture means over 10 runs); the best single run is reported beside it.
 - C4: for problem $p$ and arm $a$,
   $$L(p, a) = \min_{j \in a}\ \min_{k}\ \log_{10}\frac{t_{jk}}{T_F(e_{jk})},$$
   over the runs $j$ of the arm and their checkpoints $k$, with $T_F$ over all FEM runs of F1 and F2 on that problem;
@@ -312,12 +322,13 @@ All cells are pending; the tolerances were fixed before any model was run.
   orders for the PINN to gain from better training before C4 changes. The plausible threat is a P2 frontier that keeps
   falling with training time, which A2 measures.
 
-**Reading of C4**, per problem and arm: **dominated** when $L \ge 0.3$; **tie zone** when $0 \le L < 0.3$;
-**contradicted** when $L < 0$ (some PINN state reaches an accuracy faster than every FEM run at least as accurate, or
-lies below FEM's best error). Before reading C4 on a problem where a P2 state lies below F2's best error, F2 is
-extended by one mesh level (P2 elements at $n = 2048$ for P-1D and $n = 1024$ for P-2D; AC BDF2 at $n = 8192$; set
-now). The verified BASE follows from P2: dominated on all three problems gives 2, a tie zone on any problem without a
-contradiction gives 1, a contradiction on any problem gives 0 and the gate ("simplification").
+**Reading of C4**, per problem and arm: **dominated** when $L \ge 0.3$; **tie zone** when $-0.3 < L < 0.3$;
+**contradicted** when $L \le -0.3$, or when a PINN state lies below every FEM error after the extension below (some
+PINN state reaches an accuracy at least twice as fast as every FEM run at least as accurate). Before reading C4 on a
+problem where a P2 state lies below F2's best error, F2 is extended by one mesh level (P2 elements at $n = 2048$ for
+P-1D and $n = 1024$ for P-2D; AC BDF2 at $n = 8192$; set now). The verified BASE follows from C4 over P2 and the A3
+and A5 arms (Diagnostics): dominated on all three problems gives 2, a tie zone on any problem without a contradiction
+gives 1, a contradiction on any problem gives 0 and the gate ("simplification").
 
 | Claim | Metric | Source's claim | Reproduced | Tolerance (match when) | Match |
 |---|---|---|---|---|---|
@@ -326,8 +337,8 @@ contradiction gives 1, a contradiction on any problem gives 0 and the gate ("sim
 | C2a | $e$ of F1, P-1D, $n$ = 64 and 4096 | 1.6e-4 and 3.6e-8 (Fig. 2a) | pending | each within a factor 2 | pending |
 | C2b | $e$ of F1, P-2D, $n$ = 100 and 1000 | 1.5e-3 and 1.5e-5 (Fig. 4a) | pending | each within a factor 2 | pending |
 | C2c | $e$ of F1, AC, $n$ = 32, 128, 512, 2048 | 0.118, 0.018, 0.0085, 0.0077 (Fig. 8a) | pending | each within a factor 2 | pending |
-| C3a | best $e$ of P0, P-1D | about 2e-6 (Fig. 2a) | pending | 2e-7 to 2e-5 | pending |
-| C3b | best $e$ of P0, P-2D | 4.7e-3 (Fig. 4a) | pending | 4.7e-4 to 4.7e-2 | pending |
+| C3a | best architecture-mean $e$ of P0, P-1D | about 2e-6 (Fig. 2a) | pending | 2e-7 to 2e-5 | pending |
+| C3b | best architecture-mean $e$ of P0, P-2D | 4.7e-3 (Fig. 4a) | pending | 4.7e-4 to 4.7e-2 | pending |
 | C4 (key) | $L(p, a)$ for P2 on P-1D, P-2D, AC and P0 on P-1D, P-2D | FEM "faster at the same or at a higher accuracy" in every example (Sec. 7) | pending | $L \ge 0.3$ for all five pairs | pending |
 | C5a | $L_{\mathrm{src}}$, P-1D | 2 to 3 (Sec. 4.1.3); 3.75 (Fig. 2a, read) | pending | 2.75 to 4.75 | pending |
 | C5b | $L_{\mathrm{src}}$, P-2D | 1 to 3 (Sec. 4.2.3); 2.45 (Fig. 4a, read) | pending | 1.45 to 3.45 | pending |
@@ -338,10 +349,10 @@ The C5 bands are the figure values plus or minus one order of magnitude: the har
 against a GPU for the PINNs and FEniCS on a 12-core Xeon) and the software (PyTorch and scikit-fem against JAX and
 FEniCS) change absolute times by factors that nobody can bound tighter before the run.
 
-Verdict rule: `reproduced` when C1a, C1b, C2a to C2c, C3a, C3b, C4, C5a and C5b match; `partly-reproduced` when C4
-holds for P0 on both Poisson problems and either a level target misses or C4 for P2 is in the tie zone or contradicted
-on one problem; `not-reproduced` when C4 is contradicted for P0 on a Poisson problem or for P2 on two or more
-problems. C5c and C6 are secondary: they bear on the source's magnitudes and on the Lessons.
+Verdict rule: `reproduced` when C1a, C1b, C2a to C2c, C3a, C3b, C5a and C5b match and C4 reads dominated on all five
+pairs; `partly-reproduced` when no C4 pair is contradicted and some target misses or some pair sits in the tie zone;
+`not-reproduced` when C4 is contradicted on any pair. C5c and C6 are secondary: they bear on the source's magnitudes
+and on the Lessons.
 
 ## Reproduction
 
@@ -387,8 +398,9 @@ No FEM solve and no PINN training ran.
 - **Versions**: arXiv holds only v1 (2023-02-08). The journal version (received 2023-01-31, revised 2024-04-12,
   open access under CC BY 4.0, PMC11197852) makes the same quantitative statements in Sections 4.1, 4.2 and 5; it adds
   the hardware (two machines with 12-core Intel Xeon E5-2643 v3 CPUs at 3.40 GHz and a Quadro P6000 GPU), FEniCS
-  2019.1.0, and calls the Allen-Cahn scheme implicit Euler (v1: semi-implicit). Neither version has a table of results:
-  every source number in this case is read from Figures 2a, 4a, 4b and 8a.
+  2019.1.0, and calls the Allen-Cahn scheme implicit Euler in Sec. 5.0.1 while Sec. 3.1 keeps "semi-implicit" (v1:
+  semi-implicit); the code settles it (code reading 7). Neither version has a table of results: every source number in
+  this case is read from Figures 2a, 4a, 4b and 8a.
 - **Repository** at commit f295ec6: GitHub reports no licence; the FEM scripts need FEniCS (dolfin 2019.1.0), the
   PINN scripts JAX, Flax, Optax, TensorFlow Probability and pyDOE (all pip-installable on Windows for Python 3.12 as of
   this screen, with API drift since 2022 likely); the README says "written in Pytorch using the jax library".
@@ -438,6 +450,11 @@ No FEM solve and no PINN training ran.
     the 1D figure gives 3.75 to 4.1.
 - **Internal tension**: Sec. 4.2.3 reports PINN evaluation two to three orders faster than FEM interpolation in 2D;
   Sec. 7 says "we were only able to show this in the 3D Poisson test".
+- **Independent review, 2026-12-17**: an in-memory P1 rebuild with the source's load gave $e$ = 1.58e-4 and 3.8e-8
+  (P-1D, $n$ = 64 and 4096), 1.55e-3 (P-2D, $n$ = 100) and 0.116, 0.018, 0.0084, 0.0079 (AC against the source's
+  reference), a BDF2 AC slope of 2.0 over $n$ = 256 to 4096, Richardson effectivities 1.00 to 1.03 and a
+  spectral-to-source reference difference of 2.7e-4 (5.1e-4 at worst); every value lies inside the tolerances set
+  above, which stay unchanged.
 
 ### Protocol
 
@@ -462,7 +479,7 @@ No FEM solve and no PINN training ran.
 - AC with numpy and scipy: periodic P1 matrices assembled by hand, the reaction by three-point Gauss-Legendre, Newton
   to a relative residual of $10^{-10}$ (at most 20 iterations), sparse LU of the periodic tridiagonal Jacobian; FEM
   values at the output times by linear interpolation between time levels and at $X$ by P1 interpolation, as in the
-  source's script.
+  source's script. The initial value is the nodal interpolant of $u_0$, as the source's `interpolate(u_0, V)`.
 - FEM evaluation at $X$ (C6): scikit-fem's point probes (`CellBasis.probes`, element search included) for P-1D and
   P-2D; `numpy.interp` with periodic wrap for AC.
 
@@ -487,7 +504,9 @@ the minimum, median and maximum of $\log_{10} D$.
   P-1D, P-2D and AC; 1 when computed and outside on some pair.
 - COST: `uv run python -m pinn_vs_finite_elements.run` completes the main comparison in under an hour on an 8-core
   CPU: COST 2.
-- BASE: from C4 on P2 (Results). GOAL stays 1; PARAMS and READ stay 2.
+- BASE: from C4 against the F1 + F2 frontier, over P2 and the A3 and A5 arms run at the main caps, the smallest $L$
+  deciding; A1 and A2 change the hardware or the budget and are reported beside it, as is A7's P1-only frontier. GOAL
+  stays 1; PARAMS and READ stay 2.
 
 ### Ablations: one per competing explanation of "FEM dominates PINNs"
 
@@ -498,15 +517,15 @@ Each ablation reports $L(p, a)$ for the named arm, against the full FEM frontier
 | A0 | Timing noise makes the ratios unreliable | 3 P2 configurations per problem rerun twice; FEM repeat spreads; the run-to-run spread in $\log_{10} t$ | 10 min |
 | A1 | One core starves the PINN | the best P2 configuration per problem with 8 threads, run alone; FEM with 8 threads (pyamg and BLAS); the source's GPU times as fixed references | 15 min |
 | A2 | The cap stops the PINN too early | the best P2 configuration per problem, 8 threads, caps of 20 min (P-1D), 40 min (P-2D) and 60 min (AC); the slope of its $\log e$ against $\log t$ compared with FEM's, and the crossing point if the slopes allow one | 2 h |
-| A3 | The optimiser holds the PINN back | the best P2 configuration with Adam only, Adam + L-BFGS, Adam + BFGS, and Adam + self-scaled Broyden (Urbán et al., Eq. 13 to 23, re-implemented on numpy), 2 seeds each | 20 min |
+| A3 | The optimiser holds the PINN back | the best P2 configuration with Adam only, Adam + L-BFGS, Adam + BFGS, and Adam + self-scaled Broyden (Urbán et al., Eq. 13 to 23, re-implemented on numpy) with the same $O(N^2)$ updates, 2 seeds each at the main caps | 20 min |
 | A4 | The PINN design choices matter more than the method class | the best P2 configuration without its Fourier or periodic features, without its hard constraints, and in float32, 2 seeds each | 15 min |
 | A5 | The search was too small | 48 random configurations and a 4 x 3 stage 2 on each problem where $L(p, \mathrm{P2}) < 1$ in the main run (set now); optional elsewhere | 1 h per problem |
-| A6 | FEM wins only because the true solution picks its mesh | blind FEM: to reach a target $\tau$, solve on $n_0$ and $2n_0$ ($n_0 = 8$, 8 and 32), estimate the error constant by Richardson, solve on the smallest ladder mesh predicted to meet $\tau$; time = all three solves; $\tau$ set to each PINN state's error; reports $L_{\mathrm{blind}}$ and the share of targets met | 2 min |
+| A6 | FEM wins only because the true solution picks its mesh | blind FEM: to reach a target $e^\ast$, solve on $n_0$ and $2n_0$ ($n_0 = 8$, 8 and 32), estimate the error constant by Richardson, solve on the smallest ladder mesh predicted to meet $e^\ast$; time = all three solves; $e^\ast$ set to each PINN state's error; reports $L_{\mathrm{blind}}$ and the share of targets met | 2 min |
 | A7 | The FEM numbers depend on solver and element choices | P1 only against P1 + P2 frontiers; direct, CG + incomplete LU (the source's solver) and CG + AMG on the 2D ladder | 5 min |
-| A8 | The problems are FEM's home ground | AC with $\varepsilon = 0.001$ (Sec. 5.0.3: vanilla PINNs failed there; reference $N = 8192$; F2 to $n = 16384$; P2 with $K \in \{16, 32\}$, 3 seeds at 600 s); the source's 3D Poisson ($u = \sin\pi x\sin\pi y\sin\pi z$, Sec. 4.3, where PINNs matched FEM's accuracy; P1 with $n$ up to 64 and AMG; P2 with hard constraints, 3 seeds at 600 s) | 30 min |
+| A8 | The problems are FEM's home ground | AC with $\varepsilon = 0.001$ (Sec. 5.0.3: vanilla PINNs failed there; reference $N = 8192$; F2 to $n = 16384$; P2 with $K_f \in \{16, 32\}$, 3 seeds at 600 s); the source's 3D Poisson ($u = \sin\pi x\sin\pi y\sin\pi z$, Sec. 4.3, where PINNs matched FEM's accuracy; P1 with $n$ up to 64 and AMG; P2 with hard constraints, 3 seeds at 600 s) | 30 min |
 | A9 | The reference favours one side | AC scored against the source's FEM reference; changes in every $e$ and in $L$ | 1 min |
 | A10 | The source's implementation artefacts shape its ratios | P0 on P-1D with the collocation points resampled every epoch; the AC FEM timed with the source's loop (last run divided by 10); optional: the source's 1D PINN script run unchanged on CPU in a separate dependency group (JAX, Flax, Optax, TensorFlow Probability, pyDOE), skipped if it fails on current APIs | 10 to 30 min |
-| A11 | The vanilla PINN on AC at the source's scale | P0 [20,20,20,1] on AC with the full schedule (7000 + 50,000 Adam steps, then L-BFGS), 3 seeds at a 1 h cap, run in parallel; gives C5c and $L(\mathrm{AC}, \mathrm{P0})$; the 100- and 500-node results stay fixed references from Fig. 8a | 1 h |
+| A11 | The vanilla PINN on AC at the source's scale | P0 [20,20,20,1] on AC with the full schedule (7000 + 50,000 Adam steps at learning rate $10^{-4}$, then L-BFGS), 3 seeds at a 1 h cap, run in parallel; gives C5c and $L(\mathrm{AC}, \mathrm{P0})$; the 100- and 500-node results stay fixed references from Fig. 8a | 1 h |
 
 Reading: the "PINNs lose" reading of C4 stands if A1 to A5 leave $L(p, \mathrm{P2}) \ge 0.3$ on every problem; A6 tells
 whether FEM keeps its lead without the oracle; A8 shows where the gap narrows, with dimension and sharper interfaces as
@@ -522,9 +541,9 @@ The test problems are chosen apart from the benchmark problems, so the tests do 
   $u = \cos(\pi x)\sin(\pi y/2)$, which satisfies P-2D's boundary conditions, the order over $n = 8$ to $64$ lies in
   [1.9, 2.1].
 - AC FEM: with the reaction removed, $u = e^{-4\pi^2\varepsilon t}\sin 2\pi x$ is recovered with order 1 in $\delta t$
-  for implicit Euler and order 2 in $h$ for BDF2 with $\delta t \propto h$; two well-separated logistic fronts
-  $u = 1/\big(1 + e^{\mp\sqrt2\,(x - x_0)/\varepsilon}\big)$ (an exact stationary profile on the line) stay within
-  $10^{-3}$ of themselves to $T$ at $n = 1024$; Newton's residuals fall quadratically.
+  for implicit Euler at $n = 1024$ and order 2 in $h$ for BDF2 with $\delta t \propto h$; two well-separated logistic
+  fronts $u = 1/\big(1 + e^{\mp\sqrt2\,(x - x_0)/\varepsilon}\big)$ (an exact stationary profile on the line) stay
+  within $10^{-3}$ of themselves to $T$ at $n = 1024$; Newton's residuals fall quadratically.
 - Spectral reference: the heat-equation solution above to $10^{-12}$; the stationary fronts to $10^{-8}$; the
   self-convergence of the Data section.
 - PINN machinery: the autograd Laplacian of $\sin x\cos 2y$ matches the analytic one to $10^{-12}$ in float64; the
@@ -532,7 +551,8 @@ The test problems are chosen apart from the benchmark problems, so the tests do 
   three zero slopes for the exact features), the periodic features give $u(t, 0) = u(t, 1)$ exactly, and the hard
   initial condition gives $u(0, x) = u_0(x)$; a P2 network on $u'' = -\pi^2\sin\pi x$, $u(0) = u(1) = 0$ (width 20,
   2 hidden layers, 1000 Adam steps, then BFGS, seed 0, at most 20 s) reaches a relative error below $10^{-4}$; the
-  Latin-hypercube sampler puts one point in each stratum.
+  in-place $O(N^2)$ BFGS update equals SciPy's on a random 50-variable quadratic to $10^{-12}$; the Latin-hypercube
+  sampler puts one point in each stratum.
 - Statistic: a FEM ladder $\{(10^{-2}, 10^{-3}\,\mathrm{s}), (10^{-4}, 10^{-2}\,\mathrm{s})\}$ and a PINN state
   $(5\times10^{-3}, 10\,\mathrm{s})$ give $\log_{10} D = 3$; a PINN state at $10^{-5}$ gives $L = -\infty$; the
   Richardson effectivity is 1 on synthetic errors $e_h = C h^2$.
@@ -567,17 +587,18 @@ CPU only, 8 cores, one core per solve, estimates before any run (the PINN rows a
 |---|---|
 | Worker start and warm-up | 1 min wall |
 | AC spectral reference and its self-check | 1 core-min |
-| FEM ladders F1 and F2 with repeats (P-1D 13 P1 and 9 P2 meshes, P-2D 15 and 8, AC 13 runs) | 8 core-min |
+| FEM ladders F1 and F2 with repeats (P-1D 13 P1 and 9 P2 meshes, P-2D 15 and 8, AC 13 runs) | about 15 core-min (BDF2 at $n = 4096$: about 1 min per solve, three repeats) |
 | P0: P-1D 12 runs at 120 s at most; P-2D 9 runs at 480 s at most | 96 core-min at most |
 | P2 stage 1: 16 runs per problem at 30, 75 and 112 s | 58 core-min at most |
 | P2 stage 2: 12 runs per problem at 120, 300 and 450 s | 174 core-min at most |
 | Checkpoint scoring (outside the clocks; AC checkpoints cover 799,400 points) | 5 core-min |
-| Main comparison | 342 core-min at most, about 45 to 55 min of wall time on 8 workers |
+| Main comparison | about 350 core-min at most, about 50 to 60 min of wall time on 8 workers |
 | Ablations A0 to A4 and A6 to A11 (A5 conditional) | about 5 to 6 h |
 
-Memory: BFGS keeps a dense inverse Hessian, up to about 7,600 parameters (460 MB) per worker; the 2D meshes reach
-$10^6$ unknowns; the peak is expected near 8 GB over 8 workers, so a 16 GB machine should run with `--workers 4`
-(per-solve times unchanged, twice the wall time).
+Memory: BFGS keeps a dense inverse Hessian, up to about 7,600 parameters (460 MB) per worker, updated in place with a
+few vectors of scratch (SciPy's BFGS adds about 2 GB of $N \times N$ temporaries per worker at that size); the 2D
+meshes reach $10^6$ unknowns; the peak is expected near 8 GB over 8 workers, so a 16 GB machine should run with
+`--workers 4` (per-solve times unchanged, twice the wall time).
 
 ### Risks
 
@@ -601,6 +622,41 @@ $10^6$ unknowns; the peak is expected near 8 GB over 8 workers, so a 16 GB machi
   workers.
 - **Licence.** The source repository has no licence; only the four data files are fetched, kept out of git, and the
   run works without them.
+
+### Plan changes after independent review (before any run)
+
+Review of 2026-12-17, 17 findings. Every change precedes any run; every tolerance stays as set.
+- Finding 1 (blocker): P2's BFGS uses the $O(N^2)$ inverse-Hessian update of Urbán et al.'s `modified_optimize.py`,
+  applied in place, with `scipy.optimize.line_search`; SciPy's `minimize(method='BFGS')` leaves the plan for its
+  $O(N^3)$ update. The grid's {BFGS, L-BFGS} choice stays in the Phase 2 text. A3 uses the same updates; a test checks
+  the update against SciPy's; the memory note follows the in-place update (checked on 50 and 7,600 variables with
+  three BLAS rank-one updates: in place, $10^{-15}$ from SciPy's formula, 0.27 s at 7,600 with default BLAS threads).
+- Finding 2 (major): claimed BASE 0 for a weak or untuned baseline; claimed score 7/14 (50 %); verdict unverified.
+- Finding 3 (major): C4 reading symmetric in timing noise: tie zone $-0.3 < L < 0.3$; contradicted at $L \le -0.3$ or
+  below every FEM error after the one-level extension.
+- Finding 4 (major): the verdict rule follows the five-pair key claim; a contradiction on any pair gives
+  `not-reproduced`.
+- Finding 5: the verified BASE reads C4 over P2 and the A3 and A5 arms at the main caps, the smallest $L$ deciding;
+  A1, A2 and A7's P1-only frontier are reported beside it; A3 runs at the main caps; the Reading of C4 and the open
+  checks follow.
+- Finding 6: Adam $(\beta_1, \beta_2) = (0.99, 0.999)$ and $\epsilon_{\mathrm{Adam}} = 10^{-20}$ from Urbán et al.'s
+  `AC_hparams.py`; configuration 1 cites Table 4 and that file. The subscript keeps Adam's constant apart from the
+  Allen-Cahn $\varepsilon$ (the stricter reading, in line with finding 15).
+- Finding 7: C3 is the best architecture mean over seeds, with the best single run beside it; the C3 claim and table
+  rows follow.
+- Finding 8: P0's L-BFGS stops on `tolerance_grad` $10^{-8}$ and `tolerance_change` at float32 machine epsilon; each
+  run records its stopping reason and iteration count.
+- Finding 9: FEM ladders about 15 core-min; main comparison about 350 core-min, 50 to 60 min of wall time.
+- Finding 10: the index row in `cases/README.md` and the inventory row: applied by the Lead.
+- Finding 11: the AC FEM initial value is the nodal interpolant of $u_0$.
+- Finding 12: the implicit Euler order-1 test runs at $n = 1024$.
+- Finding 13: P0's AC recipe and A11 state Adam's learning rate, $10^{-4}$.
+- Finding 14: P-2D (b) has 32 random frequencies (64 inputs); stage 1 draws 15 further configurations without
+  replacement from the rest of the grid (the stricter reading: configuration 1 runs once); stage 2 ranks by the test
+  error over each run's checkpoints.
+- Finding 15: the evaluation point count is $\lvert X\rvert$, the Fourier count $K_f$, the A6 target $e^\ast$.
+- Finding 16: the Screen records Sec. 3.1's "semi-implicit" beside Sec. 5.0.1's implicit Euler.
+- Finding 17: the review's in-memory FEM rebuild is recorded in the Screen.
 
 ## Lessons
 
@@ -634,8 +690,8 @@ To be confirmed by the reproduction; derived facts so far:
 - Causal training and adaptive loss weights for Allen-Cahn PINNs (Wang, Sankaran and Perdikaris) are outside P2's
   grid; the periodic features, hard initial condition and BFGS cover the recipe of Urbán et al.
 - The four source files carry no licence; the run regenerates equivalent point sets without them.
-- The check that would change the verdict most: a P2 state with $L < 0$, most likely on P-2D with the exact boundary
-  features, where the smooth polynomial solution suits a spectral-like network.
+- The check that would change the verdict most: a P2 state with $L \le -0.3$, most likely on P-2D with the exact
+  boundary features, where the smooth polynomial solution suits a spectral-like network.
 
 ## Sources
 
@@ -655,7 +711,8 @@ To be confirmed by the reproduction; derived facts so far:
    [doi:10.1016/j.jcp.2024.113656](https://doi.org/10.1016/j.jcp.2024.113656),
    [arXiv:2405.04230](https://arxiv.org/abs/2405.04230); code
    [jorgeurban/self_scaled_algorithms_pinns](https://github.com/jorgeurban/self_scaled_algorithms_pinns) (BSD-3).
-   Taken: BFGS and self-scaled Broyden, the $\sqrt{J}$ loss, network size, Adam schedule and resampling every 500
+   Taken: BFGS and self-scaled Broyden with the $O(N^2)$ inverse-Hessian update of `modified_optimize.py`, the
+   $\sqrt{J}$ loss, network size, the Adam settings and schedule of `Examples/AC/AC_hparams.py`, resampling every 500
    iterations, the compact-network claim (abstract), the Allen-Cahn error of $2.2\times10^{-6}$ (Section 5).
 5. McGreivy, N., Hakim, A. (2024). Weak baselines and reporting biases lead to overoptimism in machine learning for
    fluid-related partial differential equations. Nature Machine Intelligence 6, 1256-1269,
@@ -700,8 +757,8 @@ To be confirmed by the reproduction; derived facts so far:
 19. Bell, N., Olson, L. N., Schroder, J. (2022). PyAMG: algebraic multigrid solvers in Python. Journal of Open Source
     Software 7(72), 4142, [doi:10.21105/joss.04142](https://doi.org/10.21105/joss.04142); version 5.4.1 on PyPI.
 20. Virtanen, P. et al. (2020). SciPy 1.0. Nature Methods 17, 261-272,
-    [doi:10.1038/s41592-019-0686-2](https://doi.org/10.1038/s41592-019-0686-2); BFGS, sparse solvers, Latin hypercube
-    sampling; version 1.18.1 on PyPI.
+    [doi:10.1038/s41592-019-0686-2](https://doi.org/10.1038/s41592-019-0686-2); `line_search` (strong Wolfe), the BFGS
+    update as a test reference, sparse solvers, Latin hypercube sampling; version 1.18.1 on PyPI.
 21. Paszke, A. et al. (2019). PyTorch: an imperative style, high-performance deep learning library. NeurIPS 2019,
     [arXiv:1912.01703](https://arxiv.org/abs/1912.01703); version 2.15.0 on PyPI.
 22. Liu, D. C., Nocedal, J. (1989). On the limited memory BFGS method for large scale optimization. Mathematical
