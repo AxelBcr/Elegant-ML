@@ -1,0 +1,22 @@
+[project]
+name = "james-stein-batting-averages"
+version = "0.1.0"
+description = "Reproduction of the case: in-season batting averages, James-Stein shrinkage against the MLE, nonparametric empirical Bayes and boosted trees"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.8,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
