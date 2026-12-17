@@ -1,7 +1,7 @@
 ---
 title: "The error metric picks the winner on intermittent spare-parts demand: one pooled linear model on lags, fitted on the loss each metric induces"
 slug: intermittent-demand-metric-decides
-status: planned
+status: not-reproduced
 domain: intermittent demand forecasting and inventory control
 problem: "order-up-to levels for 2,674 slow-moving car parts with a one-month lead time, judged on holding plus backorder cost at service levels 0.8, 0.9 and 0.95; MASE, MAE, RMSE, RMSSE and pinball loss reported as proxies"
 sources:
@@ -42,7 +42,11 @@ pooled linear structure on the loss each metric induces: squared error for RMSE,
 at the critical fractile for the decision. The key claim is a crossing inside that one structure over 24 rolling
 monthly origins (the median fit wins MASE, the mean fit wins RMSSE, the quantile fit wins cost), and the lesson to be
 confirmed is that on intermittent demand the metric decides the winner, so the metric has to come from the decision
-before any model is compared.
+before any model is compared. Outcome of the reproduction (2026-12-17): the source's table, the zero forecast at 0.746
+and the earlier study's zero-forecast result all reproduce, and the median and mean fits cross as predicted (the median
+fit is the zero forecast itself); the decision end fails: the quantile fit PQR-0.9 has the lower pinball loss and the
+higher cost than PR with a negative-binomial wrapper, and a tuned LightGBM mean with the same wrapper is the cheapest
+rule at every service level. Status: not-reproduced.
 
 ## The problem
 
@@ -221,9 +225,11 @@ features) and READ 0 (1 with post-hoc explanations).
 
 ## Results
 
-All cells are pending; tolerances, margins and readings were fixed before any model was run. Three experiments
-(Protocol): E1 replicates the source's single origin, E1-S replicates the zero-forecast result of Snyder, Ord and
-Beaumont on the same parts, E2 is the rolling test.
+Tolerances, margins and readings were fixed before any model was run (Plan changes, under Reproduction); every
+reproduced number comes from `run --part base` on the pod (`results/metrics.json`, keys `E1`, `E1S`, `E2.claims`).
+Three experiments (Protocol): E1 replicates the source's single origin, E1-S replicates the zero-forecast result of
+Snyder, Ord and Beaumont on the same parts, E2 is the rolling test. Intervals are two-way pigeonhole bootstrap 95 %
+intervals (2,000 resamples).
 
 **Claims.**
 - **C1, the source's table.** On the source's protocol (zeros-imputed file, months 1 to 39 for training, 12-month
@@ -291,31 +297,98 @@ Beaumont on the same parts, E2 is the rolling test.
 
 | Claim | Metric | Source's claim | Reproduced | Tolerance (match when) | Match |
 |---|---|---|---|---|---|
-| C1 | 16 cells: mean and median MASE, mean MAE, mean RMSE of PR, SES, Theta, ETS (sub-table below) | Tables 6, 7, 12, 14 (pp. 22 to 26) | pending | at least 13 of 16 cells within tolerance, and PR first of the four on mean MASE, MAE and RMSE | pending |
-| C2a | mean MASE of the zero forecast, E1 | case's prediction: 0.747 (results site cluster), at most PR's 0.755 | pending | 0.740 to 0.755 | pending |
-| C2b | $R$, zero against static mean, multi-step MASE, 1,046 parts, months 46 to 51 | 68.4 (Snyder, Ord, Beaumont, Table 4) | pending | 66.4 to 70.4 | pending |
-| C2b, LTD | $R$, MASE of six-month lead-time demand | 26.8 (Table 4) | pending | 21.8 to 31.8 (definition read from the text, see Protocol) | pending |
-| C2c | MASE(zero) minus MASE(non-zero point arm best on validation MASE in $H$), parts in $H$, E2 | median argument (Kolassa 2020; Hewamalage et al. 2023, Section 6.2.7) | pending | upper end of the 95 % interval below 5 % of the comparator's MASE | pending |
-| C3 (key) | (a) MASE(PR) minus MASE(PQR-0.5); (b) RMSSE(PQR-0.5) minus RMSSE(PR); (c) relative $J_{0.9}$ gap PR+NB to PQR-0.9 | the functional each loss elicits (Gneiting 2011, Theorems 3.1, 3.3) | pending | all three 95 % intervals above 0 | pending |
-| C4, 0.8 | $[J(\mathrm{PQR}) - J(C)]/J(C)$ at $\tau^* = 0.8$ | case's claim | pending | superior or non-inferior ($m$ = 5 %) | pending |
-| C4, 0.9 | same at 0.9 | case's claim | pending | superior or non-inferior ($m$ = 5 %) | pending |
-| C4, 0.95 | same at 0.95 | case's claim | pending | superior or non-inferior ($m$ = 5 %) | pending |
-| C5 | MASE and RMSSE, best of SES, Theta, ETS minus PR, E2 | PR "better ... across intermittent datasets such as car parts" (p. 22) | pending | both intervals above 0 | pending |
-| C6 | RMSSE and MASE, best of Croston, SBA, TSB, ADIDA minus PR, E2 | none (open) | pending | reported with its reading | n/a |
+| C1 | 16 cells: mean and median MASE, mean MAE, mean RMSE of PR, SES, Theta, ETS (sub-table below) | Tables 6, 7, 12, 14 (pp. 22 to 26) | 15 of 16 cells within tolerance (the miss: ETS mean MASE 0.963); PR first of the four on mean MASE (0.755), MAE (0.407) and RMSE (0.729) | at least 13 of 16 cells within tolerance, and PR first of the four on mean MASE, MAE and RMSE | match |
+| C2a | mean MASE of the zero forecast, E1 | case's prediction: 0.747 (results site cluster), at most PR's 0.755 | 0.7464 (mean MAE 0.3913 and mean RMSE 0.7445, against TiDE's 0.3918 and 0.7444 in the source's spreadsheet) | 0.740 to 0.755 | match |
+| C2b | $R$, zero against static mean, multi-step MASE, 1,046 parts, months 46 to 51 | 68.4 (Snyder, Ord, Beaumont, Table 4) | 68.40 ($M_{\text{zero}}$ 0.4148, $M_{\text{mean}}$ 0.8221) | 66.4 to 70.4 | match |
+| C2b, LTD | $R$, MASE of six-month lead-time demand | 26.8 (Table 4) | 26.77 | 21.8 to 31.8 (definition read from the text, see Protocol) | match |
+| C2c | MASE(zero) minus MASE(non-zero point arm best on validation MASE in $H$), parts in $H$, E2 | median argument (Kolassa 2020; Hewamalage et al. 2023, Section 6.2.7) | comparator chosen on validation: PQR-0.5, whose 15 coefficients are 0 at every refit, so it is the zero forecast: 0.0 % [0.0 %, 0.0 %], non-inferior; with the next arm, PR: -19.8 % [-22.1 %, -17.4 %], superior | upper end of the 95 % interval below 5 % of the comparator's MASE | match |
+| C3 (key) | (a) MASE(PR) minus MASE(PQR-0.5); (b) RMSSE(PQR-0.5) minus RMSSE(PR); (c) relative $J_{0.9}$ gap PR+NB to PQR-0.9 | the functional each loss elicits (Gneiting 2011, Theorems 3.1, 3.3) | (a) +0.128 [+0.116, +0.139]; (b) +0.054 [+0.038, +0.052]; (c) -4.7 % [-7.2 %, -2.4 %]: PQR-0.9 costs more (211,807 against 202,295) | all three 95 % intervals above 0 | contradicted |
+| C4, 0.8 | $[J(\mathrm{PQR}) - J(C)]/J(C)$ at $\tau^* = 0.8$ | case's claim | +1.1 % [-0.9 %, +3.5 %] against LGBM-Tweedie+NB: non-inferior | superior or non-inferior ($m$ = 5 %) | match |
+| C4, 0.9 | same at 0.9 | case's claim | +4.8 % [+1.4 %, +8.5 %] against LGBM-q: inconclusive | superior or non-inferior ($m$ = 5 %) | no match |
+| C4, 0.95 | same at 0.95 | case's claim | +19.6 % [+15.0 %, +24.9 %] against LGBM-q: contradicted | superior or non-inferior ($m$ = 5 %) | no match |
+| C5 | MASE and RMSSE, best of SES, Theta, ETS minus PR, E2 | PR "better ... across intermittent datasets such as car parts" (p. 22) | Theta chosen; MASE +0.109 [+0.098, +0.121], RMSSE +0.024 [+0.023, +0.038] | both intervals above 0 | match |
+| C6 | RMSSE and MASE, best of Croston, SBA, TSB, ADIDA minus PR, E2 | none (open) | TSB chosen; RMSSE +0.007 [+0.010, +0.021], MASE +0.122 [+0.116, +0.129]: PR ahead of the four specialists on both | reported with its reading | n/a |
 
-C1 cells (source's values; tolerances absolute, wider for the arms whose R implementation the port can only
-approach; PR's code is specified line by line):
+C1 cells (source's value $\pm$ tolerance, then the reproduced value; tolerances absolute, wider for the arms whose R
+implementation the port can only approach; PR's code is specified line by line; `results/e1.csv`):
 
 | Arm | Mean MASE (Table 6) | Median MASE (Table 7) | Mean MAE (Table 12) | Mean RMSE (Table 14) |
 |---|---|---|---|---|
-| PR | 0.755 $\pm$ 0.005 | 0.375 $\pm$ 0.010 | 0.41 $\pm$ 0.010 | 0.73 $\pm$ 0.010 |
-| SES | 0.897 $\pm$ 0.020 | 0.562 $\pm$ 0.030 | 0.55 $\pm$ 0.020 | 0.78 $\pm$ 0.020 |
-| Theta | 0.914 $\pm$ 0.040 | 0.482 $\pm$ 0.050 | 0.53 $\pm$ 0.030 | 0.78 $\pm$ 0.030 |
-| ETS | 0.925 $\pm$ 0.020 | 0.562 $\pm$ 0.030 | 0.56 $\pm$ 0.020 | 0.80 $\pm$ 0.020 |
+| PR | 0.755 $\pm$ 0.005: 0.7547 | 0.375 $\pm$ 0.010: 0.3750 | 0.41 $\pm$ 0.010: 0.4068 | 0.73 $\pm$ 0.010: 0.7288 |
+| SES | 0.897 $\pm$ 0.020: 0.8901 | 0.562 $\pm$ 0.030: 0.5625 | 0.55 $\pm$ 0.020: 0.5433 | 0.78 $\pm$ 0.020: 0.7786 |
+| Theta | 0.914 $\pm$ 0.040: 0.8977 | 0.482 $\pm$ 0.050: 0.4737 | 0.53 $\pm$ 0.030: 0.5196 | 0.78 $\pm$ 0.030: 0.7746 |
+| ETS | 0.925 $\pm$ 0.020: **0.9627 (miss)** | 0.562 $\pm$ 0.030: 0.5625 | 0.56 $\pm$ 0.020: 0.5797 | 0.80 $\pm$ 0.020: 0.8159 |
 
-Secondary, reported without bearing on the verdict: every arm on every metric in E1 and E2 (mean and median),
-pinball at 0.8, 0.9, 0.95 on two-month demand, one-month pinball, rank tables per metric with the Kendall rank
-correlation between them, results by SBC class and by test year.
+Beside them in E1 (same protocol, rounded; mean MASE): zero forecast 0.746, PQR-0.5 0.746 (its coefficients are all
+0), ADIDA 0.830, TSB 0.838, Theta with the master-branch rule 0.883, SBA 0.982, Croston 1.072. The source's rule
+drops the same 16 series from every arm's MASE: the 16 without demand in months 1 to 39, whose lag-12 and lag-1 scales
+are both 0. Seasonal-naive fallbacks: none in any arm. Negative forecasts kept as the source keeps them: Theta 6,926,
+ETS 2,199 of 32,088 values.
+
+**Verdict: not-reproduced.** The replication targets hold (C1 15 of 16 cells, C2a, C2b on both definitions), C2c,
+C5 and the parts (a) and (b) of the key claim match, and C3 is contradicted at its part (c): the quantile fit
+PQR-0.9 costs 4.7 % more than PR with the W-NB wrapper, an interval entirely below 0. C4 matches at 0.8 only.
+
+Secondary, reported without bearing on the verdict (`results/metrics.json`, `results/e2_point.csv`,
+`results/e2_decisions.csv`, `results/secondary.json`; one-month pinball left out, since every quantile arm forecasts
+two-month demand):
+
+| E2 point arm (test, months 28 to 51) | Mean MASE | Median MASE | Mean RMSSE | Mean MAE | Mean RMSE |
+|---|---|---|---|---|---|
+| Zero (and PQR-0.5, identical) | **0.563** | **0.379** | 0.694 | **0.445** | 0.917 |
+| PR | 0.691 | 0.493 | **0.641** | 0.524 | **0.837** |
+| TSB | 0.813 | 0.599 | 0.648 | 0.605 | 0.847 |
+| LGBM-Tweedie | 0.894 | 0.611 | 0.649 | 0.603 | 0.837 |
+| ADIDA | 0.800 | 0.606 | 0.653 | 0.595 | 0.855 |
+| Theta | 0.800 | 0.563 | 0.665 | 0.606 | 0.872 |
+| SES | 0.843 | 0.636 | 0.670 | 0.633 | 0.879 |
+| ETS | 0.852 | 0.636 | 0.677 | 0.637 | 0.890 |
+| SBA | 0.883 | 0.641 | 0.677 | 0.625 | 0.878 |
+| Croston | 0.946 | 0.695 | 0.694 | 0.664 | 0.900 |
+
+| Decision rule | $J_{0.8}$ | $J_{0.9}$ | $J_{0.95}$ | Pinball at 0.9 (units per window) | Overshoot months, 0.9 |
+|---|---|---|---|---|---|
+| LGBM-Tweedie+NB | **132,490** | **191,876** | **263,294** | **0.328** | 32 % |
+| LGBM-q | 134,146 | 202,108 | 271,562 | 0.341 | 69 % |
+| PR+NB | 133,409 | 202,295 | 289,037 | 0.383 | 44 % |
+| PQR | 133,979 | 211,807 | 324,848 | 0.369 | 75 % |
+| TSB+NB | 138,487 | 225,525 | 283,779 | 0.388 | 13 % |
+| SES+NB | 147,704 | 214,674 | 295,620 | 0.360 | 38 % |
+| Empirical | 156,351 | 235,490 | 331,514 | 0.403 | 10 % |
+| Zero | 205,936 | 463,356 | 978,196 | 0.803 | 0 % |
+
+Cost $J$ in units of $h$ over 2,509 parts and months 29 to 51; the other rules (Theta, ETS, ADIDA, Croston and SBA
+with W-NB) lie between 143,593 and 152,516 at 0.8, 219,514 and 225,189 at 0.9, 301,122 and 317,263 at 0.95.
+Rankings: MASE puts the zero forecast first and RMSSE puts it last; the Kendall rank correlation of the ten point arms
+between mean MASE and mean RMSSE is 0.24, and between a point arm's mean MASE and the cost of its W-NB rule 0.17,
+0.06 and -0.11 at the three levels (0.61, 0.17 and 0.22 for RMSSE). By SBC class (months 1 to 27) the order at 0.9 is
+LGBM-Tweedie+NB, then PR+NB, then LGBM-q and PQR for the 1,739 intermittent parts, and LGBM-Tweedie+NB, LGBM-q, PR+NB,
+PQR for the 567 others; the zero forecast has the lowest mean MASE in every class and PR the lower RMSSE. By test year:
+ablation A13.
+
+**Inputs for the verified scorecard** (thresholds fixed in the plan; `results/metrics.json`, key `diagnostics`;
+scoring itself is the judge's pass):
+- UNC, calibration of PQR-$\tau^*$ on 57,707 two-month windows: $F_\le$ = 0.746, 0.841, 0.904 and $F_<$ = 0.654,
+  0.750, 0.807 at $\tau^*$ = 0.8, 0.9, 0.95: below $\tau^*$ at every level; 29 % of the 24 cells pass. Fails. Part of
+  it is structural: 10.9 % of the windows follow 15 months without demand, where a linear rule without intercept sets
+  $S = 0$ whatever $\tau^*$ (covered in 83.9 % of them); in sample at origin 48 the fit already covers 0.766, 0.854,
+  0.909, since a quantile regression without intercept is calibrated only in the lag-weighted sense. LightGBM-q
+  covers 0.827, 0.913, 0.953.
+- THEORY: (i) overshoot in 74 %, 75 % and 76 % of part-months (threshold 10 %), with $|J - (b+h)\sum\rho|/J$ of
+  0.3 %, 0.5 % and 0.6 % (threshold 5 %): fails on overshoot, which here comes from the fractional level moving down
+  by small amounts nearly every month; (ii) the cell calibration fails; (iii) LightGBM-q on the same 15 lags (A6)
+  costs 1.1 % more than PQR at 0.8 and 4.6 % and 14.1 % less at 0.9 and 0.95 (threshold 3 %): fails.
+- PARAMS: $\sum_k\hat\beta_k$ across the 8 refits within 5.4 %, 6.5 % and 5.9 % of its mean (passes); widest 90 %
+  bootstrap interval of a coefficient 0.065, 0.089 and 0.165 (threshold 0.1): fails at 0.95. statsmodels `QuantReg`
+  met the $10^{-4}$ objective tolerance in all 600 bootstrap refits (largest gap $4.4 \times 10^{-7}$), so no refit fell
+  back to HiGHS.
+- READ: `results/coefficients.csv` and `results/coefficients.png`. At origin 48, PQR-0.9 weighs the last month 0.64,
+  then 0.50, 0.41, 0.35 and down to 0.12 at lag 15, sum 4.50: the level is about 4.5 times the part's recent mean
+  monthly demand; the sums are 2.50 at 0.8 and 7.06 at 0.95. PR's weights sum to 0.57, so its forecast decays toward 0
+  through every gap; PQR-0.5 is 0 on every lag.
+- BASE: PQR-$\tau^*$ card 0 (the interval of $\Delta$ lies above 0 at 0.9 and 0.95), with the gate. PR card (PR with
+  W-NB against $C_{\tau^*}$): +0.7 % [-2.7 %, +4.2 %] at 0.8, +0.1 % [-4.2 %, +4.6 %] at 0.9, +6.4 % [+1.0 %, +12.4 %]
+  at 0.95 against the same comparators, so 0.
 
 C3 has four states: match (three intervals above 0), partial (two above, none below), inconclusive (at most one above,
 none below), contradicted (any below). Verdict rule: `reproduced` when C1, C2a, C2b (multi-step), C3 and C4 all match;
@@ -324,7 +397,32 @@ inconclusive, or C3 matching while a replication target or C4 misses).
 
 ## Reproduction
 
-Status: planned. The code is the next pass (skill `reproduce-case`, agent `case-reproducer`).
+Status: not-reproduced (2026-12-17). The plan below ran as written apart from the choices listed under "Limits and
+open checks". Code in `src/intermittent_demand_metric_decides/` (modules under "Project and commands"), tests in
+`tests/`, the pod script in `pod/`, outputs in `results/` (`metrics.json`, `e1.csv`, `e2_point.csv`,
+`e2_decisions.csv`, `coefficients.csv`, two figures, `secondary.json`, `ablations/a0.json` to `a13.json`, and
+`pod/` with the pod's status files and the base log).
+
+### Commands run
+
+The desktop that holds the repository was saturated by other jobs (load 100 %), so every full run went to a rented
+CPU pod on the Lead's order: RunPod cpu5c, 16 vCPU, Ubuntu with Linux 6.8.0, Python 3.12.3 (`results/metrics.json`,
+key `hardware`; the CPU model was left unrecorded), uv 0.12.12, all libraries pinned in `uv.lock` (numpy 2.5.5,
+pandas 2.3.3, scipy 1.18.1, statsforecast 2.1.1, lightgbm 4.7.0, scikit-learn 1.10.0, statsmodels 0.15.0). Local
+times are upper bounds on a loaded machine (AMD Ryzen 7 7700, Windows 11).
+
+| Command (from this folder) | Where | Wall time | Result |
+|---|---|---|---|
+| `bash pod/run_on_pod.sh` (uv sync, fetch, then base and a0 to a13 with 16 workers) | pod | 402 s for base, 325 s for the 14 ablations; about 13.5 min with setup | `results/`, every part `done rc=0` (`results/pod/*.status`) |
+| `run --part base --workers 16` | pod | 402 s: E1 and E1-S 8 s, E2 arms 93 s (local arms 52 s, PQR 12 s, LightGBM 19 s), claims 1 s, diagnostics 295 s (PARAMS bootstrap 166 s, solver check 129 s) | `results/metrics.json` and the CSV and PNG files |
+| `run --part a0` ... `a13` | pod | a0 3 s, a1 4 s, a2 38 s, a3 3 s, a4 21 s, a5 47 s, a6 33 s, a7 2 s, a8 80 s, a9 63 s, a10 2 s, a11 2 s, a12 24 s, a13 3 s | `results/ablations/` |
+| `run --part secondary --workers 2` | desktop, 2 threads | 6 s | `results/secondary.json` (rescoring from the base run's cache) |
+| `uv run pytest` | desktop, 2 threads | 55 s | 18 passed, 1 xfailed (the planned 10 % oracle bound; Limits) |
+| `run --part base --smoke --workers 4`, then every ablation with `--smoke` | desktop | 452 s and 985 s | code check on every 8th part; outputs discarded |
+| `SMOKE=1 PARTS="a10 a11" bash pod/run_on_pod.sh`, run twice | desktop | 45 s and 123 s, then both parts skipped | dry run of the pod script's status, resume and archive steps |
+
+COST: the one command `run --part base` takes 402 s on 16 vCPU; its work is about 1.8 vCPU-hours at most, so about 15
+minutes on 8 idle cores [INFERENCE: untimed, the desktop was saturated].
 
 ### Data
 
@@ -480,6 +578,34 @@ Reading: the loss stands as the explanation of C3 if C3 holds under A1 (no round
 strongest wrapper) and A7 (direct mean). The "small linear model is enough" reading of C4 stands if A6 leaves
 LightGBM-q on lags only within 3 % of PQR; A4 and A5 show which parts of the pooled design carry the result.
 
+**Results of the ablations** (`results/ablations/a*.json`; C3(c) is $[J_{0.9}(\mathrm{PR{+}NB}) -
+J_{0.9}(\mathrm{PQR})]/J_{0.9}(\mathrm{PR{+}NB})$, C4 is $\Delta$ at 0.9 against the comparator chosen on validation,
+both with 95 % intervals; base: C3 contradicted, (c) -4.7 % [-7.2 %, -2.4 %]; C4 +4.8 % [+1.4 %, +8.5 %]):
+
+| # | Result |
+|---|---|
+| A0 | Parts only: (c) -4.7 % [-5.9 %, -3.5 %], C4 [+3.2 %, +6.5 %]; quarter clusters: (c) [-8.3 %, -1.4 %], C4 [+0.2 %, +9.9 %]. Every reading as in the base. |
+| A1 | E1 without rounding: PR's mean MASE 0.864 (0.755 rounded), the zero forecast 0.746, SES 1.092, Theta 1.124, ETS 1.164; PR stays first of the four, 3 of the 16 C1 cells match. E2 with every point forecast rounded: C3 matches, (c) +29.9 % [+26.8 %, +32.9 %], because 86 % of PR's forecasts lie below 0.5 and round to 0, so PR+NB then stocks little; C4 unchanged. |
+| A2 | E1 refit on the 2,509 complete series: zero 0.796, PR 0.807, SES 0.948, Theta 0.956, ETS 1.024. E2 with the 165 series out of the pooled training rows: C3 contradicted, (c) -5.9 % [-8.3 %, -3.6 %]; C4 +5.2 % [+1.9 %, +8.8 %]. |
+| A3 | Cost of PR with each wrapper at 0.8 / 0.9 / 0.95 (PQR: 133,979 / 211,807 / 324,848): W-NB 133,409 / 202,295 / 289,037; Poisson 132,210 / 213,815 / 332,653; normal, rounded up 140,990 / 202,473 / 279,124; empirical quantile of past errors 147,430 / 219,691 / 309,986; pooled residual quantile 138,170 / 249,601 / 469,992. At 0.9, $\Delta$ of PQR against PR+Poisson is -0.9 % [-3.9 %, +2.3 %] and against the pooled wrapper -15.1 % [-17.6 %, -12.4 %]. The cheapest rule of the ablation at each level: LGBM-Tweedie with Poisson (131,669, 197,193) and with the normal wrapper (268,178 at 0.95). |
+| A4 | PQR on raw counts: +2.7 % [-0.9 %, +6.7 %], level with the normalised fit (+4.8 %); with an intercept: +67 % [+58 %, +77 %], since the intercept keeps stock for parts that have stopped selling [INFERENCE]; one fit per SBC class: +7.8 % [+3.4 %, +12.8 %]. |
+| A5 | 3 lags: C3 matches, (c) +13.6 % [+10.2 %, +16.7 %], with C4 contradicted at every level (+11.7 % at 0.9); 6 lags: C3 partial; 12 and 15 lags: C3 contradicted. Validation picks 15 lags for PR and 15, 12, 12 for PQR: same readings as the base. |
+| A6 | LightGBM-q on the 15 lags alone: $\Delta$ against the full LightGBM-q at 0.9 -0.05 % [-0.6 %, +0.4 %], so the 7 extra features add nothing; PQR plus the 7 features as linear terms: +49 %. THEORY (iii) fails (LightGBM-q on lags 4.6 % and 14.1 % cheaper than PQR at 0.9 and 0.95). |
+| A7 | PR fitted directly on two-month sums: (c) -4.7 % [-7.2 %, -2.3 %], the same as the recursive PR. |
+| A8 | $L = 0$: C4 +4.9 % [+2.6 %, +7.4 %], (c) -2.9 % [-5.7 %, -0.3 %]; $L = 2$: C4 +7.0 % [+3.2 %, +10.8 %], (c) -4.8 % [-7.9 %, -1.9 %]. PQR's overshoot share is 68 % at $L = 0$ and 74 % at $L = 2$. |
+| A9 | Monthly refits: C3 contradicted, (c) -4.9 % [-7.4 %, -2.6 %]; C4 +4.8 % [+1.4 %, +8.5 %]. |
+| A10 | Cost per part divided by its mean demand: C3 partial, (c) +0.0 % [-2.8 %, +2.5 %]; C4 +8.2 % [+1.2 %, +16.5 %]. |
+| A11 | Every level rounded up to an integer: C3 contradicted, (c) -6.8 %; C4 +12.6 % [+10.2 %, +15.0 %] against LGBM-Tweedie+NB, contradicted. |
+| A12 | Three LightGBM seeds: $\Delta$ of PQR against LightGBM-q at 0.9 +4.5 %, +4.8 %, +4.7 %; LGBM-Tweedie mean MASE 0.892 to 0.896. |
+| A13 | April 2000 to March 2001: C3 partial, (c) -2.2 % [-5.5 %, +0.9 %]; C4 +10.2 % [+6.0 %, +14.7 %]. April 2001 to March 2002: C3 contradicted, (c) -7.5 % [-10.9 %, -4.1 %]; C4 -0.3 % [-3.1 %, +2.7 %], non-inferior; at 0.95 +13.5 %. |
+
+Reading of the outcome: C3(c) stays contradicted under A2, A7 and A9; under A3 the answer depends on the wrapper
+(at 0.9 PR with the negative binomial or the normal wrapper is 4.5 % cheaper than PQR, PR with Poisson ties it, PR with
+the empirical or the pooled residual quantile costs more), so the loss alone does not carry the cost result; C3(c)
+holds only where PR's forecasts are degraded (rounded in A1, three lags in A5). LightGBM-q on the 15 lags matches the
+full LightGBM-q and costs 4.6 % and 14.1 % less than PQR at 0.9 and 0.95, so the linear form is the part that costs
+PQR the comparison.
+
 ### Tests (pytest, before the full run)
 
 Simulated parts use a Poisson log-normal process, a family different from every arm: 2,000 series, 51 months; base
@@ -516,24 +642,42 @@ the latent path per part and origin.
 - Data (skipped when `data/` is absent): 2,674 series of length 51; 165 with trailing missing values; mean seasonal
   scale over months 1 to 39 equal to 0.7395496; the Snyder subset has 1,046 series.
 
+Result (2026-12-17, `uv run pytest`): 18 passed, 1 xfailed, in `tests/test_core.py`, `tests/test_bootstrap.py`,
+`tests/test_simulator.py` and `tests/test_data.py`. As built: the bootstrap coverage test uses 1,000 resamples per
+data set (2,000 in the run); the simulator's Monte Carlo oracles cover 500 of the 2,000 parts; added beside the plan:
+the dual LP against scikit-learn's primal and statsmodels on a small problem, the pieces of the Theta port (R's acf
+and decompose), and the bootstrap weights and readings. The xfail is the plan's bound "a cost within 10 % of the oracle
+quantile rule": PQR-0.9 costs 24.5 % more than an oracle that knows the latent state (30,262 against 24,310 on 500
+parts), and 18 % more than an oracle that knows only each part's base rate (a one-off check with 4,000 draws, outside
+the suite); calibration within 0.03, the crossing of
+the true functionals and the leakage detector pass. The test stays in the suite as a strict xfail so the gap stays
+visible.
+
 ### Project and commands
 
-A uv project in this folder (Python 3.12), package `intermittent_demand_metric_decides`. Dependencies, versions
-checked on PyPI on 2026-12-16, all with Windows wheels for CPython 3.12: numpy 2.5.5, pandas 2.3.3 (statsforecast
-2.1.1 requires pandas below 3.0), scipy 1.18.1, statsforecast 2.1.1, lightgbm 4.7.0 (py3-none-win_amd64 wheel),
-scikit-learn 1.10.0, statsmodels 0.15.0, matplotlib 3.11.2; dev: pytest 9.2.0. If uv cannot resolve numpy 2.5.5 next to
-pandas 2.3.3, take the newest numpy it accepts and record it here. Suggested modules: `fetch`, `tsf` (parser),
-`data` (masks, windows), `metrics` (source's MASE path, RMSSE, pinball), `local` (SES, Theta port, ETS, ADIDA,
-Croston, SBA, TSB), `pooled` (PR, PQR), `gbm`, `wrappers`, `inventory`, `bootstrap`, `e1` (E1 and E1-S), `run` (E2
-main arms), `ablations`.
+A uv project in this folder (Python 3.12), package `intermittent_demand_metric_decides`, pinned in `uv.lock`: numpy
+2.5.5 (resolved next to pandas 2.3.3), pandas 2.3.3, scipy 1.18.1, statsforecast 2.1.1, lightgbm 4.7.0, scikit-learn
+1.10.0, statsmodels 0.15.0, matplotlib 3.11.2; dev: pytest 9.2.0. Modules: `fetch`, `data` (parser, masks, scales,
+SBC classes, the Snyder subset), `metrics` (source's MASE path, pinball), `local` (SES, Theta port, ETS, ADIDA,
+Croston, SBA, TSB), `pooled` (PR, PQR and the solvers), `gbm` (features, random search), `wrappers`, `inventory`,
+`bootstrap`, `sim` (the test simulator), `e1` (E1 and E1-S), `e2` (every E2 arm and the score arrays), `evaluate`
+(selections on validation and the claims), `run` (parts, diagnostics, ablations, results/).
 
 ```bash
 uv sync
-uv run python -m intermittent_demand_metric_decides.fetch       # two zips into data/, sha256 checked
-uv run python -m intermittent_demand_metric_decides.run         # E1, E1-S, E2 main arms, writes results/
-uv run python -m intermittent_demand_metric_decides.ablations   # A0 to A13, writes results/ablations/
+uv run python -m intermittent_demand_metric_decides.fetch                   # two zips into data/, sha256 checked
+uv run python -m intermittent_demand_metric_decides.run --part base         # E1, E1-S, E2, claims, diagnostics
+uv run python -m intermittent_demand_metric_decides.run --part a0 a1 ... a13  # ablations, results/ablations/
+uv run python -m intermittent_demand_metric_decides.run --part secondary    # rank tables and SBC classes
+uv run python -m intermittent_demand_metric_decides.run --part all          # base, every ablation, secondary
+uv run python -m intermittent_demand_metric_decides.run --part base --smoke --workers 2  # every 8th part, results-smoke/
 uv run pytest
+bash pod/run_on_pod.sh   # the whole run on a Linux CPU pod: per-part timeouts, status files, resume, one archive
 ```
+
+`--workers` sets the number of processes (default 8); every process runs one deterministic thread (LightGBM
+included), so by design the worker count leaves the results unchanged. The ablations and `secondary` read the base
+run's forecasts from `data/cache/`.
 
 ### Compute budget
 
@@ -554,6 +698,10 @@ CPU only, 8 threads, estimates before any run:
 | Main comparison in all | about 50 min |
 | PARAMS bootstrap, 600 QuantReg refits | about 15 min [INFERENCE] |
 | Ablations A0 to A13 | about 3 h [INFERENCE] (PQR refits dominate: about 12 min per 32 HiGHS fits on 8 processes, in A2, A4, A5, A6, A8 and A9) |
+
+Actual, on the 16 vCPU pod: base 402 s, the 14 ablations 325 s. Solving PQR through the dual linear programme
+(Limits) brought the 36 main PQR fits from the estimated 12 min to 12 s, and the 600 PARAMS bootstrap refits
+(QuantReg plus a HiGHS check of each) took 166 s.
 
 ### Risks
 
@@ -624,20 +772,30 @@ review's finding number.
 
 ## Lessons
 
-To be confirmed by the reproduction; derived facts so far:
-- On these parts the monthly median is zero for most series (zero share above 0.5 for 85 % of them in the source's
-  training window), so MAE and MASE, which elicit the median, reward forecasts that shrink toward zero; the source's
-  results site and an earlier study of the same parts (the zero forecast ahead of every model on MASE, Snyder, Ord and
-  Beaumont, Table 4) already point there.
-- A leaderboard can move its arms toward the median through post-processing alone: the source rounds every car parts
-  forecast to an integer, which sends forecasts below 0.5 to 0.
-- The decision quantity is a different functional of a different variable: over months 1 to 39 the empirical
-  0.9-quantile of two-month demand is positive for 94 % of the parts while the monthly median is zero for 85 %, so the
-  forecast that wins MASE says "stock nothing" where the decision needs stock.
+From the runs of 2026-12-17:
+- On mostly-zero count series, MASE and MAE rank the zero forecast first. Here it scores mean MASE 0.746, MAE 0.391
+  and RMSE 0.744 on the source's protocol, the values the source's results site gives its "global models" (TiDE 0.747,
+  0.3918, 0.7444), and in the rolling test it leads every arm on mean and median MASE and on MAE (0.563 against PR's
+  0.691) while it ranks last on RMSSE and RMSE. A leaderboard on MASE for such data measures closeness to zero.
+- Post-processing can decide such a leaderboard: integer rounding moves PR's mean MASE from 0.864 to 0.755 (A1).
+- The pooled median fit is the zero forecast: with more than half of all rows zero, the 15 coefficients of the
+  linear quantile regression at 0.5 are 0 at every refit. The loss alone moves the same structure from the best MASE to
+  the worst RMSSE (C3 a and b).
+- The decision ranks the forecasters differently from every proxy: the zero forecast costs 2.4 times the best rule at
+  0.9, and a point arm's MASE rank says nothing about the cost of its stock rule (Kendall correlation 0.17, 0.06,
+  -0.11). The metric has to come from the decision; this part of the case holds.
+- Fitting the decision's own loss inside a weak structure does not win the decision. PQR-0.9 has a lower pinball loss
+  than PR with a negative-binomial wrapper (0.369 against 0.383 units per window) and a higher cost (211,807 against
+  202,295), because the order-up-to policy departs from the one-period identity (overshoot in 32 % to 76 % of
+  part-months for these two rules), and because a linear quantile rule without intercept under-covers: 18 % of the
+  training rows have 15 zero lags and get a level of 0 whatever the quantile. The cheapest rule at every service
+  level is a tuned LightGBM mean with a negative-binomial wrapper (191,876 at 0.9, 9.4 % below PQR), and LightGBM-q on
+  the same 15 lags costs 4.6 % to 14 % less than PQR at 0.9 and 0.95: capacity matters once the loss is right.
 - Problem features that call for this pattern: many short count series with mostly zeros; a decision with a
   piecewise-linear cost (newsvendor, base stock); a benchmark metric chosen for convenience (scale-free MASE) whose
-  minimiser differs from the decision's. The pattern loses force on smooth, high-volume series, where median, mean and
-  quantiles move together.
+  minimiser differs from the decision's. Before trusting the decision's own scoring rule as a training loss, check
+  that the policy's cost equals it on the data (overshoot share) and that the model class can be calibrated (an
+  intercept, or a flexible learner); a mean model with a count distribution can be the better route to the quantile.
 
 ## Limits and open checks
 
@@ -648,9 +806,32 @@ To be confirmed by the reproduction; derived facts so far:
   reruns none of them.
 - Kolassa (2020) was read through Hewamalage et al. (2023): the IJF page and the Lancaster repository returned 403.
   The IJF 2012 version of Snyder, Ord and Beaumont was left unchecked; Table 4 comes from the 2010 working paper.
-- The check that would change the verdict most: C3(c) and C4 against A3's pooled wrapper. If PR with a pooled
-  residual quantile matches PQR on cost, the decision lesson narrows to "estimate the quantile the cost needs", by any
-  route.
+- The check named in the plan as the one that would change the verdict most, A3's pooled wrapper, came out against
+  it: PR with a pooled residual quantile costs 3 %, 18 % and 45 % more than PQR at 0.8, 0.9 and 0.95. The verdict
+  turns on the negative-binomial and normal wrappers, which beat PQR at 0.9 and 0.95.
+- Choices made while building, beside the plan:
+  - PQR is solved as the dual of the same linear programme by HiGHS (`scipy.optimize.linprog`, about 1.3 s per fit
+    of 85,568 rows against about 150 s for scikit-learn's primal form). Checked in the run: scikit-learn's
+    `QuantileRegressor` on the four fits at origin 48 gives the same objective and coefficients to $10^{-15}$;
+    statsmodels `QuantReg` on all 36 main fits agrees on the objective within $7.8 \times 10^{-7}$ (relative) and on
+    the coefficients within 0.0033 (the largest gap at PQR-0.95, origin 33, a degenerate programme).
+  - LightGBM runs each configuration and each refit as a one-thread job spread over several processes
+    (`deterministic=True`; the plan named one process with 8 threads), so by design the results are the same for any
+    worker count [INFERENCE: one worker count was run at full scale]. Its $\mu$ feature for a training row is the
+    part's mean up to the row's last observed month, which equals $\mu_{i,o}$ for the forecast rows.
+  - The W-NB variance of the pooled arms at origin 20 uses months 16 to 20, the months that have 15 lags.
+  - C2c's pre-registered comparator, chosen on validation, turned out to be PQR-0.5, which is the zero forecast, so
+    its difference is 0 by construction; the next arm (PR) gives the reading superior. Both are reported.
+  - The verified diagnostics count an overshoot whenever the position before ordering exceeds the level, including
+    fractional excesses; PQR's fractional level drifts down by small amounts in most quiet months, which drives its
+    74 % to 76 %.
+  - For RMSSE (the square root of each part's mean), month resampling biases the bootstrap statistic, and three
+    percentile intervals exclude their point value (C3 b, C5 RMSSE, C6 RMSSE); every sign is unchanged.
+  - Every full run went to a rented 16 vCPU pod (the desktop was saturated); the pod's CPU model was left unrecorded.
+  - E1's ETS cell misses (0.963 against 0.925 $\pm$ 0.020): statsforecast's AutoETS selects among the same models as
+    R's `ets` with its own optimiser, and keeps 2,199 negative forecasts, as the source keeps R's.
+- Open: the verified scorecard (judge's pass, inputs under Results); a rerun of the Theta and ETS cells in R 4 with
+  forecast 8.12, which would settle the one C1 miss.
 
 ## Sources
 

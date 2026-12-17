@@ -1,0 +1,111 @@
+{
+ "result": {
+  "Apr 2000 to Mar 2001": {
+   "C3": {
+    "state": "partial",
+    "a": [
+     0.124,
+     0.1118,
+     0.1374
+    ],
+    "b": [
+     0.0459,
+     0.0194,
+     0.0431
+    ],
+    "c": [
+     -0.022,
+     -0.055,
+     0.0089
+    ]
+   },
+   "C4": {
+    "0.8": {
+     "comparator": "LGBM-Tweedie+NB",
+     "delta": [
+      0.0356,
+      0.0077,
+      0.0653
+     ],
+     "reading": "inconclusive"
+    },
+    "0.9": {
+     "comparator": "LGBM-q",
+     "delta": [
+      0.1018,
+      0.0598,
+      0.1465
+     ],
+     "reading": "contradicted"
+    },
+    "0.95": {
+     "comparator": "LGBM-q",
+     "delta": [
+      0.2596,
+      0.1902,
+      0.3332
+     ],
+     "reading": "contradicted"
+    },
+    "match": false
+   },
+   "C2c": "non-inferior",
+   "C5": "match",
+   "C6": "match"
+  },
+  "Apr 2001 to Mar 2002": {
+   "C3": {
+    "state": "contradicted",
+    "a": [
+     0.1317,
+     0.1131,
+     0.1493
+    ],
+    "b": [
+     0.0394,
+     0.0117,
+     0.037
+    ],
+    "c": [
+     -0.0746,
+     -0.1087,
+     -0.0407
+    ]
+   },
+   "C4": {
+    "0.8": {
+     "comparator": "LGBM-Tweedie+NB",
+     "delta": [
+      -0.0121,
+      -0.0333,
+      0.0102
+     ],
+     "reading": "non-inferior"
+    },
+    "0.9": {
+     "comparator": "LGBM-q",
+     "delta": [
+      -0.0032,
+      -0.0308,
+      0.0271
+     ],
+     "reading": "non-inferior"
+    },
+    "0.95": {
+     "comparator": "LGBM-q",
+     "delta": [
+      0.1347,
+      0.0948,
+      0.1748
+     ],
+     "reading": "contradicted"
+    },
+    "match": false
+   },
+   "C2c": "non-inferior",
+   "C5": "match",
+   "C6": "match"
+  }
+ },
+ "wall_s": 1.6008358001708984
+}

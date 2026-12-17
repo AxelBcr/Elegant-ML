@@ -1,0 +1,110 @@
+{
+ "result": {
+  "raw": {
+   "0.8": {
+    "variant": "raw",
+    "comparator": "LGBM-Tweedie+NB",
+    "J": 133392.5520217711,
+    "delta": [
+     0.00681222750223479,
+     -0.012882012058466213,
+     0.02958302475813619
+    ],
+    "reading": "non-inferior"
+   },
+   "0.9": {
+    "variant": "raw",
+    "comparator": "LGBM-q",
+    "J": 207533.57650400582,
+    "delta": [
+     0.026847109514955964,
+     -0.009496193367619803,
+     0.06681408989982614
+    ],
+    "reading": "inconclusive"
+   },
+   "0.95": {
+    "variant": "raw",
+    "comparator": "LGBM-q",
+    "J": 306567.37584332016,
+    "delta": [
+     0.12890494026849042,
+     0.07672644559204388,
+     0.19060161195901082
+    ],
+    "reading": "contradicted"
+   }
+  },
+  "intercept": {
+   "0.8": {
+    "variant": "intercept",
+    "comparator": "LGBM-Tweedie+NB",
+    "J": 164344.19126766798,
+    "delta": [
+     0.24042713614361821,
+     0.2043628018668824,
+     0.27929855809367127
+    ],
+    "reading": "contradicted"
+   },
+   "0.9": {
+    "variant": "intercept",
+    "comparator": "LGBM-q",
+    "J": 337938.32884563727,
+    "delta": [
+     0.6720715848250188,
+     0.5788927222993587,
+     0.7737834225232962
+    ],
+    "reading": "contradicted"
+   },
+   "0.95": {
+    "variant": "intercept",
+    "comparator": "LGBM-q",
+    "J": 648573.3981792227,
+    "delta": [
+     1.3883092951986098,
+     1.2074055805573547,
+     1.5912884110221903
+    ],
+    "reading": "contradicted"
+   }
+  },
+  "group": {
+   "0.8": {
+    "variant": "group",
+    "comparator": "LGBM-Tweedie+NB",
+    "J": 137035.90935049817,
+    "delta": [
+     0.034311339350125834,
+     0.008663289558469688,
+     0.06442020981237197
+    ],
+    "reading": "inconclusive"
+   },
+   "0.9": {
+    "variant": "group",
+    "comparator": "LGBM-q",
+    "J": 217849.5092689229,
+    "delta": [
+     0.07788890198077064,
+     0.03425086291190397,
+     0.12762012874165457
+    ],
+    "reading": "inconclusive"
+   },
+   "0.95": {
+    "variant": "group",
+    "comparator": "LGBM-q",
+    "J": 333837.52481252817,
+    "delta": [
+     0.2293246467310931,
+     0.16729783577257015,
+     0.30401720579888625
+    ],
+    "reading": "contradicted"
+   }
+  }
+ },
+ "wall_s": 20.020329475402832
+}

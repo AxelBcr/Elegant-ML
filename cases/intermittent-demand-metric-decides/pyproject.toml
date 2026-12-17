@@ -1,0 +1,25 @@
+[project]
+name = "intermittent-demand-metric-decides"
+version = "0.1.0"
+description = "Reproduction of the case: the error metric picks the winner on intermittent spare-parts demand"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "lightgbm==4.7.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas==2.3.3",
+    "scikit-learn==1.10.0",
+    "scipy>=1.18.1",
+    "statsforecast==2.1.1",
+    "statsmodels==0.15.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.8,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

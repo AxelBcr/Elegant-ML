@@ -1,0 +1,53 @@
+{
+ "result": {
+  "C3": {
+   "state": "partial",
+   "a": [
+    0.1278,
+    0.1159,
+    0.1395
+   ],
+   "b": [
+    0.0536,
+    0.0383,
+    0.0521
+   ],
+   "c": [
+    0.0002,
+    -0.0277,
+    0.0249
+   ]
+  },
+  "C4": {
+   "0.8": {
+    "comparator": "LGBM-Tweedie+NB",
+    "delta": [
+     0.0327,
+     -0.0049,
+     0.0757
+    ],
+    "reading": "inconclusive"
+   },
+   "0.9": {
+    "comparator": "LGBM-q",
+    "delta": [
+     0.0818,
+     0.012,
+     0.1649
+    ],
+    "reading": "inconclusive"
+   },
+   "0.95": {
+    "comparator": "LGBM-q",
+    "delta": [
+     0.2272,
+     0.1136,
+     0.3693
+    ],
+    "reading": "contradicted"
+   },
+   "match": false
+  }
+ },
+ "wall_s": 0.5647604465484619
+}

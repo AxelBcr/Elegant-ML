@@ -1,0 +1,14 @@
+[      0 s] data: 2674 series x 51 months; 6122 missing cells in 165 series (imputed as 0); 2509 complete series; values 0 to 52; share of zeros 0.759
+[      0 s] scoring sets: 2509 complete parts, 2260 with a positive scale, 1782 in H
+[      8 s] E1 Croston family constants (one-month MSE, origins 33..38): {'Croston': (0.3,), 'SBA': (0.3,), 'TSB': (0.3, 0.1)}
+[      8 s] E1 forecasts: 8 s; seasonal-naive fallbacks {'SES': 0, 'Theta': 0, 'ETS': 0, 'ADIDA': 0, 'Theta (master rule)': 0}
+[      8 s] E1: C1 15/16, zero mean MASE 0.7464; E1-S R 68.40 / LTD 26.77
+[     60 s] local arms ('SES', 'Theta', 'ETS', 'ADIDA') on 2509 parts x 31 origins: 52 s; fallbacks to the seasonal naive {'SES': 0, 'Theta': 0, 'ETS': 0, 'ADIDA': 0}
+[     68 s] Croston family constants (validation, p = 2): {'Croston': {'point': [0.3], 'decision_0.8': [0.3], 'decision_0.9': [0.3], 'decision_0.95': [0.3]}, 'SBA': {'point': [0.3], 'decision_0.8': [0.3], 'decision_0.9': [0.3], 'decision_0.95': [0.3]}, 'TSB': {'point': [0.3, 0.1], 'decision_0.8': [0.3, 0.2], 'decision_0.9': [0.3, 0.02], 'decision_0.95': [0.3, 0.05]}}
+[     80 s] pooled fits at origins (20, 27, 30, 33, 36, 39, 42, 45, 48) (lags 15, levels (0.5, 0.8, 0.9, 0.95), p 2): 12 s
+[     99 s] LightGBM ('tweedie@1', 'tweedie@2', 'q0.8@2', 'q0.9@2', 'q0.95@2'): tuning 17 s, refits 2 s; tuning {'tweedie@1': {'config': {'num_leaves': 15, 'min_data_in_leaf': 100, 'learning_rate': 0.05, 'feature_fraction': 0.8, 'bagging_fraction': 0.7, 'lambda_l2': 10, 'tweedie_variance_power': 1.5}, 'rounds': 57, 'val_loss': 1.5223357344453168}, 'tweedie@2': {'config': {'num_leaves': 15, 'min_data_in_leaf': 50, 'learning_rate': 0.05, 'feature_fraction': 0.8, 'bagging_fraction': 0.7, 'lambda_l2': 0, 'tweedie_variance_power': 1.5}, 'rounds': 50, 'val_loss': 3.274122770963853}, 'q0.8@2': {'config': {'num_leaves': 63, 'min_data_in_leaf': 100, 'learning_rate': 0.02, 'feature_fraction': 0.6, 'bagging_fraction': 0.7, 'lambda_l2': 10}, 'rounds': 74, 'val_loss': 0.47684778648791015}, 'q0.9@2': {'config': {'num_leaves': 15, 'min_data_in_leaf': 20, 'learning_rate': 0.02, 'feature_fraction': 0.8, 'bagging_fraction': 1.0, 'lambda_l2': 10}, 'rounds': 60, 'val_loss': 0.3632571512763278}, 'q0.95@2': {'config': {'num_leaves': 31, 'min_data_in_leaf': 100, 'learning_rate': 0.02, 'feature_fraction': 0.8, 'bagging_fraction': 0.9, 'lambda_l2': 10}, 'rounds': 97, 'val_loss': 0.2567634797574905}}
+[    102 s] E2 claims: {'C2c': 'non-inferior', 'C2c_without_PQR-0.5': 'superior', 'C3': 'contradicted', 'C4': False, 'PR_card_BASE': None, 'C5': 'match', 'C6': 'match'}
+[    268 s] PARAMS bootstrap (200 refits x 3 levels): 166 s
+[    397 s] solver check: 40 comparisons, scikit-learn part 110 s; max |rel objective diff| 7.79e-07
+[    398 s] base done
+[    398 s] part base done in 398 s

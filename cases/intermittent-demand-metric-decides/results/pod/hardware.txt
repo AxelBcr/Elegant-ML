@@ -1,0 +1,6 @@
+Linux 9c09cd9f72fc 6.8.0-147-generic #147-Ubuntu SMP PREEMPT_DYNAMIC Thu Sep 24 11:33:16 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+1
+               total        used        free      shared  buff/cache   available
+Mem:             503         173         145         120         308         329
+Swap:              0           0           0
+uv 0.12.12 (x86_64-unknown-linux-musl)

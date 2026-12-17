@@ -1,0 +1,127 @@
+{
+ "result": {
+  "LGBM-q on 15 lags": {
+   "0.8": {
+    "variant": "LGBM-q lags",
+    "comparator": "LGBM-Tweedie+NB",
+    "J": 135443.82354263542,
+    "delta": [
+     0.022294690487096553,
+     0.013029043852797321,
+     0.031175616886440338
+    ],
+    "reading": "non-inferior"
+   },
+   "0.9": {
+    "variant": "LGBM-q lags",
+    "comparator": "LGBM-q",
+    "J": 202003.15347518853,
+    "delta": [
+     -0.00051665010986967,
+     -0.005604313929300613,
+     0.004457913411029237
+    ],
+    "reading": "non-inferior"
+   },
+   "0.95": {
+    "variant": "LGBM-q lags",
+    "comparator": "LGBM-q",
+    "J": 278953.2380483248,
+    "delta": [
+     0.027218527967537428,
+     0.017879103270165453,
+     0.03648926679115012
+    ],
+    "reading": "non-inferior"
+   }
+  },
+  "PQR + 7 features": {
+   "0.8": {
+    "variant": "PQR+features",
+    "comparator": "LGBM-Tweedie+NB",
+    "J": 167599.5241815375,
+    "delta": [
+     0.26499754080713644,
+     0.23295284479505085,
+     0.2997734321069363
+    ],
+    "reading": "contradicted"
+   },
+   "0.9": {
+    "variant": "PQR+features",
+    "comparator": "LGBM-q",
+    "J": 300512.1797073493,
+    "delta": [
+     0.4868922335590087,
+     0.4187132075182191,
+     0.5656330261503293
+    ],
+    "reading": "contradicted"
+   },
+   "0.95": {
+    "variant": "PQR+features",
+    "comparator": "LGBM-q",
+    "J": 473733.0451512884,
+    "delta": [
+     0.7444764746039043,
+     0.6439266195048687,
+     0.8607529256266423
+    ],
+    "reading": "contradicted"
+   }
+  },
+  "tuning": {
+   "q0.8@2": {
+    "config": {
+     "num_leaves": 63,
+     "min_data_in_leaf": 20,
+     "learning_rate": 0.02,
+     "feature_fraction": 0.8,
+     "bagging_fraction": 0.9,
+     "lambda_l2": 1
+    },
+    "rounds": 74,
+    "val_loss": 0.4797303248599072
+   },
+   "q0.9@2": {
+    "config": {
+     "num_leaves": 31,
+     "min_data_in_leaf": 50,
+     "learning_rate": 0.05,
+     "feature_fraction": 0.8,
+     "bagging_fraction": 0.9,
+     "lambda_l2": 0
+    },
+    "rounds": 32,
+    "val_loss": 0.3660037386691467
+   },
+   "q0.95@2": {
+    "config": {
+     "num_leaves": 15,
+     "min_data_in_leaf": 20,
+     "learning_rate": 0.02,
+     "feature_fraction": 1.0,
+     "bagging_fraction": 0.9,
+     "lambda_l2": 10
+    },
+    "rounds": 105,
+    "val_loss": 0.2599015657615502
+   }
+  },
+  "THEORY_iii": {
+   "0.8": {
+    "lgbm_lags_gain_over_PQR": -0.010935989008772868,
+    "below_3pct": true
+   },
+   "0.9": {
+    "lgbm_lags_gain_over_PQR": 0.046286041840957415,
+    "below_3pct": false
+   },
+   "0.95": {
+    "lgbm_lags_gain_over_PQR": 0.14128022692294911,
+    "below_3pct": false
+   }
+  }
+ },
+ "wall_s": 31.86704993247986
+}

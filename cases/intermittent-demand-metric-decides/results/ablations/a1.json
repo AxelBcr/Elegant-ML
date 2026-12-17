@@ -1,0 +1,265 @@
+{
+ "result": {
+  "E1_unrounded": {
+   "Zero": {
+    "mean_mase": 0.7463585777336287,
+    "median_mase": 0.35078125000000004,
+    "mean_mae": 0.39129892794814264,
+    "mean_rmse": 0.7444681048782719
+   },
+   "PR": {
+    "mean_mase": 0.8636718811194931,
+    "median_mase": 0.47592576459318603,
+    "mean_mae": 0.45306787135603693,
+    "mean_rmse": 0.6999688889615089
+   },
+   "PQR-0.5": {
+    "mean_mase": 0.7463585777336287,
+    "median_mase": 0.35078125000000004,
+    "mean_mae": 0.39129892794814264,
+    "mean_rmse": 0.7444681048782719
+   },
+   "SES": {
+    "mean_mase": 1.0921425111926135,
+    "median_mase": 0.710158803396232,
+    "mean_mae": 0.5945526710374521,
+    "mean_rmse": 0.7628497501584409
+   },
+   "Theta": {
+    "mean_mase": 1.1235706481822423,
+    "median_mase": 0.6658396490897679,
+    "mean_mae": 0.5867031156499024,
+    "mean_rmse": 0.7749554771351894
+   },
+   "ETS": {
+    "mean_mase": 1.1637418793268284,
+    "median_mase": 0.7225413472018434,
+    "mean_mae": 0.6318332897537935,
+    "mean_rmse": 0.8045928148841339
+   },
+   "ADIDA": {
+    "mean_mase": 1.0174376167100445,
+    "median_mase": 0.6654093750002323,
+    "mean_mae": 0.55551931222921,
+    "mean_rmse": 0.736691013569362
+   },
+   "Theta (master rule)": {
+    "mean_mase": 1.1202023405083699,
+    "median_mase": 0.6650736357746182,
+    "mean_mae": 0.5852192950372921,
+    "mean_rmse": 0.7687528443432733
+   },
+   "Croston": {
+    "mean_mase": 1.3372603325921262,
+    "median_mase": 0.85970928938775,
+    "mean_mae": 0.6648498272994079,
+    "mean_rmse": 0.8313933924401113
+   },
+   "SBA": {
+    "mean_mase": 1.2445138672412344,
+    "median_mase": 0.7800159608114028,
+    "mean_mae": 0.6187750081497899,
+    "mean_rmse": 0.7980904627920491
+   },
+   "TSB": {
+    "mean_mase": 1.0446206396482463,
+    "median_mase": 0.6702869487729428,
+    "mean_mae": 0.5652654888154516,
+    "mean_rmse": 0.7354393790962998
+   }
+  },
+  "E1_unrounded_C1": {
+   "cells": [
+    {
+     "arm": "PR",
+     "metric": "mean_mase",
+     "source": 0.755,
+     "tolerance": 0.005,
+     "reproduced": 0.8636718811194931,
+     "match": false
+    },
+    {
+     "arm": "PR",
+     "metric": "median_mase",
+     "source": 0.375,
+     "tolerance": 0.01,
+     "reproduced": 0.47592576459318603,
+     "match": false
+    },
+    {
+     "arm": "PR",
+     "metric": "mean_mae",
+     "source": 0.41,
+     "tolerance": 0.01,
+     "reproduced": 0.45306787135603693,
+     "match": false
+    },
+    {
+     "arm": "PR",
+     "metric": "mean_rmse",
+     "source": 0.73,
+     "tolerance": 0.01,
+     "reproduced": 0.6999688889615089,
+     "match": false
+    },
+    {
+     "arm": "SES",
+     "metric": "mean_mase",
+     "source": 0.897,
+     "tolerance": 0.02,
+     "reproduced": 1.0921425111926135,
+     "match": false
+    },
+    {
+     "arm": "SES",
+     "metric": "median_mase",
+     "source": 0.562,
+     "tolerance": 0.03,
+     "reproduced": 0.710158803396232,
+     "match": false
+    },
+    {
+     "arm": "SES",
+     "metric": "mean_mae",
+     "source": 0.55,
+     "tolerance": 0.02,
+     "reproduced": 0.5945526710374521,
+     "match": false
+    },
+    {
+     "arm": "SES",
+     "metric": "mean_rmse",
+     "source": 0.78,
+     "tolerance": 0.02,
+     "reproduced": 0.7628497501584409,
+     "match": true
+    },
+    {
+     "arm": "Theta",
+     "metric": "mean_mase",
+     "source": 0.914,
+     "tolerance": 0.04,
+     "reproduced": 1.1235706481822423,
+     "match": false
+    },
+    {
+     "arm": "Theta",
+     "metric": "median_mase",
+     "source": 0.482,
+     "tolerance": 0.05,
+     "reproduced": 0.6658396490897679,
+     "match": false
+    },
+    {
+     "arm": "Theta",
+     "metric": "mean_mae",
+     "source": 0.53,
+     "tolerance": 0.03,
+     "reproduced": 0.5867031156499024,
+     "match": false
+    },
+    {
+     "arm": "Theta",
+     "metric": "mean_rmse",
+     "source": 0.78,
+     "tolerance": 0.03,
+     "reproduced": 0.7749554771351894,
+     "match": true
+    },
+    {
+     "arm": "ETS",
+     "metric": "mean_mase",
+     "source": 0.925,
+     "tolerance": 0.02,
+     "reproduced": 1.1637418793268284,
+     "match": false
+    },
+    {
+     "arm": "ETS",
+     "metric": "median_mase",
+     "source": 0.562,
+     "tolerance": 0.03,
+     "reproduced": 0.7225413472018434,
+     "match": false
+    },
+    {
+     "arm": "ETS",
+     "metric": "mean_mae",
+     "source": 0.56,
+     "tolerance": 0.02,
+     "reproduced": 0.6318332897537935,
+     "match": false
+    },
+    {
+     "arm": "ETS",
+     "metric": "mean_rmse",
+     "source": 0.8,
+     "tolerance": 0.02,
+     "reproduced": 0.8045928148841339,
+     "match": true
+    }
+   ],
+   "n_match": 3,
+   "pr_first": {
+    "mean_mase": true,
+    "mean_mae": true,
+    "mean_rmse": true
+   },
+   "match": false
+  },
+  "E2_rounded": {
+   "C3": {
+    "state": "match",
+    "a": [
+     0.0134,
+     0.0043,
+     0.022
+    ],
+    "b": [
+     0.023,
+     0.017,
+     0.0262
+    ],
+    "c": [
+     0.299,
+     0.2679,
+     0.3288
+    ]
+   },
+   "C4": {
+    "0.8": {
+     "comparator": "LGBM-q",
+     "delta": [
+      -0.0012,
+      -0.022,
+      0.0224
+     ],
+     "reading": "non-inferior"
+    },
+    "0.9": {
+     "comparator": "LGBM-q",
+     "delta": [
+      0.048,
+      0.0139,
+      0.0847
+     ],
+     "reading": "inconclusive"
+    },
+    "0.95": {
+     "comparator": "LGBM-q",
+     "delta": [
+      0.1962,
+      0.1503,
+      0.249
+     ],
+     "reading": "contradicted"
+    },
+    "match": false
+   },
+   "C2c": "non-inferior",
+   "C5": "match",
+   "C6": "match"
+  }
+ },
+ "wall_s": 2.365703582763672
+}

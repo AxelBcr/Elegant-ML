@@ -1,0 +1,111 @@
+{
+ "result": {
+  "parts": {
+   "C3": {
+    "state": "contradicted",
+    "a": [
+     0.1278,
+     0.12,
+     0.1354
+    ],
+    "b": [
+     0.0536,
+     0.0502,
+     0.0572
+    ],
+    "c": [
+     -0.047,
+     -0.0585,
+     -0.0353
+    ]
+   },
+   "C4": {
+    "0.8": {
+     "comparator": "LGBM-Tweedie+NB",
+     "delta": [
+      0.0112,
+      -0.0012,
+      0.0259
+     ],
+     "reading": "non-inferior"
+    },
+    "0.9": {
+     "comparator": "LGBM-q",
+     "delta": [
+      0.048,
+      0.0324,
+      0.0648
+     ],
+     "reading": "inconclusive"
+    },
+    "0.95": {
+     "comparator": "LGBM-q",
+     "delta": [
+      0.1962,
+      0.1767,
+      0.2163
+     ],
+     "reading": "contradicted"
+    },
+    "match": false
+   },
+   "C2c": "non-inferior",
+   "C5": "match",
+   "C6": "match"
+  },
+  "quarters": {
+   "C3": {
+    "state": "contradicted",
+    "a": [
+     0.1278,
+     0.115,
+     0.1418
+    ],
+    "b": [
+     0.0536,
+     0.0344,
+     0.0535
+    ],
+    "c": [
+     -0.047,
+     -0.0828,
+     -0.0144
+    ]
+   },
+   "C4": {
+    "0.8": {
+     "comparator": "LGBM-Tweedie+NB",
+     "delta": [
+      0.0112,
+      -0.017,
+      0.0408
+     ],
+     "reading": "non-inferior"
+    },
+    "0.9": {
+     "comparator": "LGBM-q",
+     "delta": [
+      0.048,
+      0.002,
+      0.0994
+     ],
+     "reading": "inconclusive"
+    },
+    "0.95": {
+     "comparator": "LGBM-q",
+     "delta": [
+      0.1962,
+      0.1381,
+      0.2676
+     ],
+     "reading": "contradicted"
+    },
+    "match": false
+   },
+   "C2c": "non-inferior",
+   "C5": "match",
+   "C6": "match"
+  }
+ },
+ "wall_s": 1.6222257614135742
+}
