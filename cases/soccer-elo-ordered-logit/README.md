@@ -1,7 +1,7 @@
 ---
 title: "Elo ratings and an ordered logit fitted on the ranked probability score, against the boosted-tree winner of the 2017 Soccer Prediction Challenge"
 slug: soccer-elo-ordered-logit
-status: planned
+status: not-reproduced
 domain: sports forecasting
 problem: "home win, draw and away win probabilities for league soccer matches, judged on the mean ranked probability score (RPS)"
 sources:
@@ -29,13 +29,14 @@ updated: 2026-12-17
 The 2017 Soccer Prediction Challenge asked for home win, draw and away win probabilities for 206 future league
 matches, given only the scores of 216,743 past matches, and judged them on the mean ranked probability score (RPS).
 Robberechts and Davis report that one Elo rating per team plus an ordered logit on the rating difference, five
-parameters fitted together by minimising the RPS itself, scores 0.2035 on those matches, below the winner's gradient
-boosted trees on pi-ratings, PageRank and hand-made features (0.2063). On 206 matches that gap is 1.1 standard errors, so
-the reproduction scores the published test set and adds a rolling test of 45,129 matches that can resolve
-differences of 0.001. The screen also found that the database's version 2, the learning set of a later claim of
-0.1925 for CatBoost on pi-ratings, holds 145 of the 206 test matches. The lesson to be confirmed: when the data are
-a stream of paired results and the judged metric is a proper scoring rule, a small rating filter fitted on that rule
-is the baseline every larger model has to beat on a test set long enough to tell them apart.
+parameters fitted together on the RPS, scores 0.2035 on those matches, ahead of the winner's gradient boosted trees
+on 75 hand-made features (0.2063). The rebuild reproduces both levels (Elo-OL 0.2042 on the 206; the rebuilt winner
+0.2063 on its own validation protocol, published 0.2055), and on a rolling test of 45,129 matches the rebuilt winner
+beats Elo-OL by 0.0014 RPS (95 % interval 0.0010 to 0.0019): the key claim is contradicted, and the ranking on 206
+matches was noise. League context explains most of the gap: league-specific cut points recover 57 % of it, while
+fitting on the RPS itself, the method's distinctive step, gives the same forecasts as a likelihood fit. The later
+claim of 0.1925 for CatBoost on pi-ratings comes from a learning set that holds 145 of the 206 test matches; learning
+on that set lowers the rebuilt CatBoost-pi from 0.2064 to 0.1966.
 
 ## The problem
 
@@ -216,7 +217,9 @@ For contrast, GBT-all on the same rubric: GOAL 1 (multi-class log loss, scored a
 
 ## Results
 
-All cells are pending; the tolerances were fixed before any model was run.
+The tolerances were fixed before any model was run. Every reproduced number comes from the pod run of 2026-12-17:
+`results/metrics.json` (`run`, part `base`), `results/e2_sensitivity.json` (`run --part e2sens`) and
+`results/ablations.json` (`ablations`); commands and times under Reproduction, Run log.
 
 **Claims.**
 - **C1, level on the challenge test.** Elo-OL learned on v1.0 scores a mean RPS of 0.2035 on the 206 challenge
@@ -257,19 +260,110 @@ All cells are pending; the tolerances were fixed before any model was run.
 
 | Claim | Metric | Source's claim | Reproduced | Tolerance (match when) | Match |
 |---|---|---|---|---|---|
-| C1 | mean RPS, 206 challenge matches, Elo-OL learned on v1.0 | 0.2035 (R&D Table 5) | pending | 0.2010 to 0.2060 | pending |
-| C1, proxy | accuracy, same matches | 0.5146 (R&D Table 5) | pending | reported only | pending |
-| C2a | mean RPS, GBT-all rebuilt, Hubáček validation protocol | 0.2055 (Hubáček et al. Table 5) | pending | 0.2035 to 0.2075 | pending |
-| C2b | mean RPS, GBT-pi, same protocol | 0.2067 (Hubáček et al. Table 5) | pending | 0.2047 to 0.2087 | pending |
-| C3 (key) | $\Delta$ = RPS(Elo-OL) minus RPS(GBT-all), v2.0 rolling test, 45,129 matches | $\Delta < 0$ (R&D Section 6) | pending | 95 % interval contains 0 or lies below it, and its upper end lies below +0.0010 | pending |
-| C4 | mean RPS, 206 matches, CatBoost-pi learned on v1.0 | 0.1925 (Razali et al. Table 2) | pending | 0.1900 to 0.1950 | pending |
+| C1 | mean RPS, 206 challenge matches, Elo-OL learned on v1.0 | 0.2035 (R&D Table 5) | 0.2042 | 0.2010 to 0.2060 | yes |
+| C1, proxy | accuracy, same matches | 0.5146 (R&D Table 5) | 0.5340 | reported only | n/a |
+| C2a | mean RPS, GBT-all rebuilt, Hubáček validation protocol | 0.2055 (Hubáček et al. Table 5) | 0.2063 (mean of season means 0.2058) | 0.2035 to 0.2075 | yes |
+| C2b | mean RPS, GBT-pi, same protocol | 0.2067 (Hubáček et al. Table 5) | 0.2080 (0.2076) | 0.2047 to 0.2087 | yes |
+| C3 (key) | $\Delta$ = RPS(Elo-OL) minus RPS(GBT-all), v2.0 rolling test, 45,129 matches | $\Delta < 0$ (R&D Section 6) | +0.00145, 95 % interval +0.00104 to +0.00187 | 95 % interval contains 0 or lies below it, and its upper end lies below +0.0010 | no (contradicted) |
+| C4 | mean RPS, 206 matches, CatBoost-pi learned on v1.0 | 0.1925 (Razali et al. Table 2) | 0.2064 | 0.1900 to 0.1950 | no |
 
 Verdict rule: `reproduced` when C1, C2a, C2b and C3 match; `not-reproduced` when the C3 interval lies above 0;
 `partly-reproduced` otherwise.
 
+**Verdict: `not-reproduced`.** The level targets C1, C2a and C2b match, so the rebuilt Elo-OL and the rebuilt winner
+both sit at their published levels; the key claim C3 is contradicted: on 45,129 held-out matches the rebuilt winner
+has the lower RPS, and the whole interval lies above 0. The pre-review reading reaches the same label, since the lower
+end (+0.00104) also lies above the margin $m = 0.0010$. Under the BASE mapping fixed in advance this gives BASE 0 and
+the gate; the verified scorecard is left to the judge (skill `judge-elegance`). C4 misses by 0.0139, and A9 traces
+most of that to the learning set.
+
+**E1, the 206 challenge matches** (`metrics.json`, `E1`; interval: paired bootstrap of the difference to Hubáček's
+submitted forecasts):
+
+| Arm | RPS | Accuracy | Minus Hubáček submitted, 95 % interval |
+|---|---|---|---|
+| Elo-OL | 0.2042 | 0.5340 | -0.0021 (-0.0063 to +0.0022) |
+| Pi-OL | 0.2059 | 0.5388 | -0.0004 (-0.0044 to +0.0035) |
+| GBT-all (configuration 1) | 0.2057 | 0.5291 | -0.0006 (-0.0040 to +0.0026) |
+| GBT-pi (configuration 1) | 0.2063 | 0.5146 | 0.0000 (-0.0044 to +0.0044) |
+| CatBoost-pi (searched) | 0.2064 | 0.5291 | +0.0001 (-0.0041 to +0.0041) |
+| League priors | 0.2241 | 0.4515 | +0.0178 (+0.0038 to +0.0312) |
+| Hubáček, submitted | 0.2063 | 0.5243 | 0 |
+| Constantinou, submitted | 0.2083 | 0.5146 | +0.0019 (-0.0029 to +0.0066) |
+
+Every model arm ties the challenge winner on the 206; only the league priors lose beyond noise. The rebuilt GBT-all
+differs from Hubáček's submitted probabilities by 0.022 on average (mean absolute difference), so it matches his
+level while its single forecasts differ.
+
+**E2, Hubáček's validation protocol, 55,163 matches** (`E2`): GBT-all 0.2063, GBT-pi 0.2080, Elo-OL 0.2066;
+$\Delta$ = Elo-OL minus GBT-all +0.00028 (95 % interval -0.00005 to +0.00061), a tie. With refits before each season
+label (eight fits, `e2_sensitivity.json`): GBT-all 0.2061, GBT-pi 0.2079, Elo-OL 0.2064, $\Delta$ +0.00031 (-0.00003
+to +0.00064). This protocol uses season labels that look ahead across leagues and the seasons on which configuration
+1 was chosen (Limits).
+
+**E3, the rolling test, 45,129 matches in 154 league-by-year blocks** (`E3`; $\Delta$ = Elo-OL minus the arm, cluster
+bootstrap; calibration pass as defined under Diagnostics):
+
+| Arm | RPS | Accuracy | Log loss | Brier | Elo-OL minus arm, 95 % interval | Calibration |
+|---|---|---|---|---|---|---|
+| Elo-OL | 0.21088 | 0.4822 | 1.0279 | 0.6173 | | fails (away-win intercept +0.067) |
+| Pi-OL | 0.21088 | 0.4828 | 1.0279 | 0.6172 | -0.00000 (-0.00019 to +0.00017) | fails (away-win intercept +0.055) |
+| GBT-all (searched) | 0.20943 | 0.4854 | 1.0223 | 0.6137 | +0.00145 (+0.00104 to +0.00187) | passes |
+| GBT-pi (searched) | 0.21048 | 0.4833 | 1.0265 | 0.6164 | +0.00040 (+0.00012 to +0.00068) | fails (away-win intercept +0.055) |
+| CatBoost-pi (searched) | 0.21060 | 0.4833 | 1.0269 | 0.6166 | +0.00028 (-0.00001 to +0.00055) | passes |
+| League priors | 0.22498 | 0.4461 | 1.0695 | 0.6465 | -0.01410 (-0.01633 to -0.01210) | fails |
+
+- C3 sensitivities: Diebold-Mariano $z = 6.9$ ($p = 4 \times 10^{-12}$); equal-weight mean of the per-league
+  $\Delta$ +0.00152. By test year (`e3_by_test_year.csv`) GBT-all leads by 0.00112, 0.00173 and 0.00150. By league
+  (`e3_by_league.csv`) it leads in 43 of 52 leagues, most in DZA1 (0.0110), NZL1 (0.0078), BRA1 (0.0056), SCO4
+  (0.0055) and GRE1 (0.0046), leagues at the extremes of the home-win and draw shares.
+- Reliability diagrams (`reliability_e3.png`): every learned arm lies close to the diagonal for home and away wins;
+  Elo-OL's draw forecasts span 0.19 to 0.30 while GBT-all's span 0.17 to 0.33, the range of the league draw shares.
+
+**Diagnostics fixed before the run** (Elo-OL on E3, `metrics.json`, `E3.diagnostics`; PARAMS bootstrap in
+`ablations.json`):
+
+| Check | Threshold | Result | Pass |
+|---|---|---|---|
+| UNC: recalibration slope, home and away win | 0.9 to 1.1 | 0.986, 1.058 | yes |
+| UNC: recalibration intercept, home and away win | within ±0.05 | -0.011, +0.067 | no (away win) |
+| UNC: draw share minus mean draw forecast | within ±0.01 | -0.0012 | yes |
+| THEORY (i): lag-1 autocorrelation of surprises | within ±0.02 | -0.0002 | yes |
+| THEORY (ii): two-slope fit, relative slope gap | at most 10 % | 4.0 % (0.383 and 0.368) | yes |
+| THEORY (iii): leagues off in calibration-in-the-large | at most 15 % | 38 % (20 of 52) | no |
+| PARAMS: yearly fits of $k_0$, $\gamma$, $\beta$ | within 20 % of their mean | 6.6 %, 4.2 %, 1.3 % | yes |
+| PARAMS: yearly fits of $\theta_1$, $\theta_2$ | within 0.10 | 0.017, 0.011 | yes |
+
+The yearly fits read as domain quantities: $k_0$ = 9.7, 9.5, 8.7 rating points, $\gamma$ = 1.11, 1.15, 1.20,
+$\beta$ = 0.374, 0.367, 0.366 log-odds per 100 points, a home advantage of 104 to 110 rating points and a draw share
+of 0.285 to 0.287 between equal teams (`fits.csv`). The 200 block-bootstrap refits of the TY1 objective give 90 %
+intervals $k_0$ 8.2 to 11.5, $\gamma$ 0.98 to 1.25, $\beta$ 0.354 to 0.396, $\theta_1$ -1.047 to -1.000, $\theta_2$
+0.186 to 0.225. The away-win intercept follows a drift in the data: the away-win share was 0.278 over the 2010-2014
+tuning window and 0.286 and 0.289 in TY1 and TY2. Under the rules fixed in the plan, THEORY is capped at 1 by
+check (iii), PARAMS meets its pass rule, and UNC misses its pass rule on one of three checks.
+
+**Ablations on E3** (`ablations.json`; $\Delta$ with the C3 cluster bootstrap):
+
+| # | Explanation tested | Result, 95 % interval | Reading |
+|---|---|---|---|
+| A0 | the 206-match result is noise | Elo-OL minus GBT-all: on the 206, -0.0015 (-0.0064 to +0.0038); on E3, +0.00145 (+0.00104 to +0.00187) | the sign flips; the 206 cannot rank the two |
+| A1 | fitting on the judged metric helps | Elo-OL fitted by likelihood minus fitted on RPS: -0.00000 (-0.00001 to +0.00001); GBT-all with an RPS objective minus log loss: -0.00002 (-0.00010 to +0.00006) | the loss makes no measurable difference for either model |
+| A2 | joint tuning of the rating dynamics matters | textbook Elo ($k = 20$, $\gamma = 0$) minus Elo-OL: +0.00063 (+0.00046 to +0.00081) | tuned dynamics help |
+| A3 | goal margins carry information | $\gamma = 0$ minus Elo-OL: +0.00064 (+0.00046 to +0.00081), fitted $k_0$ 19.6 to 21.3 | the whole A2 gain is the goal margin |
+| A4 | the home advantage belongs in the update | +0.00001 (+0.00000 to +0.00002); fitted $H$ = 17, -3, -10 points | no gain |
+| A5 | the GBT gains from league context | league cut points minus Elo-OL: -0.00082 (-0.00116 to -0.00050); GBT-all still ahead by 0.00063 (0.00038 to 0.00090) | the largest single gain: 57 % of the C3 gap |
+| A6 | the GBT gains at season boundaries | (a) season pull, $\rho$ = 0.94 to 0.96: -0.00002 (-0.00004 to +0.00000); (b) entering teams at the leavers' mean: -0.00014 (-0.00044 to +0.00013) | little or nothing |
+| A7 | the ordinal form costs accuracy | multinomial logit on $(\Delta, \lvert\Delta\rvert)$: -0.00004 (-0.00007 to -0.00002); two slopes: -0.00001 (-0.00003 to -0.00000) | real but tiny; the draw is least likely in 31 % of Elo-OL's forecasts (Hubáček et al. report about 30 % for theirs) |
+| A8 | the engineered features add little beyond one rating | GBT-all plus the Elo difference minus GBT-all: -0.00010 (-0.00019 to -0.00001); Elo-OL minus it: +0.00155 (+0.00118 to +0.00193). GBT-pi minus GBT-all: +0.00105 (+0.00073 to +0.00138). Elo-OL minus GBT-all without pi-ratings: +0.00043 (-0.00009 to +0.00096) | the features carry about 0.001 beyond pi-ratings; the "few parameters suffice" reading fails |
+| A9 | leakage explains the 0.1925 claim | learned on v2.0: CatBoost-pi 0.1966 (v1.0: 0.2064), Elo-OL 0.1970 (v1.0: 0.2042), on the 206 | supported: 0.0097 lower and below 0.1975; both leaked arms fall below the bookmakers' 0.2020 |
+| A10 | the tuning window is a hidden choice | 2 years: -0.00000 (-0.00004 to +0.00004); 8 years: +0.00004 (-0.00002 to +0.00010) | no effect |
+| A11 | the library matters | CatBoost-pi minus GBT-pi: +0.00012 (+0.00003 to +0.00023) | small, in favour of XGBoost |
+
 ## Reproduction
 
-Status: planned. The code is the next pass (skill `reproduce-case`, agent `case-reproducer`).
+Status: run on 2026-12-17, verdict `not-reproduced` (Results). The plan below is kept as it was fixed before the
+run; the Run log at the end of this section gives the commands, times and hardware, and the implementation notes give
+the details the plan left open.
 
 ### Data
 
@@ -461,34 +555,88 @@ the two Poisson laws.
 A uv project in this folder (Python 3.12), package `soccer_elo_ordered_logit`. Dependencies, versions checked on PyPI
 on 2026-12-16, all with Windows wheels for CPython 3.12: numpy 2.5.5 (numba 0.68.1 requires numpy below 2.6),
 pandas 3.1.2, scipy 1.18.1, numba 0.68.1, xgboost 3.4.1, catboost 1.2.10, openpyxl 3.1.5, matplotlib 3.11.2; dev:
-pytest 9.2.0. Suggested modules: `fetch`, `clean`, `rps`, `elo`, `pirating`, `ordlogit` (RPS and likelihood fits),
-`features` (the 75 GBT features), `gbt`, `bootstrap`, `run` (E1 to E3, main arms), `ablations`.
+pytest 9.2.0; `uv.lock` pins them. Modules in `src/soccer_elo_ordered_logit/`: `fetch` (download and sha256 check),
+`data` (cleaning, the challenge file, the submitted forecasts), `rps` (the metric and its proxies), `filters` (Elo and
+pi-rating passes, numba), `ordlogit` (the joint filter and ordered-logit fit by L-BFGS-B, on the RPS or the log
+loss), `features` (the 75 GBT features), `gbt` (XGBoost and CatBoost arms, early stopping on validation RPS, the RPS
+objective of A1), `bootstrap` (paired and cluster bootstrap, Diebold-Mariano), `sim` (the dynamic Poisson simulator of
+the tests), `run` (parts `searches`, `base`, `e2sens`) and `ablations` (A0 to A11 and PARAMS, one or more per call
+with `--only`). Tests in `tests/test_core.py`.
 
 ```bash
 uv sync
-uv run python -m soccer_elo_ordered_logit.fetch       # five files into data/, sha256 checked
-uv run python -m soccer_elo_ordered_logit.run         # E1, E2, E3 main arms, writes results/
-uv run python -m soccer_elo_ordered_logit.ablations   # A1 to A11, writes results/ablations/
+uv run python -m soccer_elo_ordered_logit.fetch                # five files into data/, sha256 checked
+uv run python -m soccer_elo_ordered_logit.run --part searches  # four 30-configuration searches -> results/searches.json
+uv run python -m soccer_elo_ordered_logit.run                  # E1, E2, E3 main arms (part base), writes results/
+uv run python -m soccer_elo_ordered_logit.run --part e2sens    # E2 sensitivity, eight yearly refits
+uv run python -m soccer_elo_ordered_logit.ablations            # A1 to A11 and the PARAMS bootstrap
 uv run pytest
 ```
+
+The searches run once and cache the chosen configurations in `results/searches.json`; `run` (part `base`) reads them,
+so the one command that carries C3 stays under an hour while every arm keeps its full 30-configuration search.
+`SOCCER_THREADS` sets the thread count of XGBoost and CatBoost (default 8); `gbt` sets `OMP_WAIT_POLICY=PASSIVE`,
+since spinning OpenMP threads made XGBoost up to ten times slower on the shared, fully loaded machine of this run.
+`pod/run_on_pod.sh` runs `base`, `e2sens` and every ablation in turn on a rented Linux CPU machine, each part under
+its own timeout with a status file, skipping finished parts on a rerun, and packs `out/` and `results/` into one
+archive; `PARTS="..."` selects a subset.
+
+Outputs in `results/`: `searches.json` (every configuration tried, its validation RPS and stopped round count),
+`metrics.json` (every arm's scores per experiment, the fitted parameters, C3 and its sensitivities, the diagnostics and
+the verdict), `fits.csv` (the rating-model fits), `e3_by_test_year.csv`, `e3_by_league.csv`, `e3_cluster_sums.csv`
+(per league and test year, enough to recompute the cluster bootstrap), `reliability_e3.png`, `e2_sensitivity.json` and
+`ablations.json`.
+
+### Implementation notes (details the plan left open, fixed in code before the main run)
+
+- **Challenge block**: the 206 matches follow v1.0 as one last block, so every arm predicts them from the state after
+  2017-03-21; each takes its league's last v1.0 season label, which the season-based features need.
+- **League priors**: a league's first season in the data uses the W/D/L shares of all earlier matches in the
+  database.
+- **GBT features**: "current and two preceding seasons" means season labels $s-2$ to $s$ of the match; the current
+  table is the league's table of label $s$; PageRank is the exact stationary vector of the damped chain, with edge
+  $j \to i$ weighted by $M_{ij}$ and teams without outgoing weight spread evenly; rest days are missing before a team's
+  first match; the league block uses the league's two preceding labels present in the data, with the team count of
+  the last label and its largest number of matches played by one team as the round count; the "three seasons" pi
+  history restarts all ratings from zero at the first of the three labels.
+- **Searches**: XGBoost draws configuration 1 (Hubáček's) and 29 distinct random configurations; CatBoost draws 30
+  (no published configuration). CatBoost's early stopping is its overfitting detector (100 rounds) on the same
+  validation RPS. Every refit uses the stopped round count.
+- **E2 tuning window**: Elo-OL is fitted on labels 06-07 to 09-10, 53,144 matches.
+- **A5**: per-league offsets on $\theta_1$ and on $\log(\theta_2 - \theta_1)$ with an L2 penalty; the penalty comes
+  from $\{10^{-6}, \dots, 10^{-2}\}$ by the RPS of the last tuning year after a fit on the first three, then the fit is
+  redone on all four years.
+- **A6**: (a) at a team's first match of a season label its rating is pulled toward the mean pre-match rating of its
+  league's previous season; (b) a team new to a league starts at the mean current rating of the teams that left that
+  league since its previous label.
+- **A7**: the multinomial logit keeps the draw as reference, with home-win and away-win logits linear in
+  $(\Delta, \lvert\Delta\rvert)$.
+- **A9**: learning set v2.0 (218,916 matches) with the 206 matches as a last block after 2017-06-28; the three
+  renamed clubs take their v2.0 names, and the five teams known only from the 2017 seasons that v2.0 removed
+  (Atlanta United FC, Guizhou Zhicheng, Tianjin Quanjian, Atletico Socopo, CD Clan Juvenil) start from the initial
+  ratings; CatBoost-pi keeps the configuration chosen in E1 and is early-stopped on 2016-06-29 to 2017-06-28.
+- **PARAMS bootstrap**: each of the 200 refits starts from the TY1 estimate.
 
 ### Compute budget
 
 CPU only, 8 threads, estimates before any run:
 
-| Step | Estimate |
+| Command and step | Estimate |
 |---|---|
-| Cleaning and the Elo and pi passes (numba, about 219,000 matches) | under 1 min |
-| Elo-OL and Pi-OL fits, 3 test years plus E1 and E2, 6 starts each | about 3 min |
-| GBT features (75 values, PageRank per league and date, 6 pi variants) | about 5 min |
-| GBT-all random search, 30 configurations on about 141,000 rows (E3) | about 25 min |
-| GBT-pi random search, 30 configurations, 5 features (E3) | about 5 min |
-| CatBoost-pi random searches, 30 configurations each, on E3 and on E1 | about 1 h (30 min each, the former A11 estimate) |
-| GBT refits for E1, E2 and E3 | about 10 min |
-| E2 sensitivity: eight refits each of GBT-all, GBT-pi and Elo-OL | about 20 min |
-| Bootstrap and diagnostics | about 5 min |
-| Main comparison in all | about 2 h 15 min |
-| Ablations A1 to A11 and the PARAMS bootstrap (200 refits) | about 1 h (A11 reuses the main run) |
+| `run --part searches`: GBT-all search, 30 configurations on about 141,000 rows (E3) | about 25 min |
+| `run --part searches`: GBT-pi search, 30 configurations, 5 features (E3) | about 5 min |
+| `run --part searches`: CatBoost-pi searches, 30 configurations each, on E3 and on E1 | about 1 h (30 min each, the former A11 estimate) |
+| `run` (part `base`): cleaning and the Elo and pi passes (numba, about 219,000 matches) | under 1 min |
+| `run`: Elo-OL and Pi-OL fits, 3 test years plus E1 and E2, 6 starts each | about 3 min |
+| `run`: GBT features (75 values, PageRank per league and date, 6 pi variants) | about 5 min |
+| `run`: GBT refits for E1, E2 and E3 with the cached configurations | about 10 min |
+| `run`: bootstrap and diagnostics | about 5 min |
+| `run` in all | about 25 min |
+| `run --part e2sens`: eight refits each of GBT-all, GBT-pi and Elo-OL | about 20 min |
+| `ablations`: A1 to A11 and the PARAMS bootstrap (200 refits) | about 1 h (A11 reuses the main run) |
+| Everything | about 3 h |
+
+Measured (Run log): searches about 17 min, `run` 6.3 min, `e2sens` 4.0 min, ablations 16.8 min, about 44 min in all.
 
 ### Risks
 
@@ -545,21 +693,58 @@ its finding. The one tolerance that changed is C3's, as finding 1 requires.
 - Finding 14: the cluster-bootstrap test band is 92 % to 98 % of 500 replications; every bootstrap uses seed 2017.
 - Finding 15: the BASE evidence says why the bookmakers (0.2020) stay a reference: they use odds, outside the
   goals-only inputs.
+- Lead, after the review: the E2 cross-league look-ahead of Hubáček's season-label split is stated under Limits; it
+  is the source's protocol, and C3 on E3 is unaffected.
+- Lead, after the review: `run` is split so that the one command stays under an hour: `--part searches` runs the four
+  30-configuration searches once and caches the chosen configurations in `results/searches.json`; `run` (part `base`)
+  carries E1 to E3 and C3 with them; `--part e2sens` runs the E2 sensitivity. Every arm keeps its full search budget.
+
+### Run log (2026-12-17)
+
+The desktop shared by several projects was saturated during this work, so the searches ran there and every later
+part ran on a rented CPU machine; the times below are wall-clock times.
+
+| Command | Where | Time |
+|---|---|---|
+| `uv run pytest` | desktop, AMD Ryzen 7 7700, Windows 11, 2 threads | 10 passed in 8.2 s |
+| `uv run python -m soccer_elo_ordered_logit.run --part searches` | desktop, 8 threads, loaded machine | 957 s summed over the 120 trainings (`searches.json`), about 17 min with data loading: an upper bound |
+| `bash pod/run_on_pod.sh` (setup, `fetch`, then the parts below) | RunPod CPU pod `cpu5c`, 16 vCPU, 64 GB, Ubuntu 24.04, Python 3.12.3, `SOCCER_THREADS=4` | 29.4 min in all |
+| `uv run python -m soccer_elo_ordered_logit.run` (part `base`, with feature building) | same pod, 4 threads | 377 s |
+| `uv run python -m soccer_elo_ordered_logit.run --part e2sens` | same pod, 4 threads | 242 s |
+| `uv run python -m soccer_elo_ordered_logit.ablations --only <part>` | same pod, 4 threads | A0 2 s, A1 159 s, A2 1 s, A3 8 s, A4 66 s, A5 3 s, A6 98 s, A7 84 s, A8 221 s, A9 15 s, A10 64 s, A11 1 s, PARAMS 286 s; 1,008 s in all |
+
+The one command that carries the key claim, `run`, took 6.3 minutes on four threads of a rented virtual CPU, once the
+searches had been cached; the searches add about 17 minutes on the desktop. The pod's CPU model was left unrecorded
+(`platform.processor()` reports `x86_64`). The pod's logs, status files and prediction caches stay in
+`data/pod/` (ignored); `results/` holds the outputs listed under Project and commands.
 
 ## Lessons
 
-To be confirmed by the reproduction; derived facts so far:
+- **A short test set ranks methods by chance.** On the 206 challenge matches Elo-OL beat the rebuilt winner by 0.0015
+  RPS (interval -0.0064 to +0.0038); on 45,129 matches it lost by 0.0014 (0.0010 to 0.0019). Every model arm tied the
+  submitted winner on the 206. A published ranking from a few hundred matches carries no information about gaps of
+  0.001 to 0.003.
+- **A five-parameter filter gets within 0.7 % of a 75-feature boosted model, and the remaining gap has a name.**
+  Elo-OL trails GBT-all by 0.0014 RPS on a level of 0.21; pooled cut points for 52 leagues whose draw shares run from
+  0.15 to 0.36 leave 20 leagues off in calibration-in-the-large, and league-specific cut points (A5) recover 57 % of
+  the gap. Season resets (A6), a home term in the update (A4), a freer outcome model (A7) and the tuning window (A10)
+  recover almost nothing. When outcome rates differ across groups, a single-strength filter needs group-level cut
+  points before it can stand as the baseline to beat.
+- **Fitting on the judged metric changed nothing here.** The RPS fit and the likelihood fit of Elo-OL give the same
+  forecasts (difference 0.00000), and an RPS objective for XGBoost matches its log-loss objective. With a proper
+  scoring rule and a model family close to the data, the choice of loss matters less than the structure; GOAL 2
+  earns no measurable score here.
+- **Tuning helps through the goal margin.** Textbook Elo constants cost 0.0006, and all of it comes from setting the
+  goal-margin exponent to 0 (A2 against A3); $\gamma$ stays between 1.1 and 1.33 in every fit.
+- **Database versions leak.** Learning on v2.0, which holds 145 of the 206 test matches, lowers CatBoost-pi from
+  0.2064 to 0.1966 and Elo-OL from 0.2042 to 0.1970, both below the bookmakers' 0.2020. A goals-only score below the
+  bookmakers' odds is the symptom to check for.
 - For three ordered outcomes the RPS is the mean of two Brier scores, on "home win" and on "home side loses"; fitting
   an ordered logit on the RPS fits two linked binary forecasts on the judged metric.
-- A test set of 206 matches resolves RPS differences of about 0.005 at best (paired standard error 0.0025 between the
-  two best challenge entries); gaps of 0.001 to 0.003 between entries on it are within noise.
-- Database versions leak: v2.0 of ISDB holds 145 of the 206 challenge test matches and three more months of results,
-  so a model learned on "218,916 matches" and scored on the 206 has seen most of the outcomes. A claimed score below
-  the bookmakers' odds on goals-only data is the symptom to check for.
 - Problem features that call for this pattern: outcomes of paired contests between entities whose strength drifts,
-  little side information, a judged metric that is a proper scoring rule, and a long stream of past results. The
-  pattern is expected to lose ground when rich side information exists (odds, line-ups, event data) or when the
-  outcome depends on more than one strength per entity.
+  little side information, a judged metric that is a proper scoring rule, and a long stream of past results, with
+  outcome rates shared across groups. Where the base rates differ by group (leagues here), boosted trees with group
+  statistics keep a measurable edge unless the filter's outcome model is made group-specific.
 
 ## Limits and open checks
 
@@ -573,8 +758,26 @@ To be confirmed by the reproduction; derived facts so far:
 - Dixon-Coles and bivariate Poisson models (Hubáček et al. 2022 report them near 0.2103 on ISDB, on a test set the
   survey leaves unstated) are left out of the main comparison; a dynamic Poisson model appears only as the test
   simulator.
-- The check that would change the verdict most: C3 with GBT-all at its C2 level. A GBT-all that misses C2 by more
-  than the tolerance makes a C3 match weak evidence.
+- GBT-all reached its C2 level (0.2063 against 0.2055), so C3 compares Elo-OL with a winner rebuilt to its published
+  validation score. The check that would change the reading most: Elo-OL with league-specific cut points as the main
+  arm, which A5 gives as 0.00063 (0.00038 to 0.00090) behind GBT-all, still beyond noise.
+- Searches ran on Windows with 8 threads and every later fit on Linux with 4 threads; XGBoost's results move slightly
+  with platform and thread count (GBT-all's chosen configuration stopped at 640 rounds with validation RPS 0.209192 in
+  the search and at 687 rounds with 0.209203 when refitted for TY1 on the pod), a validation change of 0.00001, under
+  1 % of the C3 gap.
+- Pi-OL's $\gamma_\pi$ ends at 0.99 to 1.00 in every fit, at the upper bound of its range: the away rating moves as
+  much as the home rating. Pi-OL ties Elo-OL on E3 (-0.00000), so the bound leaves the comparison unchanged.
+- Elo-OL misses the UNC calibration rule on the away-win intercept (+0.067 against ±0.05); the away-win share rose
+  from 0.278 in the 2010-2014 tuning window to 0.286 and 0.289 in TY1 and TY2, which the four-year window follows with
+  a lag. GBT-all and CatBoost-pi pass all three calibration checks.
+- C4 cannot match from v1.0 by construction if the 0.1925 rests on v2.0; A9 brings CatBoost-pi to 0.1966, and the
+  remaining 0.0041 to Razali et al.'s number belongs to settings they leave unstated.
+- The verified scorecard is left to the judge (skill `judge-elegance`); the diagnostics it needs are under Results.
+- E2 follows Hubáček's season-label split, which looks ahead across leagues: labels up to 09-10 hold rows dated to
+  2010-06-19, while the scored 10-11 rows of calendar-year leagues start on 2010-01-23, so E2's training rows include
+  other leagues' matches dated up to five months after some scored matches. The features themselves use earlier
+  matches only. It is the source's protocol and touches C2 and E2's secondary $\Delta$; C3 on E3 uses date-based
+  splits and is unaffected.
 
 ## Sources
 
