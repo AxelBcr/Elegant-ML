@@ -22,9 +22,9 @@ data:
     url: https://zenodo.org/api/records/4656022/files/car_parts_dataset_with_missing_values.zip/content
     licence: CC BY 4.0
     sha256: 80557703397c7dca6c007bd28930b0e213e529f428afd02e5af87804fdc38ee1
-score_claimed: 6/14
+score_claimed: 4/14
 score_verified: n/a
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # The error metric picks the winner on intermittent spare-parts demand: one pooled linear model on lags, fitted on the loss each metric induces
@@ -59,7 +59,8 @@ before any model is compared.
   with $h = 1$ (cost of one unit held for one month, the unit of $J$) and $b = h\,\tau^*/(1-\tau^*)$ (cost of one unit
   backordered for one month), so the critical fractile is $\tau^* = b/(b+h)$. Three settings: $\tau^*
   \in \{0.8, 0.9, 0.95\}$, $b \in \{4, 9, 19\}$. Lead time $L = 1$ month; backorders; no fixed order cost. $J$ sums
-  units over parts with equal unit costs (the data carry no prices); a per-part normalised version is ablation A10.
+  units over parts with equal unit costs (the data carry no prices); the Lead confirmed this lead time and this
+  unit-summed cost before any run (2026-12-17). A per-part normalised version is ablation A10.
 - **Why pinball loss is the decision's scoring rule.** If the position after ordering equals $S_{i,o}$, every unit
   counted in it has arrived by the start of month $o+2$ and no later order arrives before the end of month $o+2$, so
   $I_{i,o+2} = S_{i,o} - D_{i,o}$ with $D_{i,o} = y_{i,o+1} + y_{i,o+2}$, and
@@ -141,21 +142,23 @@ loss it is judged on.
 |---|---|---|---|
 | Zero | $\hat y = 0$, $S = 0$ | none | Kolassa's argument; best on per-period errors in Teunter and Duncan (2009, Section 5) and on MASE in Snyder, Ord and Beaumont (2010, Table 4) |
 | SES | ETS(A,N,N) with level and $\alpha$ fitted per series by MSE (R `ses` is `ets(x, "ANN", opt.crit = "mse")`); statsforecast `AutoETS(model="ANN")` | per series | source arm |
-| Theta | standard Theta as R `forecast::thetaf`: seasonality test at 90 % (ACF at lag 12, $n > 24$), multiplicative classical decomposition, SES plus half the OLS slope $\hat c$ as drift, $\hat y_{n+k} = \hat\ell_n + \tfrac{\hat c}{2}\big(k - 1 + (1-(1-\alpha)^n)/\alpha\big)$ for horizon $k$, reseasonalised; ported to numpy from `R/theta.R` | per series | source arm |
+| Theta | standard Theta as R `forecast::thetaf`: seasonality test at 90 % (ACF at lag 12, $n > 24$), multiplicative classical decomposition, SES plus half the OLS slope $\hat c$ as drift, $\hat y_{n+k} = \hat\ell_n + \tfrac{\hat c}{2}\big(k - 1 + (1-(1-\alpha)^n)/\alpha\big)$ for horizon $k$, reseasonalised; ported to numpy from `R/theta.R` at tag v8.13 (the rule of 8.12 [INFERENCE, shared by v8.11 and v8.13]: seasonal indices below $10^{-10}$ skip the adjustment, and the forecast is still multiplied by them); the master rule is a sensitivity run | per series | source arm |
 | ETS | statsforecast `AutoETS(season_length=12)`, AICc; on series with a zero only additive error, trend and season, as R's `ets` (`data.positive`, `restrict`) | per series | source arm |
-| Croston | demand size $\hat z$ and gap between demands $\hat g$ (months) smoothed with $\alpha$ in months with demand, $\hat y = \hat z/\hat g$; initial $\hat z$ = mean size in the first year (1 if none), $\hat g$ = mean gap (12 if fewer than two demands) (Teunter and Duncan 2009, Section 6) | $\alpha \in \{0.05, 0.1, 0.2, 0.3\}$, one value for all series, chosen on validation | the classical intermittent method (Croston 1972) |
+| Croston | demand size $\hat z$ and gap between demands $\hat g$ (months) smoothed with $\alpha$ in months with demand, $\hat y = \hat z/\hat g$; initial $\hat z$ = mean size in months 1 to 12 (1 if none), $\hat g$ = mean gap between demands in months 1 to 12 (12 if fewer than two demands there) (Teunter and Duncan 2009, Section 6) | $\alpha \in \{0.05, 0.1, 0.2, 0.3\}$, one value for all series, chosen on validation | the classical intermittent method (Croston 1972) |
 | SBA | $(1 - \alpha/2)\,\hat z/\hat g$ | same grid | bias-corrected Croston (Syntetos and Boylan 2005, as stated in TSB 2011, p. 607) |
-| TSB | occurrence probability $\hat p \leftarrow \hat p + \alpha_p(\mathbb 1\{y>0\} - \hat p)$ every month, size $\hat z \leftarrow \hat z + \alpha_z(y - \hat z)$ in months with demand, $\hat y = \hat p\hat z$ (TSB 2011, Section 3.1, p. 608, where the constants are $b$ and $a$); initial $\hat p$ = share of demand months in the first year (1/12 if none) | $\alpha_z \in \{0.1, 0.2, 0.3\}$, $\alpha_p \in \{0.01, 0.02, 0.05, 0.1, 0.2, 0.3\}$ (the grid of TSB 2011, Section 4, trimmed), chosen on validation | built for obsolescence; here 237 parts sell in year 1 and never in year 2 |
+| TSB | occurrence probability $\hat p \leftarrow \hat p + \alpha_p(\mathbb 1\{y>0\} - \hat p)$ every month, size $\hat z \leftarrow \hat z + \alpha_z(y - \hat z)$ in months with demand, $\hat y = \hat p\hat z$ (TSB 2011, Section 3.1, p. 608, where the constants are $b$ and $a$); initial $\hat z$ as Croston's; initial $\hat p$ = share of demand months in months 1 to 12 (1/12 if none) | $\alpha_z \in \{0.1, 0.2, 0.3\}$, $\alpha_p \in \{0.01, 0.02, 0.05, 0.1, 0.2, 0.3\}$ (the grid of TSB 2011, Section 4, trimmed), chosen on validation | built for obsolescence; here 237 parts sell in year 1 and never in year 2 |
 | ADIDA | statsforecast `ADIDA`: non-overlapping buckets of the rounded mean inter-demand interval, SES on the bucket sums with $\alpha$ optimised in [0.1, 0.3], the bucket forecast spread equally over its months (Nikolopoulos et al. 2011) | per series | temporal aggregation, a standard intermittent benchmark |
 | LightGBM-Tweedie | one global model, Tweedie loss; 22 features: lags 1 to 15 of raw demand, means of the last 3, 6, 12 months, share of demand months in the last 12, months since the last demand, $\mu_{i,o}$, calendar month of the target; a one-month model (point arm) and a direct two-month model (its wrapper mean) | random search below | the strong tuned machine-learning alternative for count data |
 | LightGBM-q | the same features, quantile loss at $\tau^*$ on the direct two-month target | random search below, per $\tau^*$ | the like-for-like strongest decision baseline: the same loss as PQR-$\tau^*$ with more capacity |
 | Empirical | $S$ = empirical $\tau^*$-quantile (smallest observed value with empirical CDF $\ge \tau^*$) of the part's past overlapping two-month sums | none | distribution-free per-part rule (the bootstrap family of Teunter and Duncan) |
 
 **From a point forecast to a decision (wrapper W-NB, every point arm).** Mean two-month demand
-$\mu = \hat y_{i,o+1} + \hat y_{i,o+2}$ (each clipped at 0); variance $v = 2\hat\sigma_1^2$, with $\hat\sigma_1^2$ the
-mean squared one-month in-sample error of the arm over the 12 months before the origin (Teunter and Duncan 2009,
+$\mu = \hat y_{i,o+1} + \hat y_{i,o+2}$ (each clipped at 0); variance $v = 2\hat\sigma_1^2$ (Teunter and Duncan 2009,
 Section 6: lead-time mean equal to the per-period forecast times the lead time, standard deviation equal to RMSE times
-the square root of the lead time; here two months of protection). If $v > \mu$, $S$ is the $\tau^*$-quantile of the
+the square root of the lead time; here two months of protection), with $\hat\sigma_1^2$ the mean squared one-step
+error over months $o-11$ to $o$ of the fit in force at origin $o$: one-step fitted values for SES, ETS, Croston, SBA,
+TSB and the Theta port, the bucket forecast spread over its months for ADIDA, and the fit's predictions on those rows
+for PR, PQR-0.5 and LightGBM-Tweedie (in-sample; A3 covers the bias). If $v > \mu$, $S$ is the $\tau^*$-quantile of the
 negative binomial with that mean and variance (scipy `nbinom(n, p)` with $n = \mu^2/(v - \mu)$, $p = \mu/v$); otherwise
 of Poisson($\mu$); $S = 0$ when $\mu = 0$. The negative binomial was the best predictive distribution on these parts in
 Snyder, Ord and Beaumont (2010, Table 4). Poisson, normal and empirical-error wrappers are ablation A3.
@@ -177,26 +180,32 @@ N-HITS 0.748, TiDE 0.747 (forecastingdata.org results table, Carparts row); mean
 ## Why it is elegant
 
 Claimed pass for PR as published, scored by the independent judge (batch B, candidate B1, 7/14) from the sources alone
-and re-checked here against the rubric's current anchors and gates. Changes: COST lowered from 2 to 1 (the anchor
+and re-checked here against the rubric's current anchors and gates. Changes: GOAL and BASE lowered from 1 to 0 (the
+judged metric is $J$; the source reports proxies only); COST lowered from 2 to 1 (the anchor
 needs one command with pinned dependencies; the source's pipeline asks for a manual download into `tsf_data` and
 lists R package versions in a README table, "Using the exact same versions is not mandatory"); the PARAMS count
 corrected from about 16 to 15 (the code fits `glm` with `+ 0`, so OLS without intercept; the judge's notes said glmnet
 with an intercept); the BASE evidence extended with the source's results site; two red flags added from the code and
 the data (rounding, imputed zeros).
 
+The verified pass scores two cards: PR as published, comparable with this claimed card (BASE from PR with W-NB
+against $C_{\tau^*}$ on $J$), and PQR-$\tau^*$, the case's method (BASE from C4, diagnostics under Protocol). PR's
+BASE reads its interval of $\Delta$ by the rule of C4 under Results; when PR with W-NB is itself $C_{\tau^*}$, its
+comparator is the rule with the next lowest validation pinball loss.
+
 ### Scorecard: pooled regression on 15 lags (pass: claimed)
 
 | Code | Score | Evidence |
 |---|---|---|
-| GOAL | 1 | Squared error (Gaussian `glm`, `models/global_models.R`), evaluated on the judged MASE, MAE and RMSE (Tables 6, 12, 14). No link between the squared-error fit and MASE is shown; Kolassa's argument (absolute error rewards the median) is absent from the source. |
+| GOAL | 0 | Squared error (Gaussian `glm`, `models/global_models.R`); the source reports MASE, MAE and RMSE only (Tables 6, 12, 14), which this case treats as proxies, and links none of them to the cost $J$; Kolassa's argument (absolute error rewards the median) is absent from the source. |
 | THEORY | 1 | A global linear autoregression motivated in words, with Trapero et al. (2015) as the reference (Section 4, p. 20); the text notes PR improves "as the number of lags is increased" (p. 22). No assumption is checked on the car parts. |
 | PARAMS | 1 | 15 coefficients against 64,176 pooled rows (2,674 series times 24 rows at the 39-month origin, Screen); each is a lag weight on mean-normalised demand. Fitted values and their stability are unreported. |
 | READ | 1 | Lag weights are readable in principle; the source reports none, so no reader can see how the forecast moves with past demand. |
-| BASE | 1 | Table 6, mean MASE: PR 0.755 against SES 0.897, Theta 0.914, ETS 0.925, ARIMA 0.926; Table 12, mean MAE 0.41 against 0.53 to 0.56; Table 14, mean RMSE 0.73 against 0.78 to 0.81; Table 13, median MAE 0.25 for both PR and Theta. The source's results site puts six global models (FFNN, DeepAR, Transformer, DLinear, N-HITS, TiDE) at 0.746 to 0.748 mean MASE, below PR by about 1 %, with no interval; the screen's proxy puts the standard error of such a difference near 1 % to 1.5 %, so PR ties them within noise. Croston, SBA, TSB, ADIDA and the zero forecast are absent; one origin. |
+| BASE | 0 | The source reports no number on the judged cost $J$, and its baselines lack Croston, SBA, TSB, ADIDA and the zero forecast (red flag 1). On its proxies: Table 6, mean MASE: PR 0.755 against SES 0.897, Theta 0.914, ETS 0.925, ARIMA 0.926; Table 12, mean MAE 0.41 against 0.53 to 0.56; Table 14, mean RMSE 0.73 against 0.78 to 0.81; Table 13, median MAE 0.25 for both PR and Theta. The source's results site puts six global models (FFNN, DeepAR, Transformer, DLinear, N-HITS, TiDE) at 0.746 to 0.748 mean MASE, below PR by about 1 %, with no interval; the screen's proxy puts the standard error of such a difference near 1 % to 1.5 %, so PR ties them within noise. One origin. |
 | COST | 1 | Public data (Zenodo, CC BY 4.0) and public R code (CC BY 4.0) that runs the car parts in a few calls (`experiments/fixed_horizon.R`, lines 154 to 178), minutes of CPU; a manual download step and no lockfile. |
 | UNC | 0 | Point forecasts only. |
 
-Score: 6 / 14 (43 %). Verdict: partly elegant. Flags: none.
+Score: 4 / 14 (29 %). Verdict: unverified (claimed pass; BASE is 0 for want of numbers on the judged cost). Flags: proxy-optimised.
 Red flags: (1) weak baselines for intermittent demand: no Croston-type method and no zero forecast, the benchmark
 that Teunter and Duncan (2009) and Snyder, Ord and Beaumont (2010) found best on per-period errors; (2) a single
 12-month origin; (3) forecasts are rounded to integers for this dataset (`integer_conversion = TRUE` in every car
@@ -228,8 +237,9 @@ Beaumont on the same parts, E2 is the rolling test.
     static mean by $R = 100(\log M_{\text{mean}} - \log M_{\text{zero}}) = 68.4$ for multi-step MASE and 26.8 for the
     MASE of six-month lead-time demand (their Eq. 8 and Table 4, p. 34; MASE averaged over series before the log).
   - C2c (E2): on the highly intermittent parts $H$ (share of zero months above 0.5 in months 1 to 27; 1,782 complete
-    series with a positive scale), the zero forecast is non-inferior on mean MASE to the best non-zero point arm,
-    chosen on validation.
+    series with a positive scale), the zero forecast is non-inferior on mean MASE to the non-zero point arm (SES,
+    Theta, ETS, Croston, SBA, TSB, ADIDA, PR, PQR-0.5, LightGBM-Tweedie) with the lowest mean MASE on the parts in $H$
+    over the validation window.
 - **C3, key claim: the loss decides the winner inside one model structure** (E2). With inputs, pooling and
   normalisation fixed, (a) the median fit PQR-0.5 beats the mean fit PR on mean MASE, (b) PR beats PQR-0.5 on mean
   RMSSE, and (c) the quantile fit PQR-0.9 beats PR with the W-NB wrapper on the cost $J_{0.9}$.
@@ -254,26 +264,30 @@ Beaumont on the same parts, E2 is the rolling test.
   mean-consistent variance in crossed, unbalanced random-effects models.
 - Readings with a margin $m$ (relative to the comparator's level): **superior** when the whole interval lies on the
   favourable side of 0; **non-inferior** when the unfavourable end lies within $m$; **inconclusive** when the interval
-  contains $m$; **contradicted** when it lies entirely beyond $m$. Margins set now: $m = 3\,\%$ for C2c and C4.
+  contains $m$; **contradicted** when it lies entirely beyond $m$. Margins set now: $m = 5\,\%$ for C2c and C4.
 - C3 reading: match when the three intervals of (a) $\overline{\mathrm{MASE}}(\mathrm{PR}) -
   \overline{\mathrm{MASE}}(\mathrm{PQR\text{-}0.5})$, (b) $\overline{\mathrm{RMSSE}}(\mathrm{PQR\text{-}0.5}) -
   \overline{\mathrm{RMSSE}}(\mathrm{PR})$ and (c) $[J_{0.9}(\mathrm{PR{+}NB}) - J_{0.9}(\mathrm{PQR\text{-}0.9})]/
   J_{0.9}(\mathrm{PR{+}NB})$ all lie above 0; partial when two of three do and none lies below 0; contradicted when
   any lies below 0 (the mismatched loss wins beyond noise). Parts (c) at 0.8 and 0.95, and (a) with the zero forecast
   in place of PQR-0.5, are reported beside it.
-- C4 reading per $\tau^*$ with $\Delta = [J(\mathrm{PQR}) - J(C_{\tau^*})]/J(C_{\tau^*})$ and $m = 3\,\%$; match
-  when superior or non-inferior at all three levels. Verified BASE from the worst of the three readings: superior 2,
-  non-inferior 1, inconclusive 1 when the point estimate lies below $+m$ and 0 otherwise, contradicted 0 (and the
-  gate).
+- C4 reading per $\tau^*$ with $\Delta = [J(\mathrm{PQR}) - J(C_{\tau^*})]/J(C_{\tau^*})$ and $m = 5\,\%$; match
+  when superior or non-inferior at all three levels. Verified BASE from the worst of the three levels, reading the
+  interval of $\Delta$ against 0 as the rubric does: interval below 0 (PQR cheaper beyond noise) 2; interval
+  containing 0, 1; interval above 0 (PQR costs more beyond noise) 0, with the gate. The margin $m$ decides C4's match
+  only.
 - C5: match when both intervals of [metric(best of SES, Theta, ETS) minus metric(PR)] lie above 0; contradicted when
   either lies below 0.
 - Power, from the screen's proxy (two reference forecasts that are none of the arms, naive and a 12-month moving
   average, scored on months 16 to 27): the per-series SD of paired MASE differences was 0.347, a part-dimension
   standard error of 1.0 % of the level over 12 months and 1,738 parts; the SD of the monthly mean difference was
   0.053, 1.3 % of the level over 24 months. The combined standard error is about 1.5 % of the level for two forecasts
-  that differ that much, so a 95 % interval resolves differences of about 3 %, the margin chosen. For the pinball
-  loss at 0.9 the part dimension gave 1.9 % of the total over 11 origins and the month dimension about 1.2 % over 23
-  months. Arms closer to each other than naive and moving average have smaller paired SDs [INFERENCE].
+  that differ that much, so a 95 % interval resolves differences of about 3 %. For the pinball loss at 0.9 the part
+  dimension gave 1.9 % of the total over 11 origins and the month dimension about 1.2 % over 23 months. Arms closer
+  to each other than naive and moving average have smaller paired SDs [INFERENCE]. With a 95 % half-width near 3 %,
+  two equal arms read non-inferior at one level with probability about 0.9 at $m = 5\,\%$ (0.5 at 3 %). With a 2 %
+  standard error (an upper value for close arms), C3(c) detects a relative cost gap of about 4 % at power 0.5 and
+  5.6 % at power 0.8.
 
 | Claim | Metric | Source's claim | Reproduced | Tolerance (match when) | Match |
 |---|---|---|---|---|---|
@@ -281,11 +295,11 @@ Beaumont on the same parts, E2 is the rolling test.
 | C2a | mean MASE of the zero forecast, E1 | case's prediction: 0.747 (results site cluster), at most PR's 0.755 | pending | 0.740 to 0.755 | pending |
 | C2b | $R$, zero against static mean, multi-step MASE, 1,046 parts, months 46 to 51 | 68.4 (Snyder, Ord, Beaumont, Table 4) | pending | 66.4 to 70.4 | pending |
 | C2b, LTD | $R$, MASE of six-month lead-time demand | 26.8 (Table 4) | pending | 21.8 to 31.8 (definition read from the text, see Protocol) | pending |
-| C2c | MASE(zero) minus MASE(best non-zero point arm), parts in $H$, E2 | median argument (Kolassa 2020; Hewamalage et al. 2023, Section 6.2.7) | pending | upper end of the 95 % interval below 3 % of the comparator's MASE | pending |
+| C2c | MASE(zero) minus MASE(non-zero point arm best on validation MASE in $H$), parts in $H$, E2 | median argument (Kolassa 2020; Hewamalage et al. 2023, Section 6.2.7) | pending | upper end of the 95 % interval below 5 % of the comparator's MASE | pending |
 | C3 (key) | (a) MASE(PR) minus MASE(PQR-0.5); (b) RMSSE(PQR-0.5) minus RMSSE(PR); (c) relative $J_{0.9}$ gap PR+NB to PQR-0.9 | the functional each loss elicits (Gneiting 2011, Theorems 3.1, 3.3) | pending | all three 95 % intervals above 0 | pending |
-| C4, 0.8 | $[J(\mathrm{PQR}) - J(C)]/J(C)$ at $\tau^* = 0.8$ | case's claim | pending | superior or non-inferior ($m$ = 3 %) | pending |
-| C4, 0.9 | same at 0.9 | case's claim | pending | superior or non-inferior ($m$ = 3 %) | pending |
-| C4, 0.95 | same at 0.95 | case's claim | pending | superior or non-inferior ($m$ = 3 %) | pending |
+| C4, 0.8 | $[J(\mathrm{PQR}) - J(C)]/J(C)$ at $\tau^* = 0.8$ | case's claim | pending | superior or non-inferior ($m$ = 5 %) | pending |
+| C4, 0.9 | same at 0.9 | case's claim | pending | superior or non-inferior ($m$ = 5 %) | pending |
+| C4, 0.95 | same at 0.95 | case's claim | pending | superior or non-inferior ($m$ = 5 %) | pending |
 | C5 | MASE and RMSSE, best of SES, Theta, ETS minus PR, E2 | PR "better ... across intermittent datasets such as car parts" (p. 22) | pending | both intervals above 0 | pending |
 | C6 | RMSSE and MASE, best of Croston, SBA, TSB, ADIDA minus PR, E2 | none (open) | pending | reported with its reading | n/a |
 
@@ -359,14 +373,15 @@ average), inside months 16 to 27, for the power figures.
   float32): the parsed data and the source's MASE denominators agree.
 - **Rolling window, months 1 to 27**: 170 series without demand, 494 with fewer than two demand months; share of zero
   months above 0.5 for 2,196 series (82.1 %); classes smooth 63, erratic 14, intermittent 1,890, lumpy 213,
-  unclassified 494; the lag-1 scale from the first positive month is 0 or undefined for 249 series (all series) and
-  positive for 2,260 of the 2,509 complete ones, of which 1,782 form $H$ (2,031 complete series have a zero share
-  above 0.5).
+  unclassified 494; the lag-1 scale from the first positive month is 0 or undefined for 249 series, all of them
+  complete, and positive for the other 2,260 complete ones, of which 1,782 form $H$ (2,031 complete series have a
+  zero share above 0.5).
 - **Decision quantities**: the share of series whose empirical $\tau$-quantile of past two-month sums is 0 is 30.0 %,
   5.9 % and 0.6 % at $\tau$ = 0.8, 0.9, 0.95 over months 1 to 39 (37.1 %, 19.3 %, 8.8 % over months 1 to 27), against
   85 % of series whose monthly median is 0. The decision needs stock for most parts while the median forecast says 0.
-- **Life cycle**: monthly totals fall from 1,789 (January 1998) to 1,385 (March 2000), lowest 1,108 (February 2000);
-  722 parts sell in month 1, 507 sell first in year 2, and 237 sell in year 1 and never in year 2.
+- **Life cycle**: monthly totals fall from 1,789 (January 1998) to 1,385 (March 2000, month 27; lowest before it 1,108
+  in February 2000) and on to 935 in March 2002, lowest 836 in December 2001; 722 parts sell in month 1, 507 sell
+  first in year 2, and 237 sell in year 1 and never in year 2.
 - **Source's protocol, from the code** (commit d187b057, 2022-11-11): every car parts call reads
   `car_parts_dataset_without_missing_values.tsf` with horizon 12 and `integer_conversion = TRUE` (forecasts rounded
   with R's `round`, half to even); PR is `glm` with Gaussian family and no intercept on 15 lags of each series divided
@@ -388,7 +403,8 @@ average), inside months 16 to 27, for the power figures.
 - Arms: PR exactly as the code (15 lags, normalisation by the mean of months 1 to 39, OLS without intercept,
   recursive 12 steps); SES, Theta, ETS as under Baselines with `season_length` 12; the zero forecast. Reported beside
   them: Croston, SBA, TSB (constants chosen by one-month MSE on origins 33 to 38, fitted through month 33), ADIDA,
-  PQR-0.5 (recursive, as PR).
+  PQR-0.5 (recursive, as PR), and Theta with the master-branch rule of forecast (seasonal indices below $10^{-4}$
+  switch to non-seasonal Theta) as the sensitivity run of the port.
 - Post-processing as the source: an arm error falls back to the seasonal naive; missing forecasts become 0; forecasts
   rounded half to even. Negative forecasts are kept, as the source keeps them; their count is logged.
 - Metrics with the source's code path, including its drop rule for infinite and undefined MASE; the number of dropped
@@ -411,7 +427,8 @@ average), inside months 16 to 27, for the power figures.
   with updated lags in between; validation forecasts of pooled arms come from a fit at origin 20.
 - Normalisation $\mu_{i,o}$ uses months 1 to $o$; PQR rows are all $(i, t)$ with $16 \le t$ and every target month at
   or before $o$; solver: scikit-learn `QuantileRegressor(quantile=tau, alpha=0, fit_intercept=False, solver="highs")`, with
-  statsmodels `QuantReg` as a cross-check on one refit (coefficients within 0.01).
+  statsmodels `QuantReg` as a cross-check on one refit: objective values within $10^{-4}$ relative; coefficients
+  reported side by side.
 - Tuning on validation: Croston, SBA, TSB constants by one-month MSE for point metrics and by two-month pinball at
   $\tau^*$ of their W-NB rule for decisions (so the decision rules get constants tuned on the judged loss); LightGBM
   as under Baselines; $C_{\tau^*}$ for C4 and the best arms for C2c, C5, C6 are chosen on validation only.
@@ -419,9 +436,11 @@ average), inside months 16 to 27, for the power figures.
   nothing on order; then the timing of the problem section with $S_{i,o}$ from each rule; cost scored on months 29 to
   51. Overshoot months (position before ordering above $S$) are counted.
 - Point metrics on one-month forecasts (months 28 to 51); pinball and cost on two-month windows; scoring sets and
-  bootstrap as under Results.
+  bootstrap as under Results. Point forecasts below 0 are clipped at 0 for every arm in E2, and the clipped share is
+  logged per arm; E1 keeps the source's rule.
 
-**Diagnostics for the verified scorecard** (thresholds fixed now, computed on E2 for PQR-$\tau^*$):
+**Diagnostics for the verified scorecard** (thresholds fixed now, computed on E2 for PQR-$\tau^*$, the case's card;
+PR's verified card is set out under Why it is elegant):
 - UNC, quantile calibration for discrete demand: with $F_< = $ share of windows with $D < S$ and $F_\le$ = share with
   $D \le S$, PQR-$\tau^*$ is calibrated at $\tau^*$ when $F_< - 0.01 \le \tau^* \le F_\le + 0.01$. Checked overall and
   per cell of SBC class (intermittent, lumpy, the rest) times volume tercile, with $\pm 0.03$ in the cells. All three
@@ -430,9 +449,10 @@ average), inside months 16 to 27, for the power figures.
   $|J - (b+h)\sum\rho_{\tau^*}| / J \le 5\,\%$ for PQR at each level; (ii) homogeneity of the pooled rule: the cell
   calibration above; (iii) linearity: LightGBM-q on the same 15 lags (A6) beats PQR by less than 3 % on $J$. (i) and
   (ii) pass: THEORY 2.
-- PARAMS: across the 8 quarterly refits, $\sum_k\hat\beta_k$ within 10 % of its mean at each level, and each
-  coefficient's 90 % interval from 200 bootstrap refits over parts at the last refit narrower than 0.1. Both pass:
-  PARAMS 2.
+- PARAMS: for PQR-$\tau^*$ at 0.8, 0.9 and 0.95, across the 8 quarterly refits, $\sum_k\hat\beta_k$ within 10 % of its
+  mean, and each coefficient's 90 % interval from 200 bootstrap refits over parts at the last refit, fitted with
+  statsmodels `QuantReg` on 8 processes and checked against HiGHS by objective value on 5 refits (within $10^{-4}$
+  relative, as the cross-check above), narrower than 0.1. Both pass: PARAMS 2.
 - READ: the coefficient profiles at 0.5, 0.8, 0.9, 0.95 and PR, saved as a table and a figure for the judge.
 
 ### Ablations: one per competing explanation
@@ -443,15 +463,15 @@ Each reports the C3 or C4 statistic it bears on, with the bootstrap of Results.
 |---|---|---|---|
 | A0 | Noise | the intervals themselves; parts-only and quarter-cluster bootstraps | 2 min |
 | A1 | Integer rounding, a hidden step toward the median, drives the E1 ranking | E1 without rounding; E2 with rounding | 2 min |
-| A2 | The 165 series of imputed zeros favour arms that shrink to zero | E1 on the 2,509 complete series; E2 with the 165 series out of the pooled training rows | 5 min |
+| A2 | The 165 series of imputed zeros favour arms that shrink to zero | E1 on the 2,509 complete series; E2 with the 165 series out of the pooled training rows | 15 min |
 | A3 | The cost gap of C3(c) and C4 comes from the wrapper's distribution assumption | for PR, SBA, TSB, LightGBM-Tweedie: Poisson; normal with the rounded-up quantile (Teunter and Duncan); empirical quantile of the arm's past two-month errors; a pooled wrapper (the $\tau^*$-quantile of PR's normalised two-month residuals over all parts) | 5 min |
-| A4 | Pooling only works through the shared scale | PQR on raw counts; PQR with an intercept; PQR fitted per SBC class | 10 min |
-| A5 | The 15-lag rule is a hidden choice | PR and PQR with 3, 6, 12 and 15 lags, and with the count chosen on validation | 10 min |
-| A6 | A tree model's advantage, if any, comes from capacity or from the extra features | LightGBM-q on the 15 lags only; PQR plus the 7 extra features as linear terms | 10 min |
+| A4 | Pooling only works through the shared scale | PQR on raw counts; PQR with an intercept; PQR fitted per SBC class | 35 min |
+| A5 | The 15-lag rule is a hidden choice | PR and PQR with 3, 6, 12 and 15 lags, and with the count chosen on validation | 35 min |
+| A6 | A tree model's advantage, if any, comes from capacity or from the extra features | LightGBM-q on the 15 lags only; PQR plus the 7 extra features as linear terms | 25 min |
 | A7 | PR's two-month mean suffers from recursion | PR fitted directly on two-month sums | 1 min |
-| A8 | The decision setting shapes the ranking | $L \in \{0, 2\}$ months; overshoot share and the cost-pinball gap per arm | 5 min |
-| A9 | Quarterly refits leave pooled arms stale | monthly refits of PR, PQR and LightGBM | 20 min |
-| A10 | Unit-weighted cost lets high-volume parts decide | cost of each part divided by its mean demand over the 51 months (positive for every complete series) | 1 min |
+| A8 | The decision setting shapes the ranking | $L \in \{0, 2\}$ months; overshoot share and the cost-pinball gap per arm | 20 min |
+| A9 | Quarterly refits leave pooled arms stale | monthly refits of PR, PQR and LightGBM | about 30 min on 8 processes |
+| A10 | Unit-weighted cost lets high-volume parts decide | cost of each part divided by $\max(\bar y_{i,1:27},\ 1/27)$, its mean demand over months 1 to 27 with a floor of one unit over the window | 1 min |
 | A11 | Fractional order-up-to levels help the regression arms | every $S$ rounded up to an integer | 1 min |
 | A12 | LightGBM's seed | 3 seeds | 5 min |
 | A13 | Declining demand favours arms that track obsolescence | every claim split by test year (April 2000 to March 2001, April 2001 to March 2002) | none extra |
@@ -527,19 +547,21 @@ CPU only, 8 threads, estimates before any run:
 | E2 local arms at 31 origins (20 to 50): ETS, Theta, SES, ADIDA | about 12 min |
 | E2 Croston, SBA, TSB grids and forecasts (numpy, vectorised over parts) | about 1 min |
 | E2 PR, 9 fits | under 1 min |
-| E2 PQR, 8 refits times 4 levels, linear programmes of up to about 90,000 rows | about 10 min |
+| E2 PQR, 8 refits times 4 levels, up to about 90,000 rows, run as 32 jobs on 8 processes (one HiGHS fit of 88,242 rows took about 150 s in review) | about 12 min |
 | LightGBM: 5 objectives times 30 configurations, then 8 refits each | about 8 min |
 | Wrappers, inventory simulation, metrics | about 2 min |
 | Bootstrap, 2,000 two-way resamples for every claim | about 3 min |
-| Main comparison in all | about 45 min |
-| Ablations A0 to A13 | about 1.5 h (A9 dominates) |
+| Main comparison in all | about 50 min |
+| PARAMS bootstrap, 600 QuantReg refits | about 15 min [INFERENCE] |
+| Ablations A0 to A13 | about 3 h [INFERENCE] (PQR refits dominate: about 12 min per 32 HiGHS fits on 8 processes, in A2, A4, A5, A6, A8 and A9) |
 
 ### Risks
 
 - **Port of R's forecast 8.12.** Theta's multiplicative decomposition meets long runs of zeros, where R can produce
-  undefined seasonal indices or switch to the non-seasonal method, and any error sends the source to the seasonal
-  naive; statsforecast's ETS optimiser differs from R's. The C1 tolerances are wider for these arms; PR's code is
-  replicated line by line.
+  undefined seasonal indices (an error) or indices below $10^{-10}$, which at tag v8.13 leave the series unadjusted
+  while the forecast is still multiplied by them (the master branch switches to non-seasonal Theta below $10^{-4}$:
+  the sensitivity run); any error sends the source to the seasonal naive; statsforecast's ETS optimiser differs from
+  R's. The C1 tolerances are wider for these arms; PR's code is replicated line by line.
 - **The source's MASE drops series** whose MASE is infinite, and which series drop depends on the forecast; E1 mirrors
   it, E2 uses a fixed scored set.
 - **Imputed zeros** (6,122 cells in 165 series) are scored in E1 as in the source; A2 removes them.
@@ -551,13 +573,54 @@ CPU only, 8 threads, estimates before any run:
 - **C3(b) can fail**: Teunter and Duncan (2009, Section 5) found the zero forecast ahead on RMSE too on RAF data ("The
   same arguments hold for the (R)MSE ... although to a lesser extent"); on these parts PR's mean RMSE is 0.73 (Table
   14) against 0.744 for TiDE (source's spreadsheet), a margin of about 2 %.
-- **Assumed decision setting**: lead time, cost ratios and equal unit costs are chosen here; the source gives none.
-  Recorded sales stand for demand, and stock-outs are invisible in the data.
-- **Linear programmes**: about 90,000 rows; degenerate solutions are possible with many zero targets; the
-  statsmodels cross-check covers it.
+- **Decision setting set by the case** (the source gives none): the lead time of one month and the cost summed in
+  units with equal unit costs (the data carry no prices) are confirmed by the Lead (2026-12-17); the cost ratios are
+  chosen here; A8 and A10 vary the lead time and the weighting. Recorded sales stand for demand, and stock-outs are
+  invisible in the data.
+- **Linear programmes**: about 90,000 rows, about 150 s per HiGHS fit in review; degenerate solutions are possible
+  with many zero targets (a synthetic median fit in review returned all-zero coefficients), so the statsmodels
+  cross-check compares objective values and reports the coefficients side by side.
 - **Six validation months** choose constants and competitors; every pairwise comparison is reported, and only the
   pre-registered claims carry verdicts.
 - **Month effects are serially correlated**; the quarter-cluster bootstrap is the sensitivity.
+
+### Plan changes after independent review (before any run)
+
+Independent plan review of 2026-12-17 (section 1), applied before any code was written or any model run; F$n$ is the
+review's finding number.
+- F1: claimed card rescored: GOAL and BASE from 1 to 0 (the judged metric is $J$; the source reports proxies only and
+  lacks Croston-type and zero baselines); 4 / 14 (29 %), verdict unverified, flag proxy-optimised; front matter
+  `score_claimed: 4/14`.
+- F2: verified BASE reads the interval of $\Delta$ against 0 at the worst of the three levels (below 0: 2; containing
+  0: 1; above 0: 0 with the gate); $m$ decides C4's match only.
+- F3: the verified pass scores two cards, PR as published and PQR-$\tau^*$. Stricter reading added: on PR's card,
+  when PR with W-NB is itself $C_{\tau^*}$, the comparator is the rule with the next lowest validation pinball loss.
+- F4: PQR time raised: E2 PQR about 12 min on 8 processes, main comparison about 50 min, A9 about 30 min; the PARAMS
+  bootstrap is fitted with statsmodels `QuantReg` (budget row, about 15 min). Stricter reading added: the 5 HiGHS
+  checks use the objective tolerance of F5, and the review's per-fit time is applied to the other ablations that refit
+  PQR (A2, A4, A5, A6, A8), so the ablations take about 3 h [INFERENCE].
+- F5: the `QuantReg` cross-check compares objective values within $10^{-4}$ relative and reports coefficients side by
+  side; the Risks line on linear programmes follows.
+- F6: the PARAMS stability check covers PQR-$\tau^*$ at 0.8, 0.9 and 0.95.
+- F7: margin $m$ from 3 % to 5 % for C2c and C4 (Results text and table); power figures for equal arms and for C3(c)
+  added (recomputed here: $\Phi(2/1.53) \approx 0.90$; $1.96 \times 2\,\% \approx 3.9\,\%$; $2.80 \times 2\,\% = 5.6\,\%$).
+- F8: Theta port follows `R/theta.R` at tag v8.13 (indices below $10^{-10}$); the master rule (below $10^{-4}$,
+  non-seasonal Theta) is an E1 sensitivity run; Risks and source 18 updated. Read here at v8.13: `thetaf` keeps
+  `seasonal` TRUE and multiplies the forecast by the indices, master switches below $10^{-4}$; `ses` is
+  `ets(x, "ANN", opt.crit = "mse")` and the `ets` positivity and restriction rules match the Baselines text.
+- F9: W-NB variance defined per arm. Stricter reading added: PQR-0.5, a point arm with W-NB, uses the fit's
+  predictions on those rows, as PR does.
+- F10: C2c's comparator is the arm of the ten listed with the lowest validation mean MASE on the parts in $H$.
+- F11: E2 clips negative point forecasts at 0 for every arm and logs the clipped share; E1 keeps the source's rule.
+- F12: A10 divides each part's cost by $\max(\bar y_{i,1:27}, 1/27)$, so its weights come from data before the first
+  test origin.
+- F13: Croston's initial size and gap and TSB's initial occurrence use months 1 to 12; TSB's initial size is Croston's.
+- F14: life-cycle line extended to March 2002 (recomputed here from the zeros file: 1,385 in month 27, 1,108 in
+  month 26, lowest 836 in month 48, 935 in month 51).
+- F15: scale line reworded: the 249 series with a zero or undefined scale are all complete (recomputed here).
+- F16: the cases index row (claimed 4/14) is applied by the Lead.
+- Lead decisions (2026-12-17): lead time $L = 1$ month and the cost $J$ summed in units with no part prices are
+  confirmed; Problem, Risks and Limits record it.
 
 ## Lessons
 
@@ -578,7 +641,8 @@ To be confirmed by the reproduction; derived facts so far:
 
 ## Limits and open checks
 
-- Inventory is simulated on real demand; costs, lead time and unit values are assumptions of the case.
+- Inventory is simulated on real demand; the cost ratios, the one-month lead time and the equal unit values are set by
+  the case (lead time and unit-summed cost confirmed by the Lead on 2026-12-17).
 - 51 months in all; the rolling test covers 24 months, the source's single origin 12.
 - The global models of the results site (CatBoost and the neural and DLinear arms) enter as fixed references; the case
   reruns none of them.
@@ -653,8 +717,8 @@ To be confirmed by the reproduction; derived facts so far:
     State Space Approach. Springer, [doi:10.1007/978-3-540-71918-2](https://doi.org/10.1007/978-3-540-71918-2). Origin
     of the car parts data (package expsmooth), cited by sources 1 and 5.
 18. Hyndman, R. J. et al., R package forecast, [github.com/robjhyndman/forecast](https://github.com/robjhyndman/forecast),
-    `R/theta.R`, `R/HoltWintersNew.R` (`ses`), `R/ets.R` (positivity and restriction rules), read on the master branch;
-    the source used version 8.12.
+    `R/theta.R`, `R/HoltWintersNew.R` (`ses`), `R/ets.R` (positivity and restriction rules), read at tag v8.13
+    (`R/theta.R` also on the master branch, for the sensitivity run); the source used version 8.12.
 19. Montero-Manso, P., Hyndman, R. J. (2021). Principles and algorithms for forecasting groups of time series:
     locality and globality. IJF 37(4), 1632-1653,
     [doi:10.1016/j.ijforecast.2021.03.004](https://doi.org/10.1016/j.ijforecast.2021.03.004),
