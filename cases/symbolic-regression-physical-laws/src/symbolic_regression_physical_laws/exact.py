@@ -5,6 +5,8 @@ The symbolic check ports SRBench at commit 2aabbb60: `experiment/symbolic_utils.
 `clean_pred_model`, PLOG and PSQRT) and `experiment/assess_symbolic_model.py` (the r2_test > 0.5 gate, sym_diff,
 sym_frac, the conditional simplify), then `postprocessing/collate_groundtruth_results.py` (any of the three flags, and a
 simplified model that is neither missing, "0" nor "nan"). Variables are x0..x{d-1} on both sides.
+
+SRBench (https://github.com/cavalab/srbench) is GPL-3.0, so this case folder is GPL-3.0 too (see its LICENSE).
 """
 
 import json

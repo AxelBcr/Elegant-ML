@@ -35,6 +35,9 @@ option. It stays outside this repository until scoring; its sha256 is
 
 ## Runs
 
+The scripts read the scratch folder from `TRIAL_ROOT` (drive form on Windows, such as `C:/tmp/elegant-ml-trial`), and
+the Python ones take it as their first argument. Runs live there, outside the repository.
+
 3 runs per arm and problem, 18 runs, launched two at a time with arms alternating: `run_trial.sh <problem> <arm> <k>
 <model> <budget>`. Model Sonnet for every run and judge (Axel, 2026-12-20), caps 8 USD per run and 2 USD per judge.
 A pilot of A-P-1 and A-B-1 runs first and measures the real cost; Axel then decides the other 16 runs, because the

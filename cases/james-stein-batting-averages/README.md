@@ -25,6 +25,9 @@ updated: 2026-12-17
 
 # In-season batting averages: James-Stein shrinkage against the per-player MLE, nonparametric empirical Bayes and boosted trees
 
+> The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may
+> contact Retrosheet at "www.retrosheet.org".
+
 ## At a glance
 
 - **Verdict**: partly-reproduced (simplification by the BASE gate)
@@ -542,7 +545,7 @@ Pro 10.0.26200, CPU only; Python 3.12.4, numpy 2.5.5, pandas 3.1.2, scipy 1.18.1
 | `uv run python -m james_stein_batting_averages.fetch` | 7.4 s (files present: CRC and sha256 checks, derived tables) | both zips and both derived tables match their hashes |
 | range download of `allplayers.zip` into a temporary folder (the `fetch.download` path) | 4.6 s | 2,857,968 bytes, sha256 equal to the front matter |
 | `uv run pytest` | 33 s | 16 passed, 3 expected failures (Tests) |
-| `flock /c/Users/Axel/AppData/Local/Temp/elegant-ml-cpu.lock uv run python -m james_stein_batting_averages.run --part all --jobs 6` | 2 min 11 s (after the lock) | every part; `results/` |
+| `flock "$TEMP/elegant-ml-cpu.lock" uv run python -m james_stein_batting_averages.run --part all --jobs 6` | 2 min 11 s (after the lock) | every part; `results/` |
 | `uv run python -m james_stein_batting_averages.run --part judge_checks` | 37 s (loaded machine, upper bound) | Checks after the verified pass; `results/metrics.json`, key `judge_checks` |
 | fresh copy in the system temp folder, empty uv cache, no `data/`: `uv sync`, `fetch`, `run --part all --jobs 6` | 89.8 s, 261 s, 652 s; 16 min 43 s in all (loaded machine, upper bound) | every value equal to `results/` (Checks after the verified pass) |
 

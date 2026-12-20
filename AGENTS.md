@@ -5,7 +5,7 @@ Rules and commands for agents working on this repository: the `elegant-ml` Claud
 ## Layout
 
 ```
-.claude-plugin/marketplace.json            marketplace manifest (name: elegant-ml-solution)
+.claude-plugin/marketplace.json            marketplace manifest (name: elegant-ml)
 plugins/elegant-ml/.claude-plugin/plugin.json
 plugins/elegant-ml/skills/<skill>/SKILL.md  five skills; details in references/, templates in assets/
 plugins/elegant-ml/agents/<agent>.md        three agents

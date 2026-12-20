@@ -4,7 +4,7 @@
 set -euo pipefail
 name=$1 model=$2 budget=$3
 kit=$(cd "$(dirname "$0")" && pwd)
-root=${TRIAL_ROOT:-C:/Users/Axel/AppData/Local/Temp/elegant-ml-trial}
+root=${TRIAL_ROOT:?set TRIAL_ROOT to the trial scratch folder}
 id=j$(printf '%04x%04x' $RANDOM $RANDOM)
 dst=$root/judge/$id
 mkdir -p "$dst"

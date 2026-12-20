@@ -1,6 +1,6 @@
 """Collect M2 to M6 for every trial run into results/runs.csv (M1 is read by hand from the A write-ups).
 
-Usage: python analyse.py [trial_root [out_folder]]   (out_folder is relative to this folder; default this folder)
+Usage: python analyse.py <trial_root> [out_folder]   (out_folder is relative to this folder; default this folder)
 """
 import csv
 import json
@@ -9,7 +9,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-root = Path(sys.argv[1] if len(sys.argv) > 1 else "C:/Users/Axel/AppData/Local/Temp/elegant-ml-trial")
+if len(sys.argv) < 2:
+    sys.exit(__doc__)
+root = Path(sys.argv[1])
 out = Path(__file__).parent / (sys.argv[2] if len(sys.argv) > 2 else "") / "results"
 
 

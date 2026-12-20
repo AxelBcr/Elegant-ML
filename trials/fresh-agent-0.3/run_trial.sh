@@ -7,7 +7,7 @@
 set -euo pipefail
 problem=$1 arm=$2 k=$3 model=$4 budget=$5
 kit=$(cd "$(dirname "$0")" && pwd)
-root=${TRIAL_ROOT:-C:/Users/Axel/AppData/Local/Temp/elegant-ml-trial}  # drive form: native python and claude misread /c/
+root=${TRIAL_ROOT:?set TRIAL_ROOT to the trial scratch folder}  # drive form on Windows: native python and claude misread /c/
 name=$problem-$arm-$k
 run=$root/runs/$name
 [ -e "$run" ] && { echo "exists: $run" >&2; exit 2; }

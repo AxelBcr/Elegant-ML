@@ -69,7 +69,7 @@ permission. Datasets are fetched by script and never committed.
 
 ## The founding example
 
-The first case lives in the plugin's source repository (AxelBcr/Elegant-ML-Solution,
+The first case lives in the plugin's source repository (AxelBcr/Elegant-ML,
 `cases/inventory-sde-vs-xgboost-cqr/README.md`); installed copies of the plugin carry this summary only. For a coupled
 inventory, demand and supply problem, the repository's author reported that an XGBoost quantile model with conformal
 calibration (CQR) beats a seasonal Ornstein-Uhlenbeck SDE on forecast loss, while the SDE gives the lower total cost

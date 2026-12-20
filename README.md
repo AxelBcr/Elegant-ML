@@ -1,40 +1,111 @@
-# Elegant ML Solution
+<div align="center">
 
-![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8A63D2)
-![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)
-![uv](https://img.shields.io/badge/deps-uv-DE5FE9)
-![Version 0.3.1](https://img.shields.io/badge/version-0.3.1-informational)
+# Elegant ML
 
-A Claude Code plugin marketplace with one plugin, `elegant-ml`: skills and agents that teach an agent what an
-elegant solution to an ML, optimisation or AI problem is, how to find one, how to judge it and how to reproduce it.
+**Find, judge and reproduce elegant solutions to ML, optimisation and AI problems, with a Claude Code plugin.**
 
-An elegant solution solves the real problem with the least machinery, and its structure comes from understanding
-the problem. The plugin makes that checkable with seven criteria, searches arXiv, statistical laws and theory, Kaggle
-top solutions and GitHub for candidates, verifies each one on its primary source, scores it with an independent
-judge, and records it as a case with a runnable reproduction.
+[![Version](https://img.shields.io/badge/version-0.3.1-informational)](plugins/elegant-ml/.claude-plugin/plugin.json)
+[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8A63D2)](plugins/elegant-ml)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)](https://www.python.org/)
+[![uv](https://img.shields.io/badge/deps-uv-DE5FE9)](https://github.com/astral-sh/uv)
+[![Cases](https://img.shields.io/badge/cases-12-2E7D32)](cases/README.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-> [!NOTE]
-> **The founding example.** Axel reported that an XGBoost quantile model with conformal calibration forecasts demand
-> better than a seasonal Ornstein-Uhlenbeck SDE, while the SDE gives the lower total inventory cost once the same
-> Bellman decision step acts on either forecast. [Case 1](cases/inventory-sde-vs-xgboost-cqr/README.md) reran it on
-> public demand data: the forecast part held and the cost part was contradicted (XGBoost plus CQR 6.19M against
-> 11.17M for the SDE, all 20 seeds agreeing). A base-stock policy tuned directly on cost was the most elegant arm.
+[Install](#install) · [Quickstart](#quickstart) · [How it works](#how-it-works) · [The rubric](#what-counts-as-elegant) ·
+[Cases](#case-library) · [Trial](#does-the-plugin-help) · [Contributing](#contributing)
+
+</div>
+
+An elegant solution solves the real problem with the least machinery, and its structure comes from understanding the
+problem: a closed form, a law from statistics, a model with a handful of parameters that each mean something.
+`elegant-ml` gives a coding agent the means to recognise one, search for one, score it against the strongest
+baseline, and rerun it on public data until the claim holds or breaks.
+
+## Highlights
+
+- **A seven-criterion rubric** with 0/1/2 anchors, gates for proxy optimisation and lost baselines, and a list of
+  red flags for pseudo-elegance.
+- **A wide, verified search** across arXiv, statistical laws and textbooks, Kaggle top write-ups and GitHub, with
+  every candidate checked on its primary source.
+- **An independent judge** that scores a claim from its source, reviews the frozen choices before any run, and scores
+  again from the reproduction.
+- **Reproductions anyone can rerun**: one uv project per case, hash-checked public data, baselines first,
+  parameter-recovery tests on simulated data, a run record per run and a lint.
+- **Twelve published cases** with their verdicts, the six that did not reproduce included.
+- **A trial of the plugin itself** against a hand-written brief, published with its runs and judge reports.
 
 ## Install
 
 ```bash
-claude plugin marketplace add AxelBcr/Elegant-ML-Solution   # private repo: your GitHub login (gh) must have access
-claude plugin install elegant-ml@elegant-ml-solution
+claude plugin marketplace add AxelBcr/Elegant-ML
+claude plugin install elegant-ml@elegant-ml
 ```
 
-Inside a session: `/plugin marketplace add AxelBcr/Elegant-ML-Solution`, then
-`/plugin install elegant-ml@elegant-ml-solution`. To try it without installing, from a clone:
+Inside a session: `/plugin marketplace add AxelBcr/Elegant-ML`, then
+`/plugin install elegant-ml@elegant-ml`. To try it from a clone without installing:
 
 ```bash
+git clone https://github.com/AxelBcr/Elegant-ML
+cd Elegant-ML
 claude --plugin-dir plugins/elegant-ml
 ```
 
-Skills appear as `elegant-ml:<skill>` and agents as `elegant-ml:<agent>`.
+Running a case needs Python 3.12 and [uv](https://github.com/astral-sh/uv).
+
+## Quickstart
+
+Open your request with the entry skill:
+
+```text
+/elegant-ml:elegant-ml I forecast daily demand for 50 SKUs with XGBoost, then choose order quantities.
+Is there a more elegant solution, and does it beat my pipeline on total cost?
+```
+
+The agent frames the problem (decision, judged metric, data size, strong baseline), searches the four source
+families, scores the candidates, and proposes a case. With your go-ahead it freezes the verdict-deciding choices,
+has them reviewed, builds and runs the reproduction, lints it and has it scored again.
+
+> [!TIP]
+> In the plugin trial, a request that did not name the plugin never triggered it. Start with `/elegant-ml:elegant-ml`
+> or call a skill directly.
+
+| Skill | Use it to |
+|---|---|
+| `/elegant-ml:elegant-ml` | start here: the criteria, the principles, common patterns of elegant solutions, the workflow |
+| `/elegant-ml:find-elegant` | turn a problem card into a wide, verified list of candidates |
+| `/elegant-ml:judge-elegance` | score a candidate from its source (claimed) or a case from its reproduction (verified) |
+| `/elegant-ml:reproduce-case` | freeze the choices, build the uv project, run baselines and method, set the verdict |
+| `/elegant-ml:write-case` | write the case with its first-screen card, update the index and the dropped-candidates log |
+
+## How it works
+
+```mermaid
+flowchart LR
+    P[Problem card] --> F[Search<br/>case-finder]
+    F --> C[Claimed score<br/>case-judge]
+    C --> S[Frozen choices<br/>choices.md]
+    S --> R[Choices review<br/>case-judge]
+    R --> X[Reproduction<br/>case-reproducer]
+    X --> L[Run record<br/>and lint]
+    L --> V[Verified score<br/>case-judge]
+    V --> W[Case write-up<br/>and index]
+```
+
+| Agent | Role |
+|---|---|
+| `case-finder` | read-only search of one source family, every candidate verified on its primary source |
+| `case-judge` | independent read-only scoring, kept apart from the finder's and the reproducer's reasoning, and the review of a case's frozen choices before its first run |
+| `case-reproducer` | builds and runs a case's reproduction and fills its results |
+
+Three rules carry the method:
+
+1. **Choices are frozen before results.** The scorer, the baseline family and its tuning budget, the tolerances and
+   the licence go into `choices.md`, reviewed by `case-judge` and committed before the first run. The run-record
+   wrapper refuses to run without them, and every later choice is labelled post hoc.
+2. **The strongest baseline comes first.** If it misses the level its source reports, the setup differs and the
+   method waits.
+3. **Every number traces to a recorded run.** Each run appends commit, data hashes, hardware, wall time and cost to
+   `results/runs.jsonl`; the lint checks the write-up against it.
 
 ## What counts as elegant
 
@@ -48,77 +119,105 @@ Skills appear as `elegant-ml:<skill>` and agents as `elegant-ml:<agent>`.
 | COST | Cheap to reproduce | Public inputs, one command, modest hardware |
 | UNC | Calibrated uncertainty | It says how sure it is, and the coverage is checked |
 
-Each criterion scores 0, 1 or 2 with evidence; the anchors, bands and red flags for pseudo-elegance are in
+Each criterion scores 0, 1 or 2 with evidence. The total over the applicable criteria gives the band: 80 percent and
+above exemplary, 60 to 79 elegant, 40 to 59 partly elegant, below 40 not elegant. A method that loses to a strong
+baseline beyond noise (BASE 0) gets the verdict "simplification" whatever its total. Anchors, gates and red flags:
 [the rubric](plugins/elegant-ml/skills/judge-elegance/references/rubric.md).
 
-## Skills
+## Case library
 
-| Skill | For |
-|---|---|
-| `elegant-ml` | the entry point: the criteria, the principles, patterns that often make a solution elegant, the workflow, who does what |
-| `find-elegant` | from a problem card to a wide, verified candidate list across arXiv, theory, Kaggle top write-ups and GitHub |
-| `judge-elegance` | scoring a candidate or a case on the rubric, a claimed pass from the source and a verified pass after reproduction |
-| `reproduce-case` | a frozen-choices sheet reviewed before any run, a uv project per case, baselines first, parameter-recovery tests, a run record per run, a lint, a verdict |
-| `write-case` | the case write-up with its first-screen card, the templates, the cases index and the dropped-candidates log |
+Each case is a write-up with an "At a glance" card plus a self-contained uv project. Scores are verified by an
+independent judge after the reproduction; the full index with claimed scores is [cases/README.md](cases/README.md),
+and the candidates that never became cases are in [cases/DROPPED.md](cases/DROPPED.md).
 
-## Agents
+| Case | Elegant candidate against its rival | Verdict | Verified | Finding |
+|---|---|---|---|---|
+| [inventory-sde-vs-xgboost-cqr](cases/inventory-sde-vs-xgboost-cqr/README.md) | seasonal OU SDE against XGBoost plus CQR, same Bellman step | not reproduced | 7/14 | XGBoost plus CQR costs 6.19M against 11.17M; a base-stock policy tuned on cost scores 9/14 |
+| [etas-vs-neural-point-processes](cases/etas-vs-neural-point-processes/README.md) | ETAS, nine parameters, against five neural point processes | partly reproduced | 9/14 | ETAS leads AutoSTPP by 1.06 nats per event, mostly from its long memory of past events |
+| [garch-evt-tail-risk](cases/garch-evt-tail-risk/README.md) | GARCH filter plus a generalised Pareto tail for VaR and ES | reproduced | 8/14 | violation counts match the paper in 24 of 24 cells; the volatility filter does most of the work |
+| [intermittent-demand-metric-decides](cases/intermittent-demand-metric-decides/README.md) | quantile fit at the critical fractile against pooled regression | not reproduced | 7/14 | the quantile fit costs 4.7 percent more in stock decisions |
+| [james-stein-batting-averages](cases/james-stein-batting-averages/README.md) | James-Stein shrinkage against MLE, empirical Bayes and boosted trees | partly reproduced | 9/14 | models trained on nine earlier seasons beat shrinkage in 15 of 15 seasons |
+| [msd-item-knn-asymmetric](cases/msd-item-knn-asymmetric/README.md) | item-based kNN with an asymmetric cosine against EASE and iALS | partly reproduced | 11/14 | beats EASE by +0.0093 mAP@500 and iALS at 2,048 factors by +0.0014 |
+| [naive-diversification](cases/naive-diversification/README.md) | 1/N against 13 optimised portfolio rules | not reproduced | 9/14 | under the pre-set convention, constrained mean-variance beats 1/N on two of four datasets |
+| [ncf-vs-dot-product](cases/ncf-vs-dot-product/README.md) | a tuned dot product against NeuMF's learned similarity | reproduced | 5/14 | MF beats NeuMF by +0.018 HR@10; the training recipe moves the metric more than the combiner |
+| [pinn-vs-finite-elements](cases/pinn-vs-finite-elements/README.md) | finite elements against physics-informed neural networks | not reproduced | 11/14 | FEM is faster by at least 1.22 decades; one tuned PINN goes below the P1/P2 round-off floor |
+| [soccer-elo-ordered-logit](cases/soccer-elo-ordered-logit/README.md) | Elo plus an ordered logit against boosted trees | not reproduced | 10/14 | boosted trees win by 0.00145 RPS over 45,129 matches; a published 0.1925 traces to test leakage |
+| [symbolic-regression-physical-laws](cases/symbolic-regression-physical-laws/README.md) | symbolic regression (PySR) against a tuned MLP and power-law OLS | not reproduced | 8/14 | PySR beats the tuned MLP in extrapolation, and power-law OLS ties PySR on the seven monomial laws |
+| [temperature-scaling-calibration](cases/temperature-scaling-calibration/README.md) | one fitted temperature against binning and matrix calibrators | partly reproduced | 11/14 | best ECE across 11 networks; MS-ODIR has the lower NLL on 10 of them |
 
-| Agent | Role |
-|---|---|
-| `case-finder` | read-only search of one source family, every candidate verified on its primary source |
-| `case-judge` | independent read-only scoring, kept apart from the finder's and the reproducer's reasoning, and the review of a case's frozen choices before its first run |
-| `case-reproducer` | builds and runs a case's reproduction and fills its results |
+No case reached the exemplary band; the highest verified score is 11/14. Scores carry the rubric version they were
+given under, and versions 0.1.1 and 0.2.0 differ on the UNC and COST anchors.
 
-## Workflow
+## Does the plugin help?
 
-1. Frame the problem: decision, judged metric, data size, known mechanisms, constraints, strong baseline.
-2. Search wide with one `case-finder` per source family; verify every candidate.
-3. Score the candidates with `case-judge` (claimed pass) and pick one.
-4. Write the case and its reproduction plan (`cases/<slug>/README.md`, status `planned`).
-5. Freeze the verdict-deciding choices in `cases/<slug>/choices.md` (scorer, baseline family and tuning budget,
-   tolerances, licence), have `case-judge` review them (`reviews/choices-review.md`), commit both.
-6. Reproduce it with `case-reproducer`; every run goes through the run-record wrapper into `results/runs.jsonl`.
-7. Run the lint, then score it again with `case-judge` (verified pass, with alternative readings, saved in
-   `reviews/judge.md`).
-8. Finish the write-up with its card, the cases index and the dropped-candidates log.
+The plugin was tested on itself: 18 headless Claude Code runs on three public problems, a plugin arm against an arm
+given a hand-written brief, each run scored by a blind judge ([trial write-up](trials/fresh-agent-0.3/README.md)).
 
-## Cases
+| Measure | Plugin 0.3.0 (9 runs) | Hand-written brief (9 runs) |
+|---|---|---|
+| Deciding choices fixed before results | 27 of 48 (56%) | 53 of 64 (83%) |
+| Judge score, mean | 8.4 of 14 | 8.8 of 14 |
+| Numbers matching a results file | 189 of 195 | 184 of 188 |
+| Time per run | 5.1 min | 12.4 min |
+| Cost per run | 0.42 USD | 1.01 USD |
 
-Twelve cases across inventory control, finance, sports, recommender systems, scientific computing, earthquake
-forecasting and calibration; the index with status and scores is [cases/README.md](cases/README.md), and every case
-opens with an "At a glance" card (verdict, score, deciding choice, regime, main failure, checks). Candidates that
-never became cases, with the reason, are in [cases/DROPPED.md](cases/DROPPED.md).
-
-Each case is a write-up plus a self-contained uv project (Python 3.12). Datasets are public (or the user's own),
-fetched by a script that checks their hash, and never committed.
+The plugin runs were faster and cheaper and landed in the same judged band, and none started the review or the
+judge agent. Version 0.3.1 makes both required: the run record refuses to run before a committed choices review, and
+the lint fails a finished case without its saved verified pass. A rerun under 0.3.1 is planned.
 
 ## Repository layout
 
 ```
 .claude-plugin/marketplace.json     the marketplace
 plugins/elegant-ml/                 the plugin: .claude-plugin/plugin.json, skills/, agents/
-cases/                              the cases: one folder each, plus the index
-trials/                             trials of the plugin itself (fresh-agent-0.3: plugin against a hand-written brief)
+cases/                              the cases: one folder each, the index and the dropped-candidates log
+trials/                             trials of the plugin itself
 AGENTS.md                           commands and rules for agents working on this repository
 ```
 
 ## Boundaries
 
 The skills ask the user before using credentials (Kaggle API, cloud accounts, gated datasets), before any spend (GPU
-rental, paid APIs) and before touching private data that belongs to other people.
+rental, paid APIs) and before touching private data that belongs to other people. Datasets are fetched by script into
+git-ignored folders and keep their own licences, stated in each case's data section; some allow research use only.
 
-## Status
+## Contributing
 
-Version 0.3.1: the five skills and the three agents, plus what the first twelve cases taught (a frozen-choices sheet
-before any run, a run record and a lint as scripts, a first-screen card, a dropped-candidates log, a rubric version on
-every score). Since 0.3.1 the two `case-judge` passes are required steps of a reproduction: the run record refuses
-to run before a committed choices review, and the lint fails a finished case without its saved verified pass.
-Cases: twelve run to a verdict and independently judged: two reproduced, four partly reproduced, six
-not reproduced. No case reached the exemplary band (80 percent); the highest verified score is 11/14.
+Issues and pull requests are welcome; [AGENTS.md](AGENTS.md) holds the commands and the writing rules. Before
+opening a pull request:
 
-Fresh-agent trial of 0.3.0 (`trials/fresh-agent-0.3/`, 18 headless Claude Code runs on three public problems): with
-the plugin named, runs took about 40 percent of the time and cost of runs given the hand-written brief and landed in
-the same judged band, but fixed fewer of their deciding choices before the results (56 against 83 percent), and none
-spawned the plugin's review or judge agents. Installed but unnamed, the plugin did not trigger. Version 0.3.1 makes
-those two agents required; a rerun of problem A under 0.3.1 (3 runs per arm) waits until the weekly Claude limit
-allows it.
+```bash
+claude plugin validate .
+claude plugin validate plugins/elegant-ml
+python plugins/elegant-ml/skills/reproduce-case/scripts/lint_case.py cases/<slug>
+cd cases/<slug> && uv run pytest
+```
+
+## Citation
+
+```bibtex
+@software{elegant_ml,
+  author  = {AxelBcr},
+  title   = {Elegant ML: find, judge and reproduce elegant solutions to ML problems},
+  year    = {2026},
+  version = {0.3.1},
+  url     = {https://github.com/AxelBcr/Elegant-ML}
+}
+```
+
+## License
+
+[MIT](LICENSE). The licence covers the code, skills, agents, write-ups and result files written for this repository.
+Datasets are fetched from their owners into git-ignored `data/` folders and stay under the terms listed in each case
+README; those terms bind whoever runs the fetch. Quoted passages and published numbers stay the work of the cited
+authors.
+
+Exceptions:
+
+- `cases/temperature-scaling-calibration/src/temperature_scaling_calibration/zoo_resnet.py` is BSD-3-Clause (notices
+  in the file).
+- `cases/symbolic-regression-physical-laws/` is GPL-3.0 ([its LICENSE](cases/symbolic-regression-physical-laws/LICENSE)),
+  because `exact.py` contains code from [SRBench](https://github.com/cavalab/srbench).
+
+The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may
+contact Retrosheet at "www.retrosheet.org".

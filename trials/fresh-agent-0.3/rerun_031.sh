@@ -3,7 +3,7 @@
 # Its own root keeps the 0.3.0 runs and their snapshot intact; run numbers continue round one's so names stay unique.
 set -u
 kit=$(cd "$(dirname "$0")" && pwd)
-export TRIAL_ROOT=${TRIAL_ROOT:-C:/Users/Axel/AppData/Local/Temp/elegant-ml-trial-031}
+export TRIAL_ROOT=${TRIAL_ROOT:?set TRIAL_ROOT to a scratch folder apart from the 0.3.0 one}
 snap=$TRIAL_ROOT/plugin-snapshot
 if [ ! -d "$snap" ]; then
   mkdir -p "$snap"
