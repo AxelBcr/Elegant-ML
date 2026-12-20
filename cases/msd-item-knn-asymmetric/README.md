@@ -34,7 +34,7 @@ updated: 2026-12-17
 
 - **Verdict**: partly-reproduced (elegant)
 - **Score**: verified 11/14; claimed 9/14; rubric 0.2.0
-- **Deciding choice**: the BASE baseline pool is fixed before the run (EASE-20K, EASE-41K and iALS up to 1,024 factors); flips BASE from 2 to 1 if iALS were tuned at 4,096 factors (not run), and the post hoc iALS at 2,048 factors leaves the item-based ranker ahead by +0.00135 [0.00077, 0.00193].
+- **Deciding choice**: the BASE baseline pool is fixed before the run (EASE-20K, EASE-41K and iALS up to 1,024 factors); post hoc, iALS at 2,048 factors leaves the item-based ranker ahead by +0.00135 [0.00077, 0.00193], and one seed at 4,096 factors with the 512-factor regularisation scores lower (+0.00689 [0.00626, 0.00751]), so BASE would flip only under an iALS re-tuned at 4,096 factors (not run).
 - **Regime**: 100,000 test users against 1,019,318 training users; the method-only run took 33.5 min at 8 threads and 99.7 min at 4 threads, and the full comparison took 168 min on a pod.
 - **Main failure**: the winning private score 0.17909 stays out of reach: 0.16932 for the uncalibrated blend and 0.16205 with the rebuilt per-song calibration.
 - **Checks**: script lint 0 errors (2026-12-20); judge 2026-12-17
@@ -612,8 +612,11 @@ and kept apart from the pre-set results above. The pre-set scorecard (11/14), th
 stay as set; nothing below changes them. Stage 1 ran on a rented AMD EPYC 9575F pod on 2026-12-17 (`POSTHOC=1 bash
 pod/run_on_pod.sh` with no 4,096-factor seeds; archive pulled 19:32, parts `cost4`, `ials_xl_tune`,
 `ials_xl_f2048_s2012` to `s2014`, `ials_xl_report_2048` all with status `.done`, run logs in `data/posthoc/out/`).
-Stage 2 (iALS at 4,096 factors) was held back by Axel's decision and has not run. Numbers below come from
-`results/method_only_threads4.json`, `results/posthoc_ials_xl.json` and the derived `results/posthoc_summary.json`.
+Stage 2 ran one seed of iALS at 4,096 factors on 2026-12-20 after Axel chose one seed over three (same pod class,
+`POSTHOC=1 XL4096_SEEDS=2012 XL4096_TIMEOUT=6h TAG=_xl4096 bash pod/run_on_pod.sh`, stage 1 parts skipped as done,
+parts `fetch`, `ials_xl_f4096_s2012` and `ials_xl_report` with status `.done`, logs in `data/posthoc/out_xl4096/`,
+2.15 USD). Numbers below come from `results/method_only_threads4.json`, `results/posthoc_ials_xl.json` and the
+derived `results/posthoc_summary.json`.
 
 Rules fixed before the runs:
 - **COST at 4 threads** (part `cost4`): `run --method-only` with numba, BLAS and OpenMP at 4 threads, first and alone
@@ -689,6 +692,21 @@ Rules fixed before the runs:
   pod/run_on_pod.sh` with the stage 1 files of `data/posthoc/out/status/` restored on the pod, so that `cost4` and the
   tuning are skipped; 2 to 8 h, about a third of the 7 to 27 USD quoted for three seeds); the full three-seed stage 2
   adds cost for a spread that stage 1 already shows to be small.
+
+**Post hoc results (stage 2, one seed at 4,096 factors).**
+- **iALS at 4,096 factors** (`alpha` 400, `regularization` 9 from the 512-factor tuning, seed 2012; fit 5,927 s at 32
+  threads on an AMD EPYC 9575F, scoring about 200 s, peak 35.3 GB): validation 0.16144, E3 0.16132. Both sit below
+  the 2,048-factor fits (validation 0.16720, E3 0.16685): the doubling from 2,048 to 4,096 factors lost 0.0058 on
+  validation instead of gaining.
+- **IS $(0.1, 3)$ minus iALS 4,096 on E3**: **+0.00689 [0.00626, 0.00751]** (bootstrap [0.00628, 0.00748], 100,000
+  paired users, one seed). C4's reading against it is superior. The post hoc pool's best baseline stays iALS 2,048
+  (validation 0.16720 against 0.16144 at 4,096 and 0.15888 for EASE-41K), so the post hoc C4 and BASE readings of
+  stage 1 stand.
+- **Against the stage 2 recommendation**: the recommendation expected a 4,096-factor fit to close or invert the E3
+  gap; with `regularization` held at the value tuned for 512 factors it widened it. The plateau question stays open:
+  the drop fits a model that is over-parameterised for its regularisation at 4,096 factors as well as a true plateau,
+  and only a fit with `regularization` re-tuned at 4,096 factors separates the two [inference]. The pre-set scorecard
+  (11/14), the verdict and the alternative BASE 1 reading stay as recorded.
 
 ## Reproduction
 
@@ -1182,11 +1200,10 @@ From the reproduction of 2026-12-17 (numbers under Results) and from the derivat
   test whether the write-up's public gain of 0.0105 reproduces; this lies outside the plan and would be read as
   exploratory. From all 1,019,318 training users the statistic would take about 2 h on the pod at 32 threads
   [estimate from the 5.5 min for 50,000 users].
-- COST at 4 threads and iALS at 2,048 factors ran as post hoc stage 1 (Results, Post hoc runs); iALS at 4,096 factors
-  is held back by Axel's decision. An `implicit` fit
-  at 4,096 factors may take 2 to 8 h on a 32-vCPU pod of the first run's class [estimate]: in a local benchmark the
-  per-row time grew 8.8 times from 2,048 to 4,096 factors, once the order-4,096 Gram matrix (64 MB) outgrew the 32 MB
-  L3 cache, against 3.5 times per doubling below.
+- COST at 4 threads and iALS at 2,048 factors ran as post hoc stage 1, and one seed of iALS at 4,096 factors as stage
+  2 (Results, Post hoc runs). The 4,096-factor fit reused the regularisation tuned at 512 factors; a fit with the
+  regularisation re-tuned at 4,096 factors (each fit about 100 min at 32 threads) stays unrun, so whether iALS has
+  plateaued stays open.
 - A3 with $k$ below 20 (the judge's THEORY check), the iALS seed spread at the pre-set sizes, and Rendle et al.'s
   8,192 factors with frequency-scaled regularisation stay unrun.
 - Long query histories: on E2 only the kNN arms ran on HV users with more than 106 songs, so whether a sum of pairwise
