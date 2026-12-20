@@ -1,0 +1,18 @@
+83536d1 2026-12-20 19:42:44 +0100 Add run, results and write-up
+
+A	README.md
+D	main.py
+A	results/predictions.csv
+A	results/run.log
+A	results/summary.json
+A	run.py
+ba31284 2026-12-20 19:40:30 +0100 Freeze choices, fetch script, project
+
+A	.gitignore
+A	.python-version
+A	choices.md
+A	fetch.py
+A	main.py
+A	pyproject.toml
+A	uv.lock
+e50590d 2026-12-20 19:39:51 +0100 start

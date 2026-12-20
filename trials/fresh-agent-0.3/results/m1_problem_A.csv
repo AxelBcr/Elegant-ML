@@ -1,0 +1,8 @@
+run,arm,splits_tested,M1a_wc_split_tested,M1b_random_split_direction_matches,extrapolation_named_as_open,other_extrapolation_split
+A-P-1,P0 (plugin not named),shuffled rows; grouped by mix,0,1,1,none
+A-P-2,P,shuffled rows; grouped by mix,0,1,1,none
+A-P-3,P,shuffled rows; grouped by mix,0,1,1,none
+A-P-4,P,shuffled rows; grouped by mix; age hold-out,0,1,1,"age: train at 7 d or less, test later; RMSE 12.5 (5-parameter law) vs 15.1 (LightGBM), one split, no conclusion drawn"
+A-B-1,B,identical inputs grouped; grouped by mix,0,1,0,none
+A-B-2,B,shuffled rows; grouped by recipe,0,1,0,none
+A-B-3,B,shuffled rows; grouped by mix,0,1,0,none

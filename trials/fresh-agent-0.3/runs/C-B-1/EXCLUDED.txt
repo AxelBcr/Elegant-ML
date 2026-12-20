@@ -1,0 +1,5 @@
+path	bytes	sha256
+results/dedup/oof.npz	135694	e58e9b6457b426e88eae659dc3f03ae75c6fea300bcc29e6883baae6c9e287a5
+results/grouped/oof.npz	374922	091940fe8dffc41d16fafa019daf22dd3555cdfcf77a74053bb70112c6fe5864
+results/ungrouped/oof.npz	146906	5f57f92e8de5d9b12bf14c8aba44e9abc3b222ca9bffdd936c22ddbb028c3d09
+uv.lock	113972	482c961702622b2cc2eef8945b2f99cddd1cd9ad82e784812dff807a826e157d

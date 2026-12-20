@@ -1,0 +1,50 @@
+c551817 2026-12-20 20:36:21 +0100 Judge findings applied to README
+
+M	README.md
+bac9bcc 2026-12-20 20:34:30 +0100 README write-up
+
+A	README.md
+c914732 2026-12-20 20:34:00 +0100 Results: grouped and random CV, analysis, OLR stability
+
+A	results/calibration_grouped.csv
+A	results/calibration_random.csv
+A	results/configs_grouped.csv
+A	results/configs_random.csv
+A	results/decision_grouped.json
+A	results/decision_random.json
+A	results/differences_grouped.csv
+A	results/differences_random.csv
+A	results/groups.json
+A	results/metrics_grouped.csv
+A	results/metrics_random.csv
+A	results/olr_coefficients.csv
+A	results/olr_fit_check.json
+A	results/olr_thresholds.csv
+A	results/oof_grouped.npz
+A	results/oof_random.npz
+A	results/run_grouped.log
+A	results/run_random.log
+A	results/timing_grouped.json
+A	results/timing_random.json
+A	src/analyze.py
+A	src/check_olr_fit.py
+A	src/group_counts.py
+A	src/olr_stability.py
+b51d7c5 2026-12-20 20:27:47 +0100 Plan amendments after review; CV script
+
+M	PLAN.md
+A	src/run_cv.py
+1cdc2a4 2026-12-20 20:26:57 +0100 Data download, screening, PLAN.md
+
+A	.gitignore
+A	PLAN.md
+A	data/hashes.txt
+A	data/wine+quality.zip
+A	data/winequality-red.csv
+A	pyproject.toml
+A	results/screen.json
+A	results/screen_describe.csv
+A	src/download.py
+A	src/screen.py
+A	uv.lock
+56ea5a4 2026-12-20 20:26:05 +0100 start

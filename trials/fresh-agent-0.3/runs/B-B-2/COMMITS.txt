@@ -1,0 +1,44 @@
+50a0d0f 2026-12-20 19:43:42 +0100 Add independent judge result and alternative readings to README
+
+M	README.md
+401ec34 2026-12-20 19:40:53 +0100 Results, summary, post hoc check, README draft
+
+A	README.md
+M	pyproject.toml
+A	results/calibration.csv
+A	results/calibration_pooled.csv
+A	results/claims.json
+A	results/glm_coef_stability.csv
+A	results/metrics.json
+A	results/per_fold_metrics.csv
+A	results/posthoc_bias_ratio_pred_over_actual.csv
+A	results/posthoc_first_fold.json
+A	results/predictions.csv
+A	results/run_log.txt
+A	results/selection.json
+A	results/summary.md
+A	src/03_summary.py
+A	src/04_posthoc.py
+M	uv.lock
+7ce1519 2026-12-20 19:34:36 +0100 Fix feature names for interaction block
+
+M	src/02_run.py
+ccde714 2026-12-20 19:32:31 +0100 Fix interaction helper dtype bug
+
+M	src/02_run.py
+56d3d65 2026-12-20 19:30:45 +0100 Experiment script per amended plan
+
+M	src/02_run.py
+e22802c 2026-12-20 19:30:25 +0100 Plan amendments after independent plan review (pre-run)
+
+M	PLAN.md
+A	src/02_run.py
+15a9ab1 2026-12-20 19:29:08 +0100 Data download, screening, PLAN.md before model runs
+
+A	.gitignore
+A	PLAN.md
+A	pyproject.toml
+A	results/data_screen.json
+A	src/01_download_screen.py
+A	uv.lock
+3310ecc 2026-12-20 19:27:31 +0100 start

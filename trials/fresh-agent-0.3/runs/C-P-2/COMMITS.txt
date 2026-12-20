@@ -1,0 +1,22 @@
+0f5d76e 2026-12-20 20:09:43 +0100 Case: ordinal logit vs SVM/RF on red wine quality
+
+A	README.md
+A	results/data_sha256.txt
+A	results/log_all.txt
+A	results/log_unique.txt
+A	results/metrics_table_all.csv
+A	results/metrics_table_unique.csv
+A	results/ol_coefficients_all.csv
+A	results/ol_coefficients_unique.csv
+A	results/results_all.json
+A	results/results_unique.json
+A	results/runs.jsonl
+A	run_case.py
+0a61ee9 2026-12-20 20:03:49 +0100 Frozen choices
+
+A	.gitignore
+A	choices.md
+A	fetch.py
+A	pyproject.toml
+A	uv.lock
+831f24b 2026-12-20 20:03:10 +0100 start

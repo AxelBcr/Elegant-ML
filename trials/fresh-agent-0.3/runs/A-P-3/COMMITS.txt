@@ -1,0 +1,18 @@
+328541b 2026-12-20 19:26:44 +0100 Run experiments, results and README
+
+A	.python-version
+A	README.md
+A	results/error_by_age.csv
+A	results/meta.json
+A	results/ratios.csv
+A	results/runs.jsonl
+A	results/summary.csv
+A	run.py
+89c7c24 2026-12-20 19:23:10 +0100 Freeze choices before runs
+
+A	.gitignore
+A	choices.md
+A	fetch.py
+A	pyproject.toml
+A	uv.lock
+f22fbf4 2026-12-20 19:21:45 +0100 start

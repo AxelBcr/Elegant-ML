@@ -1,0 +1,19 @@
+76866b1 2026-12-20 20:25:15 +0100 Fix hour counts
+
+M	README.md
+a528ca7 2026-12-20 20:25:10 +0100 Bike sharing case: Poisson GLM vs gradient boosting
+
+A	README.md
+A	results/metrics.csv
+A	results/predictions.csv
+A	results/segments.csv
+A	results/summary.json
+A	scripts/run.py
+1b8a889 2026-12-20 20:23:18 +0100 Frozen choices, fetch script
+
+A	.gitignore
+A	choices.md
+A	pyproject.toml
+A	scripts/fetch.py
+A	uv.lock
+4fdce40 2026-12-20 20:22:50 +0100 start

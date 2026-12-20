@@ -11,6 +11,7 @@ plugins/elegant-ml/skills/<skill>/SKILL.md  five skills; details in references/,
 plugins/elegant-ml/agents/<agent>.md        three agents
 cases/README.md                            the cases index
 cases/<slug>/                              one case: README.md write-up + its own uv project
+trials/<name>/                             a trial of the plugin: design, scripts, published runs and results
 ```
 
 ## Commands

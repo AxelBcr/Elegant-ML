@@ -1,0 +1,35 @@
+d6dd0e3 2026-12-20 19:21:00 +0100 Apply judge findings; add mix counts to screening
+
+M	README.md
+M	results/screening.json
+M	src/get_data.py
+d9273ff 2026-12-20 19:18:55 +0100 Results, summary and README
+
+M	README.md
+A	results/abrams5_params_group.csv
+A	results/abrams5_params_random.csv
+A	results/oof_group.npz
+A	results/oof_random.npz
+A	results/results.json
+A	results/run_log.txt
+A	results/summary.md
+A	results/timing.json
+A	src/run.py
+A	src/summarize.py
+14b644a 2026-12-20 19:14:26 +0100 Plan: pre-run revision after independent review
+
+M	PLAN.md
+D	main.py
+9401e02 2026-12-20 19:13:49 +0100 Plan, data download and screening
+
+A	.gitignore
+A	.python-version
+A	PLAN.md
+A	README.md
+A	data/concrete.csv
+A	main.py
+A	pyproject.toml
+A	results/screening.json
+A	src/get_data.py
+A	uv.lock
+849547b 2026-12-20 19:12:25 +0100 start

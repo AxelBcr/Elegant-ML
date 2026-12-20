@@ -1,0 +1,3 @@
+path	bytes	sha256
+results/oof_group.npz	231756	ad85205052bdc8502ac2123bf349aa838856b3a7dcd2cdb46166d9890ac79f97
+results/oof_random.npz	237765	0bdd5abee89ade21149bfb2a485a444961d6ceda91a6f99aa24555aa17cb8527

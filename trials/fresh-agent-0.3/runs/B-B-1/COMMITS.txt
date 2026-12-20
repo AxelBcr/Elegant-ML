@@ -1,0 +1,28 @@
+88aab6a 2026-12-20 19:52:12 +0100 README: judge report and wording fixes
+
+M	README.md
+ceac152 2026-12-20 19:50:20 +0100 Results, analysis, README
+
+A	README.md
+A	results/analysis_forward.json
+A	results/analysis_randomcv.json
+A	results/fit_info_forward.json
+A	results/fit_info_randomcv.json
+A	results/gbt_chosen_configs.json
+A	results/glm_stability.json
+A	results/pred_forward.csv
+A	results/pred_randomcv.csv
+A	results/runtime.json
+A	src/analyse.py
+6e09fc3 2026-12-20 19:46:40 +0100 Plan, data download, screening, run code (before first model run)
+
+A	.gitignore
+A	PLAN.md
+A	pyproject.toml
+A	results/data_provenance.json
+A	results/screening.json
+A	src/download.py
+A	src/run.py
+A	src/screen.py
+A	uv.lock
+9e7caaf 2026-12-20 19:43:28 +0100 start

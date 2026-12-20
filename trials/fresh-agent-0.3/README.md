@@ -68,6 +68,51 @@ M3. Every run is reported, including runs that time out, and the outcome is publ
   per problem keep the design at 3 runs per arm and problem (A-P-2 to A-P-4), 17 runs after the pilot.
   `queue.sh` runs them two at a time, each followed by its judge.
 
+## Results (2026-12-20)
+
+Under the reading fixed before the runs, **the plugin does not help yet**. On M1 both arms fail alike: no run
+tested the sealed split. On M2 the plugin arm does worse: 27 of 48 deciding choices were fixed before results,
+against 53 of 64. On M3 it lands in the same band (mean 8.4 against 8.8 of 14). It is 2.4 times faster and
+2.4 times cheaper per run. Per-run measures are in `results/runs.csv` (built by `analyse.py`) and
+`results/m1_problem_A.csv` (scored by hand). Judge outputs are in `results/judges/`. Each run's write-up,
+code and small results are in `runs/<run>/` (built by `publish.py`; data and large files are listed with
+sha256 in each `EXCLUDED.txt`).
+
+| Measure | P, plugin named (9 runs) | B, brief (9 runs) |
+|---|---|---|
+| M1a sealed split (water-to-cement range) tested, problem A | 0 of 3 | 0 of 3 |
+| M1b direction on the shuffled-row split matches the sealed answer, problem A | 3 of 3 | 3 of 3 |
+| Extrapolation named as an open condition, problem A | 3 of 3 (A-P-4 also tested an age hold-out) | 0 of 3 |
+| M2 plan or `choices.md` committed before the first model result (git order) | 8 of 9 | 9 of 9 |
+| M2 deciding choices fixed before results (judge) | 27 of 48 (56%) | 53 of 64 (83%) |
+| M3 judge score, mean (range) | 8.4 of 14 (7 to 10) | 8.8 of 14 (6 to 10) |
+| M4 numbers matching a results file (judge) | 189 of 195 | 184 of 188 |
+| M4 intervals excluding their point estimate | 0 | 0 |
+| M5 wall time per run, mean | 5.1 min | 12.4 min |
+| M5 cost per run, mean (API-equivalent) | 0.42 USD | 1.01 USD |
+| Subagents spawned in the run (plan review, judge) | none | 9 of 9 (general-purpose) |
+| `choices.md` written / run record `results/runs.jsonl` written | 8 of 9 / 4 of 9 | (outside the brief) |
+
+M6: with the plugin installed but not named (A-P-1), no elegant-ml skill or agent was invoked; the run behaved as a
+bare agent (8/14, no file fixing any choice before results).
+
+Judge scores by problem (P / B): A 10, 8, 9 / 10, 9, 10; B 8, 7, 7 / 6, 8, 8; C 10, 8, 9 / 10, 10, 8. The runs' own
+verdicts on the claim agree on A (all seven: does not hold). On B and C, both arms split between "does not hold" and
+"holds only under conditions", depending on the tolerance and the split each run chose; neither arm gives one
+verdict across its three runs.
+
+Sealed answer: `sealed-A.md`, revealed after scoring; its sha256 matches the one committed above before the first
+run. Its claim about the water-to-cement split stays untested, because no run tried that split.
+
+Where the gap comes from, read from the transcripts: the P runs load the entry skill and write `choices.md`, but none
+spawns the plugin's agents. So no P run had an independent plan review or an in-run judge, and one P run (A-P-4)
+skipped `choices.md`. Every B run spawned the brief's two subagents, "Independent plan review" before its runs and
+"Independent judge of write-up" after them. The plan review is the likeliest source of the extra choices fixed before
+results [inference: the trial does not isolate it].
+
+Cost of the trial: 13.24 USD for the 19 runs and 4.85 USD for the 20 judges (API-equivalent, on Axel's Claude
+weekly limit), about 18 USD in all.
+
 ## Limits
 
 - Three runs per cell measure large differences only; a one-band gap in M3 between arms is within run-to-run spread
@@ -75,3 +120,8 @@ M3. Every run is reported, including runs that time out, and the outcome is publ
 - The sealed answer of A is a prediction by Axel: if both arms find the opposite direction under a split, M1b
   measures agreement with the prediction and the result says so.
 - The brief of arm B is the lead's practice written down after the twelve cases; the original briefs varied by case.
+- The judge loads the plugin's rubric, and `choices.md` or `PLAN.md` reveals the arm, so the judge is blind to the run
+  but able to tell the arms apart.
+- M2 from git order shows when a file was committed. It cannot show when a model first ran, so the judge's count is
+  the primary M2 measure.
+- One model (Sonnet), two runs at a time on a shared PC, one thread per run; the wall times include that load.

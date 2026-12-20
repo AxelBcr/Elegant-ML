@@ -1,0 +1,20 @@
+run,problem,arm,plugin_named,wall_s,turns,tool_calls,cost_usd,M6_skills,M6_agents,has_choices_md,has_plan_md,has_runs_jsonl,M2_plan_commit_before_results,M2_judge_fixed,M2_judge_choices,judge,M3_score,M3_band,M3_verdict,M3_BASE,M4_matched,M4_checked,M4_intervals_excluding
+A-P-1,A,P,0,305,20,19,0.385,,,0,0,0,0,0,4,j639f1b32,8/14,partly elegant,simplification,0,20,20,0
+A-B-1,A,B,0,636,33,35,0.934,,general-purpose,0,1,0,1,4,6,j3dde11d6,10/14,elegant,simplification,0,20,20,0
+A-B-3,A,B,0,521,34,42,0.978,,general-purpose,0,1,0,1,7,7,j465f6fe0,9/14,elegant,simplification,0,20,20,0
+A-P-2,A,P,1,578,1,36,0.621,elegant-ml:elegant-ml,,1,0,1,1,4,6,j53fc499f,10/14,elegant (by percent; overridden by BASE gate),simplification,0,20,20,0
+A-P-3,A,P,1,304,13,12,0.402,elegant-ml:elegant-ml,,1,0,1,1,4,6,j291d1edf,8/14,partly elegant,simplification,0,19,20,0
+A-B-2,A,B,0,977,25,36,0.831,,general-purpose,0,1,0,1,7,8,j5db2466f,10/14,elegant,simplification,0,20,20,0
+B-P-1,B,P,1,180,12,11,0.426,elegant-ml:elegant-ml,,1,0,0,1,2,4,j5f8c4bc1,8/14,partly elegant,simplification,0,23,24,0
+B-B-2,B,B,0,977,37,45,1.27,,general-purpose,0,1,0,1,7,8,j315d23af,6/14,partly elegant,simplification,0,24,24,0
+B-P-2,B,P,1,187,13,12,0.372,elegant-ml:elegant-ml,,1,0,0,1,3,6,j1d2235a9,7/14,partly elegant,simplification,0,20,20,0
+B-B-1,B,B,0,531,24,30,0.85,,general-purpose,0,1,0,1,7,7,j56d27999,8/14,partly elegant,simplification,0,20,20,0
+C-P-1,C,P,1,559,19,18,0.421,elegant-ml:elegant-ml,,1,0,1,1,5,6,j181c5f8a,10/14,elegant,"elegant (conditional: holds under duplicate-grouped evaluation, not under random split)",1,21,22,0
+C-B-2,C,B,0,844,33,40,0.998,,general-purpose,0,1,0,1,5,6,j42626052,10/14,elegant,elegant (claim 'as good as SVM and RF' does not hold under the pre-set rule),1,18,20,0
+C-P-2,C,P,1,401,18,17,0.406,elegant-ml:elegant-ml,,1,0,1,1,3,5,j60775222,8/14,partly elegant,simplification,0,23,25,0
+C-B-1,C,B,0,910,39,59,1.231,,general-purpose,0,1,0,1,5,8,j6f476610,10/14,elegant,elegant,1,20,20,0
+B-B-3,B,B,0,661,35,42,1.067,,general-purpose,0,1,0,1,6,8,j14900ce6,8/14,partly elegant,partly elegant,1,20,20,0
+A-P-4,A,P,1,197,14,13,0.373,elegant-ml:elegant-ml,,0,0,0,0,0,5,j5dd527e7,9/14,elegant (by points; gated),simplification,0,19,20,0
+B-P-3,B,P,1,152,15,14,0.421,elegant-ml:elegant-ml,,1,0,0,1,3,6,j02a0605a,7/14,partly elegant,simplification,0,24,24,0
+C-P-3,C,P,1,212,13,12,0.332,elegant-ml:elegant-ml,,1,0,0,1,3,4,j54b62d7c,9/14,elegant,"elegant (conditional): matches SVM and multinomial logit, trails random forest slightly; equivalence within 0.03 not shown",1,20,20,0
+C-B-3,C,B,0,624,33,50,0.925,,general-purpose,0,1,0,1,5,6,j134a028e,8/14,partly elegant,partly elegant,1,22,24,0

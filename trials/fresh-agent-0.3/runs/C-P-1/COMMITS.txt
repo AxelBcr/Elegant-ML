@@ -1,0 +1,20 @@
+f7c7e69 2026-12-20 20:02:14 +0100 Wine quality case: results and write-up
+
+A	README.md
+A	results/data_facts.txt
+A	results/data_hash.txt
+A	results/folds.csv
+A	results/ordinal_logit_coefficients.csv
+A	results/paired_vs_ordinal_logit.csv
+A	results/runs.jsonl
+A	results/summary.csv
+A	src/analyze.py
+A	src/run.py
+d6e4498 2026-12-20 19:53:54 +0100 Freeze choices before runs
+
+A	.gitignore
+A	choices.md
+A	pyproject.toml
+A	src/fetch.py
+A	uv.lock
+40012a9 2026-12-20 19:53:02 +0100 start

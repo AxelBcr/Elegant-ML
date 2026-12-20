@@ -1,0 +1,18 @@
+67b66fe 2026-12-20 19:47:33 +0100 Reproduction: Poisson GLM vs GBT on bike sharing
+
+A	README.md
+A	fetch.py
+A	results/data_hash.txt
+A	results/gbt_grid.csv
+A	results/metrics_by_fold.csv
+A	results/metrics_pooled.csv
+A	results/predictions.csv
+A	results/summary.json
+A	run.py
+acc67db 2026-12-20 19:45:02 +0100 Freeze choices before runs
+
+A	.gitignore
+A	choices.md
+A	pyproject.toml
+A	uv.lock
+c1ace68 2026-12-20 19:44:33 +0100 start

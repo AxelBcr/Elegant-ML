@@ -1,0 +1,16 @@
+05be8c8 2026-12-20 19:02:02 +0100 Abrams-law vs GBT concrete strength case
+
+A	.gitignore
+A	README.md
+A	data/SHA256.txt
+A	pyproject.toml
+A	results/cv_grouped.csv
+A	results/cv_random.csv
+A	results/oof_grouped_M1.npy
+A	results/param_recovery.csv
+A	results/rmse_by_age_grouped.csv
+A	results/summary.json
+A	src/fetch.py
+A	src/run.py
+A	uv.lock
+504db56 2026-12-20 18:57:03 +0100 start

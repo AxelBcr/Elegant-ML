@@ -1,0 +1,58 @@
+a5d2bcc 2026-12-20 20:18:01 +0100 Add judge score and corrections to README
+
+M	README.md
+749228d 2026-12-20 20:16:06 +0100 Results, analysis, README
+
+A	README.md
+A	results/analyze_dedup.txt
+A	results/analyze_ungrouped.txt
+A	results/dedup/best_params.json
+A	results/dedup/comparisons.csv
+A	results/dedup/metrics.csv
+A	results/dedup/olr_coefficients_per_fold.csv
+A	results/dedup/oof.npz
+A	results/dedup/runtime.json
+A	results/dedup/summary.json
+M	results/grouped/best_params.json
+A	results/grouped/comparisons.csv
+A	results/grouped/metrics.csv
+M	results/grouped/olr_coefficients_per_fold.csv
+A	results/grouped/olr_full_fit_and_stability.csv
+A	results/grouped/olr_reliability.csv
+M	results/grouped/oof.npz
+A	results/grouped/proportional_odds_check.csv
+M	results/grouped/runtime.json
+A	results/grouped/selected_configs.csv
+A	results/grouped/summary.json
+A	results/run_log_dedup.txt
+A	results/run_log_grouped.txt
+A	results/run_log_ungrouped.txt
+A	results/ungrouped/best_params.json
+A	results/ungrouped/comparisons.csv
+A	results/ungrouped/metrics.csv
+A	results/ungrouped/olr_coefficients_per_fold.csv
+A	results/ungrouped/oof.npz
+A	results/ungrouped/runtime.json
+A	results/ungrouped/summary.json
+A	src/03_analyze.py
+428b4f6 2026-12-20 20:06:23 +0100 CV runner per amended plan
+
+A	results/grouped/best_params.json
+A	results/grouped/olr_coefficients_per_fold.csv
+A	results/grouped/oof.npz
+A	results/grouped/runtime.json
+M	src/02_run_cv.py
+2bd32ee 2026-12-20 20:05:34 +0100 Plan amendments after independent review (pre-run)
+
+M	PLAN.md
+A	src/02_run_cv.py
+8f562af 2026-12-20 20:04:23 +0100 Data screen and PLAN.md before any model run
+
+A	.gitignore
+A	PLAN.md
+A	data/winequality-red.csv
+A	pyproject.toml
+A	results/data_screen.json
+A	src/01_download_screen.py
+A	uv.lock
+a47a50a 2026-12-20 20:02:58 +0100 start

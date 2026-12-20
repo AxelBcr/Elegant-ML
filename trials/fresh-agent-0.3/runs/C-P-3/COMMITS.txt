@@ -1,0 +1,19 @@
+078043f 2026-12-20 20:25:46 +0100 Run results and write-up
+
+A	README.md
+A	results/fold_metrics.csv
+A	results/ordinal_logit_full_fit_params.csv
+A	results/paired_vs_ordinal_logit.csv
+A	results/run_log.txt
+A	results/runtime.json
+A	results/summary.csv
+5272e16 2026-12-20 20:23:11 +0100 Freeze choices, fetch script, experiment code
+
+A	.gitignore
+A	choices.md
+A	fetch.py
+A	pyproject.toml
+A	results/data_sha256.txt
+A	run.py
+A	uv.lock
+e0fe910 2026-12-20 20:22:21 +0100 start

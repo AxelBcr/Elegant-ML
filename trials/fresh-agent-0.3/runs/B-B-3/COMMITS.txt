@@ -1,0 +1,41 @@
+0976631 2026-12-20 20:21:29 +0100 Judge section and final verdict
+
+M	README.md
+6c601bb 2026-12-20 20:19:50 +0100 Results, post hoc stability, README
+
+A	README.md
+A	results/chosen_configs.csv
+A	results/compute.json
+A	results/gbm_seed_spread_rolling.csv
+A	results/glm_asspecified_contrasts_posthoc.csv
+A	results/glm_asspecified_stability_posthoc.csv
+A	results/glm_coefs_rolling.csv
+A	results/glm_param_stability.json
+A	results/glm_stability_posthoc.json
+A	results/interval_coverage_rolling.csv
+A	results/mean_cnt_by_year.json
+A	results/nb_alpha_rolling.csv
+A	results/per_fold_ratio.csv
+A	results/predictions_random.csv
+A	results/predictions_rolling.csv
+A	results/ratios_bootstrap.csv
+A	results/run_log.txt
+A	results/scores_random.csv
+A	results/scores_rolling.csv
+A	src/post_hoc.py
+M	src/run.py
+e6f8ec5 2026-12-20 20:13:06 +0100 Plan review amendments
+
+M	PLAN.md
+A	src/run.py
+95fec8a 2026-12-20 20:12:12 +0100 Data download, screening, PLAN
+
+A	.gitignore
+A	PLAN.md
+A	pyproject.toml
+A	results/data_provenance.txt
+A	results/screening.json
+A	src/download.py
+A	src/screen.py
+A	uv.lock
+61e2635 2026-12-20 20:10:37 +0100 start

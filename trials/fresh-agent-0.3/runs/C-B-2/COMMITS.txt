@@ -1,0 +1,32 @@
+9662fd9 2026-12-20 20:02:15 +0100 Add judge report to README
+
+M	README.md
+b25ce93 2026-12-20 20:00:25 +0100 Run models, analysis, README
+
+A	README.md
+A	results/analysis_log.txt
+A	results/comparisons.csv
+A	results/fold_metrics.csv
+A	results/olr_coef_stability.csv
+A	results/olr_coefs_per_fold.csv
+A	results/oof_probs.npz
+A	results/pooled_metrics.csv
+A	results/run_info.json
+A	results/run_log.txt
+A	results/summary_fold_means.csv
+A	results/verdict.json
+A	src/analyze.py
+A	src/run.py
+e8c5fd1 2026-12-20 19:51:35 +0100 Plan, data download, screening (before any model run)
+
+A	.gitignore
+A	PLAN.md
+A	data/SOURCES.txt
+A	data/raw/winequality-red.csv
+A	data/raw/winequality.names
+A	pyproject.toml
+A	results/screening.json
+A	src/download.py
+A	src/screen.py
+A	uv.lock
+aa8af59 2026-12-20 19:48:19 +0100 start

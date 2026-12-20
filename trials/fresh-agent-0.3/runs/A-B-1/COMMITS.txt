@@ -1,0 +1,35 @@
+adaa337 2026-12-20 19:07:49 +0100 Judge findings applied
+
+M	README.md
+0ed01e2 2026-12-20 19:05:58 +0100 README
+
+A	README.md
+cab240b 2026-12-20 19:05:31 +0100 Run results and decision script
+
+A	results/abrams_params_P.csv
+A	results/abrams_params_Q.csv
+A	results/chosen_hyperparams_P.json
+A	results/chosen_hyperparams_Q.json
+A	results/claims.json
+A	results/oof_P.npz
+A	results/oof_Q.npz
+A	results/results.json
+A	results/run_log.txt
+A	results/summary_print.txt
+A	src/decide.py
+A	src/show.py
+d9d88b3 2026-12-20 18:59:43 +0100 Plan review applied (PLAN_REVIEW.md); experiment code
+
+A	PLAN_REVIEW.md
+A	src/run.py
+eb1e969 2026-12-20 18:58:25 +0100 Data fetch, screening, PLAN.md (before any model run)
+
+A	.gitignore
+A	PLAN.md
+A	pyproject.toml
+A	results/data_provenance.json
+A	results/screening.json
+A	src/fetch.py
+A	src/screen.py
+A	uv.lock
+f546a27 2026-12-20 18:57:21 +0100 start

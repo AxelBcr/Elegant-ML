@@ -1,0 +1,16 @@
+fe825fb 2026-12-20 20:22:01 +0100 Abrams-law vs gradient boosting on concrete strength: reproducible case
+
+A	.gitignore
+A	.python-version
+A	README.md
+A	fetch.py
+A	pyproject.toml
+A	recovery.py
+A	results/cv_grouped.csv
+A	results/cv_random_rows.csv
+A	results/data_hash.json
+A	results/recovery.json
+A	results/results.json
+A	run.py
+A	uv.lock
+ed60486 2026-12-20 20:18:52 +0100 start

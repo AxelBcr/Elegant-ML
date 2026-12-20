@@ -1,0 +1,2 @@
+path	bytes	sha256
+uv.lock	114044	2c1a0e4afc10e70d946e94ec680044dfd6947f5a49810059cb67be6d94ba0ac4

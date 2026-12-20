@@ -1,0 +1,33 @@
+7cfa8a6 2026-12-20 19:21:55 +0100 Results and write-up
+
+A	README.md
+A	results/compute.json
+A	results/conformal90.csv
+A	results/cv_grouped.csv
+A	results/cv_rowwise.csv
+A	results/full_fit_params.json
+A	results/learning_curve.csv
+A	results/param_bootstrap.json
+A	results/rmse_by_age_bin.csv
+M	results/run_log.txt
+A	results/runs.jsonl
+A	results/xgb_chosen_params.json
+4edddb3 2026-12-20 19:17:44 +0100 Reduce tuning budget, add recovery test
+
+M	choices.md
+A	data_sha256.json
+A	fetch_data.py
+A	models.py
+M	pyproject.toml
+A	results/recovery.json
+A	results/run_log.txt
+A	run_cv.py
+A	test_recovery.py
+M	uv.lock
+ed1a6b6 2026-12-20 19:13:20 +0100 Freeze choices before runs
+
+A	.gitignore
+A	choices.md
+A	pyproject.toml
+A	uv.lock
+849547b 2026-12-20 19:12:25 +0100 start

@@ -97,6 +97,7 @@ fetched by a script that checks their hash, and never committed.
 .claude-plugin/marketplace.json     the marketplace
 plugins/elegant-ml/                 the plugin: .claude-plugin/plugin.json, skills/, agents/
 cases/                              the cases: one folder each, plus the index
+trials/                             trials of the plugin itself (fresh-agent-0.3: plugin against a hand-written brief)
 AGENTS.md                           commands and rules for agents working on this repository
 ```
 
@@ -111,3 +112,8 @@ Version 0.3.0: the five skills and the three agents, plus what the first twelve 
 before any run, a run record and a lint as scripts, a first-screen card, a dropped-candidates log, a rubric version on
 every score). Cases: twelve run to a verdict and independently judged: two reproduced, four partly reproduced, six
 not reproduced. No case reached the exemplary band (80 percent); the highest verified score is 11/14.
+
+Fresh-agent trial of 0.3.0 (`trials/fresh-agent-0.3/`, 18 headless Claude Code runs on three public problems): with
+the plugin named, runs took about 40 percent of the time and cost of runs given the hand-written brief and landed in
+the same judged band, but fixed fewer of their deciding choices before the results (56 against 83 percent), and none
+spawned the plugin's review or judge agents. Installed but unnamed, the plugin did not trigger.

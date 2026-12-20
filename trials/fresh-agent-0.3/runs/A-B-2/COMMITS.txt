@@ -1,0 +1,36 @@
+23336e6 2026-12-20 19:39:08 +0100 Add independent judge result
+
+M	README.md
+e8877b5 2026-12-20 19:37:15 +0100 Results, code, README
+
+A	README.md
+A	data/data.csv
+A	pyproject.toml
+A	results/claims.json
+A	results/conformal_by_fold.csv
+A	results/oof_P_E1.csv
+A	results/oof_P_E2.csv
+A	results/oof_P_G.csv
+A	results/oof_P_L.csv
+A	results/oof_P_R.csv
+A	results/oof_P_T.csv
+A	results/oof_S_E1.csv
+A	results/oof_S_E2.csv
+A	results/oof_S_G.csv
+A	results/oof_S_L.csv
+A	results/oof_S_R.csv
+A	results/oof_S_T.csv
+A	results/params_by_fold.csv
+A	results/run_log.txt
+A	results/screen.json
+A	results/summary.json
+A	results/tables.md
+A	results/uci_metadata.json
+A	src/report.py
+A	src/run.py
+A	src/screen.py
+A	uv.lock
+71c411c 2026-12-20 19:25:06 +0100 PLAN.md: pre-registered plan, reviewed
+
+A	PLAN.md
+a1fa67f 2026-12-20 19:22:58 +0100 start
