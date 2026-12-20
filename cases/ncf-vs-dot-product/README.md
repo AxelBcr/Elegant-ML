@@ -21,10 +21,20 @@ data:
   sha256: ddef1a89cba79b99b92225148eb360dfda463d65c4b75432ff8d5bdee6ccad91  # manifest of the 4 files, defined under Reproduction > Data
 score_claimed: 4/14
 score_verified: 5/14
+rubric: 0.2.0
 updated: 2026-12-17
 ---
 
 # A tuned dot product against learned MLP similarities (NCF) on MovieLens 1M, with EASE, iALS and a synthetic test of how much data an MLP needs to learn a dot product
+
+## At a glance
+
+- **Verdict**: reproduced (not elegant)
+- **Score**: verified 5/14; claimed 4/14; rubric 0.2.0
+- **Deciding choice**: MF is trained with Rendle's tuned recipe (L2, negatives over all items, a fixed 256-epoch budget, holdout stopping), fixed before the run; flips C3 if the same dot product were trained with one untuned NCF-style configuration (tested by rerun), where A2 scores 0.6959 / 0.4196, below NeuMF-pre beyond noise.
+- **Regime**: MovieLens 1M NCF split with 100 candidates per user and 8 seeds at d = 192; E1 took 36.85 min on 8 workers of a 16-vCPU pod.
+- **Main failure**: none: every pre-registered claim matches, and the elegance score stays at 5/14 through PARAMS 0 (1,871,233 parameters against 994,169 positive pairs) and READ 0.
+- **Checks**: script lint 0 errors (2026-12-20); judge 2026-12-17
 
 ## In one paragraph
 

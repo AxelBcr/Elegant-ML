@@ -3,7 +3,7 @@
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8A63D2)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)
 ![uv](https://img.shields.io/badge/deps-uv-DE5FE9)
-![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-informational)
+![Version 0.3.0](https://img.shields.io/badge/version-0.3.0-informational)
 
 A Claude Code plugin marketplace with one plugin, `elegant-ml`: skills and agents that teach an agent what an
 elegant solution to an ML, optimisation or AI problem is, how to find one, how to judge it and how to reproduce it.
@@ -14,11 +14,11 @@ top solutions and GitHub for candidates, verifies each one on its primary source
 judge, and records it as a case with a runnable reproduction.
 
 > [!NOTE]
-> **The founding example.** Axel reports that an XGBoost quantile model with conformal calibration forecasts demand
+> **The founding example.** Axel reported that an XGBoost quantile model with conformal calibration forecasts demand
 > better than a seasonal Ornstein-Uhlenbeck SDE, while the SDE gives the lower total inventory cost once the same
-> Bellman decision step acts on either forecast. Accurate forecasts and good decisions are different targets; on
-> small data, a readable mechanism can win on the one that matters. [Case 1](cases/inventory-sde-vs-xgboost-cqr/README.md)
-> plans its reproduction on public data, with ablations that separate the possible causes.
+> Bellman decision step acts on either forecast. [Case 1](cases/inventory-sde-vs-xgboost-cqr/README.md) reran it on
+> public demand data: the forecast part held and the cost part was contradicted (XGBoost plus CQR 6.19M against
+> 11.17M for the SDE, all 20 seeds agreeing). A base-stock policy tuned directly on cost was the most elegant arm.
 
 ## Install
 
@@ -58,8 +58,8 @@ Each criterion scores 0, 1 or 2 with evidence; the anchors, bands and red flags 
 | `elegant-ml` | the entry point: the criteria, the principles, patterns that often make a solution elegant, the workflow, who does what |
 | `find-elegant` | from a problem card to a wide, verified candidate list across arXiv, theory, Kaggle top write-ups and GitHub |
 | `judge-elegance` | scoring a candidate or a case on the rubric, a claimed pass from the source and a verified pass after reproduction |
-| `reproduce-case` | a reproduction plan with tolerances fixed in advance, a uv project per case, baselines first, parameter-recovery tests, a verdict |
-| `write-case` | the case write-up, its template and the cases index |
+| `reproduce-case` | a frozen-choices sheet reviewed before any run, a uv project per case, baselines first, parameter-recovery tests, a run record per run, a lint, a verdict |
+| `write-case` | the case write-up with its first-screen card, the templates, the cases index and the dropped-candidates log |
 
 ## Agents
 
@@ -75,16 +75,18 @@ Each criterion scores 0, 1 or 2 with evidence; the anchors, bands and red flags 
 2. Search wide with one `case-finder` per source family; verify every candidate.
 3. Score the candidates with `case-judge` (claimed pass) and pick one.
 4. Write the case and its reproduction plan (`cases/<slug>/README.md`, status `planned`).
-5. Reproduce it with `case-reproducer`.
-6. Score it again with `case-judge` (verified pass).
-7. Finish the write-up and the cases index.
+5. Freeze the verdict-deciding choices in `cases/<slug>/choices.md` (scorer, baseline family and tuning budget,
+   tolerances, licence), have them reviewed, commit them.
+6. Reproduce it with `case-reproducer`; every run goes through the run-record wrapper into `results/runs.jsonl`.
+7. Run the lint, then score it again with `case-judge` (verified pass, with alternative readings).
+8. Finish the write-up with its card, the cases index and the dropped-candidates log.
 
 ## Cases
 
 Twelve cases across inventory control, finance, sports, recommender systems, scientific computing, earthquake
-forecasting and calibration; the index with status and scores is [cases/README.md](cases/README.md). The founding
-example (case 1) was not reproduced: on public demand data the XGBoost + CQR pipeline cost less than the seasonal OU
-SDE, and a base-stock policy tuned directly on cost was the most elegant arm.
+forecasting and calibration; the index with status and scores is [cases/README.md](cases/README.md), and every case
+opens with an "At a glance" card (verdict, score, deciding choice, regime, main failure, checks). Candidates that
+never became cases, with the reason, are in [cases/DROPPED.md](cases/DROPPED.md).
 
 Each case is a write-up plus a self-contained uv project (Python 3.12). Datasets are public (or the user's own),
 fetched by a script that checks their hash, and never committed.
@@ -105,6 +107,7 @@ rental, paid APIs) and before touching private data that belongs to other people
 
 ## Status
 
-Version 0.2.0: the five skills and the three agents, with the judge's UNC and COST anchors made precise from the
-first verified passes. Cases: seven run to a verdict and judged (one reproduced, one partly reproduced, five not
-reproduced); five with code and runs in progress.
+Version 0.3.0: the five skills and the three agents, plus what the first twelve cases taught (a frozen-choices sheet
+before any run, a run record and a lint as scripts, a first-screen card, a dropped-candidates log, a rubric version on
+every score). Cases: twelve run to a verdict and independently judged: two reproduced, four partly reproduced, six
+not reproduced. No case reached the exemplary band (80 percent); the highest verified score is 11/14.

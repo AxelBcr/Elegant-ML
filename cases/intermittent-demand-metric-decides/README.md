@@ -24,10 +24,20 @@ data:
     sha256: 80557703397c7dca6c007bd28930b0e213e529f428afd02e5af87804fdc38ee1
 score_claimed: 4/14
 score_verified: 7/14
+rubric: 0.1.1
 updated: 2026-12-17
 ---
 
 # The error metric picks the winner on intermittent spare-parts demand: one pooled linear model on lags, fitted on the loss each metric induces
+
+## At a glance
+
+- **Verdict**: not-reproduced (simplification by the BASE gate)
+- **Score**: verified 7/14; claimed 4/14; rubric 0.1.1
+- **Deciding choice**: the comparator of the decision claim C3(c) is pooled regression with the negative-binomial wrapper, fixed before the run; flips if the wrapper were a pooled residual quantile (tested by rerun), where ablation A3 puts PR 3 %, 18 % and 45 % above PQR at 0.8, 0.9 and 0.95.
+- **Regime**: 2,509 complete car parts over 51 months, 24 rolling origins and a one-month lead time; `run --part base` took 402 s on a 16 vCPU pod.
+- **Main failure**: C3(c): PQR-0.9 costs 4.7 % more than PR with the negative-binomial wrapper, an interval entirely below 0, and a tuned LightGBM mean with that wrapper is the cheapest rule at every service level.
+- **Checks**: script lint 0 errors, 6 warnings for RMSSE intervals that exclude their point, explained under Results (2026-12-20); judge 2026-12-17
 
 ## In one paragraph
 

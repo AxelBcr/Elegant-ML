@@ -1,5 +1,10 @@
 # The elegance rubric
 
+Rubric version: 0.2.0. Bump this line (to the plugin version that ships the change) whenever an anchor, a band or a
+gate changes; every scorecard and every case's front matter names the version it was scored under, so an old score
+stays readable after the rubric moves. History: 0.1.1 (GOAL and BASE gates), 0.2.0 (UNC 2 needs a passed held-out
+calibration check within a tolerance fixed before the run; COST 2 accepts a rented 4-thread CPU machine).
+
 Seven criteria, each scored 0, 1 or 2, each score backed by evidence a reader can check (a quote with its page or
 table, a file and line, a run's output). A score without evidence counts as 0.
 
@@ -134,7 +139,7 @@ Each red flag found goes in the scorecard's "Red flags" line with its evidence, 
 ## Scorecard format
 
 ```markdown
-### Scorecard: <candidate or case>  (pass: claimed | verified)
+### Scorecard: <candidate or case>  (pass: claimed | verified; rubric: <version>)
 
 | Code | Score | Evidence |
 |---|---|---|
@@ -149,4 +154,8 @@ Each red flag found goes in the scorecard's "Red flags" line with its evidence, 
 Score: x / max (pp %). Verdict: exemplary | elegant | partly elegant | not elegant | simplification | unverified. Flags: <proxy-optimised, red flags>.
 Red flags: <each with evidence, or "none found">.
 Open checks: <what would change a score, and how to run it>.
+Alternative readings: <each other reasonable reading of an anchor or a frozen choice, the score it gives, and why the pre-set one governs>.
 ```
+
+Alternative readings are recorded and never adopted: the pre-set rules govern, and the readings show a reader how
+far the score would move under another reasonable choice.

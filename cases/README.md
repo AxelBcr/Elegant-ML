@@ -2,7 +2,9 @@
 
 One folder per case: `README.md` is the write-up (template and rules in the `write-case` skill), the uv project
 beside it is the reproduction (`reproduce-case` skill). Scores come from the `judge-elegance` rubric: claimed from the
-primary source, verified by an independent judge after the reproduction (n/a until that pass).
+primary source, verified by an independent judge after the reproduction (n/a until that pass). Each write-up opens with
+an "At a glance" card; candidates that never became cases are listed with the stage and reason in
+[DROPPED.md](DROPPED.md).
 
 | Case | Domain | Status | Claimed | Verified | Updated |
 |---|---|---|---|---|---|

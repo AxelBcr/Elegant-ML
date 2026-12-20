@@ -87,10 +87,20 @@ data:
       release: 202610 CRSP database (CIZ format), data to 2026-10; replaced monthly by the library
 score_claimed: 8/14
 score_verified: 9/14
+rubric: 0.1.1
 updated: 2026-12-17
 ---
 
 # 1/N against optimised portfolios: naive diversification judged out of sample
+
+## At a glance
+
+- **Verdict**: not-reproduced (elegant, lower edge of the band)
+- **Score**: verified 9/14; claimed 8/14; rubric 0.1.1
+- **Deciding choice**: mv-c uses convention A (the long-only tangency portfolio), the default of a choice rule fixed before the run; flips to partly-reproduced under convention B, fully invested with gamma = 1 (tested by rerun), where C4 holds at 1 and 1.
+- **Regime**: four Fama-French datasets with a 120-month window and 377 out-of-sample months; the main run took 10 min 6 s on a loaded machine.
+- **Main failure**: C4: under convention A, mv-c and bs-c beat 1/N on FF-1-factor and FF-4-factor with p at most 0.003, so K_max is 2 against the source's 1.
+- **Checks**: script lint 0 errors, 1 warning for `live_vintage.json`, written only when the live files change (2026-12-20); judge 2026-12-17 (the verdict sits one HAC p-value, 0.0506, from the BASE gate)
 
 ## In one paragraph
 

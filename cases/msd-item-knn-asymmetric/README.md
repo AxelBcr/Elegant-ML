@@ -24,10 +24,20 @@ data:
     sha256: 054e4a05e4ad0be391b86c3d47118a27eecc3b7117e3b0f51748142ec84d88ea
 score_claimed: 9/14
 score_verified: 11/14
+rubric: 0.2.0
 updated: 2026-12-17
 ---
 
 # Item-based nearest neighbours with an asymmetric cosine and a locality exponent, the Million Song Dataset Challenge winner, against EASE and implicit ALS on mAP@500
+
+## At a glance
+
+- **Verdict**: partly-reproduced (elegant)
+- **Score**: verified 11/14; claimed 9/14; rubric 0.2.0
+- **Deciding choice**: the BASE baseline pool is fixed before the run (EASE-20K, EASE-41K and iALS up to 1,024 factors); flips BASE from 2 to 1 if iALS were tuned at 4,096 factors (not run), and the post hoc iALS at 2,048 factors leaves the item-based ranker ahead by +0.00135 [0.00077, 0.00193].
+- **Regime**: 100,000 test users against 1,019,318 training users; the method-only run took 33.5 min at 8 threads and 99.7 min at 4 threads, and the full comparison took 168 min on a pod.
+- **Main failure**: the winning private score 0.17909 stays out of reach: 0.16932 for the uncalibrated blend and 0.16205 with the rebuilt per-song calibration.
+- **Checks**: script lint 0 errors (2026-12-20); judge 2026-12-17
 
 ## In one paragraph
 

@@ -19,10 +19,20 @@ data:
   sha256: 57d5d92b3cfdfdffaec8d9b53e6f349907cad580390140d3a246090fe1662eae
 score_claimed: 9/14
 score_verified: 10/14
+rubric: 0.2.0
 updated: 2026-12-17
 ---
 
 # Elo ratings and an ordered logit fitted on the ranked probability score, against the boosted-tree winner of the 2017 Soccer Prediction Challenge
+
+## At a glance
+
+- **Verdict**: not-reproduced (simplification by the BASE gate)
+- **Score**: verified 10/14; claimed 9/14; rubric 0.2.0
+- **Deciding choice**: C3 is read on a rolling test of 45,129 matches fixed before the run; flips if scored on the challenge's 206 matches (tested by rerun), where Elo-OL minus GBT-all is -0.0015 [-0.0064, +0.0038] and the interval contains 0.
+- **Regime**: 216,743 matches from 52 leagues; `run` took 6.3 min on 4 threads of a rented 16-vCPU pod and the whole pipeline took 44 min.
+- **Main failure**: C3: Elo-OL loses to the rebuilt winner by +0.001448 RPS [+0.001042, +0.001869] on 45,129 matches.
+- **Checks**: script lint 0 errors (2026-12-20); judge 2026-12-17 (the A5 checks it asked for ran after the pass)
 
 ## In one paragraph
 

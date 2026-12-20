@@ -26,10 +26,15 @@ claude --plugin-dir plugins/elegant-ml plugin details elegant-ml
 # Try the plugin in a session without installing it
 claude --plugin-dir plugins/elegant-ml
 
+# Plugin scripts: tests, and the lint on every case (from the repo root)
+uv run --no-project --with pytest python -m pytest plugins/elegant-ml/skills/reproduce-case/scripts/tests -q
+python plugins/elegant-ml/skills/reproduce-case/scripts/lint_case.py cases/*/
+
 # A case (from cases/<slug>/, once its code exists)
 uv sync
 uv run python -m <pkg>.fetch    # downloads data/ and checks its sha256
-uv run python -m <pkg>.run      # full experiment, writes results/
+python ../../plugins/elegant-ml/skills/reproduce-case/scripts/run_record.py --case . -- uv run python -m <pkg>.run
+                                # full experiment through the run record, writes results/ and results/runs.jsonl
 uv run pytest
 ```
 
@@ -69,4 +74,4 @@ Python 3.12 and uv for every case; each case pins its own dependencies in its `u
 
 1. `claude plugin validate .` and `claude plugin validate plugins/elegant-ml` pass.
 2. `claude --plugin-dir plugins/elegant-ml plugin details elegant-ml` lists every skill and agent.
-3. For a case: `uv run pytest` passes and the write-up's results table matches `results/`.
+3. For a case: `uv run pytest` passes, the write-up's results table matches `results/`, and the lint reports no error.

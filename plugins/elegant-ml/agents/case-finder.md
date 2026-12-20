@@ -47,6 +47,10 @@ Scanned: <count>, shortlisted: <count>, dropped: <count and main reasons>
 ### Notes per candidate
 <one short paragraph each: why it may be elegant, which rubric criteria it likely scores on, what is still open>
 
+### Dropped
+| Candidate | Stage dropped | Reason | Source of the decision | Date |
+|---|---|---|---|---|
+
 ### Gaps
 <angles that found nothing, sources that were unreachable>
 ```

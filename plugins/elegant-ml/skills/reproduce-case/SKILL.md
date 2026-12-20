@@ -12,12 +12,39 @@ the strongest baseline built first, every estimator tested on data where the tru
 When agents are available, give the build to the `case-reproducer` agent with the case write-up as its brief, and
 the verified scoring to `case-judge` afterwards.
 
+Two sentences hold the whole discipline: the plan, the tolerances, the baseline family with its tuning budget and the
+scorer are frozen and reviewed before any run; every choice made after the first run is labelled post hoc and never
+changes the verdict. In the first twelve cases, most alternative readings that would have changed a verdict or a gate
+turned on one of those choices (a scorer, a constraint convention, an interval type, a tolerance, a baseline's family
+or tuning).
+
 ## Boundaries (ask the user first)
 
 - Credentials of any kind (Kaggle API, cloud accounts, gated datasets).
 - Any spend: GPU rental, paid APIs, cloud jobs.
 - Private data belonging to other people.
 Public data and the user's own data are fine. Everything else waits for an explicit yes.
+
+## 0. Step zero: the frozen-choices sheet (before any download or code)
+
+Copy `${CLAUDE_SKILL_DIR}/../write-case/assets/choices-template.md` to `cases/<slug>/choices.md` and fill it:
+
+- **Licence line** (fetch by script, derive and commit results, redistribute data), each yes, no or ambiguous, with
+  the deciding clause quoted. An ambiguous answer goes to the user before the first download.
+- **Decision line**: what a wrong answer costs. "No cost function here" is honest, and then the scorer carries the
+  verdict, so it gets its own row and its alternative.
+- **Regime line**: data size, hardware and time budget the verdict will hold for.
+- **Key claim, statistic and rule**: which interval outcome counts as match, contradicted or inconclusive.
+- **Verdict-deciding choices**, one row each with its alternative and the verdict expected under it: scorer, baseline
+  family, baseline tuning budget (the same budget as the method's), tolerances (per seed or pooled), and any
+  convention (constraints, splits, metric variant). The tuning budget row deserves care: several of the first twelve
+  verified verdicts were "simplification" (the BASE gate), and a BASE result is only as strong as the baseline's
+  tuning.
+
+Then have the sheet reviewed by an independent agent or person before code. The reviewer adds one baseline the author
+would not have picked and that could beat the method; a plugin whose patterns all favour simplicity needs a reviewer
+with the opposite prior. Commit the sheet. From then on it is never edited: the run record stores its hash and the
+lint refuses a sheet changed after a run.
 
 ## 1. The plan (in the write-up, before code)
 
@@ -52,13 +79,14 @@ Layout:
 ```
 cases/<slug>/
   README.md              the write-up
+  choices.md             the frozen-choices sheet (step zero)
   pyproject.toml         uv project, Python 3.12
   uv.lock                committed
   src/<pkg>/fetch.py     downloads data/ and checks its sha256
   src/<pkg>/...          one module per model or step
   src/<pkg>/run.py       the full experiment; writes results/
   tests/                 pytest
-  results/               small committed outputs: metrics.json, figures
+  results/               small committed outputs: metrics.json, figures, runs.jsonl
   data/                  ignored by git
 ```
 
@@ -85,6 +113,30 @@ Commands every case supports: `uv sync`, `uv run python -m <pkg>.fetch`, `uv run
 
 Fix seeds, log library versions (uv.lock does it) and hardware, and time the full run.
 
+## 4b. The run record
+
+Run every experiment command through the run-record wrapper, so that each result says which code, data and sheet it
+came from:
+
+```bash
+python ${CLAUDE_SKILL_DIR}/scripts/run_record.py --case cases/<slug> --part base -- uv run python -m <pkg>.run --part base
+```
+
+It appends one line to `results/runs.jsonl` (commit, dirty flag, sha256 of `choices.md` and of the data files, host,
+threads, wall time, exit code, cost when given) and returns the command's exit code. It refuses to start when
+`choices.md` is missing or has uncommitted changes, or when there is no git and no `--commit`. A number in the
+write-up that no recorded run produced is a number a judge cannot trust.
+
+On a rented machine, copy the case folder with its commit (`--commit <sha> --machine pod:<id> --cost-usd <x>`) and
+keep these guards, each learned from a failed pod run:
+
+- Archive `results/` and logs on the machine before the job ends; a launcher that deletes the machine in a `finally`
+  block loses everything a failed job wrote.
+- Push data files fetched and hash-checked locally; some academic hosts time out from cloud machines.
+- Keep shell scripts in LF line endings (`.gitattributes`), or bash fails on the machine.
+- Check that the code pushed is the commit you meant: compare a hash of the pushed tree with the local one.
+- Killing a local launcher leaves the machine billing; list machines after any kill.
+
 ## 5. Verdict
 
 Compare each target with its tolerance and set the case's `status`:
@@ -94,5 +146,15 @@ Compare each target with its tolerance and set the case's `status`:
   magnitudes differ.
 - `not-reproduced`: the key claim is contradicted, or no target matches. Record what differed and what was tried.
 
-Then have the verified pass scored (skill `judge-elegance`, ideally by the `case-judge` agent) and update the write-up
-and the cases index (skill `write-case`).
+Run the lint and fix every error before calling the case done:
+
+```bash
+python ${CLAUDE_SKILL_DIR}/scripts/lint_case.py cases/<slug>
+```
+
+It checks the front matter, the card against the front matter, that every `results/` file the write-up names exists,
+that `choices.md` was unchanged since each run, that each interval contains its point estimate, and that the card's
+and results' numbers trace to a file in `results/`. Warnings need a reason in the write-up or a fix.
+
+Then have the verified pass scored (skill `judge-elegance`, ideally by the `case-judge` agent, with the lint output
+in its brief) and update the write-up, its card and the cases index (skill `write-case`).

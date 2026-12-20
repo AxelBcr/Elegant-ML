@@ -53,9 +53,10 @@ it. Use it to generate search angles and to recognise elegance in a candidate.
 | 2. Search wide, verify every candidate | `find-elegant` | `case-finder`, one per source family | candidate table with verification notes |
 | 3. Score the candidates (claimed) | `judge-elegance` | `case-judge` | scorecards, ranked |
 | 4. Write the case, plan the reproduction | `write-case` | | `cases/<slug>/README.md`, status `planned` |
-| 5. Reproduce | `reproduce-case` | `case-reproducer` | uv project, results, verdict |
-| 6. Score again (verified) | `judge-elegance` | `case-judge` | verified scorecard |
-| 7. Finish the case | `write-case` | | final write-up, cases index |
+| 5. Freeze the choices, review them | `reproduce-case` (step zero) | an independent reviewer | `cases/<slug>/choices.md`, committed before any run |
+| 6. Reproduce | `reproduce-case` | `case-reproducer` | uv project, `results/runs.jsonl`, results, verdict, lint |
+| 7. Score again (verified) | `judge-elegance` | `case-judge` | verified scorecard with alternative readings |
+| 8. Finish the case | `write-case` | | card, final write-up, cases index, `cases/DROPPED.md` |
 
 Keep the judge independent: the agent that scores a candidate should be a different one from the agent that found or
 built it, and should get the sources without the others' reasoning.
@@ -69,10 +70,12 @@ permission. Datasets are fetched by script and never committed.
 ## The founding example
 
 The first case lives in the plugin's source repository (AxelBcr/Elegant-ML-Solution,
-`cases/inventory-sde-vs-xgboost-cqr/README.md`); installed copies of the plugin carry this summary only. It is the
-pattern in miniature: for a coupled inventory, demand and supply problem, the repository's author reports that an
-XGBoost quantile model with conformal calibration (CQR) beats a seasonal Ornstein-Uhlenbeck SDE on forecast loss,
-while the SDE, whose parameters read as domain quantities, gives the lower total cost once the same Bellman decision
-step acts on either forecast. Its write-up separates the explanations (temporal dependence of the scenarios, the
-quantile levels the decision needs, the mechanism's structure, the supply information each side gets) and plans the
-ablations that test each.
+`cases/inventory-sde-vs-xgboost-cqr/README.md`); installed copies of the plugin carry this summary only. For a coupled
+inventory, demand and supply problem, the repository's author reported that an XGBoost quantile model with conformal
+calibration (CQR) beats a seasonal Ornstein-Uhlenbeck SDE on forecast loss, while the SDE gives the lower total cost
+once the same Bellman decision step acts on either forecast. The reproduction on public demand data (UCI Online
+Retail II, with simulated supply) confirmed the forecast-loss part and contradicted the cost part: XGBoost plus CQR
+cost 6.19M against 11.17M for the SDE, with all 20 seeds agreeing, because the SDE's multi-day demand totals put too
+much weight on high values. A base-stock policy tuned directly on cost was the most elegant arm (verified 9/14). The
+lesson: a claim about decisions needs a cost-tuned arm, and a readable mechanism wins only when the scenario
+distribution it produces fits the data.

@@ -16,10 +16,20 @@ data:
   sha256: 572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb
 score_claimed: 6/14
 score_verified: 7/14
+rubric: 0.1.1
 updated: 2026-12-17
 ---
 
 # Forecast accuracy versus decision cost: XGBoost + CQR against a seasonal OU SDE
+
+## At a glance
+
+- **Verdict**: not-reproduced (simplification by the BASE gate)
+- **Score**: verified 7/14; claimed 6/14; rubric 0.1.1
+- **Deciding choice**: B is a Gaussian seasonal OU model of log1p demand, and C2 is read from the 90 % interval of J(A) minus J(B) above 0; flips if B's demand model matched the data's multi-day totals (argued); modelling zero-demand days apart removes 81 % of B's extra cost and still leaves B-hurdle 0.94 M above A (interval [0.36, 1.49]), so the verdict holds (tested by rerun).
+- **Regime**: 50 UCI Online Retail II SKUs with simulated supply (h=1, b=19, K=0), 161 test days and 20 supply seeds; the base run took 35 min on an 8-thread CPU.
+- **Main failure**: C2: J(A) minus J(B) is -4.98 M [-7.65 M, -3.01 M] and B costs 1.86 times A; C3b reaches 32 of 50 SKUs against its 80 % bar.
+- **Checks**: script lint 0 errors (2026-12-20); judge 2026-12-17
 
 ## In one paragraph
 

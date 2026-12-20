@@ -21,10 +21,20 @@ data:
     sha256: 6893ee79594672caf5a0629e59804b01e29177cd0f369a0aeb007a44962bb2b8
 score_claimed: 11/14
 score_verified: 9/14
+rubric: 0.2.0
 updated: 2026-12-20
 ---
 
 # ETAS, a nine-parameter Hawkes process built on the Omori-Utsu and Gutenberg-Richter laws, against five neural point processes for earthquake forecasting
+
+## At a glance
+
+- **Verdict**: partly-reproduced (elegant)
+- **Score**: verified 9/14; claimed 11/14; rubric 0.2.0
+- **Deciding choice**: C3's comparison family is fixed on San Jacinto before the run (retrained neural models and Hawkes-Gauss, flETAS left outside); flips BASE from 1 to 0 with the gate if flETAS counted (tested by rerun), where ablation A4 gives ETAS minus flETAS -0.096 [-0.117, -0.078] and the gate reading is the judge's alternative F.
+- **Regime**: San Jacinto (Mc 1.0, 15,217 training targets) and southern California (Mc 3.0); the ETAS fits and statistics take about 155 s on 4 workers of a named 16-vCPU CPU, and the retrained AutoSTPP took about 157 minutes on one A100.
+- **Main failure**: C3 is inconclusive: ETAS minus Hawkes-Gauss is 0.108 [-0.020, 0.272] (p 0.101) beside a lead of 1.059 [0.988, 1.123] over retrained AutoSTPP, and four CSEP KS distances exceed their self-consistency p95.
+- **Checks**: script lint 0 errors (2026-12-20); judge 2026-12-20
 
 ## In one paragraph
 
@@ -785,7 +795,8 @@ test: estimates 1.5 (U1) and 3.3 (U2) on these magnitudes, so the expected verif
   of days on both (C6, C7), and the residual check passes on U1; otherwise 1.
 
 **Seeds and logs.** Seeds for the integral table, `estimate_mc`, the Latin-hypercube starts, simulations, bootstrap
-and NPP runs stored in `results/metrics.json` with library versions, CPU model, worker count and wall time per step.
+and NPP runs stored in `results/metrics_*.json` (one file per part and worker count) with library versions, CPU
+model, worker count and wall time per step.
 
 ### Neural baselines on RunPod (separate step)
 

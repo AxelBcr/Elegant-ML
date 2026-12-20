@@ -13,10 +13,21 @@ data:
   sha256: <hash of the downloaded file, filled in by the fetch script's first run>
 score_claimed: <x/max>     # judge-elegance, pass claimed
 score_verified: n/a        # judge-elegance, pass verified, after reproduction
+rubric: <rubric version>   # the version line at the top of judge-elegance's rubric.md
+plugin_version: <x.y.z>    # elegant-ml version the case is built under
 updated: <YYYY-MM-DD>
 ---
 
 # <Title>
+
+## At a glance
+
+- **Verdict**: <status> (<band or gate label of the verified score>)
+- **Score**: verified <x/max or n/a>; claimed <y/max>; rubric <version>
+- **Deciding choice**: <choice from choices.md that decides the verdict>; flips if <alternative> (<tested by rerun | argued | not run>)
+- **Regime**: <data size, hardware and time budget where the verdict holds>
+- **Main failure**: <the claim that failed, with its number, or "none">
+- **Checks**: script <lint result and date, or "not run">; judge <independent judge pass and date, or "none">
 
 ## In one paragraph
 
@@ -58,6 +69,11 @@ uv sync
 uv run python -m <package>.fetch
 uv run python -m <package>.run
 ```
+
+## Post hoc
+
+<Analyses chosen after the first run (extra arms, other conventions, rescored variants), each labelled with the date
+and who approved it. They are reported beside the pre-set results and never change the verdict or the scores.>
 
 ## Lessons
 

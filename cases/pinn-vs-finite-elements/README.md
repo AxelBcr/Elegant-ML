@@ -17,10 +17,20 @@ data:
   sha256: a1716df61794fbb0d8244d921bab57a6e366013975cc0dbae0cad720a6405c74
 score_claimed: 7/14
 score_verified: 11/14
+rubric: 0.2.0
 updated: 2026-12-17
 ---
 
 # Finite elements with an a priori error theory against physics-informed neural networks: relative error against solve time on one CPU, for Poisson in 1D and 2D and Allen-Cahn in 1D
+
+## At a glance
+
+- **Verdict**: not-reproduced (simplification by the BASE gate)
+- **Score**: verified 11/14; claimed 7/14; rubric 0.2.0
+- **Deciding choice**: the FEM candidate fixed before the run is the h-refined P1 and P2 ladders; flips BASE from 0 to 2 if elements of degree 3 to 6 counted (tested by rerun), where the post hoc timed check gives L(P2, P-1D) = 2.55 and the judge's reading A totals 13/14.
+- **Regime**: 1D and 2D Poisson and 1D Allen-Cahn on one CPU (Ryzen 7 7700, 8 single-thread workers); the main run took 3,003 s and the ablations ran on a rented CPU pod.
+- **Main failure**: C4 on P-1D: a tuned float64 PINN reaches 5.0e-13 at 27 s, below the 5.4e-11 round-off floor of the planned FEM ladders; the other four pairs are dominated by at least 1.22 decades.
+- **Checks**: script lint 0 errors (2026-12-20); judge 2026-12-17 (final rescore)
 
 ## In one paragraph
 
@@ -1173,7 +1183,7 @@ From the local main run and the ablations on the pod:
   preconditioner in place of CG with ILU (Plan changes).
 - Code changed after the main run, for the pod only: the AMG switch above; elements of degree 3 to 6 in 1D
   (`posthoc`); A0 measures the run-to-run spread between its two reruns on the pod's hardware; a FEM-only run writes
-  `results/fem_runs_part_fem.csv` beside the main table (copied to `results/fem_runs.csv` after the pod run); the
+  its own table beside the main one on the pod (copied to `results/fem_runs.csv` after the pod run); the
   environment record adds the load average; A1 and A2 take their thread count from `PINN_ALONE_THREADS` (8 by
   default, as planned). The post-hoc edit raised the P2 quadrature order from 6 to 8 for a few hours; order 6, the
   main run's, is back and pinned by a test, since the P-1D P2 floor moves with it (Verdict), and the pod ran order 6

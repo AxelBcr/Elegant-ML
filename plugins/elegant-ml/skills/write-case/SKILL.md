@@ -6,8 +6,26 @@ description: Write up an elegant-solution case as a Markdown file under cases/<s
 # Writing up a case
 
 A case records one problem and one elegant solution to it so that another agent can understand why it works and
-rerun it. It lives in `cases/<slug>/` of the project: the write-up in `README.md`, the reproduction code beside it
-(skill `reproduce-case`). The template is `assets/case-template.md`; copy it and fill every section.
+rerun it. It lives in `cases/<slug>/` of the project: the write-up in `README.md`, the frozen-choices sheet in
+`choices.md`, the reproduction code beside them (skill `reproduce-case`). The templates are
+`${CLAUDE_SKILL_DIR}/assets/case-template.md` and `${CLAUDE_SKILL_DIR}/assets/choices-template.md`; copy them and
+fill every section.
+
+## The card
+
+The `## At a glance` section is the first thing a reader meets, and many read nothing else. It has six lines in a
+fixed order (verdict, score, deciding choice, regime, main failure, checks), so a reader can state the verdict, why it
+holds and where it would flip within two minutes.
+
+- The verdict label comes first, before the score: a BASE gate or a not-reproduced status overrides any band.
+- Show the claimed score beside the verified one whenever they differ by 2 or more; a large gap is evidence about the
+  source, and hiding it behind one number misleads.
+- The deciding choice is the row of `choices.md` (or the judge's alternative reading) that would flip the verdict.
+  Label its flip test `tested by rerun` only when a run under the alternative exists, `argued` when reasoning alone
+  supports it, `not run` otherwise; readers weigh the three very differently.
+- The regime line says where the verdict holds (data size, hardware, time budget), because the same method can win
+  on small data and lose at scale.
+- The lint checks that the card agrees with the front matter, so update both together.
 
 ## When to write it
 
@@ -33,6 +51,10 @@ rerun it. It lives in `cases/<slug>/` of the project: the write-up in `README.md
 - **Plain style**: short sentences, no hype words ("revolutionary", "powerful"); a limit is stated as a fact.
 - **Data and licence**: public data or the user's own only; record the licence and the download URL, and fetch it
   with a script. Data files are never committed.
+- **Post hoc stays apart**: an analysis chosen after the first run goes into the "Post hoc" section with its date and
+  approver, and never changes the verdict or the scores; otherwise the pre-set rules would bend to the result.
+- **Rubric version**: `rubric` in the front matter is the version line of the rubric the latest scorecard used, so a
+  later rubric change cannot silently move an old score.
 
 ## The cases index
 
@@ -44,10 +66,21 @@ rerun it. It lives in `cases/<slug>/` of the project: the write-up in `README.md
 | [<title>](<slug>/README.md) | <domain> | <status> | <x/max> | <x/max or n/a> | <YYYY-MM-DD> |
 ```
 
+## The dropped-candidates log
+
+`cases/DROPPED.md` lists every candidate that never became a case, with the stage and reason it was dropped
+(licence, login required, cost, weak evidence, claim reversed, merged, rejected by the owner). Append to it after each
+search and each shortlist decision. Without it, a claim such as "no exemplary case found" has no denominator: the
+library shows its survivors only.
+
 ## Checklist before calling it done
 
-- Front matter complete; `slug` equals the folder name; `status` matches the results table.
+- Front matter complete; `slug` equals the folder name; `status` matches the results table; `rubric` set.
+- Card present and in step with the front matter.
+- `choices.md` committed before the first run (cases built under plugin 0.3.0 or later).
 - Every number has a source or a command.
 - Claimed scorecard present; verified scorecard present when status is beyond `planned`.
 - Reproduction section runnable as written (or the plan specific enough to implement without guessing).
-- Index row added or updated.
+- The lint passes with no error:
+  `python ${CLAUDE_SKILL_DIR}/../reproduce-case/scripts/lint_case.py cases/<slug>`.
+- Index row added or updated; dropped candidates appended to `cases/DROPPED.md`.

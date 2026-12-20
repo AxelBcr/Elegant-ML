@@ -54,7 +54,10 @@ Then **snowball** from the three strongest candidates: their references (what th
 (what improved on them, and who failed to reproduce them; the citing sentences say which).
 
 **When to stop**: every family scanned with all its angles, and the last two angles or snowball steps brought no new
-candidate. Report the counts: scanned, shortlisted, dropped and why.
+candidate. Report the counts: scanned, shortlisted, dropped and why, and append every dropped candidate that was a
+serious contender to `cases/DROPPED.md` (format in the `write-case` skill) with its stage and reason. The log is the
+denominator of any later "nothing better exists" claim: licence, login and cost filters remove candidates before a
+judge ever sees them, and a reader needs to know how many.
 
 ## 4. Verify every shortlisted candidate
 
@@ -75,6 +78,10 @@ Counts: scanned <n>, shortlisted <n>, dropped <n> (<reasons>)
 
 | # | Candidate | Family | Primary source | Core idea | Claimed result (location) | Baseline (tuned?) | Verification | Patterns | Red flags |
 |---|---|---|---|---|---|---|---|---|---|
+
+Dropped (serious contenders only, for cases/DROPPED.md):
+| Candidate | Stage dropped | Reason | Source of the decision | Date |
+|---|---|---|---|---|
 
 Gaps: <angles or sources that found nothing or could not be reached>
 Next: score the candidates with judge-elegance (case-judge agent), claimed pass.

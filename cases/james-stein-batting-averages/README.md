@@ -19,10 +19,20 @@ data:
   # derived allstar_2005.csv sha256: b7e9211492754855040d21a035354fbcae260f37a614539eec4d37b68530c7e5
 score_claimed: 7/14
 score_verified: 9/14
+rubric: 0.1.1
 updated: 2026-12-17
 ---
 
 # In-season batting averages: James-Stein shrinkage against the per-player MLE, nonparametric empirical Bayes and boosted trees
+
+## At a glance
+
+- **Verdict**: partly-reproduced (simplification by the BASE gate)
+- **Score**: verified 9/14; claimed 7/14; rubric 0.1.1
+- **Deciding choice**: the C8 baseline is a boosted model trained on the nine previous seasons, fixed on 1996 to 2004 scores; flips if that model saw 2005 alone (tested by rerun), where it scores 0.494 against JS-G's 0.271.
+- **Regime**: 567 batters of the 2005 season for the headline and 24 seasons from 1996 to 2019 for the replication; the run took 2 min 11 s on 6 processes.
+- **Main failure**: C8: boosted minus JS-G is -0.0666 in mean TSE* [-0.0789, -0.0543] over 2005 to 2019, JS-G loses in all 15 seasons, and 14 of 73 entries of C1 to C6 miss.
+- **Checks**: script lint 0 errors (2026-12-20); judge 2026-12-17
 
 ## In one paragraph
 

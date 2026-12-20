@@ -31,6 +31,12 @@ scorecard.
    feature construction, normalisation, seeds).
 7. **Write the scorecard** in the rubric's format, pass `claimed`. After a reproduction (skill `reproduce-case`),
    score again from the case's own runs, pass `verified`, and put both rows side by side.
+8. **Verified pass only: check provenance.** Read `choices.md` and `results/runs.jsonl`: the sheet's choices are the
+   ones the scores must follow, and each number you score should come from a recorded run with exit code 0 on a clean
+   tree. Spot-check about twenty numbers of the write-up against `results/` and list the ones you cannot locate. Read
+   the lint output when the brief carries it.
+9. **Record alternative readings** of any anchor or frozen choice that would move a score, with the score each gives.
+   They show how fragile the verdict is; the pre-set reading governs.
 
 ## Comparing candidates
 

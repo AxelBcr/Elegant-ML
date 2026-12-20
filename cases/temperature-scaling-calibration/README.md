@@ -17,10 +17,20 @@ data:
   sha256: 12cea18e37d6f6ade39e503f1e4955a96332ff285e774a457fe3245ec78c7cda  # manifest of the 11 files, defined under Reproduction > Data
 score_claimed: 9/14
 score_verified: 11/14
+rubric: 0.2.0
 updated: 2026-12-17
 ---
 
 # Temperature scaling: one fitted scalar against binning and matrix calibrators for deep image classifiers
+
+## At a glance
+
+- **Verdict**: partly-reproduced (elegant)
+- **Score**: verified 11/14; claimed 9/14; rubric 0.2.0
+- **Deciding choice**: BASE reads the plan's percentile bootstrap at level 1-0.10/3, which refits on resampled calibration sets; flips if test-only intervals at the 90 % level were used (tested by rerun), where C8 is [0.015, 0.325], conf-HB leads on ECE, and the judge reads that as BASE 0 with the gate.
+- **Regime**: 11 networks from the 45k/5k/10k logit split with 5,000 calibration images; the base part took 1,402 s on a 16-vCPU pod, about 84 min on 4 threads by CPU-seconds (derived, unmeasured).
+- **Main failure**: C7: MS-ODIR beats temperature scaling on NLL by +0.029 nats and is lower on 10 of 11 networks; conf-HB ties it on ECE (C8 +0.097 [-0.204, 0.236]).
+- **Checks**: script lint 0 errors, 16 warnings for refit-method percentile intervals that exclude their point, explained under Limits (2026-12-20); judge 2026-12-17
 
 ## In one paragraph
 

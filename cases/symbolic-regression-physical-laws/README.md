@@ -24,10 +24,20 @@ data:
     sha256: ec4d843c511d957d3f97f2497045d94b71da4095da486eab4d1cfad4ef0a73ad
 score_claimed: 7/14
 score_verified: 8/14
+rubric: 0.2.0
 updated: 2026-12-20
 ---
 
 # Symbolic regression on Feynman laws: exact recovery and extrapolation from clean tables, and the target noise at which they stop
+
+## At a glance
+
+- **Verdict**: not-reproduced (partly elegant)
+- **Score**: verified 8/14; claimed 7/14; rubric 0.2.0
+- **Deciding choice**: exact recovery is scored by SRBench's symbolic scorer, fixed before the run; flips if the numeric check scored the cells (tested by rerun), where D is 0.25 [0.0625, 0.469] and the status reads reproduced, while D is 0.1875 when the two 30-node I.15.3x approximants count as misses (arithmetic on `per_law.csv`).
+- **Regime**: 16 Feynman laws, 1,000 training rows, 25 s PySR searches on 8 threads, two seeds, noise 0, 1 % and 10 % of the target RMS; the main comparison took 2,151 s on a 16-vCPU pod.
+- **Main failure**: the regime boundary: PySR's exact recovery goes from 0.625 at noise 0 to 0.5625 at 10 % noise (D = 0.0625 [-0.156, 0.281]), a drop smaller than the claimed quarter.
+- **Checks**: script lint 0 errors (2026-12-20); judge 2026-12-20
 
 ## In one paragraph
 
@@ -574,7 +584,7 @@ changed on 2021-07-01).
    `https://media.githubusercontent.com/media/EpistasisLab/pmlb/<commit>/datasets/<name>/<name>.tsv.gz`, 58,217,281
    bytes in all. Each sha256 equals the git LFS object id in PMLB's pointer file
    (`raw.githubusercontent.com/.../<name>.tsv.gz`), which the fetch script also reads and compares.
-3. **SRBench's published ground-truth runs**, `results/ground-truth_results.feather` at the URL in the front matter,
+3. **SRBench's published ground-truth runs**, SRBench's `ground-truth_results.feather` at the URL in the front matter,
    79,038,794 bytes, sha256 `ec4d843c511d957d3f97f2497045d94b71da4095da486eab4d1cfad4ef0a73ad` (equal to its LFS
    object id). Read with pandas and pyarrow. Used for R0 and R1 only.
 
@@ -1030,7 +1040,7 @@ Derived before the runs:
    10 trials, 0.75/0.25 split, 1M evaluations or 8 hours, noise 0 to 0.1), Definition 4.1, Section 5 (53 %, 27 %,
    "brittle"), Appendix A.4 (noise formula, 100,000 rows, II.11.17 missing, arcsin and arccos laws excluded), Fig. 1.
 3. SRBench repository, [github.com/cavalab/srbench](https://github.com/cavalab/srbench), GPL-3.0, commit
-   `2aabbb60dad41d6e5d52779ce134191a874b756c`. Taken: `results/ground-truth_results.feather` (R0, R1, the screen's
+   `2aabbb60dad41d6e5d52779ce134191a874b756c`. Taken: SRBench's `ground-truth_results.feather` (R0, R1, the screen's
    tables), `experiment/assess_symbolic_model.py` and `symbolic_utils.py` (scoring), `postprocessing/collate_groundtruth_results.py`
    (the `symbolic_solution` column), `experiment/evaluate_model.py` (noise on training targets only, no subsampling by
    default), branch `srbench_2025`: `experiment/methods/pysr/regressor.py` (operators and nested constraints) and

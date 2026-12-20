@@ -57,10 +57,20 @@ data:
       release: 202610 CRSP database (CIZ format), data to 2026-10-30; replaced monthly by the library, so the fetch records the hash of its copy (ablation 7 only)
 score_claimed: 10/14
 score_verified: 8/14
+rubric: 0.1.1
 updated: 2026-12-17
 ---
 
 # Tail risk from a theorem: a GARCH filter plus a generalised Pareto tail for one-day VaR and expected shortfall
+
+## At a glance
+
+- **Verdict**: reproduced (simplification by the BASE gate)
+- **Score**: verified 8/14; claimed 10/14; rubric 0.1.1
+- **Deciding choice**: the C7 rule fixed before the run (strongest competitor picked on validation units, margin 0.010, read at 0.99 and 0.995 on five units); on the 14 more units of ablation 9 it gives EVT minus GARCH-skt +0.0145 [+0.0055, +0.0249] at 0.995, which sets BASE 0 and the gate; flips to elegant (BASE 1) if only the five main units counted (tested by rerun).
+- **Regime**: daily returns, five units with a 1,000-residual window refitted daily and a one-day horizon; the main run took 593 s, and ablation 9 ran on a rented CPU pod.
+- **Main failure**: on the 14 extra units EVT's 0.999 VaR is violated 1.5 to 2.4 times as often as nominal and 7 of 42 calibration cells are rejected after Holm, all at 0.999.
+- **Checks**: script lint 0 errors (2026-12-20); judge 2026-12-17 (final rescore; the judge proposed UNC 1, kept at 2 by the pre-set rule)
 
 ## In one paragraph
 
