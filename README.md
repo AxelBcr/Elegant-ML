@@ -202,7 +202,8 @@ A pull request can stop at either level:
 A good candidate has:
 
 - data anyone can download without a login, under a licence that allows the use;
-- a run that fits on a CPU in about an hour;
+- a reproduction whose hardware and wall time are stated; GPU runs and runs of several hours are welcome, and the
+  compute shows only in the COST score (under an hour on a CPU earns COST 2, hours or a GPU COST 1);
 - a primary source that states the result, and a baseline its own field would call strong.
 
 The plugin does most of the work: start with `/elegant-ml:elegant-ml` on your problem, then `/elegant-ml:write-case`.
