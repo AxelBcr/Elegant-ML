@@ -21,6 +21,8 @@ problem: a closed form, a law from statistics, a model with a handful of paramet
 `elegant-ml` gives a coding agent the means to recognise one, search for one, score it against the strongest
 baseline, and rerun it on public data until the claim holds or breaks.
 
+**Know a method that wins with less machinery? [Propose it as a case](#contributing).**
+
 ## Highlights
 
 - **A seven-criterion rubric** with 0/1/2 anchors, gates for proxy optimisation and lost baselines, and a list of
@@ -183,8 +185,32 @@ git-ignored folders and keep their own licences, stated in each case's data sect
 
 ## Contributing
 
-Issues and pull requests are welcome; [AGENTS.md](AGENTS.md) holds the commands and the writing rules. Before
-opening a pull request:
+The skills grew out of the case library (the 0.3 changes came from the first twelve cases), and twelve cases cover a
+small part of ML, optimisation and AI. The most
+valuable pull request proposes a new elegant solution: a closed form, a statistical law, a model with a handful of
+meaningful parameters, a well-chosen loss, in any field, that matches or beats a strong baseline on the metric the
+problem is judged on. Claims that may fail are welcome too; six of the twelve cases did not reproduce, and each one
+taught something about the rubric.
+
+A pull request can stop at either level:
+
+| Level | What it adds | Status |
+|---|---|---|
+| **Proposal** | `cases/<slug>/README.md` from the [case template](plugins/elegant-ml/skills/write-case/assets/case-template.md): the problem and its judged metric, the elegant candidate, its primary source with the claimed result located (table, figure or page), the strongest baseline, the public data with its licence, and a claimed scorecard under [the rubric](plugins/elegant-ml/skills/judge-elegance/references/rubric.md) | `planned` |
+| **Reproduction** | the proposal plus a uv project: `choices.md` from the [choices template](plugins/elegant-ml/skills/write-case/assets/choices-template.md), reviewed and committed before the first run, the runs recorded in `results/runs.jsonl`, and the verified pass in `reviews/judge.md` | `reproduced`, `partly-reproduced` or `not-reproduced` |
+
+A good candidate has:
+
+- data anyone can download without a login, under a licence that allows the use;
+- a run that fits on a CPU in about an hour;
+- a primary source that states the result, and a baseline its own field would call strong.
+
+The plugin does most of the work: start with `/elegant-ml:elegant-ml` on your problem, then `/elegant-ml:write-case`.
+Check [cases/DROPPED.md](cases/DROPPED.md) first, since a dropped candidate needs new evidence to come back. Not sure
+a candidate fits? Open an issue with the source and the claimed result, and the scoring can start there.
+
+Fixes to the skills, the agents and the rubric are welcome as well; [AGENTS.md](AGENTS.md) holds the commands and
+the writing rules. Before opening a pull request:
 
 ```bash
 claude plugin validate .
