@@ -5,10 +5,10 @@ Usage:
         [--commit <sha>] [--data <file> ...] -- <command> [args ...]
 
 The command runs in the current directory with inherited stdio. Its exit code is recorded and returned, so a failed
-run is still on the record. Refusals (exit 2, nothing run): choices.md missing; choices.md with uncommitted changes
-in git; no git and no --commit. Record keys: see the 0.3.0 contract (run_id, part, command, started, finished,
-wall_s, exit_code, commit, commit_source ("arg" when --commit was given, else "git"), dirty, choices_sha256,
-data, host, cost_usd, plugin_version).
+run is still on the record. Refusals (exit 2, nothing run): choices.md or reviews/choices-review.md missing, or
+either with uncommitted changes in git; no git and no --commit. Record keys: see the 0.3.0 contract (run_id, part,
+command, started, finished, wall_s, exit_code, commit, commit_source ("arg" when --commit was given, else "git"),
+dirty, choices_sha256, data, host, cost_usd, plugin_version), plus review_sha256 since 0.3.1.
 """
 import argparse
 import hashlib
@@ -22,6 +22,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 PLUGIN_JSON = Path(__file__).resolve().parents[3] / ".claude-plugin" / "plugin.json"
+REVIEW = "reviews/choices-review.md"
+FROZEN = {
+    "choices.md": "write and commit choices.md before the first run",
+    REVIEW: "have choices.md reviewed by an independent agent (case-judge, choices review), save its report there "
+            "and commit it before the first run",
+}
 
 
 def sha256(path: Path) -> str:
@@ -71,15 +77,16 @@ def main(argv: list[str]) -> int:
     args = ap.parse_args(argv[:cut])
 
     case = Path(args.case).resolve()
-    choices = case / "choices.md"
-    if not choices.is_file():
-        print(f"run_record: {choices} is missing; write and commit choices.md before the first run", file=sys.stderr)
-        return 2
+    for rel, hint in FROZEN.items():
+        if not (case / rel).is_file():
+            print(f"run_record: {case / rel} is missing; {hint}", file=sys.stderr)
+            return 2
     head = git(case, "rev-parse", "HEAD")
     has_git = head is not None
-    if has_git and git(case, "status", "--porcelain", "--", "choices.md").strip():
-        print("run_record: choices.md has uncommitted changes; commit it before running", file=sys.stderr)
-        return 2
+    for rel in FROZEN:
+        if has_git and git(case, "status", "--porcelain", "--", rel).strip():
+            print(f"run_record: {rel} has uncommitted changes; commit it before running", file=sys.stderr)
+            return 2
     if not has_git and not args.commit:
         print("run_record: no git repository here; pass --commit <sha>", file=sys.stderr)
         return 2
@@ -99,7 +106,8 @@ def main(argv: list[str]) -> int:
         data[key] = sha256(p)
 
     t0 = time.time()
-    choices_sha = sha256(choices)
+    choices_sha = sha256(case / "choices.md")
+    review_sha = sha256(case / REVIEW)
     try:
         code = subprocess.run(command).returncode
     except OSError as e:
@@ -120,6 +128,7 @@ def main(argv: list[str]) -> int:
         "commit_source": "arg" if args.commit else "git",
         "dirty": dirty,
         "choices_sha256": choices_sha,
+        "review_sha256": review_sha,
         "data": data,
         "host": {
             "platform": platform.platform(),

@@ -13,6 +13,9 @@ does not exist (WARN on legacy cases; paths inside an http(s) link or preceded b
 missing, no successful clean run in runs.jsonl once status is beyond planned (clean = dirty false, or dirty null
 with commit_source "arg", the commit given by --commit on a machine without git), a run whose choices_sha256
 differs from the current choices.md.
+Cases built under 0.3.1 or later (plugin_version >= 0.3.1) also get ERROR: reviews/choices-review.md missing once a
+run is recorded or status is beyond planned; a run whose review_sha256 is absent or differs from the current review
+file; status beyond planned without reviews/judge.md (the independent verified pass, saved verbatim).
 WARN: status beyond planned with score_verified n/a; an interval `x [lo, hi]` that excludes x or has lo > hi
 (a `%`, one unit word or a table `|` may sit between x and the bracket; in a table row only the first
 `x | [lo, hi]` pair is checked, because a later numeric cell can be a bias column); a number in the `## At a glance` card that
@@ -171,7 +174,7 @@ def read_runs(rep: Report, path: Path) -> list[dict]:
     return recs
 
 
-def check_runs(rep: Report, case: Path, fm: dict):
+def check_runs(rep: Report, case: Path, fm: dict, reviewed: bool):
     choices = case / "choices.md"
     if not choices.is_file():
         rep.error(1, "choices.md is missing")
@@ -187,6 +190,21 @@ def check_runs(rep: Report, case: Path, fm: dict):
         for r in recs:
             if r.get("choices_sha256") != cur:
                 rep.error(1, f"run {r.get('run_id')}: choices.md changed after that run")
+    if not reviewed:
+        return
+    beyond = fm.get("status") in STATUSES - {"planned"}
+    review = case / "reviews" / "choices-review.md"
+    if review.is_file():
+        cur = hashlib.sha256(review.read_bytes()).hexdigest()
+        for r in recs:
+            if not r.get("review_sha256"):
+                rep.error(1, f"run {r.get('run_id')}: no choices review on record before that run")
+            elif r["review_sha256"] != cur:
+                rep.error(1, f"run {r.get('run_id')}: reviews/choices-review.md changed after that run")
+    elif recs or beyond:
+        rep.error(1, "reviews/choices-review.md is missing: the independent choices review comes before the first run")
+    if beyond and not (case / "reviews" / "judge.md").is_file():
+        rep.error(1, "status is beyond planned and reviews/judge.md is missing: save the independent verified pass there")
 
 
 def check_intervals(rep: Report, lines: list[str], start: int):
@@ -260,12 +278,13 @@ def lint(case_arg: str) -> Report:
         if key in fm and not SCORE.match(fm[key]):
             rep.error(1, f"{key} {fm[key]!r} is neither <int>/<int> nor n/a")
     check_card(rep, fm, lines, start)
-    legacy = version_tuple(fm.get("plugin_version", "0")) < (0, 3, 0)
+    version = version_tuple(fm.get("plugin_version", "0"))
+    legacy = version < (0, 3, 0)
     check_results_refs(rep, case, lines, start, legacy)
     if legacy:
         rep.warn(1, "legacy case (plugin_version absent or below 0.3.0): choices.md and runs.jsonl checks are skipped")
     else:
-        check_runs(rep, case, fm)
+        check_runs(rep, case, fm, reviewed=version >= (0, 3, 1))
     if fm.get("status") in STATUSES - {"planned"} and fm.get("score_verified") == "n/a":
         rep.warn(1, "status is beyond planned and score_verified is n/a (judge pass pending)")
     check_intervals(rep, lines, start)

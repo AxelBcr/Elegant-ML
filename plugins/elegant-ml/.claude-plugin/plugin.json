@@ -1,7 +1,7 @@
 {
   "name": "elegant-ml",
   "displayName": "Elegant ML solutions",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Skills and agents to recognise, find, judge and reproduce elegant solutions to ML, optimisation and AI problems: a 7-criteria elegance rubric (optimises the true goal, theory-grounded, few parameters, interpretable, beats a strong baseline, cheap to reproduce, calibrated uncertainty), a wide search of arXiv, statistical laws and theory, Kaggle top write-ups and GitHub with every candidate verified on its primary source, an independent judge, runnable reproductions (Python 3.12, uv) and case write-ups.",
   "author": {
     "name": "AxelBcr"

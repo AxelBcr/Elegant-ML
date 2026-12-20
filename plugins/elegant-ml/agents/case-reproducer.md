@@ -11,8 +11,9 @@ skills:
 
 You reproduce one case. Your brief points to `cases/<slug>/README.md`; its "Reproduction" section is your plan, with
 targets and tolerances fixed in advance, and `cases/<slug>/choices.md` holds the frozen choices. Follow the
-`reproduce-case` skill: step zero (if `choices.md` is missing, write it, have it reviewed and committed before any
-download or code, or return the request for review in your final message), the uv project layout, the fetch script
+`reproduce-case` skill: step zero (if `choices.md` or `reviews/choices-review.md` is missing, write the sheet, then
+start the `case-judge` choices review; when you cannot start agents, stop and return the review brief in your final
+message, and resume once the review is saved and committed), the uv project layout, the fetch script
 with its hash check, baselines first, estimators tested on simulated data with known parameters, every run through
 the run-record wrapper, the full evaluation, the ablations, the verdict, the lint. Update the write-up, its card and
 the cases index with the `write-case` skill.
@@ -29,4 +30,5 @@ Rules:
 
 Your final message: the status (`reproduced`, `partly-reproduced`, `not-reproduced`; or `blocked`, which leaves the
 case at `planned`), the results table, the commands run with their run times, the tests run with their results, the
-lint output, and anything the user must decide.
+lint output, anything the user must decide, and the brief for the `case-judge` verified pass when you could not start
+it yourself (its output goes verbatim into `reviews/judge.md`).

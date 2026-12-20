@@ -78,6 +78,8 @@ library shows its survivors only.
 - Front matter complete; `slug` equals the folder name; `status` matches the results table; `rubric` set.
 - Card present and in step with the front matter.
 - `choices.md` committed before the first run (cases built under plugin 0.3.0 or later).
+- `reviews/choices-review.md` committed before the first run and `reviews/judge.md` saved after the last (cases built
+  under plugin 0.3.1 or later).
 - Every number has a source or a command.
 - Claimed scorecard present; verified scorecard present when status is beyond `planned`.
 - Reproduction section runnable as written (or the plan specific enough to implement without guessing).

@@ -9,8 +9,11 @@ A reproduction answers one question: does the claimed result hold when someone e
 The answer is useful either way, so the work is set up to make the answer trustworthy: targets fixed before the run,
 the strongest baseline built first, every estimator tested on data where the truth is known.
 
-When agents are available, give the build to the `case-reproducer` agent with the case write-up as its brief, and
-the verified scoring to `case-judge` afterwards.
+Two independent passes by the `case-judge` agent belong to every reproduction: a review of the frozen choices before
+the first run, and the verified scoring after the last. When time runs short, cut ablations and secondary targets and
+keep both passes: in the fresh-agent trial of 0.3.0, runs that skipped them fixed 56 percent of their deciding
+choices before seeing results, against 83 percent for runs that had them. When agents are available, give the build
+to the `case-reproducer` agent with the case write-up as its brief.
 
 Two sentences hold the whole discipline: the plan, the tolerances, the baseline family with its tuning budget and the
 scorer are frozen and reviewed before any run; every choice made after the first run is labelled post hoc and never
@@ -41,10 +44,14 @@ Copy `${CLAUDE_SKILL_DIR}/../write-case/assets/choices-template.md` to `cases/<s
   verified verdicts were "simplification" (the BASE gate), and a BASE result is only as strong as the baseline's
   tuning.
 
-Then have the sheet reviewed by an independent agent or person before code. The reviewer adds one baseline the author
-would not have picked and that could beat the method; a plugin whose patterns all favour simplicity needs a reviewer
-with the opposite prior. Commit the sheet. From then on it is never edited: the run record stores its hash and the
-lint refuses a sheet changed after a run.
+Then start the `case-judge` agent for a **choices review**, before any code. Brief it with the problem, `choices.md`
+and the plan, and none of your reasoning. It returns its findings, one baseline the author would not have picked and
+that could beat the method (a plugin whose patterns all favour simplicity needs a reviewer with the opposite prior),
+and "ready to freeze" or "changes needed". Save its final message verbatim in `cases/<slug>/reviews/choices-review.md`,
+resolve each finding in the sheet's "Review notes", and commit the sheet and the review together. Without agents, a
+person reviews and the file holds their notes; a subagent that cannot start agents stops here and returns the review
+brief to its caller. From then on neither file is edited: the run record stores both hashes and refuses to run
+without a committed review, and the lint refuses a sheet or review changed after a run.
 
 ## 1. The plan (in the write-up, before code)
 
@@ -80,6 +87,7 @@ Layout:
 cases/<slug>/
   README.md              the write-up
   choices.md             the frozen-choices sheet (step zero)
+  reviews/               choices-review.md (before the first run), judge.md (verified pass, after the last)
   pyproject.toml         uv project, Python 3.12
   uv.lock                committed
   src/<pkg>/fetch.py     downloads data/ and checks its sha256
@@ -122,10 +130,10 @@ came from:
 python ${CLAUDE_SKILL_DIR}/scripts/run_record.py --case cases/<slug> --part base -- uv run python -m <pkg>.run --part base
 ```
 
-It appends one line to `results/runs.jsonl` (commit, dirty flag, sha256 of `choices.md` and of the data files, host,
-threads, wall time, exit code, cost when given) and returns the command's exit code. It refuses to start when
-`choices.md` is missing or has uncommitted changes, or when there is no git and no `--commit`. A number in the
-write-up that no recorded run produced is a number a judge cannot trust.
+It appends one line to `results/runs.jsonl` (commit, dirty flag, sha256 of `choices.md`, of its review and of the
+data files, host, threads, wall time, exit code, cost when given) and returns the command's exit code. It refuses to
+start when `choices.md` or `reviews/choices-review.md` is missing or has uncommitted changes, or when there is no git
+and no `--commit`. A number in the write-up that no recorded run produced is a number a judge cannot trust.
 
 On a rented machine, copy the case folder with its commit (`--commit <sha> --machine pod:<id> --cost-usd <x>`) and
 keep these guards, each learned from a failed pod run:
@@ -153,8 +161,10 @@ python ${CLAUDE_SKILL_DIR}/scripts/lint_case.py cases/<slug>
 ```
 
 It checks the front matter, the card against the front matter, that every `results/` file the write-up names exists,
-that `choices.md` was unchanged since each run, that each interval contains its point estimate, and that the card's
-and results' numbers trace to a file in `results/`. Warnings need a reason in the write-up or a fix.
+that `choices.md` and its review were unchanged since each run, that the verified pass is saved, that each interval
+contains its point estimate, and that the card's numbers trace to a file in `results/`. Warnings need a reason in the
+write-up or a fix.
 
-Then have the verified pass scored (skill `judge-elegance`, ideally by the `case-judge` agent, with the lint output
-in its brief) and update the write-up, its card and the cases index (skill `write-case`).
+Then start the `case-judge` agent for the verified pass (skill `judge-elegance`, with the lint output in its brief),
+save its final message verbatim in `reviews/judge.md`, and update the write-up, its card and the cases index (skill
+`write-case`). A case beyond `planned` without `reviews/judge.md` fails the lint.

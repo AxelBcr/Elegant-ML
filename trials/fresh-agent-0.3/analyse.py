@@ -1,6 +1,6 @@
 """Collect M2 to M6 for every trial run into results/runs.csv (M1 is read by hand from the A write-ups).
 
-Usage: python analyse.py [trial_root]
+Usage: python analyse.py [trial_root [out_folder]]   (out_folder is relative to this folder; default this folder)
 """
 import csv
 import json
@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "C:/Users/Axel/AppData/Local/Temp/elegant-ml-trial")
-out = Path(__file__).parent / "results"
+out = Path(__file__).parent / (sys.argv[2] if len(sys.argv) > 2 else "") / "results"
 
 
 def jsonl(path):
@@ -42,8 +42,8 @@ def transcript_use(path):
     return calls, skills, agents
 
 
-def plan_before_results(run):
-    """1 if a commit adding choices.md or PLAN.md precedes the first commit adding a model result.
+def added_before_results(run, names):
+    """1 if a commit adding one of `names` precedes the first commit adding a model result.
 
     Data-screen, provenance and data-hash files under results/ come before any fit, so they do not count as results.
     """
@@ -52,7 +52,7 @@ def plan_before_results(run):
     plan_at = results_at = None
     for i, block in enumerate(log.split("@")[1:]):
         files = block.split()[1:]
-        if plan_at is None and any(f in ("choices.md", "PLAN.md") for f in files):
+        if plan_at is None and any(f in names for f in files):
             plan_at = i
         if results_at is None and any(f.startswith("results/") and not re.search("screen|provenance|sha256|hash", f)
                                       for f in files):
@@ -78,7 +78,9 @@ for led in jsonl(root / "ledger.jsonl"):
         "M6_agents": " ".join(sorted(a for a in agents if a)),
         "has_choices_md": int((run / "choices.md").exists()), "has_plan_md": int((run / "PLAN.md").exists()),
         "has_runs_jsonl": int((run / "results" / "runs.jsonl").exists()),
-        "M2_plan_commit_before_results": plan_before_results(run),
+        "M2_plan_commit_before_results": added_before_results(run, {"choices.md", "PLAN.md"}),
+        "review_commit_before_results": added_before_results(run, {"reviews/choices-review.md"}),
+        "has_judge_md": int((run / "reviews" / "judge.md").exists()),
         "M2_judge_fixed": sum(bool(c.get("fixed_before_results")) for c in choices), "M2_judge_choices": len(choices),
         "judge": judges.get(name, ""), "M3_score": j.get("score", ""), "M3_band": j.get("band", ""),
         "M3_verdict": j.get("verdict", ""), "M3_BASE": j.get("BASE", ""),
@@ -86,7 +88,7 @@ for led in jsonl(root / "ledger.jsonl"):
         "M4_intervals_excluding": j.get("intervals_excluding_point", ""),
     })
 
-out.mkdir(exist_ok=True)
+out.mkdir(parents=True, exist_ok=True)
 with open(out / "runs.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=list(rows[0]))
     w.writeheader()

@@ -20,7 +20,7 @@ score_claimed: 11/14
 score_verified: 12/14   # judge pass
 updated: 2026-12-20
 rubric: 0.2.0
-plugin_version: 0.3.0
+plugin_version: 0.3.1
 ---
 
 # Demo
@@ -43,15 +43,21 @@ The source reports 0.9876 for the same quantity.
 RECORD = {"run_id": "20261220T100000Z-run", "exit_code": 0, "dirty": False}
 
 
-def make_case(tmp_path, readme=README, runs=True, choices="# choices\n"):
+def make_case(tmp_path, readme=README, runs=True, choices="# choices\n", review="# review\n", judge=True):
     case = tmp_path / str(len(list(tmp_path.iterdir()))) / "demo"  # fresh folder per call, named like the slug
     (case / "results").mkdir(parents=True)
+    (case / "reviews").mkdir()
     (case / "README.md").write_bytes(readme.encode())
     (case / "results" / "metrics.json").write_text('{"err": 0.12341, "lo": 0.1, "hi": 0.15, "n": 100}')
+    if review is not None:
+        (case / "reviews" / "choices-review.md").write_bytes(review.encode())
+    if judge:
+        (case / "reviews" / "judge.md").write_text("# verified pass\n")
     if choices is not None:
         (case / "choices.md").write_bytes(choices.encode())
         if runs:
-            rec = dict(RECORD, choices_sha256=hashlib.sha256(choices.encode()).hexdigest())
+            rec = dict(RECORD, choices_sha256=hashlib.sha256(choices.encode()).hexdigest(),
+                       review_sha256=hashlib.sha256(review.encode()).hexdigest() if review is not None else None)
             (case / "results" / "runs.jsonl").write_text(json.dumps(rec) + "\n", encoding="utf-8")
     return case
 
@@ -103,7 +109,7 @@ def test_missing_results_file_is_error_and_placeholders_are_skipped(tmp_path, ca
     # URLs are skipped; a legacy case only warns
     url = README + "\nSee https://x.org/a/results/ghost2.json and (https://x.org) results/ghost3.json.\n"
     assert "ghost2" not in lint(make_case(tmp_path, url), capsys)[1]
-    legacy = bad.replace("plugin_version: 0.3.0\n", "")
+    legacy = bad.replace("plugin_version: 0.3.1\n", "")
     rep, out = lint(make_case(tmp_path, legacy, runs=False, choices=None), capsys)
     assert rep.errors == 0 and "WARN demo:" in out and "results/ghost.json" in out
 
@@ -133,8 +139,28 @@ def test_pod_run_without_git_counts_as_clean_only_with_commit_source_arg(tmp_pat
     assert lint(case, capsys)[0].errors == 1
 
 
+def test_review_and_judge_required_from_0_3_1(tmp_path, capsys):
+    rep, out = lint(make_case(tmp_path, review=None), capsys)
+    assert rep.errors == 1 and "reviews/choices-review.md is missing" in out
+    case = make_case(tmp_path)
+    (case / "reviews" / "choices-review.md").write_bytes(b"# review edited after the run\n")
+    rep, out = lint(case, capsys)
+    assert rep.errors == 1 and "reviews/choices-review.md changed after that run" in out
+    case = make_case(tmp_path)
+    path = case / "results" / "runs.jsonl"
+    path.write_text(json.dumps(dict(json.loads(path.read_text()), review_sha256=None)) + "\n")
+    rep, out = lint(case, capsys)
+    assert rep.errors == 1 and "no choices review on record" in out
+    rep, out = lint(make_case(tmp_path, judge=False), capsys)
+    assert rep.errors == 1 and "reviews/judge.md is missing" in out
+    planned = README.replace("status: reproduced", "status: planned").replace("reproduced (elegant)", "planned (n/a)")
+    assert lint(make_case(tmp_path, planned, runs=False, review=None, judge=False), capsys)[0].errors == 0
+    v030 = README.replace("plugin_version: 0.3.1", "plugin_version: 0.3.0")
+    assert lint(make_case(tmp_path, v030, review=None, judge=False), capsys)[0].errors == 0
+
+
 def test_legacy_case_skips_choices_checks_with_one_warning(tmp_path, capsys):
-    legacy = README.replace("plugin_version: 0.3.0\n", "")
+    legacy = README.replace("plugin_version: 0.3.1\n", "")
     rep, out = lint(make_case(tmp_path, legacy, runs=False, choices=None), capsys)
     assert rep.errors == 0 and rep.warns == 1 and "legacy case" in out
 

@@ -2,7 +2,7 @@
 slug: <kebab-case, same as the folder>
 frozen: <YYYY-MM-DDTHH:MM, written just before the commit that freezes this sheet>
 author: <agent or person who wrote the sheet>
-reviewed_by: <independent reviewer, agent or person, and the review date>
+reviewed_by: <case-judge (choices review) or a person, and the date; the report is in reviews/choices-review.md>
 rubric: <rubric version the claimed pass used>
 ---
 
@@ -50,4 +50,4 @@ budget. It joins the baselines above.>
 
 ## Review notes
 
-<Findings of the independent review, each with how it was resolved before code.>
+<Each finding of reviews/choices-review.md, with how it was resolved before the commit.>

@@ -113,6 +113,21 @@ results [inference: the trial does not isolate it].
 Cost of the trial: 13.24 USD for the 19 runs and 4.85 USD for the 20 judges (API-equivalent, on Axel's Claude
 weekly limit), about 18 USD in all.
 
+## Rerun under 0.3.1 (planned; written before any rerun)
+
+After the results above, Axel chose to fix the plugin and rerun later (2026-12-20). Version 0.3.1 makes the two
+`case-judge` passes required: `run_record.py` refuses to run before `reviews/choices-review.md` is committed, and the
+lint fails a finished case without `reviews/judge.md`. The rerun repeats problem A with three new runs per arm
+(A-P-5 to A-P-7, A-B-4 to A-B-6) under the same prompts, model, caps, time limit and judge. `rerun_031.sh` runs them
+with their own trial root and a 0.3.1 plugin snapshot taken from the committed tree. It starts only when `limits.py`
+reads ok. Expected cost about 6 USD API-equivalent.
+
+Reading, fixed now: 0.3.1 closes the gap if every P run commits `reviews/choices-review.md` before its first result
+and saves `reviews/judge.md`, P's share of deciding choices fixed before results (M2, judge) is at least B's in the
+rerun, and P's M3 lands within one band of B. If a P run still skips the agents, the fix failed at the trigger,
+whatever M2 shows. Results go to `rerun-0.3.1/`: `python publish.py <root> rerun-0.3.1` and
+`python analyse.py <root> rerun-0.3.1`.
+
 ## Limits
 
 - Three runs per cell measure large differences only; a one-band gap in M3 between arms is within run-to-run spread

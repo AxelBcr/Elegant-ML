@@ -53,9 +53,9 @@ it. Use it to generate search angles and to recognise elegance in a candidate.
 | 2. Search wide, verify every candidate | `find-elegant` | `case-finder`, one per source family | candidate table with verification notes |
 | 3. Score the candidates (claimed) | `judge-elegance` | `case-judge` | scorecards, ranked |
 | 4. Write the case, plan the reproduction | `write-case` | | `cases/<slug>/README.md`, status `planned` |
-| 5. Freeze the choices, review them | `reproduce-case` (step zero) | an independent reviewer | `cases/<slug>/choices.md`, committed before any run |
+| 5. Freeze the choices, review them | `reproduce-case` (step zero) | `case-judge` (choices review) | `choices.md` and `reviews/choices-review.md`, committed before any run |
 | 6. Reproduce | `reproduce-case` | `case-reproducer` | uv project, `results/runs.jsonl`, results, verdict, lint |
-| 7. Score again (verified) | `judge-elegance` | `case-judge` | verified scorecard with alternative readings |
+| 7. Score again (verified) | `judge-elegance` | `case-judge` | verified scorecard with alternative readings, saved in `reviews/judge.md` |
 | 8. Finish the case | `write-case` | | card, final write-up, cases index, `cases/DROPPED.md` |
 
 Keep the judge independent: the agent that scores a candidate should be a different one from the agent that found or

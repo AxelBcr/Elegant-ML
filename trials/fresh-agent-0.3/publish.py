@@ -1,7 +1,7 @@
 """Copy each finished run (write-up, code, small results) and every judge output into this folder.
 
 Data, binary and large files stay out of the repository; each run lists them with size and sha256 in EXCLUDED.txt.
-Usage: python publish.py [trial_root]
+Usage: python publish.py [trial_root [out_folder]]   (out_folder is relative to this folder; default this folder)
 """
 import hashlib
 import json
@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "C:/Users/Axel/AppData/Local/Temp/elegant-ml-trial")
-here = Path(__file__).parent
+here = Path(__file__).parent / (sys.argv[2] if len(sys.argv) > 2 else "")
 runs_out, res = here / "runs", here / "results"
 skip_dirs = {".git", ".venv", "data", "data_raw", "raw", "__pycache__", ".pytest_cache"}
 data_or_binary = re.compile(r"(?i)concrete_data|hour\.csv|day\.csv|winequality|\.(xls|xlsx|zip|npz|npy|parquet|pkl)$")
