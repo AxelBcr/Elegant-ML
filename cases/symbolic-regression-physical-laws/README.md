@@ -23,7 +23,7 @@ data:
     licence: GPL-3.0 (SRBench repository)
     sha256: ec4d843c511d957d3f97f2497045d94b71da4095da486eab4d1cfad4ef0a73ad
 score_claimed: 7/14
-score_verified: n/a
+score_verified: 8/14
 updated: 2026-12-20
 ---
 
@@ -49,8 +49,8 @@ at noise 0 to 0.5625 at 10 % noise ($D = 0.0625$, 95 % interval $[-0.156, 0.281]
 `not-reproduced` by the pre-set rule, which the rule itself reads as good news for the method. The clean-regime claim
 (C1: $R(0) = 0.625 \ge 0.59$) and the extrapolation claim (C3: PySR ahead of the tuned MLP by 0.857 clipped $R^2$,
 interval $[0.472, 1.280]$) match. The scorer decides the margin: six of the twelve noise-free misses are cells where
-the numeric check finds the law and SRBench's scorer rejects its form; under the numeric check $D$ is 0.25 with
-interval $[0.063, 0.469]$ (see Status and verdict).
+the numeric check accepts the formula and SRBench's scorer rejects it (two of them are 30-node approximants of
+I.15.3x); under the numeric check $D$ is 0.25 with interval $[0.063, 0.469]$ (see Status and verdict).
 
 ## The problem
 
@@ -224,6 +224,120 @@ probabilistic selection recover what the default rule loses), the spread of reco
 For contrast, the GBM baseline on the same rubric: PARAMS 0 (hundreds of trees of up to 63 leaves for 1,000 rows),
 READ 1 at best (feature importances), and by construction a constant prediction beyond the last split.
 
+### Verified scorecard: PySR on Feynman laws  (pass: verified)
+
+Scored by the independent judge on the case as run (status `not-reproduced`, commit 768d036), with the pre-set rules
+applied. The Claimed column is copied from the claimed card above.
+
+**Summary.** The judge scores PySR as run in the case at **8 / 14 (57.1 %), partly elegant**. No gate fires and no
+flag is raised. The claimed card was 7 / 14. The one change is BASE, 1 to 2, under the pre-set verified-BASE rule,
+which was committed in 632f1e1, before any run. The case status stays `not-reproduced` under the governing symbolic
+scorer. The post hoc numeric scorer is recorded as an alternative only; it rests on two I.15.3x cells that hold
+30-node approximants of the law.
+
+| Code | Claimed | Verified | Evidence |
+|---|---|---|---|
+| GOAL | 1 | 1 | Optimised: training MSE with adaptive parsimony, `model_selection="best"` (`pysr_arm.py` `regressor()`). Judged: SRBench symbolic recovery and extrapolation R² (README, "Judged metric 1/2"). Both judged metrics are evaluated (`cells.csv` columns `hit`, `r2_ext`). The proxy and the judged metric diverge: median in-range R² is 0.99998 at γ=0.1 while R(0.1)=0.5625 (`metrics.json` `claims.P_and_extrapolation`, `claims.R`). A1 finds 0 selection misses in 1,665 members (`ablations/short.json` `A1`). A2's BIC selection drops R(0.1) to 0.0625. |
+| THEORY | 1 | 1 | The structure is a short closed form over a chosen operator set, with a description-length argument and Fajardo-Fontiveros Eq. 9 (README, "Theory it rests on"). The assumptions listed as "by construction" stay unchecked on data. Assumptions 4 and 5 were tested: A1 `selection_misses` 0 and A4 `R(0) with missed cells refit` 0.6875 (`a4.json`). The Eq. 9 estimate of about 4 sd of signal is labelled [INFERENCE] and the transition was located by no run at higher noise. No residual diagnostics. The search itself is generic evolution. |
+| PARAMS | 1 | 1 | Recovered laws carry 0 to 3 meaningful constants (0.079577 = 1/(4π) in `scorer_audit.csv`). Raw returned formulas hold many more constants: I.12.4 returns complexity 17 and 27 with 4 and 8 constants whose product is 1/(4π) (`cells.csv` rows 56-57). The search has about 30 settings (README, "Parameters"). Constant stability across seeds is not tabulated. |
+| READ | 2 | 2 | When the law is hit, the simplified formula is the law, with named constants (`cells.csv` column `simplified`; `scorer_audit.csv`). The law is hit in 20 of 32 noise-free cells and 18 of 32 at γ=0.1 (`per_law.csv`). Misses are readable but wrong, for example `exp(x0*x1)` for II.11.28 (`cells.csv` row 24). The output carries no reliability signal. |
+| BASE | 1 | 2 (pre-set rule) | C3 = 0.857 [0.472, 1.280], C3b = 0.572 [0.182, 1.017], C3 at γ=0.1 = 1.123 [0.712, 1.502] (`metrics.json` `claims`). All three lower ends are above 0, so `BASE_verified` = 2 (`run.py` `claims()`). Alternative reading B gives 1. |
+| COST | 1 | 1 | Data and code are public, and Python is pinned (`pyproject.toml` `==` pins, `uv.lock`). The main comparison took 2,151 s on 8 Julia threads of a 16-vCPU pod, CPU AMD EPYC 4564P per `pod_logs/pod_A.log` (`timings.json` `A:base`). The first Julia install took 74 s on the pod and 13 min on a cold Windows machine (README, Screen). The full case took 21,382 s on pod A and 5,499 s on pod B. Three commands are needed for the main claim: `uv sync`, `fetch`, `run --part base`. The Julia tree is unlocked: `Project.toml` has `SymbolicRegression = "~2.7.2"` and no committed Manifest. The CPU lock was "not held". Hardware is named, and the thread count is 8, which lies outside the 4-thread rule. |
+| UNC | 0 | 0 | A point formula. The hall of fame lists loss and complexity only (`fronts/base.csv`). No method-level interval or coverage check exists in `src/` or `tests/`. The only coverage test (`tests/test_case.py:92`) checks the case's own bootstrap. |
+
+**Score line.**
+- **Claimed:** 7 / 14 = 50 %, partly elegant.
+- **Verified:** 8 / 14 = **57.1 %**, **partly elegant**.
+- **Case status:** `not-reproduced`, 768d036.
+- **Flags:** none. GOAL is 1 and BASE is 2, so the BASE gate and the proxy-optimised flag do not fire.
+- **C2 under the pre-set rule:** the rule reads C2 as unmatched because the interval [-0.156, 0.281] contains 0, and D̂ = 0.0625 is below 0.25.
+  - `run.py` `claims()` implements it, and the README's own verdict rule states it is "good news for the method".
+  - The rule governs the status and the score.
+  - The upper bound 0.281 leaves room for a true drop of 0.25. The README's power note puts detection at 0.53 for a true D of 0.25.
+  - A4's four-fold budget moved R(0.1) from 0.5625 to 0.5, which is the same size as D̂ (`a4.json`).
+  - The data therefore support "no detected boundary"; a boundary of 0.25 stays possible.
+- **Numeric scorer:** recorded as an alternative only (reading F).
+
+**Contrast rows (verified only).**
+
+| Code | PySR | Best-ML (tuned MLP, chosen 96 / 96) | LogLin (power-law OLS) |
+|---|---|---|---|
+| GOAL | 1 | 1: squared error on standardised target, chosen by CV R², evaluated on extrapolation R² (`cells.csv`). It has no formula, so recovery is undefined. | 1: OLS on ln\|y\|, evaluated on both judged metrics (`cells.csv`) |
+| THEORY | 1 | 0: generic capacity | 1: power-law form stated in words; it fails on 9 of 16 laws (A7 "other", PySR minus LogLin 1.017 [0.406, 1.595]) and by design on II.6.11 and II.6.15b (README, Screen) |
+| PARAMS | 1 | 0: (64,64) to (128,128) nets for n=1,000, uncounted by the case | 1: at most 5 constants; exponents drift up to about 0.07 at γ=0.1 (`cells.csv` rows 456-457); spread unreported |
+| READ | 2 | 0 | 1: exact for monomials; II.11.28 returns exponents 0.12 and 0.13 (`cells.csv` row 404) |
+| BASE | 2 | 0: loses by C3 0.857 [0.472, 1.280]; median extrapolation R² 0.142 against 1.000; in-range 0.9998 against 1.0000 (`claims.P_and_extrapolation`) | 0: loses by C3b 0.572 [0.182, 1.017] |
+| COST | 1 | 2: 48 jobs in 166 s on 8 processes (`metrics.json` `step_seconds`), no Julia | 2: closed form |
+| UNC | 0 | 0 | 0 |
+| **Total** | **8 / 14 (57 %)** | **3 / 14 (21 %), not elegant; BASE gate gives "simplification"** | **6 / 14 (43 %); BASE gate gives "simplification"** |
+
+LogLin holds two points that the results section also records (`results/loglin_and_miss_breakdown.json`):
+- On the 7 monomial laws it ties PySR exactly on extrapolation (A7, C3b = -2.4e-12 [-7.3e-12, 0.0]).
+- At γ=0 it hits all 14 monomial cells (R(0) = 7/16 = 0.4375, the judge's count of `hit`=True LogLin rows in `cells.csv`), against PySR's 13 of 14 monomial cells (6.5 / 7).
+
+At γ=0.01 and 0.1 LogLin has no symbolic hit, because SRBench's 3-decimal rounding rejects exponents such as 1.0227.
+
+**Red flags.**
+1. **Post hoc numeric alternative rests on formulas that approximate the law.**
+   - The numeric check's I.15.3x hits (`cells.csv` rows 62-63, `numeric_dev` 5.7e-4 and 1.1e-5) are 30-node approximants at `maxsize`. The 30-node maximum is a limit of the search configuration. They approximate the law.
+   - From `per_law.csv`, removing I.15.3x gives numeric R(0) = 12 / 16 = 0.75 and D = 3.0 / 16 = **0.1875, below 0.25**. This is hand arithmetic, not a run.
+   - The README listed I.15.3x among "formulas right or near-right" (Limits), which overstated it; that line is corrected in this README.
+   - II.34.29a seed 0 is `12.2*x0*x1*sin(0.00702/x2)`, a near-linear `sin` of a tiny argument, and also an approximation.
+2. **Form-dependent symbolic scorer.** II.6.15b misses at γ=0 and 0.01 as `sin·cos` and hits at γ=0.1 as `sin(x2+x2)` (README, per-law reading). The exact forms of three laws score as misses (`scorer_audit.csv`, `metrics.json` `scorer_audit.laws_missed`). The scorer tolerates an additive offset or scale (A11 strict: R(0) 0.531).
+3. **Baseline coverage.**
+   - Exact recovery has no same-setup comparison. SRBench's published runs used 75,000 rows and 8 h or 1M evaluations, against 1,000 rows and 25 s here, so they are fixed references.
+   - LogLin's recovery rates exist in `cells.csv` and are summarised in the results section.
+   - A power-law fit with exponents rounded to the nearest half-integer was run in no arm. It would plausibly recover the 7 monomials at γ=0.1, including III.21.20, which PySR misses.
+   - AIFeynman's R(0) of 0.693 exceeds PySR's 0.625 on this subset (15 laws).
+   - A8's MLP on log coordinates matches PySR at γ=0 on 14 laws: 0.184 [-0.158, 0.593].
+4. **Prior knowledge in the method.**
+   - The operator set matches the laws: `cos` was added so a cosine needs no phase constant, SRBench's size constraints were dropped because I.6.2b needs 13 nodes inside `exp`, and the eligibility rule removed the three laws that need arcsin or tanh.
+   - The baselines get no comparable prior except LogLin and A8.
+   - The case states this ("favours symbolic regression by design", Risks).
+5. **Timing and determinism.**
+   - Multithreaded PySR is non-deterministic and the 25 s limit makes effort CPU-dependent. Reruns can change hits.
+   - The CPU lock was "not held; machine shared with other runs".
+   - Pod A's CPU differs from the hand-over note, and the case records this.
+   - No 4-thread or laptop run exists. C1 (R(0) 0.625, lower bound 0.406 against the 0.59 threshold) matches on the point estimate only.
+6. **Ablation quality.**
+   - A6 (gplearn) ran one seed with 184 generations and median 65 s, and `a6_cells.csv` shows bloated formulas. gplearn's default function set has no `exp`, which the README leaves undiscussed.
+   - A5 (`denoise`) took 12,152 s against a planned 30 min.
+   - A4 shows run-to-run variation as large as D̂.
+7. **Small design.** Sixteen laws, two seeds, one extrapolation window of +50 % per axis. The extrapolation clip at -1 lets an unrecovered law cost PySR as well: I.6.2a at γ=0.1 returns `-0.137 + 0.393/x0` with R²ext ≈ -510 (`a3_cells.csv`).
+8. No leakage found. The in-range rows are disjoint from the training rows (`data.py` `cell()`). Noise is on training targets only, the early stop uses training targets, and baselines are tuned on seed 0 and refitted on seed 1.
+
+**Alternative readings, with totals.**
+
+| Reading | Change | Total | Band |
+|---|---|---|---|
+| **A (governing)** | pre-set verified BASE rule | **8 / 14 = 57.1 %** | partly elegant |
+| B | BASE 1: exact recovery has no same-setup strong baseline; A8 ties at γ=0; LogLin's recovery ties on monomials | 7 / 14 = 50 % | partly elegant |
+| C | B plus THEORY 0, as the batch A judge noted for PySR (generic search; assumptions by construction; operator set from the laws) | 6 / 14 = 42.9 % | partly elegant |
+| D | C plus READ 1: about 37 to 44 % of fits return a wrong formula with no reliability signal | 5 / 14 = 35.7 % | not elegant |
+| E | COST 2: main comparison about 36 min plus 13 min Julia, about 49 min on named 8-thread hardware | 9 / 14 = 64.3 % | elegant |
+| F | Numeric scorer, post hoc (D 0.25 [0.0625, 0.469]) | 8 / 14 | the status flips to `reproduced`, and no rubric criterion changes |
+
+The judge keeps B to D as alternatives. READ stays 2 in the governing card because the anchor concerns the output when it names the law.
+
+**BASE 2 against the rubric.**
+- The pre-set rule is consistent with anchor 2 on the extrapolation metric. The comparison is out of sample, tuned, and uses a bootstrap interval, and A9's larger search leaves PySR ahead (0.751 [0.348, 1.177]).
+- The rubric asks for the strongest reasonable alternative on the judged metric, with uncertainty. Exact recovery, the other judged metric, has no baseline run in the same setup, which is why B exists.
+- That gap leaves the gate untriggered. A BASE of 0 needs a loss beyond noise, and none is shown.
+
+**Open checks that would move a score.**
+
+| Check | Moves | Direction |
+|---|---|---|
+| Run a rounding-snapped power-law fit, plus A8's log-MLP on all 16 laws and LogLin's recovery table, on the existing 96 cells | BASE | 2 to 1 if they match or beat PySR on recovery at γ=0.1 or extrapolation; confirms 2 otherwise |
+| Run AIFeynman, Operon and GP-GOMEA on the same 1,000-row cells | BASE | 2 to 1 if one wins at γ=0; confirms 2 otherwise |
+| Rerun the main grid with 10 or more seeds and all 77 eligible laws, or add γ above 0.1 to locate the real boundary and compare it with Eq. 9 | THEORY | 1 to 2 if the measured transition matches the predicted one |
+| Report recovered constants per seed with spreads | PARAMS | 1 to 2 |
+| Run the main grid on a 4-thread or 8-thread laptop-class machine with a cold Julia install, and write a Julia Manifest | COST | 1 to 2 if C1 still holds (R(0) at or above 0.59) and total time is under 1 h; lower if C1 fails at half effort |
+| Add method-level uncertainty (hall-of-fame posterior or constant intervals) with held-out coverage against a tolerance fixed before the run | UNC | 0 to 1 for unchecked intervals; to 2 only with a pre-set tolerance and passing coverage |
+| Hand-review I.15.3x and II.34.29a numeric hits | status only | numeric D falls to about 0.19 or lower, so the alternative no longer reaches `reproduced` |
+
+Edits to the judge's text: rephrased for the writing rules in THEORY, the C2 bullets, red flags 1, 3 and 6, the BASE gate sentence and the PARAMS and COST rows (contrastive negations became direct statements); added the corrected I.15.3x line note and PySR's 13 of 14 monomial cells beside the judge's 6.5 / 7; left out the judge's spot-check table, Sources and Gaps, whose findings are applied in Results.
+
 ## Results
 
 Every cell below is filled from the pod runs of 2026-12-17 (archives imported 2026-12-20; files under `results/`);
@@ -285,12 +399,19 @@ the tolerances were fixed before any model was fitted. Intervals are 95 % percen
 | C2 (key) | $D = R(0) - R(0.1)$, PySR | AI Feynman 1.00 (16/16 to 0/16, derived from Tables IV, V); SRBench AIFeynman 0.65 (69.3 % to 4.0 %, rescored over 15 laws at each level; 0.63 paired over the 14 laws with runs at both) | $\hat D = 0.0625$, interval $[-0.156, 0.281]$; $R(0) = 0.625$, $R(0.1) = 0.5625$ $[0.313, 0.812]$; sign test $p = 0.69$ (4 of 6 nonzero differences positive), Wilcoxon $p = 0.78$; per seed 0.000 and 0.125 (`results/metrics.json`, `claims.C2`, `claims.R`) | $\hat D \ge 0.25$ and the lower end of its 95 % interval above 0 | no |
 | C2b | $D_{0.01} = R(0) - R(0.01)$, PySR | AI Feynman 0.50 (8/16 lost); SRBench AIFeynman 0.60 | $\hat D_{0.01} = -0.031$, interval $[-0.156, 0.094]$; $R(0.01) = 0.656$ (`claims.C2b`, `claims.R`) | reported only | n/a |
 | C3 | $\Delta_{\mathrm{ext}}(0)$, PySR minus Best-ML, clipped $R^2_{\mathrm{ext}}$ | PySR ahead (de França et al. Section II, no number) | 0.857, interval $[0.472, 1.280]$ (`claims.C3`); median $R^2_{\mathrm{ext}}$ 1.000 against 0.142; share at or above 0.99: 0.8125 against 0.0 (`claims.P_and_extrapolation`) | lower end of the 95 % interval above 0 | yes |
-| C3b | $\Delta_{\mathrm{ext}}(0)$, PySR minus LogLin | none | 0.572, interval $[0.182, 1.017]$, reading "beats" (`claims.C3b`); equal to LogLin on the 7 monomial laws (A7) | reported; "beats" when the lower end is above 0, "loses" when the upper end is below 0, "ties" otherwise | n/a |
+| C3b | $\Delta_{\mathrm{ext}}(0)$, PySR minus LogLin | none | 0.572, interval $[0.182, 1.017]$, reading "beats" (`claims.C3b`); on the 7 monomial laws PySR equals LogLin at $\gamma = 0$ (A7: largest per-cell difference in clipped $R^2$ $2.3\times10^{-11}$; over all noise levels 0.125); LogLin recovery in the next paragraph (`results/loglin_and_miss_breakdown.json`) | reported; "beats" when the lower end is above 0, "loses" when the upper end is below 0, "ties" otherwise | n/a |
 | C4 | $\Delta_{\mathrm{ext}}(0) - \Delta_{\mathrm{ext}}(0.1)$ | none; the case's lesson predicts a shrink | $-0.266$, interval $[-0.597, 0.126]$ (`claims.C4`); the advantage over Best-ML is 0.857 at $\gamma = 0$ and 1.123 $[0.712, 1.502]$ at $\gamma = 0.1$ (`claims.C3_at_0.1`) | lower end of the 95 % interval above 0 | no |
 | P | median in-range $R^2$ per arm and noise level | none | PySR 1.0000 / 1.0000 / 0.99998; Best-ML 0.99982 / 0.99980 / 0.99522; GBM 0.9766 / 0.9750 / 0.9617; LogLin 0.9819 / 0.9824 / 0.9804, at $\gamma$ = 0 / 0.01 / 0.1 (`claims.P_and_extrapolation`) | reported only | n/a |
 
 Best-ML equals the tuned MLP in all 96 cells (the MLP's 3-fold CV $R^2$ beat the GBM's every time:
 `results/cells.csv`, column `chosen`).
+
+LogLin on exact recovery (recount of `results/cells.csv`, column `hit`, written to
+`results/loglin_and_miss_breakdown.json`): at $\gamma = 0$ it hits all 14 monomial cells (7 laws × 2 seeds) and none of
+the other 18, so its $R(0) = 7/16 = 0.4375$; at $\gamma = 0.01$ and 0.1 it has no symbolic hit (SRBench's 3-decimal
+rounding rejects fitted exponents such as 1.0227). PySR hits 13, 13 and 12 of the 14 monomial cells at $\gamma$ = 0 /
+0.01 / 0.1, and 7, 8 and 6 of the 18 other cells. On the monomial laws, then, a log-log regression matches PySR in
+extrapolation at $\gamma = 0$ and in recovery at $\gamma = 0$, while PySR keeps its recoveries under noise.
 
 ### Status and verdict
 
@@ -307,6 +428,11 @@ Alternative readings, recorded beside the verdict (the pre-set rule governs; non
   would be `reproduced` (C1 and C3 also match). The whole difference sits at $\gamma = 0$: all 18 symbolic hits at
   $\gamma = 0.1$ are numeric hits, while 6 of the 12 symbolic misses at $\gamma = 0$ are numeric hits. A numeric hit
   at $10^{-3}$ also accepts near-equivalent formulas, so it is a more lenient rule than SRBench's.
+  The numeric alternative rests partly on two I.15.3x cells (seeds 0 and 1) whose formulas hold 30 nodes, the search's
+  `maxsize`, and approximate the law (numeric deviation $5.7\times10^{-4}$ and $1.1\times10^{-5}$;
+  `results/loglin_and_miss_breakdown.json`). With I.15.3x counted as a miss at both levels the numeric $D$ is
+  $3/16 = 0.1875$, below 0.25 (arithmetic on `results/per_law.csv`, same file). II.34.29a seed 0 is also an
+  approximation (`x0*x1*sin(0.00702/x2)` times a constant).
 - **Scorer cap.** Excluding the three laws whose exact form the scorer rejects (II.6.15b, II.11.28, I.15.3x; scorer
   audit, `results/scorer_audit.csv`): $D = 0.154$ $[-0.038, 0.346]$ on 13 laws, $R(0) = 0.769$
   (`results/metrics.json`, `claims.without_audit_laws`).
@@ -314,7 +440,7 @@ Alternative readings, recorded beside the verdict (the pre-set rule governs; non
   on the selected formulas, 0.031 on the whole hall of fame.
 - **Verified BASE by the pre-set rule** (C3 and C3b lower ends above 0 at $\gamma = 0$, C3 lower end above 0 at
   $\gamma = 0.1$): 2. It rests on extrapolation only, since exact recovery has fixed references. The independent
-  judge scores the card; `score_verified` stays n/a here.
+  judge's verified card (8 / 14, `score_verified`) is in the section "Verified scorecard" above Results.
 
 **Per-law recovery** (mean of two seeds; `results/per_law.csv`):
 
@@ -345,12 +471,16 @@ What the table shows (all from `results/cells.csv` and `results/per_law.csv`):
   with `sin(x2 + x2)`, the form the scorer can match [INFERENCE from the audit of the exact forms].
 - By law class (post hoc, `results/posthoc.json`): the 7 monomial laws go from 0.929 to 0.857, the 9 other laws from
   0.389 to 0.333. Recovery is a property of the law (I.6.2b, I.15.3x and II.11.28 never hit at any noise level).
-- The twelve noise-free misses: 6 cells of the three audit laws (II.6.15b, II.11.28, I.15.3x, two seeds each, scorer
-  cap), 1 early-stopped near-exact formula with a phase constant (III.15.12 seed 1: `sin(4.712401 - x1*x2)`), 1
-  early-stopped formula with nested constants (II.34.29a seed 0), and 4 search misses (III.8.54 seed 0, I.6.2a seed 0,
-  I.6.2b both seeds; in-range $R^2$ between 0.57 and 0.9996). 25 of the 32 noise-free fits ended on the early-stop
-  condition (`results/metrics.json`, `pysr_fits.early_stops`); 5 of the 12 misses are early stops. One symbolic
-  check hit its timeout (I.6.2b, $\gamma = 0.1$, seed 1) and counts as a miss.
+- The twelve noise-free misses (`results/loglin_and_miss_breakdown.json`, `gamma0_misses`): 4 cells of two scorer-audit
+  laws whose formulas the numeric check accepts (II.6.15b two seeds, early stops; I.15.3x two seeds, 30-node
+  approximants at `maxsize`), 2 near-exact formulas (III.15.12 seed 1: `sin(4.712401 - x1*x2)`, an early stop with a
+  phase constant; II.34.29a seed 0, an early stop with nested constants), and 6 search misses (III.8.54 seed 0,
+  I.6.2a seed 0, I.6.2b both seeds, II.11.28 both seeds; in-range $R^2$ between 0.57 and 1.0 and numeric check
+  failed in all six). II.11.28 is an audit law whose exact form the scorer rejects, yet its two cells hold neither
+  the law nor an approximant (extrapolation $R^2$ 0.979 and 0.909). 25 of the 32 noise-free fits ended on the
+  early-stop condition (`results/metrics.json`, `pysr_fits.early_stops`; the grid holds none at $\gamma > 0$); 5 of the
+  12 misses are early stops (III.15.12, II.34.29a, II.11.28 seed 0, II.6.15b two seeds). One symbolic check hit its
+  timeout (I.6.2b, $\gamma = 0.1$, seed 1) and counts as a miss.
 - Sympy re-scoring: the 64 PySR cells at $\gamma = 0$ and $\gamma = 0.1$ were re-scored on the desktop (Windows,
   sympy 1.14.0, 2 workers, 139 s) from the stored formulas; 0 disagreements with the pod's `hit` and `strict` columns
   (`results/rescore_check.json`). All claim statistics were recomputed from `results/cells.csv` with the case's
@@ -368,7 +498,7 @@ Intervals are 95 % bootstrap intervals over the 16 laws; "base" is the main run'
 | A4 | search-budget effect (100 s) | $R(0.1) = 0.5$ $[0.25, 0.75]$ (snapped 0.625); the 12 missed noise-free cells refitted give $R(0) = 0.6875$ $[0.469, 0.875]$; $D = 0.1875$ $[0.031, 0.375]$ | `ablations/a4.json` | four times the budget lowers $R(0.1)$ to 0.5 (base 0.5625), within the run-to-run variation of a multithreaded search [INFERENCE]; $D$ stays below 0.25 |
 | A5 | PySR's own denoising removes the boundary | `denoise=True`: $R(0.01) = 0.1875$, $R(0.1) = 0.094$ $[0.0, 0.1875]$; against base $R(0)$: 0.531 $[0.313, 0.75]$; median fit wall time 179 s | `ablations/a5.json` | denoising lowers recovery; it creates a drop |
 | A6 | boundary belongs to constant-optimising engines (gplearn) | seed 0, 184 generations, median 65 s per fit: $R$ 0.125 / 0.125 / 0.0625, $D = 0.0625$ $[0.0, 0.1875]$; hits only on II.27.16 and II.27.18; median in-range $R^2$ between $-0.05$ and 0.22 | `ablations/a6.json` | flat at a low level; this gplearn setting fits poorly in 65 s (see Limits), so the arm is a weak test of the explanation |
-| A7 | edge comes only from power laws | monomial laws (7): $\Delta_{\mathrm{ext}}$ against Best-ML 0.815 $[0.286, 1.408]$, against LogLin 0.000 $[0.000, 0.000]$; other laws (9): 0.890 $[0.334, 1.455]$ and 1.017 $[0.406, 1.595]$ | `ablations/short.json` | on monomials PySR matches LogLin exactly; on the other 9 laws it beats both |
+| A7 | edge comes only from power laws | monomial laws (7): $\Delta_{\mathrm{ext}}$ against Best-ML 0.815 $[0.286, 1.408]$, against LogLin 0.000 $[0.000, 0.000]$; other laws (9): 0.890 $[0.334, 1.455]$ and 1.017 $[0.406, 1.595]$ | `ablations/short.json` | on monomials PySR matches LogLin exactly at $\gamma = 0$; on the other 9 laws it beats both |
 | A8 | baselines lose only through representation | 14 laws; MLP on logs: PySR minus MLPlog 0.184 $[-0.158, 0.593]$ at $\gamma = 0$, 0.364 $[0.139, 0.648]$ at 0.01, 0.697 $[0.366, 1.054]$ at 0.1; MLPlog minus MLP 0.525 $[0.189, 0.916]$ at 0 | `ablations/short.json` | log coordinates close the noise-free gap (interval contains 0) and keep PySR ahead under noise |
 | A9 | baselines under-tuned | larger search: BestML_A9 minus BestML +0.106 $[0.009, 0.232]$ at 0 and $-0.039$ $[-0.128, 0.037]$ at 0.1; PySR minus BestML_A9 0.751 $[0.348, 1.177]$ at 0 and 1.162 $[0.732, 1.561]$ at 0.1 | `ablations/short.json` | C3 survives the larger search |
 | A10 | chosen extrapolation distance | PySR minus Best-ML at $\gamma = 0$: 0.710 $[0.307, 1.139]$ (width 0.25), 1.053 $[0.700, 1.420]$ (width 1.0); at 0.1: 0.946 and 1.280; PySR minus LogLin at 0: 0.587 and 0.473; at 0.1: 0.549 and 0.418 (all lower ends above 0) | `ablations/short.json` | the edge holds and grows with distance |
@@ -538,7 +668,7 @@ looked at them. No model was fitted and no search was run.
 
   | Method | Noise 0 | 0.001 | 0.01 | 0.1 | In-range $R^2 > 0.999$ at 0 / 0.1 |
   |---|---|---|---|---|---|
-  | AIFeynman | 69.3 % | 31.2 % | 9.3 % | 4.0 % | 86.7 % / 24.7 % |
+  | AIFeynman | 69.3 % | 31.2 % | 9.3 % | 4.0 % | 86.7 % / 26.8 % |
   | GP-GOMEA | 35.9 % | 17.5 % | 10.0 % | 4.4 % | 88.3 % / 91.9 % |
   | AFP_FE | 35.6 % | 24.4 % | 25.0 % | 16.9 % | 70.6 % / 75.6 % |
   | AFP | 31.2 % | 26.9 % | 20.6 % | 15.0 % | 58.6 % / 58.1 % |
@@ -800,7 +930,8 @@ Findings:
 - Extrapolation follows the formula: PySR's median $R^2_{\mathrm{ext}}$ is above 0.9999 at every noise level while the
   tuned MLP's is 0.14, 0.37 and $-0.65$ and the boosted trees' is near $-2$ (`claims.P_and_extrapolation`); the
   advantage over Best-ML is 0.857 at noise 0 and 1.123 at 0.1, so it grows with noise in this design (C4 fails).
-  Against power-law regression PySR ties on the 7 monomial laws and wins on the other 9 (A7); an MLP trained on log
+  Against power-law regression PySR ties on the 7 monomial laws at noise 0 (LogLin also recovers all 14 monomial cells
+  there, R(0) = 0.4375, and none at noise 0.01 or 0.1) and wins on the other 9 (A7); an MLP trained on log
   coordinates closes the noise-free gap (A8).
 - In-range accuracy separates from recovery: at 10 % noise the tuned MLP still has a median in-range $R^2$ of 0.995
   and no recovery (it has no formula).
@@ -830,7 +961,9 @@ Derived before the runs:
 
 - The status rests on the pre-set symbolic scorer. Under the numeric check $D = 0.25$ with an interval above 0, so the
   status would flip to `reproduced`; the margin between the two readings is six noise-free cells (III.15.12, II.34.29a,
-  II.6.15b and I.15.3x, whose formulas are right or near-right and rejected by the scorer or an early stop).
+  II.6.15b and I.15.3x). Two are exact-form misses of the scorer (II.6.15b), two are near-exact early stops
+  (III.15.12, II.34.29a) and two are 30-node approximants of I.15.3x; with I.15.3x counted as a miss the numeric $D$
+  is 0.1875, below the 0.25 rule.
 - Sixteen laws and two seeds: the interval of $D$ has a half-width of 0.22, so a true drop of 0.15 to 0.25 stays
   undetected (power in Statistics). Multithreaded PySR is non-deterministic: A4's four-fold budget gave $R(0.1)$ of
   0.5 against 0.5625 in the main run.
