@@ -51,7 +51,33 @@
  },
  "C2a_retrained": {
   "SanJac_10": {
-   "runs": {}
+   "runs": {
+    "1553": {
+     "tll": 1.0707639904455706,
+     "sll": -6.386551198634234,
+     "n": 4400,
+     "dir": "npp/out_E1/SanJac_10_autoint_stpp_seed_1553"
+    },
+    "1554": {
+     "tll": 1.0697064318982037,
+     "sll": -6.38420454881408,
+     "n": 4400,
+     "dir": "npp/out_E1/SanJac_10_autoint_stpp_seed_1554"
+    },
+    "1555": {
+     "tll": 1.0684961580417374,
+     "sll": -6.405502541498705,
+     "n": 4400,
+     "dir": "npp/out_E1/SanJac_10_autoint_stpp_seed_1555"
+    }
+   },
+   "rerun_tll": 1.0696555267951704,
+   "rerun_sll": -6.392086096315673,
+   "published_tll": 1.0618749062220256,
+   "published_sll": -6.3965684572855634,
+   "tolerance_tll": 0.1,
+   "tolerance_sll": 0.1,
+   "match": true
   },
   "SCEDC_30": {
    "runs": {
@@ -119,15 +145,15 @@
   },
   "AutoSTPP_SanJac_10": {
    "runs": {
-    "1553": "npp/out/SanJac_10_autoint_stpp_seed_1553",
-    "1554": "npp/out/SanJac_10_autoint_stpp_seed_1554",
-    "1555": "npp/out/SanJac_10_autoint_stpp_seed_1555"
+    "1553": "npp/out_E1/SanJac_10_autoint_stpp_seed_1553",
+    "1554": "npp/out_E1/SanJac_10_autoint_stpp_seed_1554",
+    "1555": "npp/out_E1/SanJac_10_autoint_stpp_seed_1555"
    },
    "n": 4399,
    "mean": {
-    "LL": -5.323329113392774,
-    "TLL": 1.0695810792951448,
-    "SLL": -6.392910192236266
+    "LL": -5.322736470032852,
+    "TLL": 1.0694832463621091,
+    "SLL": -6.392219737378758
    }
   },
   "DeepSTPP_SCEDC_30": {
@@ -157,16 +183,79 @@
    }
   }
  },
- "lr_check": null,
- "C3_AutoSTPP_arm": {
-  "rule": "learning-rate check incomplete, the source's 0.004; C2a misses: retrained source configs",
-  "runs": {
-   "1553": null,
-   "1554": null,
-   "1555": null
+ "lr_check": {
+  "val_nll": {
+   "0p001": 6.1470537185668945,
+   "0p004": 6.094606876373291,
+   "0p01": 6.276821613311768
   },
-  "complete": false,
-  "scored_instead": "committed checkpoints (selected arm incomplete)"
+  "configs": {
+   "0p001": "SanJac_10_lr0p001_autoint_stpp_seed_1553",
+   "0p004": "SanJac_10_autoint_stpp_seed_1553",
+   "0p01": "SanJac_10_lr0p01_autoint_stpp_seed_1553"
+  },
+  "winner": "0p004",
+  "winner_rate": 0.004,
+  "batch_C_needed": false,
+  "complete": true
+ },
+ "C3_AutoSTPP_arm": {
+  "rule": "0.004 wins; C2a misses: retrained source configs",
+  "runs": {
+   "1553": "npp/out_E1/SanJac_10_autoint_stpp_seed_1553",
+   "1554": "npp/out_E1/SanJac_10_autoint_stpp_seed_1554",
+   "1555": "npp/out_E1/SanJac_10_autoint_stpp_seed_1555"
+  },
+  "complete": true
+ },
+ "C3_AutoSTPP_committed": {
+  "AutoSTPP_committed": {
+   "n_shared": 4399,
+   "n_etas": 4399,
+   "n_npp": 4400,
+   "LL": {
+    "delta": 1.060061547769572,
+    "ci95": [
+     0.9830809969637985,
+     1.126337559902018
+    ],
+    "ci975": [
+     0.9734974429532663,
+     1.1356050191504843
+    ],
+    "se": 0.036759092218852374,
+    "p_one_sided": 9.999000099990002e-05,
+    "n_events": 4399
+   },
+   "TLL": {
+    "delta": 0.06392328434405681,
+    "ci95": [
+     0.016140893322324514,
+     0.12750561150928685
+    ],
+    "ci975": [
+     0.014441728449417232,
+     0.14505503774007816
+    ],
+    "se": 0.032762212528507834,
+    "p_one_sided": 9.999000099990002e-05,
+    "n_events": 4399
+   },
+   "SLL": {
+    "delta": 0.9961382629738621,
+    "ci95": [
+     0.926801466383393,
+     1.071023568890143
+    ],
+    "ci975": [
+     0.9169600066563217,
+     1.0818254046321323
+    ],
+    "se": 0.03724297839065973,
+    "p_one_sided": 9.999000099990002e-05,
+    "n_events": 4399
+   }
+  }
  },
  "ablation_pairs": {
   "A1_SanJac_10": {

@@ -1,7 +1,7 @@
 ---
 title: "ETAS, a nine-parameter Hawkes process built on the Omori-Utsu and Gutenberg-Richter laws, against five neural point processes for earthquake forecasting"
 slug: etas-vs-neural-point-processes
-status: planned
+status: partly-reproduced
 domain: earthquake forecasting (spatio-temporal point processes)
 problem: "the conditional intensity of earthquakes in time and space, given all earlier events, judged on the held-out log-likelihood per event and on CSEP consistency tests of daily forecasts"
 sources:
@@ -21,7 +21,7 @@ data:
     sha256: 6893ee79594672caf5a0629e59804b01e29177cd0f369a0aeb007a44962bb2b8
 score_claimed: 11/14
 score_verified: n/a
-updated: 2026-12-17
+updated: 2026-12-20
 ---
 
 # ETAS, a nine-parameter Hawkes process built on the Omori-Utsu and Gutenberg-Richter laws, against five neural point processes for earthquake forecasting
@@ -236,8 +236,11 @@ Targets and tolerances were fixed here before any model was fitted. The CPU part
 RunPod CPU pod (16 vCPU AMD EPYC 4565P, 125 GB) and GPU batch A on an NVIDIA L40S pod (90 minutes, 1.19 USD); the
 cells below come from `results/` (`npp.json` and `comparisons.json` after `import_npp` and `run --part stats`).
 Batch B (NVIDIA A100-SXM4-80GB, 253 minutes, 9.24 USD) trained AutoSTPP on U2's common set (C4, C5's U2 report).
-Still pending: the learning-rate check and the AutoSTPP arm that C3's rule selects (batches E1, D and, if another rate
-wins, C).
+Batch D (184.6 minutes, 4.28 USD) gave no usable model; batches E2 and E1 ran the retrained configs side by side on
+one A100 each. E1 (SanJac_10, 157 minutes of job time) retrained the three U1 AutoSTPP seeds and ran the learning-rate
+check; its seven configs all ended with exit 0 and a passing checkpoint check (`results/npp_e1.json`). The check's
+winner is 0.004 (lowest `val_nll`), so batch C is not needed and C3's AutoSTPP arm is the retrained source configs
+(`results/npp.json`, `C3_AutoSTPP_arm`, complete). No cell below waits for a pod run.
 
 **Evaluation units.**
 
@@ -336,11 +339,11 @@ every model in C3 to C5.
 | C1a | $\overline{\mathrm{TLL}}$, $\overline{\mathrm{SLL}}$ of ETAS, U1 and U2 | 1.1325, -5.3981; 1.8403, -7.6206 (`ll_scores.json`) | 1.1325, -5.3981; 1.8403, -7.6206; per event, largest difference 4e-5 and correlation with `augmented_catalog.csv` above 0.999999 | each within ±0.01; per-event LL correlation with `augmented_catalog.csv` at least 0.999 | yes |
 | C1b | ETAS parameters, U1 and U2 | `parameters_0.json` (e.g. U1 $a$ = 1.256, $\log_{10} c$ = -4.389, $\gamma$ = 0.834) | every parameter within 4e-6 (U1) and 2e-5 (U2); 23 and 19 EM iterations, as the source | each within ±0.02 on its fitted scale ($\log_{10}$ for $\mu, k_0, c, \tau, d$) | yes |
 | C1c | Poisson $\overline{\mathrm{TLL}}$, $\overline{\mathrm{SLL}}$ | 0.7939, -9.2405; -1.0644, -12.9165 | 0.7939, -9.2405; -1.0644, -12.9165 | each within ±0.005 | yes |
-| C2a | per-seed TLL, SLL of AutoSTPP's committed checkpoints, test-only pass, U1 and U2 | `out_metrics.csv` (seeds 1553, 1554, 1555) | U1 seeds 1553, 1554, 1555: TLL 1.0703, 1.0702, 1.0689 (published 1.0700, 1.0494, 1.0662), SLL -6.3949, -6.3940, -6.3894 (-6.3888, -6.4001, -6.4008); U2 TLL 1.3674, 1.3761, 1.3333 (1.3211, 1.3762, 1.4250), SLL -8.2282, -8.2309, -8.2002 (-8.2012, -8.2294, -8.2253). U1 3-seed means 1.0698 / -6.3928 against 1.0619 / -6.3966. All nine `ckpt_check` pass (committed `best.ckpt` tested, unchanged) | each within ±0.001 | no: 10 of 12 values outside ±0.001 (largest gaps 0.021 on U1, 0.092 on U2). Retrained by the source pipeline, as the rule then asks (batch E2, U2, 1,896 events): seeds 1553, 1554, 1555 TLL 1.3645, 1.3488, 1.4249, SLL -8.2223, -8.1996, -8.2186; 3-seed means 1.3794 / -8.2135 against 1.3741 / -8.2186, within ±0.104 / ±0.10 (match). U1 retrained: pending (batch E1) |
+| C2a | per-seed TLL, SLL of AutoSTPP's committed checkpoints, test-only pass, U1 and U2 | `out_metrics.csv` (seeds 1553, 1554, 1555) | U1 seeds 1553, 1554, 1555: TLL 1.0703, 1.0702, 1.0689 (published 1.0700, 1.0494, 1.0662), SLL -6.3949, -6.3940, -6.3894 (-6.3888, -6.4001, -6.4008); U2 TLL 1.3674, 1.3761, 1.3333 (1.3211, 1.3762, 1.4250), SLL -8.2282, -8.2309, -8.2002 (-8.2012, -8.2294, -8.2253). U1 3-seed means 1.0698 / -6.3928 against 1.0619 / -6.3966. All nine `ckpt_check` pass (committed `best.ckpt` tested, unchanged) | each within ±0.001 | no: 10 of 12 values outside ±0.001 (largest gaps 0.021 on U1, 0.092 on U2). Retrained by the source pipeline, as the rule then asks (batch E2, U2, 1,896 events): seeds 1553, 1554, 1555 TLL 1.3645, 1.3488, 1.4249, SLL -8.2223, -8.1996, -8.2186; 3-seed means 1.3794 / -8.2135 against 1.3741 / -8.2186, within ±0.104 / ±0.10 (match). U1 retrained (batch E1, 4,399 events paired): seeds 1553, 1554, 1555 TLL 1.0708, 1.0697, 1.0685, SLL -6.3866, -6.3842, -6.4055; 3-seed means 1.0697 / -6.3921 against 1.0619 / -6.3966, within ±0.10 / ±0.10 (match). Per seed, none of the six U1 and U2 retrained seeds sits within ±0.001 of its published TLL and SLL together (largest gaps 0.020 on U1 seed 1554, 0.043 on U2 seed 1553), so C2a's per-seed tolerance misses and the 3-seed rule after a miss matches on both units (`results/npp_e1.json`) |
 | C2b | 3-seed means of DeepSTPP retrained, source pipeline, U1 and U2 | `out_metrics.csv` (above) | U1 1.0896 / -6.9336 against 1.0819 / -6.9303; U2 1.2533 / -8.8565 against 1.3562 / -8.8446 | each within ±max(0.10, 2 × published seed SD) | yes (U2 TLL inside its tolerance of 0.454, which the four published runs widen) |
-| C3 (key) | $\Delta$ vs AutoSTPP and vs strongest non-neural, total LL, U1 | ETAS -4.266, AutoSTPP -5.335 (`out_metrics.csv`); abstract | strongest non-neural on validation: Hawkes-Gauss; ETAS minus Hawkes-Gauss 0.108 nats per event, 95 % interval [-0.020, 0.272], one-sided $p$ = 0.101 (1-, 7-, 90-day blocks: 0.054, 0.108, 0.082). AutoSTPP, committed checkpoints, paired: 1.060 [0.983, 1.126], $p$ = 0.0001 (the arm C3's rule selects, batch D or the winning rate's seeds, is pending) | Holm on one-sided bootstrap p-values: smaller $p \le 0.0125$ and larger $p \le 0.025$ | no: inconclusive. The larger $p$ is 0.101 whatever the AutoSTPP arm gives |
+| C3 (key) | $\Delta$ vs AutoSTPP and vs strongest non-neural, total LL, U1 | ETAS -4.266, AutoSTPP -5.335 (`out_metrics.csv`); abstract | strongest non-neural on validation: Hawkes-Gauss; ETAS minus Hawkes-Gauss 0.108 nats per event, 95 % interval [-0.020, 0.272], one-sided $p$ = 0.101 (1-, 7-, 90-day blocks: 0.054, 0.108, 0.082). AutoSTPP, the arm C3's rule selects (0.004 wins the check, C2a misses: the retrained source configs of batch E1, 3 seeds), paired: 1.059 [0.988, 1.123], $p$ = 0.0001 (1-, 7-, 90-day blocks: [0.996, 1.121], [0.998, 1.116], [0.971, 1.140]). The committed checkpoints, kept beside it, give 1.060 [0.983, 1.126] | Holm on one-sided bootstrap p-values: smaller $p \le 0.0125$ and larger $p \le 0.025$ | no: inconclusive. The larger $p$ is 0.101, the Hawkes-Gauss arm's, with either AutoSTPP arm |
 | C4 | the same, U2 | -5.780 against -6.845 (different event sets) | on the common set (2,063 events), paired: ETAS minus AutoSTPP (batch B, 3 seeds) 1.045 [0.735, 1.168], $p$ = 0.0001; minus Hawkes-Gauss 0.152 [0.085, 0.187], $p$ = 0.0001; minus DeepSTPP 1.782 [1.254, 2.248]. Holm on U2's family: match | point estimates above 0 and no interval below 0 (reported; outside the BASE decision) | yes |
-| C5 | $\Delta$ on SLL and on TLL vs each NPP, U1 (U2 reported outside the verdict) | spatial: ETAS ahead of all; temporal: comparable (§4.1) | paired on U1: SLL gaps AutoSTPP 0.996 [0.927, 1.071], DeepSTPP 1.537 [1.351, 1.705]; TLL gaps 0.064 [0.016, 0.128], 0.044 [0.016, 0.070]. NSTPP, unpaired: SLL 2.813 [2.414, 3.163], TLL 0.002 [-0.386, 0.474]. U2, paired: AutoSTPP SLL 0.607 [0.533, 0.773], TLL 0.438 [0.090, 0.609]; DeepSTPP SLL 1.238 [1.132, 1.431], TLL 0.543 [0.025, 0.968] | on U1, SLL intervals above 0 and no TLL interval below 0 for DeepSTPP and AutoSTPP; NSTPP through the unpaired fallback | yes, with AutoSTPP's committed checkpoints (to be confirmed on the arm C3's rule selects) |
+| C5 | $\Delta$ on SLL and on TLL vs each NPP, U1 (U2 reported outside the verdict) | spatial: ETAS ahead of all; temporal: comparable (§4.1) | paired on U1, AutoSTPP as retrained in batch E1: SLL gaps AutoSTPP 0.995 [0.924, 1.072], DeepSTPP 1.537 [1.351, 1.705]; TLL gaps 0.064 [0.019, 0.124], 0.044 [0.016, 0.070]. NSTPP, unpaired: SLL 2.813 [2.414, 3.163], TLL 0.002 [-0.386, 0.474]. U2, paired: AutoSTPP SLL 0.607 [0.533, 0.773], TLL 0.438 [0.090, 0.609]; DeepSTPP SLL 1.238 [1.132, 1.431], TLL 0.543 [0.025, 0.968] | on U1, SLL intervals above 0 and no TLL interval below 0 for DeepSTPP and AutoSTPP; NSTPP through the unpaired fallback | yes, on the arm C3's rule selects (the committed checkpoints give the same reading: SLL 0.996 [0.927, 1.071], TLL 0.064 [0.016, 0.128]) |
 | C6 | CSEP pass rates and KS, ETAS, U1 | 95.4, 91.7, 96.6, 94.8 %; 0.151, 0.095, 0.123, 0.076 (Table 2) | 95.2, 94.3, 97.4, 91.4 %; 0.032, 0.088, 0.110, 0.135 (number KS 0.144 with $\delta_1$ in place of $\delta_2$) | each pass rate within ±5 points; each KS within ±0.05 | no: every pass rate within 3.4 points; the number and magnitude KS outside ±0.05 |
 | C7 | CSEP pass rates and KS, ETAS, U2 | case's own (SCEDC_20 row: 92.6, 88.3, 95.9, 90.0 %) | 99.2, 98.5, 95.2, 91.4 %; KS 0.491, 0.114, 0.429, 0.262 against self-consistency 95th percentiles 0.525, 0.143, 0.539, 0.151 | each pass rate at least 90 % and each KS below the 95th percentile of its self-consistency distribution | no: the magnitude KS lies above its 95th percentile |
 | C8 | 90 % parametric-bootstrap intervals (30 refits per unit) and spread over 5 training windows | case's own; Mizrahi et al. Fig. 3 and Fig. 6 | 0 of 30 refits failed per unit; every width bound met; background per day 1.27 to 1.39 around 0.770 (U1) and 0.122 to 0.133 around 0.102 (U2); spread over training windows within every bound on both units | every bound in the stability table under Protocol; at most 3 of 30 refits failed | no: the background interval lies outside ±20 % of the estimate on both units (estimator bias, Limits) |
@@ -352,11 +355,18 @@ Verdict rule: `reproduced` when C1, C2, C3, C5 and C6 match; `partly-reproduced`
 of the point estimates), or when C3 matches and any of these holds: C1, C2, C5 or C6 misses, or the RunPod step is
 absent; `not-reproduced` when C3 is contradicted.
 
-**Where the verdict stands after the CPU run and batch A.** C3's non-neural arm is inconclusive, so C3 cannot match
-whatever the remaining GPU batches give, and the status is `partly-reproduced`: `not-reproduced` would need the
-AutoSTPP arm's paired interval below 0, and the committed checkpoints sit 1.060 nats behind ETAS with an interval of
-[0.983, 1.126]. C2a misses, so by the plan's rule C3's AutoSTPP arm is the retrained source configs (batches D and
-E1) when the learning rate 0.004 wins the check (moved from batch B to E1), and the winning rate's seeds otherwise.
+**Where the verdict stands with every batch imported.** The status is `partly-reproduced`, as the CPU run and batch A
+already implied. C2 reads: C2a's per-seed tolerance (±0.001) misses on the committed checkpoints and on the retrained
+seeds of both units, so C2a counts as missed by its pre-set wording; the retrained 3-seed means match the published
+means within the rule that follows a miss
+(U1 1.0697 / -6.3921 against 1.0619 / -6.3966; U2 1.3794 / -8.2135 against 1.3741 / -8.2186); C2b matches. The
+learning-rate check (`val_nll` 6.147 at 0.001, 6.095 at 0.004, 6.277 at 0.01, seed 1553 of batch E1) is won by the
+source's 0.004, 0.052 below the runner-up, so batch C stays unrun. By the plan's rule (0.004 wins, C2a misses) C3's
+AutoSTPP arm is the three retrained source configs of batch E1: ETAS leads by 1.059 nats per event, 95 % interval
+[0.988, 1.123], $p$ = 0.0001, which clears both Holm thresholds. C3's non-neural arm (Hawkes-Gauss, 0.108 [-0.020,
+0.272], $p$ = 0.101) misses the larger threshold of 0.025, so C3 is inconclusive and cannot match; `not-reproduced`
+would need the AutoSTPP arm's paired interval below 0, which it lies far above. The verdict rule gives
+`partly-reproduced`, unchanged by batches E1 and E2. The AutoSTPP arm and C5 carry no provisional label any longer.
 
 **GOAL evidence.** The exact training log-likelihood at each EM iterate (the case's code, pair cutoff included,
 reference magnitude $M_c - \Delta m/2$) rises at every one of U2's 19 iterates (final -87,415.288). On U1 it rises
@@ -376,7 +386,7 @@ judge's):
 | THEORY | 1: completeness fails on both units, Gutenberg-Richter on U1 | C9 |
 | PARAMS | 1: the background interval lies outside ±20 % on both units; every width bound and the window spread met | C8 |
 | READ | 2: the readable table recomputed from the case's fits, with the C8 intervals | The elegant solution |
-| BASE | 1: C3 inconclusive (0 if the paired AutoSTPP interval lies below 0) | C3 |
+| BASE | 1: C3 inconclusive (0 if the paired AutoSTPP interval lies below 0; the retrained arm's lies at 0.988 to 1.123) | C3 |
 | COST | 2: `uv sync`, `fetch` and `run --part method` in 2.6 minutes on 4 workers of a rented CPU (the stand-in for a laptop CPU), lock file and hashed data | C11 |
 | UNC | 1: every pass rate at least 90 % on both units; four KS distances above their self-consistency 95th percentiles (U1 spatial, pseudo-likelihood and magnitude; U2 magnitude) | C6, C7 |
 
@@ -386,9 +396,9 @@ checkpoints, DeepSTPP retrained).
 
 | # | U1 SanJac_10 | U2 SCEDC_30 | Reading |
 |---|---|---|---|
-| A0 | C3's Hawkes-Gauss $p$: 0.054, 0.108, 0.101, 0.082 for blocks of 1, 7, 30, 90 days; AutoSTPP intervals [0.992, 1.128] to [0.968, 1.142] | | C3's decision is the same at every block length |
-| A1 | main minus no magnitude scaling 0.025 [-0.000, 0.056]; without it ETAS still leads AutoSTPP by 1.035 [0.972, 1.097] and DeepSTPP by 1.556 [1.323, 1.752] | 0.085 [0.012, 0.117]; leads DeepSTPP by 1.697 [1.230, 2.200] | magnitude scaling carries 0.025 of U1's 1.060-nat lead over AutoSTPP |
-| A2 | history cut to the last 20 events: 1.587 [1.524, 1.654]; to the last 30 days: 0.649 [0.533, 0.767]. With 20 events of history ETAS sits 0.53 below AutoSTPP (point estimate, 1.060 - 1.587) | 1.241 [1.040, 1.317]; 0.523 [0.234, 1.260] | long memory carries the lead |
+| A0 | C3's Hawkes-Gauss $p$: 0.054, 0.108, 0.101, 0.082 for blocks of 1, 7, 30, 90 days; AutoSTPP intervals (retrained arm) [0.996, 1.121] to [0.971, 1.140] | | C3's decision is the same at every block length |
+| A1 | main minus no magnitude scaling 0.025 [-0.000, 0.056]; without it ETAS still leads AutoSTPP by 1.035 [0.972, 1.097] and DeepSTPP by 1.556 [1.323, 1.752] | 0.085 [0.012, 0.117]; leads DeepSTPP by 1.697 [1.230, 2.200] | magnitude scaling carries 0.025 of U1's 1.060-nat lead over AutoSTPP (A1 pairs with batch A's committed checkpoints; the retrained arm's lead is 1.059) |
+| A2 | history cut to the last 20 events: 1.587 [1.524, 1.654]; to the last 30 days: 0.649 [0.533, 0.767]. With 20 events of history ETAS sits 0.53 below AutoSTPP (point estimate, 1.059 - 1.587 with the retrained arm; 0.527 with the committed checkpoints) | 1.241 [1.040, 1.317]; 0.523 [0.234, 1.260] | long memory carries the lead |
 | A3 | ETAS minus Hawkes-Gauss 0.108 [-0.020, 0.272]; Hawkes-Gauss minus Separable 2.634; Separable minus Smooth 0.360 | 0.152 [0.085, 0.187]; 4.002; 2.978 | spatial clustering of any shape carries most of the lead over long-term models; the power-law kernel adds 0.11 to 0.15 |
 | A4 | main minus flETAS 0.002 [0.001, 0.003]; minus flETAS with the smoothed background -0.096 [-0.117, -0.078] | 0.152 [0.040, 0.454]; 0.087 [0.001, 0.357] | a smoothed, non-stationary background gains 0.10 on U1 and loses on U2 |
 | A5 | (a) judged minus source convention 0.002 [-0.001, 0.007]; (b) judged minus kernel normalised over $R$ -0.006 [-0.008, -0.004]; (d) $\Delta m$ 0.01: means within 0.0004, magnitude-test KS 0.095 (0.135 in the main run); (e) integer rounding 0.0001 [-0.0002, 0.0004] | (a) 0.001 [-0.022, 0.012]; (b) -0.002 [-0.004, -0.001]; (c) on the NPP pipeline's 1,896 events, against its own runs: AutoSTPP 1.047 [0.681, 1.192], DeepSTPP 1.790 [1.156, 2.033]; (e) 0.000 | conventions move scores by less than 0.01; the published U2 gap (1.064) holds on matched events |
@@ -399,7 +409,7 @@ checkpoints, DeepSTPP retrained).
 
 ## Reproduction
 
-Status: CPU part run; GPU batches A, B, D and E2 run, E1 running, C conditional. Axel's order of 2026-12-17 moves all compute of this case to RunPod: the CPU
+Status: CPU part run; GPU batches A, B, D, E2 and E1 run and imported; batch C not needed. Axel's order of 2026-12-17 moves all compute of this case to RunPod: the CPU
 part ran on a rented CPU pod (`pod/run_on_pod.sh`; cpu5c, 16 vCPU AMD EPYC 4565P, 125 GB; 49.6 minutes, 0.46 USD) on
 2026-12-17, and `method`, `theory`, `stability` and `ablations` finished (outputs in `results/`). Its slow tests
 failed and A8 (WHITE_06) stopped on a column name; after the fixes under Implementation notes, a second CPU pod
@@ -414,8 +424,17 @@ misses; A100-SXM4-80GB, 184.6 minutes, 4.28 USD) finished no config: SanJac_10 s
 limit (best epochs 47 and 72 of 100, no scores), and the other four were stopped at start (`D/out/MISSING.txt`).
 Its six configs moved to E1 (SanJac_10, all three seeds) and E2 (SCEDC_30). E2 ran the three SCEDC_30 configs side
 by side (A100-SXM4-80GB, 62.6 minutes, 2.29 USD; 3,417 to 3,432 s each, both smoke configs and every checkpoint check
-passed) and is imported. E1 was running when this was written; batch C waits for E1's learning-rate check, and the
-AutoSTPP arm of C3 waits for E1.
+passed) and is imported. E1 (SanJac_10; A100-SXM4-80GB, archive file times 18:02 to 20:39 on 2026-12-17, 157 minutes)
+ran the two smoke configs, then the three U1 AutoSTPP seeds and the learning-rate configs at 0.001 and 0.01 side by
+side: 9,171 to 9,210 s per config, all seven configs exit 0 and every checkpoint check passed (`out_E1/status.txt`,
+`results/npp_e1.json`). Its `lr_check.json` names 0.004 the winner, so batch C was never launched. E1 is imported:
+`import_npp` selected C3's AutoSTPP arm by the plan's rule (0.004 wins, C2a misses: the retrained source configs of
+E1), and `run --part stats` recomputed C3 to C5 (`results/comparisons.json`, `results/npp.json`).
+
+Spend (RunPod figures recorded in this README): CPU pods 0.46 and 0.58 USD, batch A 1.19, B 9.24, D 4.28, E2 2.29,
+18.04 USD in all. E1 ran on a community A100 SXM at 1.39 USD per hour; the Lead's spend monitor recorded 4.1 USD for
+it when it ended (2026-12-17 20:55), which brings the case to about 22.1 USD. The Lead's total for the whole project at
+the stop on 2026-12-17 was 40.13 USD, under the 75 USD cap Axel set that day; it covers the other cases too.
 
 ### Data
 
@@ -1102,8 +1121,8 @@ Choices the plan left open, and the places where the code differs from the plan'
   `etas.simulation.ETASSimulation`, which places background events near target events weighted by their background
   probability (0.1° Gaussian) and keeps events outside R as sources; the case's main simulator uses the fitted
   uniform background and drops outside events. The sensitivity reruns C6 in the source's style on U1.
-- **Batch C** needs the winning rate passed to the pod: `--env NPP_LR=0p001` or `--env NPP_LR=0p01`, read from
-  `out_E1/lr_check.json` (batch E1, below).
+- **Batch C** would have needed the winning rate passed to the pod: `--env NPP_LR=0p001` or `--env NPP_LR=0p01`, read
+  from `out_E1/lr_check.json` (batch E1, below). E1's check was won by 0.004, so batch C was not run.
 - **Concurrent batches E1 and E2.** On the A100 pods AutoSTPP trained about twice as slow as Table 5 (84 to 120
   minutes per config): one Python thread at 100 % of a 2.25 GHz EPYC 7742 core drives the GPU at 25 to 30 %, with
   3.7 to 3.9 GB of GPU memory per config. Batch D's SanJac_10 configs hit the 90-minute limit, and batch B stopped
@@ -1115,7 +1134,8 @@ Choices the plan left open, and the places where the code differs from the plan'
   configs side by side and stops if either fails. **E1**: SanJac_10 seeds 1553 and 1555 retrained (1554 too when
   batch D's run did not finish, `--env NPP_E1_1554=1`), and the learning-rate check at 0.001 and 0.01 on seed 1553;
   `out_E1/lr_check.json` takes 0.004's `val_nll` from the retrained seed 1553 run, which is the 0.004 check config
-  under its source name, and counts a rate only when its run ended with exit 0. **E2**: the three SCEDC_30 configs
+  under its source name, and counts a rate only when its run ended with exit 0. E1 ran seed 1554 as well, since batch
+  D's run had not finished. **E2**: the three SCEDC_30 configs
   (C2's report). **C**, when 0.001 or 0.01 wins, runs the same way. Archives hold `out_<batch>/`, since E1 and E2
   configs share their names with batch A's test-only folders; batch D's archive (`out/`) is extracted into
   `data/npp/D/` for the same reason. The script was dry-run in WSL with stubs: seven configs side by side in 11 s
@@ -1216,17 +1236,30 @@ From the screen and the CPU run of 2026-12-17 (the GPU batches may add to them):
 - **Short-term completeness**, as defined (maximum curvature + 0.2 in windows of 200 events), sits above $M_c$ in every
   window on both units (U1 1.3 to 1.4), so its "share above $M_c$" is 1 and carries no contrast between periods.
 - The 60-day CSEP test's per-test pass rates were lost with that archive; the test's pass bounds each gap at 5 points.
-- **CPU threads differ across GPU batches.** Batches E1, E2 and C ran several configs side by side with
+- **CPU threads differ across GPU batches.** Batches E1 and E2 ran several configs side by side with
   `OMP_NUM_THREADS=2` and `MKL_NUM_THREADS=2`; batches A, B and D ran one config at a time with torch's default CPU
   pool, sized from the host's cores. The configs and training settings are the same; the thread count reaches only
   CPU-side operations (dataset creation, collation), where it can change the order of floating-point sums
-  [INFERENCE: no batch was run both ways].
+  [INFERENCE: no batch was run both ways]. The arm that decides C3 (U1, batch E1) and the U2 retraining (E2) both
+  carry the 2-thread setting; the committed-checkpoint passes (A) and the common-set runs (B) do not.
+- **Batch D gave no usable model.** Its two SanJac_10 configs hit the 90-minute limit (no scores) and four were stopped
+  at start; its six configs were rerun in E1 and E2. Batch D contributes no per-event score to any cell.
+- **GPU use and why E1 and E2 ran side by side.** On the slow EPYC hosts of batches B and D a single Python thread
+  drove the GPU at about 30 %, which is why E1 and E2 ran their configs concurrently on one A100. E2 trained three
+  SCEDC_30 configs side by side in 3,417 to 3,432 s each (batch B, one at a time: 4,974 to 5,041 s); E1 trained five
+  SanJac_10 configs side by side in 9,171 to 9,210 s each, above the 90-minute limit that stopped batch D's two
+  SanJac_10 configs (best epochs 47 and 72 of 100 at the stop).
+- **E1 runs and the published seeds.** None of the six retrained seeds matches its published seed within ±0.001; on
+  U1, seed 1554 differs most (TLL 1.0697 against 1.0494 published), while its retrained value sits next to the
+  committed checkpoint's rescore (1.0702) [INFERENCE: the published seed-1554 number may come from another run of
+  the source's pipeline]. The 3-seed means agree within 0.008 (U1 TLL) and 0.005 (U1 SLL).
 - The cases index row (`cases/README.md`) is applied by the Lead.
 - The `etas` rounding finding (x.x5 values binned both ways) could go upstream to the package's maintainers; Axel's call.
-- The verdict's open branch: C3 is inconclusive on its non-neural arm (Hawkes-Gauss 0.108 behind ETAS on U1,
-  interval -0.020 to 0.272, one-sided $p$ 0.054 to 0.108 over block lengths), so the status is at best
-  `partly-reproduced`; it would become `not-reproduced` only if the AutoSTPP arm C3's rule selects put its paired U1
-  interval below 0 (the committed checkpoints give [0.983, 1.126]).
+- The verdict: C3 is inconclusive on its non-neural arm (Hawkes-Gauss 0.108 behind ETAS on U1, interval -0.020 to
+  0.272, one-sided $p$ 0.054 to 0.108 over block lengths), so the status is `partly-reproduced`. The AutoSTPP arm C3's
+  rule selects (retrained, batch E1) puts ETAS ahead by 1.059 [0.988, 1.123], so `not-reproduced` is excluded (the
+  committed checkpoints give [0.983, 1.126]). A stricter reading of the learning-rate check (a rate must beat 0.004 by
+  a margin) would not change the arm, since 0.004 won by 0.052 in `val_nll`.
 - C2a's tolerance (±0.001 per seed) leaves no room for GPU or library differences in a test-only pass; the case kept
   it and reports the miss, with gaps up to 0.021 (U1) and 0.092 (U2) per seed.
 - The circular 30-day block bootstrap covers 0 in 454 of 500 AR(1) replications (phi = 0.8, 731 days), 90.8 %

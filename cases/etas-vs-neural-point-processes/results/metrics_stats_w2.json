@@ -9,7 +9,7 @@
  "python": "3.12.4",
  "seed": 20261217,
  "steps": {
-  "method_statistics_seconds": 12.658073000027798
+  "method_statistics_seconds": 11.987888300000122
  },
  "versions": {
   "etas": "4.1.0",
@@ -18,5 +18,5 @@
   "scipy": "1.18.1",
   "numba": "0.68.1"
  },
- "wall_seconds": 12.658517600037158
+ "wall_seconds": 11.98813970000083
 }
