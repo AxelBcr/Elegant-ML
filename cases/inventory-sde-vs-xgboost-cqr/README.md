@@ -233,7 +233,7 @@ seasonal series.
 
 ### Verified pass (independent judge, 2026-12-17)
 
-An independent judge scored the case as committed in `3a7bb22`, before the arms added after the results (next
+An independent judge scored the case as committed in `060e719`, before the arms added after the results (next
 sections); the base-stock evidence below refers to the 30-pair grid tuned once. The three scorecards, verbatim:
 
 **Problem:** daily replenishment of 50 UCI Online Retail II SKUs with real demand. Supply and inventory are simulated: lead time 3 days, random yield, h=1, b=19, K=0, so the critical fractile is 0.95. The test period is 2011-06-01 to 2011-12-09 (161 days), refit monthly.
@@ -457,7 +457,7 @@ in every setting.
 
 ## Arms added after the results (Axel's request, 2026-12-17)
 
-Three arms added at Axel's request after the results above were committed (`3a7bb22`) and scored by the independent
+Three arms added at Axel's request after the results above were committed (`060e719`) and scored by the independent
 judge. The targets, the tolerances, the verdict and the claimed scorecard stay as they were, and
 `results/metrics.json` is unchanged. Base setting, the 20 supply seeds, $S = 1000$, and the common random numbers and
 bootstrap draws of the base comparison. Command: `uv run python -m inventory_sde_vs_xgboost_cqr.run --part added`

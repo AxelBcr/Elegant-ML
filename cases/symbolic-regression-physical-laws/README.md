@@ -236,12 +236,12 @@ READ 1 at best (feature importances), and by construction a constant prediction 
 
 ### Verified scorecard: PySR on Feynman laws  (pass: verified)
 
-Scored by the independent judge on the case as run (status `not-reproduced`, commit 768d036), with the pre-set rules
+Scored by the independent judge on the case as run (status `not-reproduced`, commit cf72aad), with the pre-set rules
 applied. The Claimed column is copied from the claimed card above.
 
 **Summary.** The judge scores PySR as run in the case at **8 / 14 (57.1 %), partly elegant**. No gate fires and no
 flag is raised. The claimed card was 7 / 14. The one change is BASE, 1 to 2, under the pre-set verified-BASE rule,
-which was committed in 632f1e1, before any run. The case status stays `not-reproduced` under the governing symbolic
+which was committed in 185b561, before any run. The case status stays `not-reproduced` under the governing symbolic
 scorer. The post hoc numeric scorer is recorded as an alternative only; it rests on two I.15.3x cells that hold
 30-node approximants of the law.
 
@@ -258,7 +258,7 @@ scorer. The post hoc numeric scorer is recorded as an alternative only; it rests
 **Score line.**
 - **Claimed:** 7 / 14 = 50 %, partly elegant.
 - **Verified:** 8 / 14 = **57.1 %**, **partly elegant**.
-- **Case status:** `not-reproduced`, 768d036.
+- **Case status:** `not-reproduced`, cf72aad.
 - **Flags:** none. GOAL is 1 and BASE is 2, so the BASE gate and the proxy-optimised flag do not fire.
 - **C2 under the pre-set rule:** the rule reads C2 as unmatched because the interval [-0.156, 0.281] contains 0, and D̂ = 0.0625 is below 0.25.
   - `run.py` `claims()` implements it, and the README's own verdict rule states it is "good news for the method".

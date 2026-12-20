@@ -317,7 +317,7 @@ I judged this case without having built or run it. I read the README, `results/`
 
 **Objective lines.** The rule optimises nothing and ignores the data. It is judged on out-of-sample Sharpe ratio against 1/N, with the one-sided Jobson-Korkie test with Memmel's correction (JK-Memmel) plus Ledoit-Wolf HAC tests and a block bootstrap.
 
-**Pre-set rules.** The plan's targets, the mv-c convention rule and the verified-BASE rule were committed before the run (commits `0cd1550` and `e2192ff`, run commit `9d85472`). The diff `e2192ff..9d85472` adds results only and changes no rule. I applied the plan's BASE rule as written.
+**Pre-set rules.** The plan's targets, the mv-c convention rule and the verified-BASE rule were committed before the run (commits `ed6561a` and `1930892`, run commit `e890c48`). The diff `1930892..e890c48` adds results only and changes no rule. I applied the plan's BASE rule as written.
 
 | Code | Claimed | Verified | Evidence for the verified score |
 |---|---|---|---|

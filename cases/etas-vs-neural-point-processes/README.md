@@ -366,7 +366,7 @@ ETAS and Hawkes-Gauss differ by one point in total. The README's lessons agree: 
 7. **THEORY.** Completeness passes at dm 0.01 on U1 (p 0.73), but Gutenberg-Richter, the U2 completeness (3.3), and the U1 and U2 CSEP magnitude tests still fail. THEORY stays at 1 unless the three U1 and U2 failures are all resolved.
 8. **Give the NPPs magnitudes and a long history.** If a stronger neural arm narrows the 1.06 gap, it shrinks the case for the physics-based structure but leaves the pre-set BASE of 1 unchanged.
 
-Scope of the judge: files only, with no rerun; commit 3684da3 was left unchecked against the files. Rows 21 to 23 of the judge's spot-check were unlocated when the judge read the case; the case now holds those files (see the line below).
+Scope of the judge: files only, with no rerun; commit 9a1f6ef was left unchecked against the files. Rows 21 to 23 of the judge's spot-check were unlocated when the judge read the case; the case now holds those files (see the line below).
 
 Edits to the judge's text for the repo writing rules: six phrases rewritten without negation ("gate does not trigger", "non-neural half is not", "was not compared", "was not tuned beyond", "do not adopt", "will not"), one phrase on the isotropy figure's location, the judge's closing "Skipped" paragraph restated as a scope line, and one pointer added to open check 5. The judge's section (4) spot-check stays in the judge's file; its rows 20 to 23 are fixed in the write-up (GOAL wording, the second pod's timing and slow-test files under `results/`, the retrained arm's standard error).
 
