@@ -1,0 +1,5 @@
+# second CPU pod (data/pod_out/etas-vs-neural-point-processes_out3.tgz), out/status_slow_tests and the end of out/log_slow_tests.txt
+# out/status_method_w4: exit=0 seconds=126 started=2026-12-17T13:56:17Z
+exit=0 seconds=2848 started=2026-12-17T14:09:03Z
+x...                                                                     [100%]
+3 passed, 18 deselected, 1 xfailed in 2846.98s (0:47:26)

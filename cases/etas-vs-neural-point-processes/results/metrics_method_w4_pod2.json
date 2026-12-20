@@ -1,0 +1,25 @@
+{
+ "part": "method",
+ "workers": 4,
+ "n_catalogs": 10000,
+ "max_days": null,
+ "quick": false,
+ "cpu": "x86_64",
+ "cores": 128,
+ "python": "3.12.3",
+ "seed": 20261217,
+ "steps": {
+  "method_stageA_fits_seconds": 101.08168126642704,
+  "method_csep_seconds": 18.89284558966756,
+  "method_statistics_seconds": 5.093615964055061,
+  "method_total_seconds": 125.58880740310997
+ },
+ "versions": {
+  "etas": "4.1.0",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "numba": "0.68.1"
+ },
+ "wall_seconds": 125.58891409169883
+}

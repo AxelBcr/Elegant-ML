@@ -1,0 +1,8 @@
+16
+model name	: AMD EPYC 9575F 64-Core Processor
+               total        used        free      shared  buff/cache   available
+Mem:             503         208         113          74         260         294
+Swap:              0           0           0
+Linux b2ac25ce3501 6.8.0-147-generic #147-Ubuntu SMP PREEMPT_DYNAMIC Thu Sep 24 11:33:16 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+uv 0.12.12 (x86_64-unknown-linux-musl)
+ 13:55:51 up 53 days, 48 min,  0 user,  load average: 35.99, 46.25, 46.69

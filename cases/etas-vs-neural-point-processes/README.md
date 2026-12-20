@@ -20,7 +20,7 @@ data:
     licence: "SCEDC, same terms as above"
     sha256: 6893ee79594672caf5a0629e59804b01e29177cd0f369a0aeb007a44962bb2b8
 score_claimed: 11/14
-score_verified: n/a
+score_verified: 9/14
 updated: 2026-12-20
 ---
 
@@ -230,6 +230,136 @@ Each criterion's verified score follows from a claim below, by a rule fixed now.
 | COST | `uv sync`, `fetch` and `run --part method` (ETAS fits, the C3 to C5 statistics against the cached NPP per-event scores, the CSEP tests of C6 and C7) complete in under 60 minutes on the 8-core desktop and also with 4 workers (laptop stand-in), dependencies locked, data hashed; otherwise 1 with the gap from the rubric recorded | C11 |
 | UNC | on both units, every CSEP pass rate at least 90 % and each test's KS distance below the 95th percentile of its self-consistency distribution; quantile-score histograms saved | C6, C7 |
 
+### Scorecard: ETAS on EarthquakeNPP (pass: verified, independent judge)
+
+The verified pass below is the independent judge's, written on 2026-12-20 after batches E1 and E2 were imported. The judge read files only, applied the pre-set rules, and records stricter or looser readings in (6). Wording and numbers are the judge's, with the edits listed under the section.
+
+I read the files only and ran nothing. The rubric and judge skill are applied as written. The judged object is the nine-parameter ETAS as fitted in the case. Where the README fixed a rule before the run, that rule sets the score, and my stricter readings are in section 6.
+
+**BASE reading of C3.** The README's pre-set rule reads "Verified BASE: match gives 2, inconclusive gives 1, contradicted gives 0 and the gate."
+- `results/comparisons.json` `decisions.SanJac_10.decision` is `"inconclusive"`.
+- The two one-sided p-values are 0.0001 (AutoSTPP) and 0.1015 (Hawkes-Gauss).
+- The Holm thresholds are 0.0125 and 0.025, so the larger p fails by a factor of four.
+- `bootstrap.py::holm` implements that rule. So BASE is 1 and the BASE gate stays closed.
+
+#### (1) Scorecard (pass: verified)
+
+| Code | Claimed | Verified | Evidence |
+|---|---|---|---|
+| GOAL | 2 | 1 | Trained and judged objective are both the point-process log-likelihood.<br>- The pre-set rule needs the exact training log-likelihood to be non-decreasing over EM iterates.<br>- `results/etas_SanJac_10.json` `goal_loglik`: the peak is -68,305.428 at iterate 10 and the final value is -68,305.835, a fall of 0.41 nats.<br>- `etas_SCEDC_30.json` `goal_loglik` rises at every iterate to -87,415.288.<br>- The README's rule-outcome table gives GOAL 1. |
+| THEORY | 2 | 1 | `results/theory.json` `THEORY_score` is 1. U1 checks:<br>- Completeness estimate 1.5 against Mc 1.0 (`SanJac_10.completeness.judged_fit_bins.mc_estimate`; the pass flag is false).<br>- Gutenberg-Richter fails: Tinti b is 0.973 at cutoff 1.0 and 1.078 at 1.4, KS p-value 0.0.<br>- Residual KS 0.0177 is below the critical 0.0205 (pass).<br>- Magnitude CSEP pass rate 0.914.<br>- The A5d `csep.magnitude` KS (0.095, still above its 0.053 self-consistency p95) and the El Mayor-Cucapah isotropy result are quoted in the README; the isotropy figure was located in the README only. |
+| PARAMS | 1 | 1 | `results/stability.json` `PARAMS_score` is 1.<br>- 9 fitted parameters plus beta against 15,217 U1 training targets (`etas_SanJac_10.json` `n_target_events`).<br>- 0 of 30 refits failed on each unit.<br>- Every width bound is met, but `bootstrap.bounds.background_per_day.within` is false: 1.27 to 1.39 around an estimate of 0.770.<br>- Spread over 5 training windows is within bounds on U1 (`windows.pass` true). |
+| READ | 2 | 2 | The rule asks for the table recomputed from the case's own fits with the C8 intervals.<br>- README "The fits read as physical quantities" holds those values and units.<br>- It matches `etas_SanJac_10.json` (`readable`, `beta`) and `stability.json`.<br>- Strict alternative of 1 is in section 6. |
+| BASE | 1 | 1 | C3 is inconclusive.<br>- The neural half is clear: ETAS minus retrained AutoSTPP is 1.059 [0.988, 1.123] (`comparisons.json` `decisions.SanJac_10.C3_family.AutoSTPP`).<br>- The non-neural half is open: ETAS minus Hawkes-Gauss is 0.108 [-0.020, 0.272], p 0.101.<br>- The lead over Hawkes-Gauss is stable across block lengths, with p 0.054, 0.108 and 0.082 at 1, 7 and 90 days.<br>- Nothing contradicts ETAS, so no gate. |
+| COST | 1 | 2 | On the named CPU (`out/machine.txt`: AMD EPYC 4565P, 16 vCPU), with 4 workers:<br>- `results/metrics_method_w4.json` `wall_seconds` 144.8 s; `out/status_sync` 4 s; `out/status_fetch` 6 s; total about 155 s.<br>- Threads are capped in `src/.../run.py` L16-28 (OMP, MKL and OpenBLAS set to 1, numba threads equal to workers) and L147.<br>- Data are hashed in the README, `uv.lock` is pinned, and the stats re-run takes 12 s (`metrics_stats_w2.json`).<br>- The standing decision (4 threads on a named rented CPU counts as laptop-class) and the pre-set C11 rule give 2. Caveats are in sections 5 and 6. |
+| UNC | 2 | 1 | `results/csep.json` pass rates all exceed 90 %, but four KS distances exceed their self-consistency p95 (`ks_below_self_p95` false):<br>- U1 spatial 0.088 against 0.049.<br>- U1 pseudo-likelihood 0.110 against 0.051.<br>- U1 magnitude 0.135 against 0.055.<br>- U2 magnitude 0.262 against 0.151.<br>- The README's UNC rule needs every KS below its p95, and the rubric scores a check that ran and failed as 1. |
+
+#### (2) Score line
+
+- **Claimed:** 11 / 14 = 78.6 % (79 %), elegant.
+- **Verified:** 9 / 14 = 64.3 %, band elegant, near its lower edge.
+- **Verdict:** elegant, `partly-reproduced`.
+- **Flags:** no proxy-optimised flag (GOAL is 1). No BASE gate (BASE is 1).
+- **Movement against the claimed pass:** GOAL -1, THEORY -1, UNC -1, COST +1. PARAMS, READ and BASE are unchanged.
+
+#### (3) Contrast rows (verified only)
+
+| Code | ETAS | AutoSTPP, retrained (U1 batch E1, 3 seeds) | Hawkes-Gauss |
+|---|---|---|---|
+| GOAL | 1 | 2 | 2 |
+| THEORY | 1 | 0 | 1 |
+| PARAMS | 1 | 0 | 1 |
+| READ | 2 | 0 | 1 |
+| BASE | 1 | 0 | 1 |
+| COST | 2 | 1 | 2 |
+| UNC | 1 | 0 | 0 |
+| Total | 9 / 14 (64 %) | 3 / 14 (21 %), BASE gate: simplification | 8 / 14 (57 %), partly elegant |
+
+The two contrast columns are scored on the plain rubric, because no pre-set rule covers them. On the same plain reading ETAS's GOAL would be 2, and its total would be 10.
+
+**AutoSTPP evidence:**
+- GOAL: the objective is the train NLL, with checkpoints chosen on `val_nll` (`data/npp/out_E1/*/model.json`).
+- THEORY and READ: a generic network.
+- PARAMS: `n_parameters` is 1,013,821 in `model.json`, against 15,217 targets. The README never reports this count.
+- BASE: loses to ETAS by 1.059 [0.988, 1.123], so BASE is 0 and the gate gives "simplification".
+- COST: GPU, 9,171 to 9,210 s per config on an A100 with configs run side by side (`results/npp_e1.json`).
+- UNC: the case runs no CSEP test or calibration check for it.
+
+**Hawkes-Gauss evidence** (`baselines_SanJac_10.json`):
+- It has 7 parameters plus Smooth's k=5 and eps=0.01, with a leave-one-out kernel density background over about 15,000 epicentres.
+- Bandwidth is 10^-1.0008 km, one value for every magnitude.
+- Fit time is 80 s.
+- No parameter intervals or CSEP test were run for it.
+- BASE is 1: ETAS matches it within noise. It was compared with ETAS only.
+
+ETAS and Hawkes-Gauss differ by one point in total. The README's lessons agree: "Most of ETAS's lead is the self-excitation fitted by likelihood."
+
+#### (5) Red flags
+
+1. **The 1.06-nat lead over AutoSTPP measures memory length.**
+   - The neural models see the last 20 events with no magnitudes.
+   - A2: with the last 20 events as history, ETAS falls 1.587 [1.524, 1.654] and ends 0.53 below AutoSTPP (point estimate).
+   - A1: dropping magnitude scaling costs only 0.025 [-0.0005, 0.056].
+   - The power-law spatial kernel adds about 0.11 over Hawkes-Gauss.
+   - This is elegance by omission on the baseline side. The README names it, but the headline gap overstates what the Omori-Utsu and magnitude laws contribute.
+2. **An ETAS-family variant beats the judged ETAS beyond noise on U1.**
+   - A4: ETAS minus flETAS with smoothed background is -0.096 [-0.117, -0.078] (`ablations.json`).
+   - It is outside the pre-set C3 family. On U2 ETAS leads flETAS (0.152 [0.040, 0.454] and 0.087 [0.001, 0.357]).
+3. **Estimator bias.**
+   - On U1 the refits return a background rate about 1.7 times too high, rho +0.19 and tau about 0.6 times (`stability.json`).
+   - 8 of 10 U1 bootstrap intervals exclude the value they were simulated from. Only alpha (barely) and b contain it.
+   - The recovery test carries a strict xfail (`tests/test_slow.py` L30-33). The bias is plausibly confounded by the 100-year burn-in (README open check).
+4. **Committed-checkpoint issue.**
+   - C2a's per-seed tolerance misses on all six per-seed runs (`npp.json` `C2a_AutoSTPP`, every `match` false).
+   - U1 seed 1554 gives 1.0702 against 1.0494 published, so the published per-seed numbers come from runs nobody can identify.
+   - The decisive arm is the retrained one, trained under torch 2.6 and 2 OMP threads with configs side by side, and checked only by 3-seed means within ±0.10.
+   - The learning-rate check used one seed and three rates.
+5. **Binning and completeness.**
+   - Half-up rounding gives uneven magnitude bins, and the lowest bin is half full. The b-value is 0.973 binned against 1.068 raw (1.077 at dm 0.01, `ablations.json` A5d).
+   - The judged-fit completeness test fails. These shifts reach the magnitude CSEP test.
+6. **Block-bootstrap coverage test fails its target.**
+   - 454 of 500 AR(1) replications cover 0, against a planned 93 to 97 % (`tests/test_estimators.py` L140-142, xfail).
+   - Intervals read about 4 points liberal; widening them leaves C3 inconclusive.
+   - The bootstrap conditions on one fitted ETAS and carries no parameter-estimation variance.
+7. **Timing caveats.**
+   - The 8-worker run took 438 s and the 4-worker run 114 s of stage A (421 s against 114 s), and the README says the cause is open.
+   - `pod/run_on_pod.sh` ran the smoke part first, and numba kernels use `cache=True`, so the timed runs were warm.
+   - The 2.6 minutes covers fits and statistics against cached NPP scores in the gitignored `data/scores/`. Rebuilding the AutoSTPP half takes GPU time (about 157 minutes on one A100 for batch E1, about 22 USD for the case).
+8. **CSEP simulator.** It is the case's own re-implementation (uniform background, outside events dropped).
+   - The source-style rerun gives the same reading (`ablations.json` `csep_source_style_SanJac_10`: KS 0.080, 0.114 and 0.137 above their p95, number KS inside).
+   - The number-test KS depends on the quantile convention: 0.032 with delta2 against 0.144 with delta1.
+9. **Leakage, cherry-picking, weak baselines.** I found no leakage.
+   - The split is time-ordered, ETAS has no look-ahead test failure, and C3 is fixed on U1 before the run.
+   - Hawkes-Gauss was added at independent review and chosen on the validation window.
+   - The non-neural set was tuned on one Hawkes-Gauss variant only.
+
+#### (6) Alternative readings (stricter or looser than the pre-set rules)
+
+| Reading | Change | Total |
+|---|---|---|
+| A. Pre-set rules (headline) | none | 9 / 14 = 64 %, elegant |
+| B. Strict READ | READ 2 to 1: the background, rho and tau estimates are offset by the estimator bias, and b depends on rounding | 8 / 14 = 57 % |
+| C. Strict COST | COST 2 to 1: the AutoSTPP half of C3 needs a GPU, the second-pod timing is unarchived, and the 8-worker anomaly is open | 8 / 14 = 57 % |
+| D. B and C together | READ 1 and COST 1 | 7 / 14 = 50 %, partly elegant |
+| E. Plain GOAL | GOAL 2: objective equals judged score, and the EM dip is 2.7e-5 per training target | 10 / 14 = 71 %, elegant |
+| F. flETAS counted as a reasonable alternative | BASE 0 on U1 (-0.096 [-0.117, -0.078]): BASE gate, verdict "simplification" | 8 / 14 = 57 % by sum, verdict simplification |
+| G. U2 counted in BASE | BASE 2: U2's Holm family matches (AutoSTPP 1.045 [0.735, 1.168], Hawkes-Gauss 0.152 [0.085, 0.187]) | 10 / 14 = 71 %. The README places U2 outside the decision, so I leave it out of the headline. |
+
+#### (7) Open checks that would move a score
+
+1. **Bootstrap without burn-in or a bias-corrected fit.** If the intervals bracket the estimates and the background bound passes on both units, PARAMS goes 1 to 2 (+1) and strict READ goes 1 to 2.
+2. **Hawkes-Gauss on WHITE_06 (24,080 test events) or a longer test window.** The standard error is 0.083 against a 0.108 gap. An interval above 0 gives BASE 1 to 2 (+1). A reversal gives BASE 1 to 0 and a gate.
+3. **Place flETAS in the non-neural family, or fix the family in advance.** This decides reading F (BASE 1 to 0, gate).
+4. **Make the EM objective consistent with the scored model.** The case's candidate causes are the pair cutoff and the plane-normalised kernel. A non-decreasing U1 sequence gives GOAL 1 to 2 (+1).
+5. **Archive the cold 4-worker timing.** Clear the numba cache, keep the second pod's 126 s file (now `results/metrics_method_w4_pod2.json` and `results/machine_pod2.txt`), and either ship the NPP scores or time a CPU test-only pass of the committed checkpoints (that arm gives [0.983, 1.126]). If the whole key-claim path stays under an hour, strict COST goes 1 to 2 (+1). Otherwise the pre-set COST of 2 stands.
+6. **Re-run the four failing CSEP KS distances after fixing completeness.** This means dm 0.01 on U1 and a corrected Mc on U2. UNC goes 1 to 2 (+1) only if all KS fall below p95, and the U1 magnitude KS at 0.095 against 0.053 suggests it stays above p95.
+7. **THEORY.** Completeness passes at dm 0.01 on U1 (p 0.73), but Gutenberg-Richter, the U2 completeness (3.3), and the U1 and U2 CSEP magnitude tests still fail. THEORY stays at 1 unless the three U1 and U2 failures are all resolved.
+8. **Give the NPPs magnitudes and a long history.** If a stronger neural arm narrows the 1.06 gap, it shrinks the case for the physics-based structure but leaves the pre-set BASE of 1 unchanged.
+
+Scope of the judge: files only, with no rerun; commit 3684da3 was left unchecked against the files. Rows 21 to 23 of the judge's spot-check were unlocated when the judge read the case; the case now holds those files (see the line below).
+
+Edits to the judge's text for the repo writing rules: six phrases rewritten without negation ("gate does not trigger", "non-neural half is not", "was not compared", "was not tuned beyond", "do not adopt", "will not"), one phrase on the isotropy figure's location, the judge's closing "Skipped" paragraph restated as a scope line, and one pointer added to open check 5. The judge's section (4) spot-check stays in the judge's file; its rows 20 to 23 are fixed in the write-up (GOAL wording, the second pod's timing and slow-test files under `results/`, the retrained arm's standard error).
+
 ## Results
 
 Targets and tolerances were fixed here before any model was fitted. The CPU part ran on 2026-12-17 on a rented
@@ -370,8 +500,9 @@ would need the AutoSTPP arm's paired interval below 0, which it lies far above. 
 
 **GOAL evidence.** The exact training log-likelihood at each EM iterate (the case's code, pair cutoff included,
 reference magnitude $M_c - \Delta m/2$) rises at every one of U2's 19 iterates (final -87,415.288). On U1 it rises
-to iterate 10 (-68,305.428), then falls at each of the 11 later iterates, by 0.41 nats in all (2.7e-5 per training
-target; final -68,305.835). The pre-declared rule (non-decreasing) holds on U2 and fails on U1. Likely cause, read
+to iterate 10 (-68,305.428), then over the 13 later iterates falls at 11 and rises at 2 (+0.0013 at iterate 20, +0.0033
+at iterate 23), a net drop of 0.407 nats (2.7e-5 per training target; final -68,305.835; `etas_SanJac_10.json`,
+`goal_loglik`). The pre-declared rule (non-decreasing) holds on U2 and fails on U1. Likely cause, read
 from `etas/inversion.py` and untested: the M step pairs a Poisson count term over each source's window with a time
 density normalised over $[0, \infty)$, so it maximises the expected complete-data log-likelihood plus
 $\sum_i \hat l_i \log F_i(\theta)$, with $F_i$ the share of source $i$'s time kernel inside its window, and EM's
@@ -1105,7 +1236,8 @@ Choices the plan left open, and the places where the code differs from the plan'
   of that archive, whose copy step named two files, and `pod/run_on_pod.sh` now copies every `data/tmp/*.json`. A
   local wiring check at 60 catalogs per day gave number 91.7 against 96.7 %, spatial 97.7 against 100 %,
   pseudo-likelihood 100 against 100 %, magnitude 89.7 against 91.4 % (case against package).
-- **Slow tests on the second CPU pod**: 3 passed, 1 xfailed in 47 minutes (`pytest -m slow`): the simulator test, the
+- **Slow tests on the second CPU pod** (`results/slow_tests_pod2.txt`, status exit=0 after 2,848 s): 3 passed, 1
+  xfailed in 47 minutes (`pytest -m slow`): the simulator test, the
   60-day test, the recovery with every pair kept; the recovery at the source's cutoff xfailed as recorded.
 - **A8 on WHITE_06.** The WHITE catalog names its id column `id`; `clean.load_raw` renames it to `index`. The first
   pod run stopped A8 with a `KeyError` there; the other ablations finished. The paired comparison against batch A's
@@ -1115,8 +1247,8 @@ Choices the plan left open, and the places where the code differs from the plan'
   values exactly.
 - **Two COST timings on one pod.** Stage A of `run --part method` (ETAS fits and baselines) took 421 s with 8 workers
   and 114 s with 4, on the same pod one after the other, with no cached step; the cause is open. COST is read on the
-  4-worker run, the rubric's laptop stand-in. The second CPU pod (AMD EPYC 9575F) ran `--part method` with 4 workers
-  in 126 s and gave the same fits, scores and CSEP results to the last digit.
+  4-worker run, the rubric's laptop stand-in. The second CPU pod (AMD EPYC 9575F, 128 cores, `results/machine_pod2.txt`) ran `--part method` with 4 workers
+  in 126 s (`results/metrics_method_w4_pod2.json`, `wall_seconds` 125.6) and gave the same fits, scores and CSEP results to the last digit.
 - **Source-style CSEP sensitivity** (in `--part ablations`): the source's forecasts came from
   `etas.simulation.ETASSimulation`, which places background events near target events weighted by their background
   probability (0.1° Gaussian) and keeps events outside R as sources; the case's main simulator uses the fitted
@@ -1167,7 +1299,7 @@ From the screen and the CPU run of 2026-12-17 (the GPU batches may add to them):
   comes within 0.108 nats per event of ETAS on U1 (interval -0.020 to 0.272) and 0.152 on U2, while the published
   gaps to the NPPs are 1.07 to 2.8 nats. Most of ETAS's lead is the self-excitation fitted by likelihood; the
   power-law spatial kernel adds about 0.10 nats of SLL, and magnitude scaling adds 0.025 on U1 and 0.085 on U2 (A1).
-- Pairing is worth a factor of ten: on U1 the 30-day block standard error of ETAS minus AutoSTPP is 0.037 nats per
+- Pairing is worth a factor of ten: on U1 the 30-day block standard error of ETAS minus AutoSTPP is 0.035 nats per
   event on paired per-event scores against 0.397 for ETAS's mean against the published constant.
 - Committed checkpoints do not reproduce the published per-seed numbers to 0.001: rescored on an L40S with the
   source's pinned environment, AutoSTPP's three U1 seeds give TLL 1.069 to 1.070 where `out_metrics.csv` lists 1.049
