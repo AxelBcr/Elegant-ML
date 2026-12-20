@@ -1,0 +1,11 @@
+host: Linux aabdc9a2b1ef 6.8.0-138-generic #138~22.04.1-Ubuntu SMP PREEMPT_DYNAMIC Fri Aug  7 13:43:15 UTC  x86_64 x86_64 x86_64 GNU/Linux; 16 vCPU; model name	: AMD EPYC 4564P 16-Core Processor; start Thu Dec 17 12:16:34 UTC 2026
+sync: exit 0 after 3 s
+fetch: exit 0 after 50 s
+julia: exit 0 after 74 s
+tests: exit 0 after 19 s
+base: exit 0 after 2151 s
+short: exit 0 after 1233 s
+a3: exit 0 after 1662 s
+a4: exit 0 after 4038 s
+a5: exit 0 after 12152 s
+end Thu Dec 17 18:12:56 UTC 2026

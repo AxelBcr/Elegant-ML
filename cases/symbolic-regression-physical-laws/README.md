@@ -1,7 +1,7 @@
 ---
 title: "Symbolic regression on Feynman laws: exact recovery and extrapolation from clean tables, and the target noise at which they stop"
 slug: symbolic-regression-physical-laws
-status: planned
+status: not-reproduced
 domain: scientific discovery (closed-form laws from tabulated data)
 problem: "recover the closed-form physical law behind a table of 1,000 observations with Gaussian target noise of 0, 1 % or 10 % of the target RMS, judged on the exact symbolic recovery rate and on R2 outside the training range"
 sources:
@@ -24,7 +24,7 @@ data:
     sha256: ec4d843c511d957d3f97f2497045d94b71da4095da486eab4d1cfad4ef0a73ad
 score_claimed: 7/14
 score_verified: n/a
-updated: 2026-12-17
+updated: 2026-12-20
 ---
 
 # Symbolic regression on Feynman laws: exact recovery and extrapolation from clean tables, and the target noise at which they stop
@@ -43,6 +43,14 @@ extrapolates them where the black-box models cannot, and loses at least a quarte
 lesson to be confirmed: when a short closed-form mechanism is expected and the data are clean, a formula search returns
 the law and its extrapolation together, and target noise between 1 % and 10 % of the RMS is where published methods
 start to lose the law while keeping their in-range accuracy.
+
+Result of the runs (two rented 16-vCPU pods, 2026-12-17): the key claim fails for PySR. Exact recovery goes from 0.625
+at noise 0 to 0.5625 at 10 % noise ($D = 0.0625$, 95 % interval $[-0.156, 0.281]$), so the status is
+`not-reproduced` by the pre-set rule, which the rule itself reads as good news for the method. The clean-regime claim
+(C1: $R(0) = 0.625 \ge 0.59$) and the extrapolation claim (C3: PySR ahead of the tuned MLP by 0.857 clipped $R^2$,
+interval $[0.472, 1.280]$) match. The scorer decides the margin: six of the twelve noise-free misses are cells where
+the numeric check finds the law and SRBench's scorer rejects its form; under the numeric check $D$ is 0.25 with
+interval $[0.063, 0.469]$ (see Status and verdict).
 
 ## The problem
 
@@ -218,8 +226,8 @@ READ 1 at best (feature importances), and by construction a constant prediction 
 
 ## Results
 
-All cells are pending except the rescoring rows R0 and R1, which the screen computed from published runs; the
-tolerances were fixed before any model was fitted.
+Every cell below is filled from the pod runs of 2026-12-17 (archives imported 2026-12-20; files under `results/`);
+the tolerances were fixed before any model was fitted. Intervals are 95 % percentile bootstraps over the 16 laws.
 
 **Claims.**
 - **R0, the rescoring reproduces SRBench.** On all 130 ground-truth problems at zero noise, SRBench reports exact
@@ -271,17 +279,137 @@ tolerances were fixed before any model was fitted.
 
 | Claim | Metric | Source's claim | Reproduced | Tolerance (match when) | Match |
 |---|---|---|---|---|---|
-| R0 | exact-solution rate on SRBench's 130 problems, noise 0, AIFeynman / GP-GOMEA, mean of per-problem rates over the problems with runs (128 of 130 for AIFeynman at noise 0; 51.8 % with the 2 missing counted as failures) | 53 % / 27 % (SRBench Section 5) | 52.6 % / 27.1 % (screen, rescoring of the published runs) | within 1.5 points each | yes |
-| R1 | the same rates on the 16 laws, noise 0 / 0.01 / 0.1 | AIFeynman 69.3 / 9.3 / 4.0 %; gplearn 24.2 / 23.1 / 24.4 %; DSR 28.1 / 31.9 / 24.4 %; Operon 22.5 / 3.1 / 0.0 % (rescored in the screen) | fixed reference | none | n/a |
-| C1 | $R(0)$, PySR, 16 laws × 2 seeds | AI Feynman 16/16 (Tables IV, V); PySR 59/100 Feynman laws at noise 0.001 with distractors (LaSR Table 1) | pending | $\hat R(0) \ge 0.59$ | pending |
-| C2 (key) | $D = R(0) - R(0.1)$, PySR | AI Feynman 1.00 (16/16 to 0/16, derived from Tables IV, V); SRBench AIFeynman 0.65 (69.3 % to 4.0 %, rescored over 15 laws at each level; 0.63 paired over the 14 laws with runs at both) | pending | $\hat D \ge 0.25$ and the lower end of its 95 % interval above 0 | pending |
-| C2b | $D_{0.01} = R(0) - R(0.01)$, PySR | AI Feynman 0.50 (8/16 lost); SRBench AIFeynman 0.60 | pending | reported only | n/a |
-| C3 | $\Delta_{\mathrm{ext}}(0)$, PySR minus Best-ML, clipped $R^2_{\mathrm{ext}}$ | PySR ahead (de França et al. Section II, no number) | pending | lower end of the 95 % interval above 0 | pending |
-| C3b | $\Delta_{\mathrm{ext}}(0)$, PySR minus LogLin | none | pending | reported; "beats" when the lower end is above 0, "loses" when the upper end is below 0, "ties" otherwise | n/a |
-| C4 | $\Delta_{\mathrm{ext}}(0) - \Delta_{\mathrm{ext}}(0.1)$ | none; the case's lesson predicts a shrink | pending | lower end of the 95 % interval above 0 | pending |
-| P | median in-range $R^2$ per arm and noise level | none | pending | reported only | n/a |
+| R0 | exact-solution rate on SRBench's 130 problems, noise 0, AIFeynman / GP-GOMEA, mean of per-problem rates over the problems with runs (128 of 130 for AIFeynman at noise 0; 51.8 % with the 2 missing counted as failures) | 53 % / 27 % (SRBench Section 5) | 52.6 % / 27.1 % (`results/metrics.json`, `srbench.R0`) | within 1.5 points each | yes |
+| R1 | the same rates on the 16 laws, noise 0 / 0.01 / 0.1 | AIFeynman 69.3 / 9.3 / 4.0 %; gplearn 24.2 / 23.1 / 24.4 %; DSR 28.1 / 31.9 / 24.4 %; Operon 22.5 / 3.1 / 0.0 % (rescored in the screen) | the same values (`results/metrics.json`, `srbench.R1`); fixed reference | none | n/a |
+| C1 | $R(0)$, PySR, 16 laws × 2 seeds | AI Feynman 16/16 (Tables IV, V); PySR 59/100 Feynman laws at noise 0.001 with distractors (LaSR Table 1) | $\hat R(0) = 0.625$, interval $[0.406, 0.812]$ (`results/metrics.json`, `claims.C1`); 0.769 $[0.577, 0.923]$ on the 13 laws the scorer can score | $\hat R(0) \ge 0.59$ | yes |
+| C2 (key) | $D = R(0) - R(0.1)$, PySR | AI Feynman 1.00 (16/16 to 0/16, derived from Tables IV, V); SRBench AIFeynman 0.65 (69.3 % to 4.0 %, rescored over 15 laws at each level; 0.63 paired over the 14 laws with runs at both) | $\hat D = 0.0625$, interval $[-0.156, 0.281]$; $R(0) = 0.625$, $R(0.1) = 0.5625$ $[0.313, 0.812]$; sign test $p = 0.69$ (4 of 6 nonzero differences positive), Wilcoxon $p = 0.78$; per seed 0.000 and 0.125 (`results/metrics.json`, `claims.C2`, `claims.R`) | $\hat D \ge 0.25$ and the lower end of its 95 % interval above 0 | no |
+| C2b | $D_{0.01} = R(0) - R(0.01)$, PySR | AI Feynman 0.50 (8/16 lost); SRBench AIFeynman 0.60 | $\hat D_{0.01} = -0.031$, interval $[-0.156, 0.094]$; $R(0.01) = 0.656$ (`claims.C2b`, `claims.R`) | reported only | n/a |
+| C3 | $\Delta_{\mathrm{ext}}(0)$, PySR minus Best-ML, clipped $R^2_{\mathrm{ext}}$ | PySR ahead (de França et al. Section II, no number) | 0.857, interval $[0.472, 1.280]$ (`claims.C3`); median $R^2_{\mathrm{ext}}$ 1.000 against 0.142; share at or above 0.99: 0.8125 against 0.0 (`claims.P_and_extrapolation`) | lower end of the 95 % interval above 0 | yes |
+| C3b | $\Delta_{\mathrm{ext}}(0)$, PySR minus LogLin | none | 0.572, interval $[0.182, 1.017]$, reading "beats" (`claims.C3b`); equal to LogLin on the 7 monomial laws (A7) | reported; "beats" when the lower end is above 0, "loses" when the upper end is below 0, "ties" otherwise | n/a |
+| C4 | $\Delta_{\mathrm{ext}}(0) - \Delta_{\mathrm{ext}}(0.1)$ | none; the case's lesson predicts a shrink | $-0.266$, interval $[-0.597, 0.126]$ (`claims.C4`); the advantage over Best-ML is 0.857 at $\gamma = 0$ and 1.123 $[0.712, 1.502]$ at $\gamma = 0.1$ (`claims.C3_at_0.1`) | lower end of the 95 % interval above 0 | no |
+| P | median in-range $R^2$ per arm and noise level | none | PySR 1.0000 / 1.0000 / 0.99998; Best-ML 0.99982 / 0.99980 / 0.99522; GBM 0.9766 / 0.9750 / 0.9617; LogLin 0.9819 / 0.9824 / 0.9804, at $\gamma$ = 0 / 0.01 / 0.1 (`claims.P_and_extrapolation`) | reported only | n/a |
 
-Verdict rule:
+Best-ML equals the tuned MLP in all 96 cells (the MLP's 3-fold CV $R^2$ beat the GBM's every time:
+`results/cells.csv`, column `chosen`).
+
+### Status and verdict
+
+**Status: not-reproduced**, by the pre-set rule: C2's interval $[-0.156, 0.281]$ contains 0. C1 and C3 match, so the
+case reproduces the clean regime and the extrapolation edge and finds no boundary. As the verdict rule
+says, this is good news for the method: in this setting PySR keeps 9 of the 16 laws at 10 % noise, 0.5625 against
+0.625 at noise 0.
+
+Alternative readings, recorded beside the verdict (the pre-set rule governs; none of them changes the status):
+- **Numeric check (post hoc interval).** The pre-set numeric check (relative standard deviation of $f - \hat f$ or of
+  $\hat f / f$ below $10^{-3}$) gives $R(0) = 0.8125$ $[0.625, 0.969]$, $R(0.01) = 0.8125$, $R(0.1) = 0.5625$ and
+  $D = 0.25$ $[0.0625, 0.469]$ (sign test $p = 0.0625$, 5 of 5 nonzero differences positive;
+  `results/posthoc.json`). Read with C2's rule ($\hat D \ge 0.25$, lower end above 0) this would match, and the status
+  would be `reproduced` (C1 and C3 also match). The whole difference sits at $\gamma = 0$: all 18 symbolic hits at
+  $\gamma = 0.1$ are numeric hits, while 6 of the 12 symbolic misses at $\gamma = 0$ are numeric hits. A numeric hit
+  at $10^{-3}$ also accepts near-equivalent formulas, so it is a more lenient rule than SRBench's.
+- **Scorer cap.** Excluding the three laws whose exact form the scorer rejects (II.6.15b, II.11.28, I.15.3x; scorer
+  audit, `results/scorer_audit.csv`): $D = 0.154$ $[-0.038, 0.346]$ on 13 laws, $R(0) = 0.769$
+  (`results/metrics.json`, `claims.without_audit_laws`).
+- **Strict rule (A11):** $D = 0.094$ $[-0.125, 0.312]$. **Snapped constants (A12):** $D = 0.0625$ $[-0.0625, 0.219]$
+  on the selected formulas, 0.031 on the whole hall of fame.
+- **Verified BASE by the pre-set rule** (C3 and C3b lower ends above 0 at $\gamma = 0$, C3 lower end above 0 at
+  $\gamma = 0.1$): 2. It rests on extrapolation only, since exact recovery has fixed references. The independent
+  judge scores the card; `score_verified` stays n/a here.
+
+**Per-law recovery** (mean of two seeds; `results/per_law.csv`):
+
+| Law | Monomial | $r_e(0)$ | $r_e(0.01)$ | $r_e(0.1)$ |
+|---|---|---|---|---|
+| I.6.2a | no | 0.5 | 1.0 | 0.0 |
+| I.6.2b | no | 0.0 | 0.0 | 0.0 |
+| I.12.4 | yes | 1.0 | 1.0 | 1.0 |
+| I.15.3x | no | 0.0 | 0.0 | 0.0 |
+| I.34.8 | yes | 1.0 | 1.0 | 1.0 |
+| I.39.11 | no | 1.0 | 1.0 | 1.0 |
+| I.39.22 | yes | 1.0 | 1.0 | 1.0 |
+| II.6.11 | no | 1.0 | 1.0 | 1.0 |
+| II.6.15b | no | 0.0 | 0.0 | 1.0 |
+| II.11.28 | no | 0.0 | 0.0 | 0.0 |
+| II.27.16 | yes | 1.0 | 1.0 | 1.0 |
+| II.27.18 | yes | 1.0 | 1.0 | 1.0 |
+| II.34.29a | yes | 0.5 | 1.0 | 1.0 |
+| III.8.54 | no | 0.5 | 0.0 | 0.0 |
+| III.15.12 | no | 0.5 | 1.0 | 0.0 |
+| III.21.20 | yes | 1.0 | 0.5 | 0.0 |
+
+What the table shows (all from `results/cells.csv` and `results/per_law.csv`):
+- Between $\gamma = 0$ and $\gamma = 0.1$, four laws lose recoveries (I.6.2a, III.8.54, III.15.12, III.21.20; the
+  last two lose them at $\gamma = 0.1$ through a small additive constant such as
+  `x1*(0.0226 - x0*x2/x3)` or a 1 % drift in the coefficient of $\cos$) and one gains: II.6.15b misses at 0 and 0.01
+  with the form $\sin\theta\cos\theta$, which the scorer's `simplify` rewrites in the prediction only, and hits at 0.1
+  with `sin(x2 + x2)`, the form the scorer can match [INFERENCE from the audit of the exact forms].
+- By law class (post hoc, `results/posthoc.json`): the 7 monomial laws go from 0.929 to 0.857, the 9 other laws from
+  0.389 to 0.333. Recovery is a property of the law (I.6.2b, I.15.3x and II.11.28 never hit at any noise level).
+- The twelve noise-free misses: 6 cells of the three audit laws (II.6.15b, II.11.28, I.15.3x, two seeds each, scorer
+  cap), 1 early-stopped near-exact formula with a phase constant (III.15.12 seed 1: `sin(4.712401 - x1*x2)`), 1
+  early-stopped formula with nested constants (II.34.29a seed 0), and 4 search misses (III.8.54 seed 0, I.6.2a seed 0,
+  I.6.2b both seeds; in-range $R^2$ between 0.57 and 0.9996). 25 of the 32 noise-free fits ended on the early-stop
+  condition (`results/metrics.json`, `pysr_fits.early_stops`); 5 of the 12 misses are early stops. One symbolic
+  check hit its timeout (I.6.2b, $\gamma = 0.1$, seed 1) and counts as a miss.
+- Sympy re-scoring: the 64 PySR cells at $\gamma = 0$ and $\gamma = 0.1$ were re-scored on the desktop (Windows,
+  sympy 1.14.0, 2 workers, 139 s) from the stored formulas; 0 disagreements with the pod's `hit` and `strict` columns
+  (`results/rescore_check.json`). All claim statistics were recomputed from `results/cells.csv` with the case's
+  `claims()` and equal `results/metrics.json` field by field.
+
+### Ablations
+
+Intervals are 95 % bootstrap intervals over the 16 laws; "base" is the main run's selected formula at 25 s.
+
+| # | Explanation tested | Result | File | Reading (pre-set) |
+|---|---|---|---|---|
+| A1 | selection failure | front recovery equals the selected recovery: $R$ 0.625 / 0.656 / 0.5625, $D = 0.0625$ $[-0.156, 0.281]$; 0 selection misses over 1,665 members (747 screened) | `ablations/short.json` | the hall of fame holds no extra symbolic solutions; recovery is limited upstream of selection, by the search and the scorer |
+| A2 | BIC selection repairs it | $R$ 0.625 / 0.25 / 0.0625, $D = 0.5625$ $[0.313, 0.781]$; same member as "best" in 34 of 96 cells; $\Delta_{\mathrm{ext}}$ against Best-ML 0.852 $[0.461, 1.277]$ | `ablations/short.json` | BIC selection lowers recovery at $\gamma = 0.01$ and 0.1; it creates a drop |
+| A3 | data-size effect ($N = 10{,}000$) | $R(0.01) = 0.6875$, $R(0.1) = 0.594$ $[0.344, 0.812]$, $D_{0.01 \to 0.1} = 0.094$ $[0.0, 0.25]$; snapped 0.719 and 0.594; base $R(0)$ to A3 $R(0.1)$: 0.031 $[-0.094, 0.156]$ | `ablations/a3.json` | ten times more rows leave $R(0.1)$ near the base value (0.5625); no boundary to remove |
+| A4 | search-budget effect (100 s) | $R(0.1) = 0.5$ $[0.25, 0.75]$ (snapped 0.625); the 12 missed noise-free cells refitted give $R(0) = 0.6875$ $[0.469, 0.875]$; $D = 0.1875$ $[0.031, 0.375]$ | `ablations/a4.json` | four times the budget lowers $R(0.1)$ to 0.5 (base 0.5625), within the run-to-run variation of a multithreaded search [INFERENCE]; $D$ stays below 0.25 |
+| A5 | PySR's own denoising removes the boundary | `denoise=True`: $R(0.01) = 0.1875$, $R(0.1) = 0.094$ $[0.0, 0.1875]$; against base $R(0)$: 0.531 $[0.313, 0.75]$; median fit wall time 179 s | `ablations/a5.json` | denoising lowers recovery; it creates a drop |
+| A6 | boundary belongs to constant-optimising engines (gplearn) | seed 0, 184 generations, median 65 s per fit: $R$ 0.125 / 0.125 / 0.0625, $D = 0.0625$ $[0.0, 0.1875]$; hits only on II.27.16 and II.27.18; median in-range $R^2$ between $-0.05$ and 0.22 | `ablations/a6.json` | flat at a low level; this gplearn setting fits poorly in 65 s (see Limits), so the arm is a weak test of the explanation |
+| A7 | edge comes only from power laws | monomial laws (7): $\Delta_{\mathrm{ext}}$ against Best-ML 0.815 $[0.286, 1.408]$, against LogLin 0.000 $[0.000, 0.000]$; other laws (9): 0.890 $[0.334, 1.455]$ and 1.017 $[0.406, 1.595]$ | `ablations/short.json` | on monomials PySR matches LogLin exactly; on the other 9 laws it beats both |
+| A8 | baselines lose only through representation | 14 laws; MLP on logs: PySR minus MLPlog 0.184 $[-0.158, 0.593]$ at $\gamma = 0$, 0.364 $[0.139, 0.648]$ at 0.01, 0.697 $[0.366, 1.054]$ at 0.1; MLPlog minus MLP 0.525 $[0.189, 0.916]$ at 0 | `ablations/short.json` | log coordinates close the noise-free gap (interval contains 0) and keep PySR ahead under noise |
+| A9 | baselines under-tuned | larger search: BestML_A9 minus BestML +0.106 $[0.009, 0.232]$ at 0 and $-0.039$ $[-0.128, 0.037]$ at 0.1; PySR minus BestML_A9 0.751 $[0.348, 1.177]$ at 0 and 1.162 $[0.732, 1.561]$ at 0.1 | `ablations/short.json` | C3 survives the larger search |
+| A10 | chosen extrapolation distance | PySR minus Best-ML at $\gamma = 0$: 0.710 $[0.307, 1.139]$ (width 0.25), 1.053 $[0.700, 1.420]$ (width 1.0); at 0.1: 0.946 and 1.280; PySR minus LogLin at 0: 0.587 and 0.473; at 0.1: 0.549 and 0.418 (all lower ends above 0) | `ablations/short.json` | the edge holds and grows with distance |
+| A11 | lenient criterion inflates recovery | strict rule: $R$ 0.531 / 0.5 / 0.438, $D = 0.094$ $[-0.125, 0.312]$ | `ablations/short.json` | the strict rule lowers every level and leaves the drop inside noise |
+| A12 | the drop is the scorer's constant tolerance | snapped selected formulas: $R$ 0.656 / 0.719 / 0.594, $D = 0.0625$ $[-0.0625, 0.219]$; whole hall of fame: $R(0.1) = 0.625$, $D = 0.031$; 8 selected cells change from miss to hit | `ablations/short.json`, `ablations/a12_snapped.csv` | snapping raises every level by about 0.03 to 0.06 and leaves $D$ where it was |
+
+The checks the plan named as able to change the verdict (A12, A1 and A2, A4) agree with the main run: none of them
+produces a drop of 0.25 with an interval above 0 on the symbolic scorer, and the only reading that does is the numeric
+check above.
+
+### Timings and cost
+
+Two rented Linux CPU pods, each with 16 vCPU (`nproc`) and a container the harness reports as 32 (pod A) or 128
+(pod B) logical CPUs; PySR ran on 8 Julia threads, 8 worker processes for the baselines and the sympy checks; the CPU
+lock is recorded as "not held; machine shared with other runs", so times are upper bounds (`results/timings.json`, `results/pod_logs/`).
+- Pod A (parts sync to a5): AMD EPYC 4564P 16-Core Processor per its `pod.log` header. Pod B (part a6): AMD EPYC 9575F
+  64-Core Processor. The hand-over note named the 9575F for pod A; the pod A log names the 4564P.
+- Pod A step times: sync 3 s, fetch 50 s, first `import pysr` (Julia 1.11.9 download and precompile) 74 s, tests 19 s
+  (20 passed, the PySR wiring test included; 8.8 s for its first search), base 2,151 s, short 1,233 s, a3 1,662 s,
+  a4 4,038 s, a5 12,152 s; 21,382 s in all (5.9 h). Pod B: 73 s for the first import, tests 21 s (20 passed), a6 5,343 s.
+  Every part exited 0 (`results/pod_logs/status_A`, `status_B`).
+- Main comparison: 2,151 s (35.9 min) against a plan of about 60 min; PySR's 96 searches 1,849 s, baselines
+  (48 jobs) 166 s, scoring 130 s. Median search wall time 25.1 s; median CPU time 184.8 s for fits that ran to the time
+  limit, 92 % of the 200 s that 8 free threads give (`results/metrics.json`, `pysr_fits`), so the search effort
+  matched the plan on these pods.
+- Ablations: short 1,233 s, a3 1,662 s, a4 4,038 s, a5 12,152 s, a6 5,343 s (on pod B): 24,428 s (6.8 h) against about
+  4.5 h planned; A5 took 3.4 h because each denoised fit took about 179 s (25 s of search plus Gaussian-process
+  smoothing [INFERENCE from the wall times]).
+- COST reading, by the pre-set rules: the main comparison ran PySR on 8 threads, the thread count the plan sets for a
+  laptop (8 threads of a 16-vCPU pod, hardware named above), in 36 min, after a first import of 74 s (13 min on the
+  Windows desktop in the screen). The whole case, ablations included, took about 7.5 h of pod time (21,382 s on pod A,
+  5,499 s on pod B). The card's COST score is the judge's.
+
+### Post hoc
+
+Computed after the results were seen; they change no target, verdict or score (`results/posthoc.json`,
+`results/per_law.csv`, `results/rescore_check.json`): the interval of $D$ under the numeric check, the split of
+recovery by monomial and other laws, the per-law table, the breakdown of the twelve noise-free misses, the sympy
+re-scoring on the desktop.
+
+Verdict rule (pre-set, as fixed before the runs):
 - `reproduced` when C1, C2 and C3 match.
 - `not-reproduced` when C2's interval contains 0 or lies below it (no regime boundary for PySR at $\gamma \le 0.1$),
   when $\hat R(0) < 0.40$ (no clean regime), or when C3's whole interval lies below 0. A robust PySR, whose recovery
@@ -297,8 +425,10 @@ Verdict rule:
 
 ## Reproduction
 
-Status: code written and unit-tested on 2026-12-17; the searches run on a rented Linux CPU pod (16 vCPU), because the
-desktop that wrote the code is shared with other projects and no longer runs long jobs. Results are pending.
+Status: code written and unit-tested on 2026-12-17; the searches ran on two rented Linux CPU pods (16 vCPU each), because
+the desktop that wrote the code is shared with other projects and no longer runs long jobs. The archives were imported
+on 2026-12-20 into `results/` (`cells.csv`, `metrics.json`, `fronts/base.csv`, `ablations/`, `pod_logs/`, figures); the
+raw archives and the extracted pod folders stay in `data/pod/` (git-ignored). Results are in the Results section.
 
 ### Data
 
@@ -655,7 +785,28 @@ Independent plan review of 2026-12-17, section 2; each change below was applied 
 
 ## Lessons
 
-To be confirmed by the reproduction; derived facts so far:
+Findings of the reproduction (pod runs of 2026-12-17), then the facts derived before it.
+
+Findings:
+- PySR with 1,000 rows keeps the laws it recovers at 10 % noise: $R$ is 0.625, 0.656 and 0.5625 at noise 0, 0.01 and
+  0.1 (`results/metrics.json`, `claims.R`). The boundary seen for AIFeynman (69 % to 4 %) is absent for PySR in this
+  setting, and a larger data set (A3), a larger budget (A4), constant snapping (A12) and the whole hall of fame (A1)
+  leave the picture as it is. Where the recovery gaps sit is the law: short products and quotients (6 of 7 monomials
+  at 10 % noise) hold, the other nine laws are recovered at 0.39 at noise 0 and 0.33 at 0.1 (post hoc split).
+- The regime boundary the lesson announced shows up only in the lenient reading of the scorer (numeric check,
+  $D = 0.25$). The exact-recovery rule of SRBench rejects the exact formulas of three laws (II.6.15b, II.11.28,
+  I.15.3x), which caps $R(0)$ at 0.8125, and changes with the algebraic form the search prints; a recovery rate from
+  this scorer needs the audit of exact forms next to it.
+- Extrapolation follows the formula: PySR's median $R^2_{\mathrm{ext}}$ is above 0.9999 at every noise level while the
+  tuned MLP's is 0.14, 0.37 and $-0.65$ and the boosted trees' is near $-2$ (`claims.P_and_extrapolation`); the
+  advantage over Best-ML is 0.857 at noise 0 and 1.123 at 0.1, so it grows with noise in this design (C4 fails).
+  Against power-law regression PySR ties on the 7 monomial laws and wins on the other 9 (A7); an MLP trained on log
+  coordinates closes the noise-free gap (A8).
+- In-range accuracy separates from recovery: at 10 % noise the tuned MLP still has a median in-range $R^2$ of 0.995
+  and no recovery (it has no formula).
+- BIC selection (A2) and PySR's `denoise=True` (A5) each lowered recovery by 0.4 to 0.5 at 1 % and 10 % noise.
+
+Derived before the runs:
 - On the same 16 laws, SRBench's published runs show the regime boundary for the methods that fit constants precisely
   (AIFeynman 69.3 % to 4.0 %, GP-GOMEA 35.9 % to 4.4 %, Operon 22.5 % to 0.0 % from noise 0 to 0.1) and a flat profile
   for gplearn (24.2 % to 24.4 %) and DSR (28.1 % to 24.4 %), whose hits are mostly short monomials such as
@@ -671,11 +822,26 @@ To be confirmed by the reproduction; derived facts so far:
   the scorer's constant tolerance [INFERENCE].
 - Problem features that call for this pattern: a mechanism expected to be a short closed form, few inputs, known
   operators, low noise relative to the signal, and a need to predict outside the observed range (where trees return a
-  constant and ReLU networks a linear trend). It is expected to fail with many inputs, distractor variables, noise
-  near 10 % of the RMS or more, and laws needing operators outside the set.
+  constant and ReLU networks a linear trend). It is expected to fail with many inputs, distractor variables and laws
+  needing operators outside the set; the findings above show that noise at 10 % of the RMS with 1,000 rows leaves
+  PySR's recovery in place.
 
 ## Limits and open checks
 
+- The status rests on the pre-set symbolic scorer. Under the numeric check $D = 0.25$ with an interval above 0, so the
+  status would flip to `reproduced`; the margin between the two readings is six noise-free cells (III.15.12, II.34.29a,
+  II.6.15b and I.15.3x, whose formulas are right or near-right and rejected by the scorer or an early stop).
+- Sixteen laws and two seeds: the interval of $D$ has a half-width of 0.22, so a true drop of 0.15 to 0.25 stays
+  undetected (power in Statistics). Multithreaded PySR is non-deterministic: A4's four-fold budget gave $R(0.1)$ of
+  0.5 against 0.5625 in the main run.
+- A6 is a weak arm: gplearn at 184 generations, seed 0, about 65 s per fit, median in-range $R^2$ near 0; the plan's
+  statement of SRBench's flat gplearn profile stays untested at SRBench's budget.
+- A5's fits took about 179 s each, so the denoising arm also spent more time per fit than the plan's 25 s search; its
+  recovery is lower than the main run's.
+- The pods' CPU lock is recorded as not held, and pod A's CPU differs from the hand-over note (see Timings and cost).
+- Best-ML always selected the MLP (96 of 96 cells), so the C3 comparison is PySR against a tuned MLP; the tuned GBM
+  is lower on every median in `results/metrics.json`.
+- The slow wiring test passed on both pods; the desktop re-scoring covered the PySR cells at $\gamma = 0$ and 0.1 only.
 - AI Feynman enters through its tables and SRBench's runs; rerunning it needs a Fortran build and Linux tooling.
 - The case covers 16 laws with at most four inputs, uniform sampling in the database's boxes, no distractor columns,
   noise on the target only, 1,000 training rows and 25 s searches. SRSD (Matsubara et al.) resamples the same laws over
@@ -685,7 +851,8 @@ To be confirmed by the reproduction; derived facts so far:
   (Section III.D).
 - The baselines see no units and no feature engineering beyond LogLin's and A8's log coordinates; a physicist would
   add dimensionless groups, which favour every arm.
-- The checks that would change the verdict most: A12 (a drop removed by snapping the constants is a tolerance of the
+- Result of the checks named below (all run): A12, A1 and A2, A3 and A4 leave C2 unmet on the symbolic scorer. The
+  checks that would change the verdict most were: A12 (a drop removed by snapping the constants is a tolerance of the
   exact-recovery rule), A1 and A2 (a collapse repaired by selection turns the lesson into a selection rule) and A4 (a
   collapse removed by four times the search time turns it into a budget statement).
 

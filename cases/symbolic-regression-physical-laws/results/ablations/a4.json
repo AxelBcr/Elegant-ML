@@ -1,0 +1,47 @@
+{
+ "R(0) with missed cells refit at 100 s": {
+  "est": 0.6875,
+  "lo": 0.46875,
+  "hi": 0.875
+ },
+ "R(0.1) at 100 s": {
+  "est": 0.5,
+  "lo": 0.25,
+  "hi": 0.75
+ },
+ "D_a4": {
+  "est": 0.1875,
+  "lo": 0.03125,
+  "hi": 0.375
+ },
+ "missed_gamma0_cells": 12,
+ "R(0.1) snapped": {
+  "est": 0.625,
+  "lo": 0.375,
+  "hi": 0.875
+ },
+ "run_info": {
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "logical_cpus": 32,
+  "versions": {
+   "pysr": "2.7.3",
+   "juliacall": "0.9.36",
+   "numpy": "2.5.5",
+   "pandas": "3.1.2",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.10.0",
+   "sympy": "1.14.0",
+   "gplearn": "0.4.3",
+   "joblib": "1.6.0"
+  },
+  "cpu_lock": "not held; machine shared with other runs, times are upper bounds",
+  "julia_threads": "8",
+  "worker_processes": 8,
+  "date": "2026-12-17 14:50",
+  "step_seconds": {
+   "a4": 4036.4
+  }
+ }
+}

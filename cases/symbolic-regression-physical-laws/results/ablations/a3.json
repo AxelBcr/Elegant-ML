@@ -1,0 +1,65 @@
+{
+ "recovery": {
+  "R(0.01)": {
+   "est": 0.6875,
+   "lo": 0.4375,
+   "hi": 0.875
+  },
+  "R(0.1)": {
+   "est": 0.59375,
+   "lo": 0.34375,
+   "hi": 0.8125
+  },
+  "D(0.01->0.1)": {
+   "est": 0.09375,
+   "lo": 0.0,
+   "hi": 0.25
+  }
+ },
+ "recovery_snap": {
+  "R(0.01)": {
+   "est": 0.71875,
+   "lo": 0.5,
+   "hi": 0.90625
+  },
+  "R(0.1)": {
+   "est": 0.59375,
+   "lo": 0.34375,
+   "hi": 0.8125
+  },
+  "D(0.01->0.1)": {
+   "est": 0.125,
+   "lo": 0.0,
+   "hi": 0.28125
+  }
+ },
+ "D_base0_to_a3_0.1": {
+  "est": 0.03125,
+  "lo": -0.09375,
+  "hi": 0.15625
+ },
+ "run_info": {
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "logical_cpus": 32,
+  "versions": {
+   "pysr": "2.7.3",
+   "juliacall": "0.9.36",
+   "numpy": "2.5.5",
+   "pandas": "3.1.2",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.10.0",
+   "sympy": "1.14.0",
+   "gplearn": "0.4.3",
+   "joblib": "1.6.0"
+  },
+  "cpu_lock": "not held; machine shared with other runs, times are upper bounds",
+  "julia_threads": "8",
+  "worker_processes": 8,
+  "date": "2026-12-17 13:43",
+  "step_seconds": {
+   "a3": 1659.4
+  }
+ }
+}

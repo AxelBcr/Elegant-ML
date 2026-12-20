@@ -1,0 +1,7 @@
+host: Linux cfdb09e399ab 6.8.0-147-generic #147-Ubuntu SMP PREEMPT_DYNAMIC Thu Sep 24 11:33:16 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux; 16 vCPU; model name	: AMD EPYC 9575F 64-Core Processor; start Thu Dec 17 12:16:16 UTC 2026
+sync: exit 0 after 3 s
+fetch: exit 0 after 59 s
+julia: exit 0 after 73 s
+tests: exit 0 after 21 s
+a6: exit 0 after 5343 s
+end Thu Dec 17 13:47:55 UTC 2026

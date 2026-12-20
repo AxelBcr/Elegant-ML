@@ -1,0 +1,19 @@
+...................(x0 + x0)/exp(x1 + 0.16252436) 9.726945047266781 True
+.
+=============================== warnings summary ===============================
+tests/test_case.py::test_pysr_wiring
+  /workspace/cases/symbolic-regression-physical-laws/.venv/lib/python3.12/site-packages/pysr/julia_import.py:53: UserWarning: PYTHON_JULIACALL_THREADS environment variable is set to something other than 'auto', so PySR was not able to set it. You may wish to set it to `'auto'` for full use of your CPU.
+    warnings.warn(
+
+tests/test_case.py::test_pysr_wiring
+tests/test_case.py::test_pysr_wiring
+  /workspace/cases/symbolic-regression-physical-laws/.venv/lib/python3.12/site-packages/pysr/sr.py:3690: UserWarning: `numprocs` is specified but will be ignored since `parallelism='multithreading'`
+    warnings.warn(
+
+tests/test_case.py::test_pysr_wiring
+tests/test_case.py::test_pysr_wiring
+  /workspace/cases/symbolic-regression-physical-laws/.venv/lib/python3.12/site-packages/pysr/sr.py:2425: UserWarning: Note: Setting `random_state` without also setting `deterministic=True` and `parallelism='serial'` will result in non-deterministic searches.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+20 passed, 5 warnings in 20.10s

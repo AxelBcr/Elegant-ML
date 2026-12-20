@@ -1,0 +1,13 @@
+{
+ "cells_rescored": 64,
+ "gammas": [
+  0.0,
+  0.1
+ ],
+ "workers": 2,
+ "seconds": 138.7,
+ "hit_disagreements": 0,
+ "strict_disagreements": 0,
+ "detail": [],
+ "machine": "desktop Windows, sympy 1.14.0"
+}

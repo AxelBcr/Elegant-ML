@@ -1,0 +1,67 @@
+{
+ "label": "post hoc: computed after the results were seen; no target, tolerance, verdict or score changes",
+ "numeric check (ii)": {
+  "R(0.0)": {
+   "est": 0.8125,
+   "lo": 0.625,
+   "hi": 0.96875
+  },
+  "R(0.01)": {
+   "est": 0.8125,
+   "lo": 0.625,
+   "hi": 1.0
+  },
+  "R(0.1)": {
+   "est": 0.5625,
+   "lo": 0.3125,
+   "hi": 0.8125
+  },
+  "D(0->0.1)": {
+   "est": 0.25,
+   "lo": 0.0625,
+   "hi": 0.46875
+  },
+  "D_paired_tests": {
+   "n_nonzero": 5,
+   "n_positive": 5,
+   "sign_test_p": 0.0625,
+   "wilcoxon_p": 0.0625
+  }
+ },
+ "monomial_7": {
+  "R(0.0)": 0.9285714285714286,
+  "R(0.01)": 0.9285714285714286,
+  "R(0.1)": 0.8571428571428571,
+  "D": {
+   "est": 0.07142857142857142,
+   "lo": -0.21428571428571427,
+   "hi": 0.42857142857142855
+  }
+ },
+ "other_9": {
+  "R(0.0)": 0.3888888888888889,
+  "R(0.01)": 0.4444444444444444,
+  "R(0.1)": 0.3333333333333333,
+  "D": {
+   "est": 0.05555555555555555,
+   "lo": -0.2777777777777778,
+   "hi": 0.2777777777777778
+  }
+ },
+ "laws_hit_at_0.1": [
+  "feynman_II_27_16",
+  "feynman_II_27_18",
+  "feynman_II_34_29a",
+  "feynman_II_6_11",
+  "feynman_II_6_15b",
+  "feynman_I_12_4",
+  "feynman_I_34_8",
+  "feynman_I_39_11",
+  "feynman_I_39_22"
+ ],
+ "gamma0_misses": {
+  "cells": 12,
+  "audit_law_cells": 6,
+  "numeric_hit_among_misses": 6
+ }
+}

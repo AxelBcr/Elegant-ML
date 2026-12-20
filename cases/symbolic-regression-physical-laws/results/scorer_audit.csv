@@ -1,0 +1,50 @@
+law,form,formula,r2_in,numeric_hit,hit,strict,simplified
+feynman_III_15_12,pysr_5_digits,2.0*x0*(1.0 - cos(x1*x2)),1.0,True,True,True,2.0*x0*(1 - cos(x1*x2))
+feynman_III_15_12,float32,2.0*x0*(1.0 - cos(x1*x2)),1.0,True,True,True,2.0*x0*(1 - cos(x1*x2))
+feynman_III_15_12,float32_next,2.0000002*x0*(1.0000001 - cos(x1*x2)),0.9999999999999257,True,True,True,2.0*x0*(1 - cos(x1*x2))
+feynman_III_21_20,pysr_5_digits,-x0*x1*x2/x3,1.0,True,True,True,-x0*x1*x2/x3
+feynman_III_21_20,float32,-x0*x1*x2/x3,1.0,True,True,True,-x0*x1*x2/x3
+feynman_III_21_20,float32_next,-x0*x1*x2/x3,1.0,True,True,True,-x0*x1*x2/x3
+feynman_III_8_54,pysr_5_digits,sin(6.2832*x0*x1/x2)**2,0.9999999988079055,True,True,True,sin(6.28*x0*x1/x2)**2
+feynman_III_8_54,float32,sin(6.2831855*x0*x1/x2)**2,0.9999999999997947,True,True,True,sin(6.28*x0*x1/x2)**2
+feynman_III_8_54,float32_next,sin(6.283186*x0*x1/x2)**2,0.9999999999973495,True,True,True,sin(6.28*x0*x1/x2)**2
+feynman_II_11_28,pysr_5_digits,x0*x1/(-0.33333*x0*x1 + 1.0) + 1.0,0.9999999999837941,True,False,False,-x0*x1/(0.333*x0*x1 - 1.0) + 1.0
+feynman_II_11_28,float32,x0*x1/(-0.33333334*x0*x1 + 1.0) + 1.0,0.9999999999999999,True,False,False,-x0*x1/(0.333*x0*x1 - 1.0) + 1.0
+feynman_II_11_28,float32_next,x0*x1/(-0.3333333*x0*x1 + 1.0000001) + 1.0000001,0.9999999999999332,True,False,False,-x0*x1/(0.333*x0*x1 - 1.0) + 1.0
+feynman_II_27_16,pysr_5_digits,x0*x1*x2**2,1.0,True,True,True,x0*x1*x2**2
+feynman_II_27_16,float32,x0*x1*x2**2,1.0,True,True,True,x0*x1*x2**2
+feynman_II_27_16,float32_next,x0*x1*x2**2,1.0,True,True,True,x0*x1*x2**2
+feynman_II_27_18,pysr_5_digits,x0*x1**2,1.0,True,True,True,x0*x1**2
+feynman_II_27_18,float32,x0*x1**2,1.0,True,True,True,x0*x1**2
+feynman_II_27_18,float32_next,x0*x1**2,1.0,True,True,True,x0*x1**2
+feynman_II_34_29a,pysr_5_digits,0.079577*x0*x1/x2,0.999999999907983,True,True,True,0.08*x0*x1/x2
+feynman_II_34_29a,float32,0.07957747*x0*x1/x2,0.999999999999999,True,True,True,0.08*x0*x1/x2
+feynman_II_34_29a,float32_next,0.079577476*x0*x1/x2,0.9999999999999918,True,True,True,0.08*x0*x1/x2
+feynman_II_6_11,pysr_5_digits,0.079577*x1*cos(x2)/(x0*x3**2),0.999999999956057,True,True,True,0.08*x1*cos(x2)/(x0*x3**2)
+feynman_II_6_11,float32,0.07957747*x1*cos(x2)/(x0*x3**2),0.9999999999999996,True,True,True,0.08*x1*cos(x2)/(x0*x3**2)
+feynman_II_6_11,float32_next,0.079577476*x1*cos(x2)/(x0*x3**2),0.9999999999999961,True,True,True,0.08*x1*cos(x2)/(x0*x3**2)
+feynman_II_6_15b,pysr_5_digits,0.23873*x1*sin(x2)*cos(x2)/(x0*x3**3),0.9999999998873383,True,False,False,0.12*x1*sin(2*x2)/(x0*x3**3)
+feynman_II_6_15b,float32,0.23873241*x1*sin(x2)*cos(x2)/(x0*x3**3),0.9999999999999996,True,False,False,0.12*x1*sin(2*x2)/(x0*x3**3)
+feynman_II_6_15b,float32_next,0.23873243*x1*sin(x2)*cos(x2)/(x0*x3**3),0.9999999999999954,True,False,False,0.12*x1*sin(2*x2)/(x0*x3**3)
+feynman_I_12_4,pysr_5_digits,0.079577*x0/(x1*x2**2),0.9999999999468482,True,True,True,0.08*x0/(x1*x2**2)
+feynman_I_12_4,float32,0.07957747*x0/(x1*x2**2),0.9999999999999994,True,True,True,0.08*x0/(x1*x2**2)
+feynman_I_12_4,float32_next,0.079577476*x0/(x1*x2**2),0.9999999999999952,True,True,True,0.08*x0/(x1*x2**2)
+feynman_I_15_3x,pysr_5_digits,(x0 - x1*x3)/sqrt(-x1**2/x2**2 + 1.0),1.0,True,False,False,(x0 - x1*x3)/sqrt(-x1**2/x2**2 + 1.0)
+feynman_I_15_3x,float32,(x0 - x1*x3)/sqrt(-x1**2/x2**2 + 1.0),1.0,True,False,False,(x0 - x1*x3)/sqrt(-x1**2/x2**2 + 1.0)
+feynman_I_15_3x,float32_next,(x0 - x1*x3)/sqrt(-x1**2/x2**2 + 1.0000001),0.9999999999999666,True,False,False,(x0 - x1*x3)/sqrt(-x1**2/x2**2 + 1.0)
+feynman_I_15_3x,constant_free,x2*(x0 - x1*x3)/sqrt(x2*x2 - x1*x1),1.0,True,False,False,x2*(x0 - x1*x3)/sqrt(-x1**2 + x2**2)
+feynman_I_34_8,pysr_5_digits,x0*x1*x2/x3,1.0,True,True,True,x0*x1*x2/x3
+feynman_I_34_8,float32,x0*x1*x2/x3,1.0,True,True,True,x0*x1*x2/x3
+feynman_I_34_8,float32_next,x0*x1*x2/x3,1.0,True,True,True,x0*x1*x2/x3
+feynman_I_39_11,pysr_5_digits,x1*x2/(x0 - 1.0),1.0,True,True,False,x1*x2/(x0 - 1.0)
+feynman_I_39_11,float32,x1*x2/(x0 - 1.0),1.0,True,True,False,x1*x2/(x0 - 1.0)
+feynman_I_39_11,float32_next,x1*x2/(x0 - 0.99999994),0.9999999999999956,True,True,False,x1*x2/(x0 - 1.0)
+feynman_I_39_22,pysr_5_digits,x0*x1*x3/x2,1.0,True,True,True,x0*x1*x3/x2
+feynman_I_39_22,float32,x0*x1*x3/x2,1.0,True,True,True,x0*x1*x3/x2
+feynman_I_39_22,float32_next,x0*x1*x3/x2,1.0,True,True,True,x0*x1*x3/x2
+feynman_I_6_2a,pysr_5_digits,0.39894*exp(-0.5*x0**2),0.9999999999261244,True,True,True,0.399*exp(-0.5*x0**2)
+feynman_I_6_2a,float32,0.3989423*exp(-0.5*x0**2),0.9999999999999946,True,True,True,0.399*exp(-0.5*x0**2)
+feynman_I_6_2a,float32_next,0.39894232*exp(-0.49999997*x0**2),0.9999999999999448,True,True,True,0.399*exp(-0.5*x0**2)
+feynman_I_6_2b,pysr_5_digits,0.39894*exp(-0.5*(x1 - x2)**2/x0**2)/x0,0.9999999996255481,True,True,True,0.399*exp(-0.5*(x1 - x2)**2/x0**2)/x0
+feynman_I_6_2b,float32,0.3989423*exp(-0.5*(x1 - x2)**2/x0**2)/x0,0.9999999999999724,True,True,True,0.399*exp(-0.5*(x1 - x2)**2/x0**2)/x0
+feynman_I_6_2b,float32_next,0.39894232*exp(-0.49999997*(x1 - x2)**2/x0**2)/x0,0.9999999999998728,True,True,True,0.399*exp(-0.5*(x1 - x2)**2/x0**2)/x0

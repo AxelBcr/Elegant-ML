@@ -1,0 +1,106 @@
+{
+ "steps": {
+  "A:a3": {
+   "exit": 0,
+   "seconds": 1662
+  },
+  "A:a4": {
+   "exit": 0,
+   "seconds": 4038
+  },
+  "A:a5": {
+   "exit": 0,
+   "seconds": 12152
+  },
+  "A:base": {
+   "exit": 0,
+   "seconds": 2151
+  },
+  "A:fetch": {
+   "exit": 0,
+   "seconds": 50
+  },
+  "A:julia": {
+   "exit": 0,
+   "seconds": 74
+  },
+  "A:short": {
+   "exit": 0,
+   "seconds": 1233
+  },
+  "A:sync": {
+   "exit": 0,
+   "seconds": 3
+  },
+  "A:tests": {
+   "exit": 0,
+   "seconds": 19
+  },
+  "B:a6": {
+   "exit": 0,
+   "seconds": 5343
+  },
+  "B:fetch": {
+   "exit": 0,
+   "seconds": 59
+  },
+  "B:julia": {
+   "exit": 0,
+   "seconds": 73
+  },
+  "B:sync": {
+   "exit": 0,
+   "seconds": 3
+  },
+  "B:tests": {
+   "exit": 0,
+   "seconds": 21
+  }
+ },
+ "fit_stats": {
+  "a3": {
+   "fits": 128,
+   "wall_median": 25.164119489490986,
+   "wall_sum": 1620.1556730736047,
+   "cpu_median": 168.98246862800033
+  },
+  "a4": {
+   "fits": 88,
+   "wall_median": 100.1193513306789,
+   "wall_sum": 3916.464780760929,
+   "cpu_median": 737.2976583324999
+  },
+  "a5": {
+   "fits": 128,
+   "wall_median": 179.05838971119374,
+   "wall_sum": 12046.906482689083,
+   "cpu_median": 2543.0433618135
+  },
+  "a6": {
+   "fits": 48,
+   "wall_median": 65.43500924110413,
+   "wall_sum": 5207.524214706384
+  }
+ },
+ "base_step_seconds": {
+  "data checks and subset rule": 1.1,
+  "scorer audit": 3.1,
+  "SRBench rescoring": 0.0,
+  "baselines (48 jobs on 8 processes)": 165.7,
+  "PySR searches (96)": 1848.8,
+  "scoring": 130.0
+ },
+ "pysr_fits_base": {
+  "wall_median": 25.106704464182258,
+  "wall_max": 25.336588856764138,
+  "cpu_s_median": 184.3050579364999,
+  "cpu_s_min": 0.5940572730005442,
+  "cpu_s_median_timeout_fits": 184.80877498100017,
+  "early_stops": 25,
+  "score_timeouts": 1
+ },
+ "pods": {
+  "A": "Linux x86_64, 16 vCPU (nproc), AMD EPYC 4564P 16-Core Processor, os.cpu_count 32 (parts base..a5)",
+  "B": "Linux x86_64, 16 vCPU (nproc), AMD EPYC 9575F 64-Core Processor, os.cpu_count 128 (part a6)"
+ }
+}
