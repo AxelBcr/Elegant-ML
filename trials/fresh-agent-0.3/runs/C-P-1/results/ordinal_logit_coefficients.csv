@@ -1,0 +1,12 @@
+feature,coef_per_sd,odds_ratio_per_sd,se,z
+fixed acidity,0.2232,1.2501,0.1433,1.5571
+volatile acidity,-0.6081,0.5444,0.0722,-8.4251
+citric acid,-0.1563,0.8553,0.09,-1.7356
+residual sugar,0.1238,1.1317,0.0676,1.8304
+chlorides,-0.242,0.785,0.064,-3.7826
+free sulfur dioxide,0.1431,1.1538,0.0712,2.01
+total sulfur dioxide,-0.3659,0.6936,0.0779,-4.6963
+density,-0.1441,0.8658,0.129,-1.1167
+pH,-0.131,0.8772,0.0928,-1.4125
+sulphates,0.4918,1.6353,0.0623,7.8957
+alcohol,0.8855,2.4243,0.0908,9.7493

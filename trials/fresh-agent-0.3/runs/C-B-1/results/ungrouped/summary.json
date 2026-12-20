@@ -1,0 +1,12 @@
+{
+ "mode": "ungrouped",
+ "n_wines": 1599,
+ "repeats": 1,
+ "bootstrap_resamples": 2000,
+ "c0_verdict_by_margin": {
+  "0.01": "does not hold",
+  "0.03": "does not hold",
+  "0.05": "does not hold"
+ },
+ "all_cis_contain_point": true
+}

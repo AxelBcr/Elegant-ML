@@ -1,0 +1,127 @@
+{
+ "shape": [
+  1030,
+  9
+ ],
+ "columns": [
+  "Cement",
+  "Blast Furnace Slag",
+  "Fly Ash",
+  "Water",
+  "Superplasticizer",
+  "Coarse Aggregate",
+  "Fine Aggregate",
+  "Age",
+  "Concrete compressive strength"
+ ],
+ "missing": 0,
+ "exact_duplicate_rows": 25,
+ "duplicate_feature_rows": 38,
+ "describe": {
+  "count": {
+   "Cement": 1030.0,
+   "Blast Furnace Slag": 1030.0,
+   "Fly Ash": 1030.0,
+   "Water": 1030.0,
+   "Superplasticizer": 1030.0,
+   "Coarse Aggregate": 1030.0,
+   "Fine Aggregate": 1030.0,
+   "Age": 1030.0,
+   "Concrete compressive strength": 1030.0
+  },
+  "mean": {
+   "Cement": 281.1678640777,
+   "Blast Furnace Slag": 73.8958252427,
+   "Fly Ash": 54.1883495146,
+   "Water": 181.5672815534,
+   "Superplasticizer": 6.2046601942,
+   "Coarse Aggregate": 972.9189320388,
+   "Fine Aggregate": 773.5804854369,
+   "Age": 45.6621359223,
+   "Concrete compressive strength": 35.817961165
+  },
+  "std": {
+   "Cement": 104.5063644948,
+   "Blast Furnace Slag": 86.2793417481,
+   "Fly Ash": 63.9970041527,
+   "Water": 21.354218565,
+   "Superplasticizer": 5.9738413925,
+   "Coarse Aggregate": 77.7539539667,
+   "Fine Aggregate": 80.1759801424,
+   "Age": 63.169911581,
+   "Concrete compressive strength": 16.7057419619
+  },
+  "min": {
+   "Cement": 102.0,
+   "Blast Furnace Slag": 0.0,
+   "Fly Ash": 0.0,
+   "Water": 121.8,
+   "Superplasticizer": 0.0,
+   "Coarse Aggregate": 801.0,
+   "Fine Aggregate": 594.0,
+   "Age": 1.0,
+   "Concrete compressive strength": 2.33
+  },
+  "25%": {
+   "Cement": 192.375,
+   "Blast Furnace Slag": 0.0,
+   "Fly Ash": 0.0,
+   "Water": 164.9,
+   "Superplasticizer": 0.0,
+   "Coarse Aggregate": 932.0,
+   "Fine Aggregate": 730.95,
+   "Age": 7.0,
+   "Concrete compressive strength": 23.71
+  },
+  "50%": {
+   "Cement": 272.9,
+   "Blast Furnace Slag": 22.0,
+   "Fly Ash": 0.0,
+   "Water": 185.0,
+   "Superplasticizer": 6.4,
+   "Coarse Aggregate": 968.0,
+   "Fine Aggregate": 779.5,
+   "Age": 28.0,
+   "Concrete compressive strength": 34.445
+  },
+  "75%": {
+   "Cement": 350.0,
+   "Blast Furnace Slag": 142.95,
+   "Fly Ash": 118.3,
+   "Water": 192.0,
+   "Superplasticizer": 10.2,
+   "Coarse Aggregate": 1029.4,
+   "Fine Aggregate": 824.0,
+   "Age": 56.0,
+   "Concrete compressive strength": 46.135
+  },
+  "max": {
+   "Cement": 540.0,
+   "Blast Furnace Slag": 359.4,
+   "Fly Ash": 200.1,
+   "Water": 247.0,
+   "Superplasticizer": 32.2,
+   "Coarse Aggregate": 1145.0,
+   "Fine Aggregate": 992.6,
+   "Age": 365.0,
+   "Concrete compressive strength": 82.6
+  }
+ },
+ "age_values": [
+  1,
+  3,
+  7,
+  14,
+  28,
+  56,
+  90,
+  91,
+  100,
+  120,
+  180,
+  270,
+  360,
+  365
+ ],
+ "rows_zero_cement": 0
+}

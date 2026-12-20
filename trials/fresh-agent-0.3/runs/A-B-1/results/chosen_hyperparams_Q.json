@@ -1,0 +1,377 @@
+[
+ {
+  "repeat": 0,
+  "fold": 0,
+  "ridge": {
+   "alpha": 2.6826957952797246
+  },
+  "ridge_poly": {
+   "alpha": 0.0517947467923121
+  },
+  "rf": {
+   "n_estimators": 150,
+   "max_features": 0.6,
+   "min_samples_leaf": 1,
+   "max_depth": null,
+   "random_state": 0
+  },
+  "gbt": {
+   "n_estimators": 450,
+   "learning_rate": 0.03,
+   "max_depth": 4,
+   "subsample": 0.6,
+   "min_samples_leaf": 5,
+   "random_state": 0
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 1,
+  "ridge": {
+   "alpha": 0.3727593720314938
+  },
+  "ridge_poly": {
+   "alpha": 0.3727593720314938
+  },
+  "rf": {
+   "n_estimators": 150,
+   "max_features": 0.4,
+   "min_samples_leaf": 1,
+   "max_depth": 20,
+   "random_state": 0
+  },
+  "gbt": {
+   "n_estimators": 600,
+   "learning_rate": 0.06,
+   "max_depth": 2,
+   "subsample": 0.8,
+   "min_samples_leaf": 1,
+   "random_state": 0
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 2,
+  "ridge": {
+   "alpha": 0.3727593720314938
+  },
+  "ridge_poly": {
+   "alpha": 2.6826957952797246
+  },
+  "rf": {
+   "n_estimators": 150,
+   "max_features": 0.6,
+   "min_samples_leaf": 1,
+   "max_depth": 20,
+   "random_state": 0
+  },
+  "gbt": {
+   "n_estimators": 100,
+   "learning_rate": 0.2,
+   "max_depth": 5,
+   "subsample": 1.0,
+   "min_samples_leaf": 3,
+   "random_state": 0
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 3,
+  "ridge": {
+   "alpha": 2.6826957952797246
+  },
+  "ridge_poly": {
+   "alpha": 19.306977288832496
+  },
+  "rf": {
+   "n_estimators": 150,
+   "max_features": 0.6,
+   "min_samples_leaf": 1,
+   "max_depth": 10,
+   "random_state": 0
+  },
+  "gbt": {
+   "n_estimators": 600,
+   "learning_rate": 0.03,
+   "max_depth": 3,
+   "subsample": 0.6,
+   "min_samples_leaf": 3,
+   "random_state": 0
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 4,
+  "ridge": {
+   "alpha": 0.3727593720314938
+  },
+  "ridge_poly": {
+   "alpha": 0.3727593720314938
+  },
+  "rf": {
+   "n_estimators": 150,
+   "max_features": 0.6,
+   "min_samples_leaf": 1,
+   "max_depth": 20,
+   "random_state": 0
+  },
+  "gbt": {
+   "n_estimators": 300,
+   "learning_rate": 0.1,
+   "max_depth": 4,
+   "subsample": 0.6,
+   "min_samples_leaf": 3,
+   "random_state": 0
+  }
+ },
+ {
+  "repeat": 1,
+  "fold": 0,
+  "ridge": {
+   "alpha": 2.6826957952797246
+  },
+  "ridge_poly": {
+   "alpha": 0.3727593720314938
+  },
+  "rf": {
+   "n_estimators": 150,
+   "max_features": 0.8,
+   "min_samples_leaf": 1,
+   "max_depth": 20,
+   "random_state": 0
+  },
+  "gbt": {
+   "n_estimators": 300,
+   "learning_rate": 0.1,
+   "max_depth": 2,
+   "subsample": 0.6,
+   "min_samples_leaf": 3,
+   "random_state": 0
+  }
+ },
+ {
+  "repeat": 1,
+  "fold": 1,
+  "ridge": {
+   "alpha": 2.6826957952797246
+  },
+  "ridge_poly": {
+   "alpha": 19.306977288832496
+  },
+  "rf": {
+   "n_estimators": 150,
+   "max_features": 0.6,
+   "min_samples_leaf": 1,
+   "max_depth": null,
+   "random_state": 0
+  },
+  "gbt": {
+   "n_estimators": 200,
+   "learning_rate": 0.1,
+   "max_depth": 2,
+   "subsample": 0.6,
+   "min_samples_leaf": 1,
+   "random_state": 0
+  }
+ },
+ {
+  "repeat": 1,
+  "fold": 2,
+  "ridge": {
+   "alpha": 2.6826957952797246
+  },
+  "ridge_poly": {
+   "alpha": 0.0517947467923121
+  },
+  "rf": {
+   "n_estimators": 150,
+   "max_features": 0.8,
+   "min_samples_leaf": 1,
+   "max_depth": null,
+   "random_state": 0
+  },
+  "gbt": {
+   "n_estimators": 600,
+   "learning_rate": 0.06,
+   "max_depth": 3,
+   "subsample": 0.6,
+   "min_samples_leaf": 5,
+   "random_state": 0
+  }
+ },
+ {
+  "repeat": 1,
+  "fold": 3,
+  "ridge": {
+   "alpha": 2.6826957952797246
+  },
+  "ridge_poly": {
+   "alpha": 0.3727593720314938
+  },
+  "rf": {
+   "n_estimators": 150,
+   "max_features": 0.6,
+   "min_samples_leaf": 2,
+   "max_depth": 20,
+   "random_state": 0
+  },
+  "gbt": {
+   "n_estimators": 300,
+   "learning_rate": 0.2,
+   "max_depth": 4,
+   "subsample": 1.0,
+   "min_samples_leaf": 1,
+   "random_state": 0
+  }
+ },
+ {
+  "repeat": 1,
+  "fold": 4,
+  "ridge": {
+   "alpha": 0.0517947467923121
+  },
+  "ridge_poly": {
+   "alpha": 2.6826957952797246
+  },
+  "rf": {
+   "n_estimators": 150,
+   "max_features": 0.8,
+   "min_samples_leaf": 2,
+   "max_depth": 10,
+   "random_state": 0
+  },
+  "gbt": {
+   "n_estimators": 300,
+   "learning_rate": 0.06,
+   "max_depth": 3,
+   "subsample": 0.8,
+   "min_samples_leaf": 5,
+   "random_state": 0
+  }
+ },
+ {
+  "repeat": 2,
+  "fold": 0,
+  "ridge": {
+   "alpha": 2.6826957952797246
+  },
+  "ridge_poly": {
+   "alpha": 0.3727593720314938
+  },
+  "rf": {
+   "n_estimators": 150,
+   "max_features": 0.6,
+   "min_samples_leaf": 2,
+   "max_depth": null,
+   "random_state": 0
+  },
+  "gbt": {
+   "n_estimators": 300,
+   "learning_rate": 0.06,
+   "max_depth": 4,
+   "subsample": 0.8,
+   "min_samples_leaf": 5,
+   "random_state": 0
+  }
+ },
+ {
+  "repeat": 2,
+  "fold": 1,
+  "ridge": {
+   "alpha": 0.001
+  },
+  "ridge_poly": {
+   "alpha": 0.3727593720314938
+  },
+  "rf": {
+   "n_estimators": 150,
+   "max_features": 0.4,
+   "min_samples_leaf": 1,
+   "max_depth": 20,
+   "random_state": 0
+  },
+  "gbt": {
+   "n_estimators": 450,
+   "learning_rate": 0.06,
+   "max_depth": 4,
+   "subsample": 0.8,
+   "min_samples_leaf": 1,
+   "random_state": 0
+  }
+ },
+ {
+  "repeat": 2,
+  "fold": 2,
+  "ridge": {
+   "alpha": 2.6826957952797246
+  },
+  "ridge_poly": {
+   "alpha": 0.0517947467923121
+  },
+  "rf": {
+   "n_estimators": 150,
+   "max_features": 0.8,
+   "min_samples_leaf": 1,
+   "max_depth": 20,
+   "random_state": 0
+  },
+  "gbt": {
+   "n_estimators": 300,
+   "learning_rate": 0.03,
+   "max_depth": 4,
+   "subsample": 0.8,
+   "min_samples_leaf": 3,
+   "random_state": 0
+  }
+ },
+ {
+  "repeat": 2,
+  "fold": 3,
+  "ridge": {
+   "alpha": 2.6826957952797246
+  },
+  "ridge_poly": {
+   "alpha": 19.306977288832496
+  },
+  "rf": {
+   "n_estimators": 150,
+   "max_features": 0.4,
+   "min_samples_leaf": 1,
+   "max_depth": 20,
+   "random_state": 0
+  },
+  "gbt": {
+   "n_estimators": 600,
+   "learning_rate": 0.06,
+   "max_depth": 4,
+   "subsample": 0.6,
+   "min_samples_leaf": 5,
+   "random_state": 0
+  }
+ },
+ {
+  "repeat": 2,
+  "fold": 4,
+  "ridge": {
+   "alpha": 2.6826957952797246
+  },
+  "ridge_poly": {
+   "alpha": 0.3727593720314938
+  },
+  "rf": {
+   "n_estimators": 150,
+   "max_features": 0.6,
+   "min_samples_leaf": 1,
+   "max_depth": 10,
+   "random_state": 0
+  },
+  "gbt": {
+   "n_estimators": 600,
+   "learning_rate": 0.06,
+   "max_depth": 4,
+   "subsample": 0.8,
+   "min_samples_leaf": 1,
+   "random_state": 0
+  }
+ }
+]

@@ -1,0 +1,10 @@
+{"model": "majority", "total_seconds": 0.1}
+{"model": "ols_rounded", "total_seconds": 0.2}
+{"model": "ordinal_logit", "total_seconds": 18.1}
+{"model": "ordinal_logit_log", "total_seconds": 18.2}
+{"model": "multinomial_logit", "total_seconds": 11.6}
+{"model": "svc_rbf", "total_seconds": 72.5}
+{"model": "svr_rbf_rounded", "total_seconds": 134.4}
+{"model": "random_forest", "total_seconds": 38.9}
+{"model": "hist_gboost", "total_seconds": 19.6}
+{"all_models_total_seconds": 313.7}

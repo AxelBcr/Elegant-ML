@@ -1,0 +1,12 @@
+rows 1599
+exact duplicate input rows (beyond first copy) 240
+grade counts
+quality
+3     10
+4     53
+5    681
+6    638
+7    199
+8     18
+majority share 0.4259
+OL full-data log-likelihood -1537.4, params 16

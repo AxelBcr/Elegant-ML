@@ -1,0 +1,32 @@
+rows 1599 unique 1359 classes {np.int64(3): np.int64(10), np.int64(4): np.int64(53), np.int64(5): np.int64(681), np.int64(6): np.int64(638), np.int64(7): np.int64(199), np.int64(8): np.int64(18)}
+rep 0 done 28 s
+rep 1 done 57 s
+rep 2 done 86 s
+rep 3 done 116 s
+                       acc             qwk             mae         macro_f1         logloss        
+                      mean     std    mean     std    mean     std     mean     std    mean     std
+model                                                                                              
+majority            0.4259  0.0014  0.0000  0.0000  0.7273  0.0040   0.0996  0.0002  1.1847  0.0057
+multinomial_lr      0.5951  0.0263  0.5072  0.0399  0.4443  0.0292   0.3023  0.0463  0.9631  0.0398
+ordinal_logit       0.5918  0.0284  0.5046  0.0427  0.4398  0.0315   0.2681  0.0183  0.9735  0.0341
+ordinal_logit_quad  0.5905  0.0261  0.5133  0.0391  0.4393  0.0285   0.2798  0.0262  0.9746  0.0330
+random_forest       0.6118  0.0301  0.5327  0.0408  0.4243  0.0336   0.2864  0.0196  0.9735  0.0616
+svm_rbf             0.5987  0.0290  0.5018  0.0386  0.4389  0.0325   0.2802  0.0157  0.9690  0.0394
+     metric ordinal_logit_minus  mean_diff   ci_lo   ci_hi  frac_folds_ordinal_better
+0       acc             svm_rbf    -0.0069 -0.0374  0.0237                       0.35
+1       qwk             svm_rbf     0.0028 -0.0468  0.0524                       0.45
+2       mae             svm_rbf     0.0009 -0.0339  0.0357                       0.45
+3   logloss             svm_rbf     0.0046 -0.0391  0.0482                       0.35
+4       acc       random_forest    -0.0200 -0.0476  0.0076                       0.15
+5       qwk       random_forest    -0.0281 -0.0680  0.0118                       0.20
+6       mae       random_forest     0.0155 -0.0137  0.0446                       0.25
+7   logloss       random_forest     0.0001 -0.0635  0.0636                       0.50
+8       acc      multinomial_lr    -0.0033 -0.0209  0.0143                       0.40
+9       qwk      multinomial_lr    -0.0026 -0.0329  0.0276                       0.60
+10      mae      multinomial_lr    -0.0045 -0.0239  0.0148                       0.65
+11  logloss      multinomial_lr     0.0105 -0.0085  0.0294                       0.25
+12      acc  ordinal_logit_quad     0.0012 -0.0172  0.0197                       0.45
+13      qwk  ordinal_logit_quad    -0.0087 -0.0396  0.0223                       0.30
+14      mae  ordinal_logit_quad     0.0005 -0.0215  0.0225                       0.40
+15  logloss  ordinal_logit_quad    -0.0011 -0.0241  0.0220                       0.60
+{'majority': 0.12294340133666992, 'ordinal_logit': 5.321129322052002, 'ordinal_logit_quad': 12.514076471328735, 'multinomial_lr': 0.30319881439208984, 'svm_rbf': 27.41693949699402, 'random_forest': 69.63152503967285} 116.9431803226471

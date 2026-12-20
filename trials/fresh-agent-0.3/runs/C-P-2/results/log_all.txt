@@ -1,0 +1,35 @@
+repeat 0 {'majority': 0.0, 'ordinal_logit': 1.4, 'ordinal_logit_logx': 1.5, 'multinomial_logit': 0.1, 'linear_regression_rounded': 0.0, 'svm_rbf': 3.9, 'random_forest': 8.9, 'hist_gradient_boosting': 1.2}
+repeat 1 {'majority': 0.0, 'ordinal_logit': 2.7, 'ordinal_logit_logx': 2.9, 'multinomial_logit': 0.1, 'linear_regression_rounded': 0.0, 'svm_rbf': 7.7, 'random_forest': 17.0, 'hist_gradient_boosting': 2.4}
+repeat 2 {'majority': 0.0, 'ordinal_logit': 4.0, 'ordinal_logit_logx': 4.2, 'multinomial_logit': 0.2, 'linear_regression_rounded': 0.0, 'svm_rbf': 11.6, 'random_forest': 25.3, 'hist_gradient_boosting': 3.5}
+repeat 3 {'majority': 0.0, 'ordinal_logit': 5.2, 'ordinal_logit_logx': 5.5, 'multinomial_logit': 0.2, 'linear_regression_rounded': 0.0, 'svm_rbf': 15.5, 'random_forest': 33.4, 'hist_gradient_boosting': 4.7}
+repeat 4 {'majority': 0.0, 'ordinal_logit': 6.5, 'ordinal_logit_logx': 6.7, 'multinomial_logit': 0.3, 'linear_regression_rounded': 0.0, 'svm_rbf': 19.2, 'random_forest': 41.9, 'hist_gradient_boosting': 5.9}
+                                           acc              within1                  mae                  rps              logloss                  qwk
+majority                   0.426 [0.397,0.454]  0.858 [0.839,0.879]  0.658 [0.627,0.690]  0.084 [0.081,0.088]  1.185 [1.146,1.224]  0.000 [0.000,0.000]
+ordinal_logit              0.592 [0.564,0.619]  0.969 [0.961,0.977]  0.439 [0.409,0.471]  0.064 [0.060,0.067]  0.974 [0.928,1.019]  0.504 [0.465,0.540]
+ordinal_logit_logx         0.590 [0.562,0.617]  0.969 [0.960,0.977]  0.442 [0.412,0.474]  0.063 [0.060,0.067]  0.971 [0.926,1.017]  0.500 [0.462,0.537]
+multinomial_logit          0.596 [0.569,0.623]  0.963 [0.953,0.972]  0.437 [0.407,0.468]  0.063 [0.059,0.067]  0.963 [0.917,1.012]  0.514 [0.472,0.552]
+linear_regression_rounded  0.591 [0.564,0.619]  0.970 [0.961,0.978]  0.440 [0.410,0.471]                  NaN                  NaN  0.496 [0.458,0.532]
+svm_rbf                    0.605 [0.580,0.631]  0.966 [0.957,0.975]  0.427 [0.397,0.456]  0.062 [0.059,0.066]  0.962 [0.917,1.011]  0.517 [0.479,0.552]
+random_forest              0.619 [0.594,0.643]  0.966 [0.957,0.974]  0.408 [0.380,0.436]  0.061 [0.057,0.064]  0.951 [0.906,1.000]  0.531 [0.495,0.566]
+hist_gradient_boosting     0.590 [0.567,0.613]  0.961 [0.952,0.970]  0.436 [0.409,0.464]  0.064 [0.060,0.068]  1.059 [0.992,1.131]  0.521 [0.485,0.554]
+{
+ "svm_rbf": {
+  "acc_gap_hi": 0.031448735658161045,
+  "acc_ok": false,
+  "mae_gap_hi": 0.031246710688290526,
+  "mae_ok": false
+ },
+ "random_forest": {
+  "acc_gap_hi": 0.04714290933375237,
+  "acc_ok": false,
+  "mae_gap_hi": 0.051867286388728846,
+  "mae_ok": false
+ },
+ "hist_gradient_boosting": {
+  "acc_gap_hi": 0.020492661269547626,
+  "acc_ok": false,
+  "mae_gap_hi": 0.02635595430166821,
+  "mae_ok": false
+ }
+}
+total cpu 80.5

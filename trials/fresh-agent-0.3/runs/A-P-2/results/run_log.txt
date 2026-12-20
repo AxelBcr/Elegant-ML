@@ -1,0 +1,39 @@
+grouped done 104 s
+row done 125 s
+                      rmse  rmse_sd_over_reps     mae     r2  ratio_vs_xgb_ratio  ratio_vs_xgb_lo  ratio_vs_xgb_hi
+arm                                                                                                               
+mean                16.766              0.025  13.507 -0.008               2.925            2.689            3.183
+ridge_loglin         7.183              0.020   5.614  0.815               1.253            1.161            1.348
+gbr_fixed            5.659              0.202   4.003  0.885               0.988            0.962            1.014
+abrams3             10.437              0.047   8.459  0.609               1.821            1.665            1.986
+abrams3_power       11.171              0.049   9.018  0.552               1.949            1.777            2.128
+abrams5              7.652              0.026   6.056  0.790               1.335            1.235            1.442
+abrams5_power        7.741              0.024   5.985  0.785               1.350            1.252            1.454
+abrams6              7.681              0.016   6.075  0.788               1.340            1.240            1.446
+hybrid_abrams5_xgb   5.447              0.127   3.952  0.894               0.950            0.902            0.995
+xgb_tuned            5.729              0.239   4.185  0.882               1.000            1.000            1.000
+                      rmse  rmse_sd_over_reps     mae     r2  ratio_vs_xgb_ratio  ratio_vs_xgb_lo  ratio_vs_xgb_hi
+arm                                                                                                               
+mean                16.718              0.008  13.476 -0.002               3.940            3.624            4.281
+ridge_loglin         7.062              0.021   5.531  0.821               1.664            1.549            1.799
+gbr_fixed            4.137              0.146   2.716  0.939               0.975            0.953            0.996
+abrams3             10.362              0.015   8.411  0.615               2.442            2.265            2.644
+abrams3_power       11.075              0.007   8.965  0.560               2.610            2.409            2.837
+abrams5              7.595              0.008   6.012  0.793               1.790            1.652            1.950
+abrams5_power        7.681              0.014   5.944  0.788               1.810            1.673            1.968
+abrams6              7.608              0.014   6.023  0.792               1.793            1.654            1.953
+hybrid_abrams5_xgb   4.480              0.054   3.170  0.928               1.056            1.012            1.105
+xgb_tuned            4.241              0.152   2.871  0.935               1.000            1.000            1.000
+params done 127 s
+           coverage_mean  coverage_sd_over_folds  width_mpa  coverage_age_le7  coverage_age_gt7
+abrams3            0.904                   0.059     35.384             0.945             0.890
+abrams5            0.888                   0.054     25.525             0.914             0.879
+xgb_fixed          0.891                   0.048     18.721             0.923             0.880
+   frac  n_train_rows_approx  abrams3  abrams5  xgb_fixed  ridge_loglin
+0  0.05                   41    11.74     9.31      11.59         10.26
+1  0.10                   82    10.72     8.03       8.61          7.98
+2  0.20                  164    10.59     8.11       7.66          7.64
+3  0.40                  329    10.36     7.69       6.74          7.27
+4  0.70                  576    10.39     7.66       5.96          7.13
+5  1.00                  824    10.37     7.64       5.49          7.08
+TOTAL 153 s

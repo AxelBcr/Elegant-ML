@@ -1,0 +1,6 @@
+repeat 0 fold 0 done, elapsed 18s
+repeat 0 fold 1 done, elapsed 36s
+repeat 0 fold 2 done, elapsed 53s
+repeat 0 fold 3 done, elapsed 72s
+repeat 0 fold 4 done, elapsed 91s
+total 91.36120676994324

@@ -1,0 +1,15 @@
+{
+ "n_quantities": 34,
+ "share_sign_stable": 0.9705882352941176,
+ "median_cv_abs": 0.08307451616822949,
+ "n_columns_plus_intercept_per_target_full_data": {
+  "casual": 61,
+  "registered": 61
+ },
+ "unstable_quantities": [
+  [
+   "casual",
+   "t_per_unit"
+  ]
+ ]
+}

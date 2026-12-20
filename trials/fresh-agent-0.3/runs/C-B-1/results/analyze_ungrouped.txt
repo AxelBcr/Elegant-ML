@@ -1,0 +1,46 @@
+          model  accuracy  acc_lo  acc_hi  acc_fold_sd    mae  mae_lo  mae_hi  mae_fold_sd    qwk  qwk_lo  qwk_hi  within1  ci_contains_point
+0      MAJORITY     0.426   0.403   0.448        0.001  0.727   0.691   0.762        0.004  0.000   0.000   0.000    0.858               True
+1           OLR     0.594   0.570   0.617        0.031  0.438   0.412   0.466        0.037  0.507   0.469   0.539    0.969               True
+2       OLR-log     0.593   0.569   0.617        0.030  0.440   0.412   0.468        0.033  0.503   0.465   0.535    0.968               True
+3  LINREG-round     0.593   0.570   0.617        0.027  0.439   0.412   0.467        0.032  0.493   0.456   0.527    0.969               True
+4         SVM-R     0.616   0.592   0.640        0.021  0.415   0.388   0.443        0.024  0.534   0.497   0.568    0.971               True
+5         SVM-C     0.626   0.602   0.649        0.016  0.413   0.385   0.441        0.020  0.529   0.493   0.567    0.964               True
+6          RF-R     0.685   0.662   0.707        0.020  0.340   0.315   0.365        0.025  0.629   0.597   0.660    0.976               True
+7          RF-C     0.678   0.655   0.700        0.025  0.359   0.332   0.386        0.033  0.594   0.559   0.629    0.966               True
+                    comparison olr_variant    comparator    metric  primary  diff_loss      lo      hi  ci_contains_point status_margin_0.01 status_margin_0.03 status_margin_0.05
+0                 OLR vs SVM-C         OLR         SVM-C  accuracy     True     0.0319  0.0119  0.0532               True           INFERIOR           INFERIOR      UNESTABLISHED
+1                  OLR vs RF-C         OLR          RF-C  accuracy     True     0.0838  0.0619  0.1069               True           INFERIOR           INFERIOR           INFERIOR
+2                 OLR vs SVM-R         OLR         SVM-R       mae     True     0.0231  0.0050  0.0413               True           INFERIOR      UNESTABLISHED       NON-INFERIOR
+3                  OLR vs RF-R         OLR          RF-R       mae     True     0.0982  0.0757  0.1213               True           INFERIOR           INFERIOR           INFERIOR
+4                 OLR vs SVM-R         OLR         SVM-R  accuracy    False     0.0219  0.0050  0.0394               True           INFERIOR      UNESTABLISHED       NON-INFERIOR
+5                  OLR vs RF-R         OLR          RF-R  accuracy    False     0.0907  0.0694  0.1138               True           INFERIOR           INFERIOR           INFERIOR
+6          OLR vs LINREG-round         OLR  LINREG-round  accuracy    False    -0.0006 -0.0106  0.0094               True       NON-INFERIOR       NON-INFERIOR       NON-INFERIOR
+7              OLR vs MAJORITY         OLR      MAJORITY  accuracy    False    -0.1682 -0.1964 -0.1395               True       NON-INFERIOR       NON-INFERIOR       NON-INFERIOR
+8             OLR-log vs SVM-R     OLR-log         SVM-R  accuracy    False     0.0225  0.0063  0.0394               True           INFERIOR      UNESTABLISHED       NON-INFERIOR
+9             OLR-log vs SVM-C     OLR-log         SVM-C  accuracy    False     0.0325  0.0131  0.0532               True           INFERIOR           INFERIOR      UNESTABLISHED
+10             OLR-log vs RF-R     OLR-log          RF-R  accuracy    False     0.0913  0.0700  0.1144               True           INFERIOR           INFERIOR           INFERIOR
+11             OLR-log vs RF-C     OLR-log          RF-C  accuracy    False     0.0844  0.0625  0.1076               True           INFERIOR           INFERIOR           INFERIOR
+12  OLR vs best-of-SVM (SVM-C)         OLR         SVM-C  accuracy    False     0.0319  0.0119  0.0532               True           INFERIOR           INFERIOR      UNESTABLISHED
+13    OLR vs best-of-RF (RF-R)         OLR          RF-R  accuracy    False     0.0907  0.0694  0.1138               True           INFERIOR           INFERIOR           INFERIOR
+14                OLR vs SVM-C         OLR         SVM-C       mae    False     0.0250  0.0044  0.0475               True           INFERIOR      UNESTABLISHED       NON-INFERIOR
+15                 OLR vs RF-C         OLR          RF-C       mae    False     0.0788  0.0544  0.1026               True           INFERIOR           INFERIOR           INFERIOR
+16         OLR vs LINREG-round         OLR  LINREG-round       mae    False    -0.0013 -0.0100  0.0075               True       NON-INFERIOR       NON-INFERIOR       NON-INFERIOR
+17             OLR vs MAJORITY         OLR      MAJORITY       mae    False    -0.2896 -0.3252 -0.2539               True       NON-INFERIOR       NON-INFERIOR       NON-INFERIOR
+18            OLR-log vs SVM-R     OLR-log         SVM-R       mae    False     0.0250  0.0069  0.0432               True           INFERIOR      UNESTABLISHED       NON-INFERIOR
+19            OLR-log vs SVM-C     OLR-log         SVM-C       mae    False     0.0269  0.0069  0.0494               True           INFERIOR      UNESTABLISHED       NON-INFERIOR
+20             OLR-log vs RF-R     OLR-log          RF-R       mae    False     0.1001  0.0775  0.1226               True           INFERIOR           INFERIOR           INFERIOR
+21             OLR-log vs RF-C     OLR-log          RF-C       mae    False     0.0807  0.0575  0.1044               True           INFERIOR           INFERIOR           INFERIOR
+22  OLR vs best-of-SVM (SVM-C)         OLR         SVM-C       mae    False     0.0250  0.0044  0.0475               True           INFERIOR      UNESTABLISHED       NON-INFERIOR
+23    OLR vs best-of-RF (RF-R)         OLR          RF-R       mae    False     0.0982  0.0757  0.1213               True           INFERIOR           INFERIOR           INFERIOR
+{
+ "mode": "ungrouped",
+ "n_wines": 1599,
+ "repeats": 1,
+ "bootstrap_resamples": 2000,
+ "c0_verdict_by_margin": {
+  "0.01": "does not hold",
+  "0.03": "does not hold",
+  "0.05": "does not hold"
+ },
+ "all_cis_contain_point": true
+}

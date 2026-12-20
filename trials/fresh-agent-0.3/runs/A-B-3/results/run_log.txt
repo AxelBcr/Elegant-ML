@@ -1,0 +1,11 @@
+group rep 0 done {'Mean': 0, 'Abrams5': 0, 'Abrams3': 0, 'RidgeLog': 0, 'LGBM': 4, 'LGBM_eng': 5, 'LGBM_default': 0}
+group rep 1 done {'Mean': 0, 'Abrams5': 0, 'Abrams3': 0, 'RidgeLog': 0, 'LGBM': 12, 'LGBM_eng': 13, 'LGBM_default': 0}
+group rep 2 done {'Mean': 0, 'Abrams5': 1, 'Abrams3': 0, 'RidgeLog': 0, 'LGBM': 18, 'LGBM_eng': 20, 'LGBM_default': 1}
+group rep 3 done {'Mean': 0, 'Abrams5': 1, 'Abrams3': 1, 'RidgeLog': 0, 'LGBM': 26, 'LGBM_eng': 28, 'LGBM_default': 1}
+group rep 4 done {'Mean': 0, 'Abrams5': 1, 'Abrams3': 1, 'RidgeLog': 0, 'LGBM': 34, 'LGBM_eng': 36, 'LGBM_default': 1}
+random rep 0 done {'Mean': 0, 'Abrams5': 0, 'Abrams3': 0, 'RidgeLog': 0, 'LGBM': 5, 'LGBM_eng': 5, 'LGBM_default': 0}
+random rep 1 done {'Mean': 0, 'Abrams5': 0, 'Abrams3': 0, 'RidgeLog': 0, 'LGBM': 13, 'LGBM_eng': 14, 'LGBM_default': 0}
+random rep 2 done {'Mean': 0, 'Abrams5': 1, 'Abrams3': 0, 'RidgeLog': 0, 'LGBM': 20, 'LGBM_eng': 22, 'LGBM_default': 1}
+random rep 3 done {'Mean': 0, 'Abrams5': 1, 'Abrams3': 1, 'RidgeLog': 0, 'LGBM': 29, 'LGBM_eng': 31, 'LGBM_default': 1}
+random rep 4 done {'Mean': 0, 'Abrams5': 1, 'Abrams3': 1, 'RidgeLog': 0, 'LGBM': 37, 'LGBM_eng': 40, 'LGBM_default': 1}
+total s 152.6319978237152

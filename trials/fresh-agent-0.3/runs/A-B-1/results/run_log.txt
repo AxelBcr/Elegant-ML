@@ -1,0 +1,7 @@
+P repeat 0 done 48 s
+P repeat 1 done 97 s
+P repeat 2 done 146 s
+Q repeat 0 done 190 s
+Q repeat 1 done 233 s
+Q repeat 2 done 279 s
+elapsed 279 s

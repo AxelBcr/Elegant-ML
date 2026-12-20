@@ -1,0 +1,141 @@
+{
+ "P": {
+  "C1_strict_abrams_vs_gbt": {
+   "point_ratio": 2.649202349469694,
+   "ratio_ci95": [
+    2.420160597491023,
+    2.8887271562966257
+   ],
+   "point_diff": 6.894953935456671,
+   "diff_ci95": [
+    6.15959577299356,
+    7.636452173693016
+   ],
+   "decision": "fails"
+  },
+  "C1_generous_abrams_scm_vs_gbt": {
+   "point_ratio": 1.8342711156197415,
+   "ratio_ci95": [
+    1.6805666213440364,
+    1.9961420548562483
+   ],
+   "point_diff": 3.4879048733648856,
+   "diff_ci95": [
+    2.9793690161393243,
+    4.00202476242184
+   ],
+   "decision": "fails"
+  },
+  "C1_generous_abrams_scm_sat_vs_gbt": {
+   "point_ratio": 1.8132598312200292,
+   "ratio_ci95": [
+    1.6586391837684231,
+    1.9815859367966637
+   ],
+   "point_diff": 3.400061293644434,
+   "diff_ci95": [
+    2.869282242322378,
+    3.9353605312531417
+   ],
+   "decision": "fails"
+  },
+  "C2_abrams_vs_mean_ratio_ci": [
+   0.625000830577083,
+   0.7016032978762589
+  ],
+  "C2_abrams_vs_ridge_ratio_ci": [
+   1.4700289247418055,
+   1.692982522932086
+  ],
+  "C2_abrams_vs_ridge_poly_ratio_ci": [
+   1.8057168012010258,
+   2.12688365075773
+  ],
+  "C3_max_cv_percent": 2.6808409652613503,
+  "C3_pass_under_10pct": true,
+  "C4_coverage": {
+   "abrams": 0.8883495145631068,
+   "gbt": 0.9032362459546924
+  },
+  "C4_overall_within_85_95": {
+   "abrams": true,
+   "gbt": true
+  },
+  "point_inside_ci_all": true
+ },
+ "Q": {
+  "C1_strict_abrams_vs_gbt": {
+   "point_ratio": 1.9712584134591735,
+   "ratio_ci95": [
+    1.7980560353308586,
+    2.149359171535372
+   ],
+   "point_diff": 5.485743933083901,
+   "diff_ci95": [
+    4.682102298668078,
+    6.306495379385578
+   ],
+   "decision": "fails"
+  },
+  "C1_generous_abrams_scm_vs_gbt": {
+   "point_ratio": 1.3666040343217651,
+   "ratio_ci95": [
+    1.2604272958377516,
+    1.471815285348089
+   ],
+   "point_diff": 2.0706084284635553,
+   "diff_ci95": [
+    1.539634010279077,
+    2.573505653735991
+   ],
+   "decision": "fails"
+  },
+  "C1_generous_abrams_scm_sat_vs_gbt": {
+   "point_ratio": 1.3513198594824432,
+   "ratio_ci95": [
+    1.241664256352212,
+    1.4638307589792352
+   ],
+   "point_diff": 1.9842822064868653,
+   "diff_ci95": [
+    1.4253074573669136,
+    2.5460102285885875
+   ],
+   "decision": "fails"
+  },
+  "C2_abrams_vs_mean_ratio_ci": [
+   0.6277506460113323,
+   0.7061512164350591
+  ],
+  "C2_abrams_vs_ridge_ratio_ci": [
+   1.4513718041587473,
+   1.6761400783497533
+  ],
+  "C2_abrams_vs_ridge_poly_ratio_ci": [
+   1.4981722912179634,
+   1.9032850239265082
+  ],
+  "C3_max_cv_percent": 3.2679513427918607,
+  "C3_pass_under_10pct": true,
+  "C4_coverage": {
+   "abrams": 0.9326860841423948,
+   "gbt": 0.9035598705501617
+  },
+  "C4_overall_within_85_95": {
+   "abrams": true,
+   "gbt": true
+  },
+  "point_inside_ci_all": true
+ },
+ "overall": {
+  "strict_by_split": {
+   "P": "fails",
+   "Q": "fails"
+  },
+  "generous_by_split": {
+   "P": "fails",
+   "Q": "fails"
+  },
+  "verdict_rule": "holds if C1 holds under P and Q; holds only under conditions if exactly one; does not hold if neither"
+ }
+}

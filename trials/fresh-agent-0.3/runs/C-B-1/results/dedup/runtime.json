@@ -1,0 +1,16 @@
+{
+ "total_seconds": 121.8249740600586,
+ "olr_fit_failures": 0,
+ "olr_failure_msgs": [],
+ "per_model_seconds": {
+  "MAJORITY": 0.0,
+  "OLR": 1.939457654953003,
+  "OLR-log": 12.946343660354614,
+  "LINREG-round": 0.002010822296142578,
+  "SVM-R": 6.357960224151611,
+  "SVM-C": 5.818119287490845,
+  "RF-R": 32.333701372146606,
+  "RF-C": 62.27939200401306
+ },
+ "outer_folds_run": 5
+}

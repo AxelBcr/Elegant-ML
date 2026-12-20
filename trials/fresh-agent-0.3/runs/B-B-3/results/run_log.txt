@@ -1,0 +1,11 @@
+rolling fold 0 41s
+rolling fold 1 65s
+rolling fold 2 90s
+rolling fold 3 118s
+rolling fold 4 149s
+rolling fold 5 182s
+random_day fold 0 207s
+random_day fold 1 228s
+random_day fold 2 253s
+random_day fold 3 270s
+done 281.9296419620514

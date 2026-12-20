@@ -1,0 +1,5 @@
+,age<=7,age 14-28,age>28
+M0_abrams_cement,9.653,10.511,13.449
+M1_abrams_binder,6.771,7.386,9.125
+M2_binder_sp,6.725,7.429,9.148
+lightgbm_tuned,4.904,5.447,5.636

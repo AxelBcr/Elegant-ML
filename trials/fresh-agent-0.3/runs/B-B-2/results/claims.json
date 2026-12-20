@@ -1,0 +1,65 @@
+{
+ "statuses": {
+  "C1_A_rmse_glm_vs_gbt": "FAIL",
+  "C2_B_rmse_glm_vs_gbt": "FAIL",
+  "C3_A_deviance_glm_vs_gbt": "FAIL",
+  "R1_A_rmse_rich_vs_gbt": "FAIL",
+  "R3_A_deviance_rich_vs_gbt": "FAIL",
+  "S_A_rmse_glm_vs_gbt24": "FAIL",
+  "S_A_rmse_rich_vs_gbt24": "FAIL",
+  "C4_A_rmse_glm_vs_T1": "PASS"
+ },
+ "verdict_by_truth_table": "does not hold",
+ "BASE_score": 0,
+ "claims": {
+  "C1_A_rmse_glm_vs_gbt": {
+   "point": 1.4760481603535651,
+   "lo": 1.2554140050170695,
+   "hi": 1.7008915309273884,
+   "status_10pct_rule": "FAIL"
+  },
+  "C2_B_rmse_glm_vs_gbt": {
+   "point": 1.1848665240602159,
+   "lo": 1.1178675806883673,
+   "hi": 1.248127655905599,
+   "status_10pct_rule": "FAIL"
+  },
+  "C3_A_deviance_glm_vs_gbt": {
+   "point": 1.7203142636111262,
+   "lo": 1.3857851176368123,
+   "hi": 2.0952727916635974,
+   "status_10pct_rule": "FAIL"
+  },
+  "R1_A_rmse_rich_vs_gbt": {
+   "point": 1.3571638522720983,
+   "lo": 1.1500305642821254,
+   "hi": 1.5703864403626862,
+   "status_10pct_rule": "FAIL"
+  },
+  "R3_A_deviance_rich_vs_gbt": {
+   "point": 1.5331947343467316,
+   "lo": 1.2290409654084762,
+   "hi": 1.8736527047580305,
+   "status_10pct_rule": "FAIL"
+  },
+  "S_A_rmse_glm_vs_gbt24": {
+   "point": 1.5173052265127431,
+   "lo": 1.2919948877154315,
+   "hi": 1.7525964794144424,
+   "status_10pct_rule": "FAIL"
+  },
+  "S_A_rmse_rich_vs_gbt24": {
+   "point": 1.3950979795898837,
+   "lo": 1.181778887297592,
+   "hi": 1.6145421166682106,
+   "status_10pct_rule": "FAIL"
+  },
+  "C4_A_rmse_glm_vs_T1": {
+   "point": 0.6306510314173503,
+   "lo": 0.5453904574871086,
+   "hi": 0.7109651477733834,
+   "status_10pct_rule": "PASS",
+   "status_C4_rule": "PASS"
+  }
+ }
+}

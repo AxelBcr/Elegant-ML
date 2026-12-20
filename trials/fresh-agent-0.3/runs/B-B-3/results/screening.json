@@ -1,0 +1,85 @@
+{
+ "rows": 17379,
+ "cols": [
+  "instant",
+  "dteday",
+  "season",
+  "yr",
+  "mnth",
+  "hr",
+  "holiday",
+  "weekday",
+  "workingday",
+  "weathersit",
+  "temp",
+  "atemp",
+  "hum",
+  "windspeed",
+  "casual",
+  "registered",
+  "cnt",
+  "ts"
+ ],
+ "missing_total": 0,
+ "duplicate_rows": 0,
+ "duplicate_timestamps": 0,
+ "date_min": "2011-01-01",
+ "date_max": "2012-12-31",
+ "hours_expected_in_span": 17544,
+ "hours_missing_from_span": 165,
+ "cnt_equals_casual_plus_registered": true,
+ "is_sorted_by_time": true,
+ "ranges": {
+  "temp": {
+   "min": 0.02,
+   "max": 1.0,
+   "mean": 0.497
+  },
+  "atemp": {
+   "min": 0.0,
+   "max": 1.0,
+   "mean": 0.476
+  },
+  "hum": {
+   "min": 0.0,
+   "max": 1.0,
+   "mean": 0.627
+  },
+  "windspeed": {
+   "min": 0.0,
+   "max": 0.851,
+   "mean": 0.19
+  },
+  "casual": {
+   "min": 0.0,
+   "max": 367.0,
+   "mean": 35.676
+  },
+  "registered": {
+   "min": 0.0,
+   "max": 886.0,
+   "mean": 153.787
+  },
+  "cnt": {
+   "min": 1.0,
+   "max": 977.0,
+   "mean": 189.463
+  }
+ },
+ "hum_zero_rows": 22,
+ "weathersit_counts": {
+  "1": 11413,
+  "2": 4544,
+  "3": 1419,
+  "4": 3
+ },
+ "rows_per_year": {
+  "0": 8645,
+  "1": 8734
+ },
+ "var_over_mean_cnt": 173.65631224052566,
+ "var_over_mean_casual": 68.14023819846284,
+ "var_over_mean_registered": 148.96608609377185,
+ "zero_casual_share": 0.09097186259278439,
+ "leak_note": "casual, registered, cnt are outcomes; instant and dteday are index/time; no feature derived from the target"
+}

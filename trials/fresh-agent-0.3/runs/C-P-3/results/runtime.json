@@ -1,0 +1,12 @@
+{
+ "seconds_total": 116.94217610359192,
+ "seconds_by_model": {
+  "majority": 0.12294340133666992,
+  "ordinal_logit": 5.321129322052002,
+  "ordinal_logit_quad": 12.514076471328735,
+  "multinomial_lr": 0.30319881439208984,
+  "svm_rbf": 27.41693949699402,
+  "random_forest": 69.63152503967285
+ },
+ "n_params_ordinal": 16
+}

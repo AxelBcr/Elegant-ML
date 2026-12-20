@@ -1,0 +1,120 @@
+{
+ "rows": 17379,
+ "cols": [
+  "instant",
+  "dteday",
+  "season",
+  "yr",
+  "mnth",
+  "hr",
+  "holiday",
+  "weekday",
+  "workingday",
+  "weathersit",
+  "temp",
+  "atemp",
+  "hum",
+  "windspeed",
+  "casual",
+  "registered",
+  "cnt"
+ ],
+ "missing_total": 0,
+ "duplicate_rows": 0,
+ "duplicate_dteday_hr": 0,
+ "date_min": "2011-01-01",
+ "date_max": "2012-12-31",
+ "n_days": 731,
+ "hours_possible": 17544,
+ "missing_hours": 165,
+ "cnt_eq_casual_plus_registered": true,
+ "describe": {
+  "casual": {
+   "count": 17379.0,
+   "mean": 35.6762184245,
+   "std": 49.3050303871,
+   "min": 0.0,
+   "25%": 4.0,
+   "50%": 17.0,
+   "75%": 48.0,
+   "max": 367.0
+  },
+  "registered": {
+   "count": 17379.0,
+   "mean": 153.78686921,
+   "std": 151.3572859126,
+   "min": 0.0,
+   "25%": 34.0,
+   "50%": 115.0,
+   "75%": 220.0,
+   "max": 886.0
+  },
+  "cnt": {
+   "count": 17379.0,
+   "mean": 189.4630876345,
+   "std": 181.3875990919,
+   "min": 1.0,
+   "25%": 40.0,
+   "50%": 142.0,
+   "75%": 281.0,
+   "max": 977.0
+  },
+  "temp": {
+   "count": 17379.0,
+   "mean": 0.4969871684,
+   "std": 0.1925561212,
+   "min": 0.02,
+   "25%": 0.34,
+   "50%": 0.5,
+   "75%": 0.66,
+   "max": 1.0
+  },
+  "atemp": {
+   "count": 17379.0,
+   "mean": 0.4757751021,
+   "std": 0.1718502156,
+   "min": 0.0,
+   "25%": 0.3333,
+   "50%": 0.4848,
+   "75%": 0.6212,
+   "max": 1.0
+  },
+  "hum": {
+   "count": 17379.0,
+   "mean": 0.6272288394,
+   "std": 0.1929298341,
+   "min": 0.0,
+   "25%": 0.48,
+   "50%": 0.63,
+   "75%": 0.78,
+   "max": 1.0
+  },
+  "windspeed": {
+   "count": 17379.0,
+   "mean": 0.1900976063,
+   "std": 0.1223402286,
+   "min": 0.0,
+   "25%": 0.1045,
+   "50%": 0.194,
+   "75%": 0.2537,
+   "max": 0.8507
+  }
+ },
+ "weathersit_counts": {
+  "1": 11413,
+  "2": 4544,
+  "3": 1419,
+  "4": 3
+ },
+ "zero_casual_share": 0.09097186259278439,
+ "zero_registered_share": 0.001380977041256689,
+ "mean_var_casual": [
+  35.67621842453536,
+  2430.9860214682276
+ ],
+ "mean_var_registered": [
+  153.78686920996606,
+  22909.027998823436
+ ],
+ "leakage_note": "casual+registered==cnt, so cnt must not be a feature; instant is a time index and is not used as a feature."
+}

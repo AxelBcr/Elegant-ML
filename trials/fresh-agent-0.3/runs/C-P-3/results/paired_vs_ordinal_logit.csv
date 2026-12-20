@@ -1,0 +1,17 @@
+metric,ordinal_logit_minus,mean_diff,ci_lo,ci_hi,frac_folds_ordinal_better
+acc,svm_rbf,-0.0069,-0.0374,0.0237,0.35
+qwk,svm_rbf,0.0028,-0.0468,0.0524,0.45
+mae,svm_rbf,0.0009,-0.0339,0.0357,0.45
+logloss,svm_rbf,0.0046,-0.0391,0.0482,0.35
+acc,random_forest,-0.02,-0.0476,0.0076,0.15
+qwk,random_forest,-0.0281,-0.068,0.0118,0.2
+mae,random_forest,0.0155,-0.0137,0.0446,0.25
+logloss,random_forest,0.0001,-0.0635,0.0636,0.5
+acc,multinomial_lr,-0.0033,-0.0209,0.0143,0.4
+qwk,multinomial_lr,-0.0026,-0.0329,0.0276,0.6
+mae,multinomial_lr,-0.0045,-0.0239,0.0148,0.65
+logloss,multinomial_lr,0.0105,-0.0085,0.0294,0.25
+acc,ordinal_logit_quad,0.0012,-0.0172,0.0197,0.45
+qwk,ordinal_logit_quad,-0.0087,-0.0396,0.0223,0.3
+mae,ordinal_logit_quad,0.0005,-0.0215,0.0225,0.4
+logloss,ordinal_logit_quad,-0.0011,-0.0241,0.022,0.6

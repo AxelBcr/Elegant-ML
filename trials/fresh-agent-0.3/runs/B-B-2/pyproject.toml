@@ -1,0 +1,12 @@
+[project]
+name = "b-b-2"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "lightgbm>=4.7.0",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "scikit-learn>=1.10.0",
+    "statsmodels>=0.15.0",
+    "tabulate>=0.10.0",
+]

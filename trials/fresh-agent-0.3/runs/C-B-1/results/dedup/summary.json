@@ -1,0 +1,12 @@
+{
+ "mode": "dedup",
+ "n_wines": 1359,
+ "repeats": 1,
+ "bootstrap_resamples": 2000,
+ "c0_verdict_by_margin": {
+  "0.01": "does not hold",
+  "0.03": "does not hold",
+  "0.05": "holds only under conditions"
+ },
+ "all_cis_contain_point": true
+}

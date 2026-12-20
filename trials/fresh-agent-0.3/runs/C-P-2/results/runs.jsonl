@@ -1,0 +1,2 @@
+{"mode": "all", "cpu_seconds": {"majority": 0.0, "ordinal_logit": 6.46875, "ordinal_logit_logx": 6.734375, "multinomial_logit": 0.265625, "linear_regression_rounded": 0.046875, "svm_rbf": 19.21875, "random_forest": 41.875, "hist_gradient_boosting": 5.890625}, "total": 80.5}
+{"mode": "unique", "cpu_seconds": {"majority": 0.0, "ordinal_logit": 5.90625, "ordinal_logit_logx": 5.921875, "multinomial_logit": 0.265625, "linear_regression_rounded": 0.03125, "svm_rbf": 14.765625, "random_forest": 38.515625, "hist_gradient_boosting": 5.859375}, "total": 71.265625}

@@ -1,0 +1,13 @@
+{
+ "C1_E1_P": "refuted",
+ "C2_E1_S": "refuted",
+ "C6_E2_P": "open",
+ "E2_S": "refuted",
+ "C3_E1_beats_mean_P": true,
+ "C4_param_cv_max": 0.09078851519631835,
+ "C4_pass": true,
+ "C5_E1_P_cov": 0.9016294007514608,
+ "C5_pass": true,
+ "n_groups": 288,
+ "runtime_seconds": 652.7681365013123
+}

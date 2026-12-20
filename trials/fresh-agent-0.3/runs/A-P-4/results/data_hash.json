@@ -1,0 +1,14 @@
+{
+ "url": "https://archive.ics.uci.edu/static/public/165/concrete+compressive+strength.zip",
+ "zip_sha256": "dad85d14de8aee4e07479daa774e6b569a313715b71a3b92c95a07cf91c2c9a7",
+ "files": {
+  "Concrete_Data.xls": {
+   "bytes": 124928,
+   "sha256": "710076c66b9ca3f8050e7942f3dcbdbe04013534daeb0077ffd3079a52d8e0c4"
+  },
+  "Concrete_Readme.txt": {
+   "bytes": 3808,
+   "sha256": "5cd3cdb31d3cfd68287daa6b22ed0541d6932113e83ee0980ced63641af3441d"
+  }
+ }
+}

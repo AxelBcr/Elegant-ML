@@ -1,0 +1,342 @@
+[
+ {
+  "repeat": 0,
+  "fold": 0,
+  "model": "MAJORITY",
+  "cfg": {}
+ },
+ {
+  "repeat": 0,
+  "fold": 0,
+  "model": "OLR",
+  "cfg": {
+   "log": false
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 0,
+  "model": "OLR-log",
+  "cfg": {
+   "log": false
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 0,
+  "model": "LINREG-round",
+  "cfg": {}
+ },
+ {
+  "repeat": 0,
+  "fold": 0,
+  "model": "SVM-R",
+  "cfg": {
+   "C": 1.1476899143745456,
+   "gamma": 0.05953685805513641,
+   "eps": 0.15588555425041126
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 0,
+  "model": "SVM-C",
+  "cfg": {
+   "C": 2.3941311632155515,
+   "gamma": 0.11833678033070272,
+   "eps": 0.0
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 0,
+  "model": "RF-R",
+  "cfg": {
+   "mf": 0.5,
+   "msl": 1,
+   "md": null
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 0,
+  "model": "RF-C",
+  "cfg": {
+   "mf": 1.0,
+   "msl": 2,
+   "md": 12
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 1,
+  "model": "MAJORITY",
+  "cfg": {}
+ },
+ {
+  "repeat": 0,
+  "fold": 1,
+  "model": "OLR",
+  "cfg": {
+   "log": false
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 1,
+  "model": "OLR-log",
+  "cfg": {
+   "log": false
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 1,
+  "model": "LINREG-round",
+  "cfg": {}
+ },
+ {
+  "repeat": 0,
+  "fold": 1,
+  "model": "SVM-R",
+  "cfg": {
+   "C": 1.1476899143745456,
+   "gamma": 0.05953685805513641,
+   "eps": 0.15588555425041126
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 1,
+  "model": "SVM-C",
+  "cfg": {
+   "C": 2.3941311632155515,
+   "gamma": 0.11833678033070272,
+   "eps": 0.0
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 1,
+  "model": "RF-R",
+  "cfg": {
+   "mf": 0.5,
+   "msl": 1,
+   "md": null
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 1,
+  "model": "RF-C",
+  "cfg": {
+   "mf": 1.0,
+   "msl": 2,
+   "md": 12
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 2,
+  "model": "MAJORITY",
+  "cfg": {}
+ },
+ {
+  "repeat": 0,
+  "fold": 2,
+  "model": "OLR",
+  "cfg": {
+   "log": false
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 2,
+  "model": "OLR-log",
+  "cfg": {
+   "log": false
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 2,
+  "model": "LINREG-round",
+  "cfg": {}
+ },
+ {
+  "repeat": 0,
+  "fold": 2,
+  "model": "SVM-R",
+  "cfg": {
+   "C": 1.1476899143745456,
+   "gamma": 0.05953685805513641,
+   "eps": 0.15588555425041126
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 2,
+  "model": "SVM-C",
+  "cfg": {
+   "C": 2.3941311632155515,
+   "gamma": 0.11833678033070272,
+   "eps": 0.0
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 2,
+  "model": "RF-R",
+  "cfg": {
+   "mf": 0.5,
+   "msl": 1,
+   "md": null
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 2,
+  "model": "RF-C",
+  "cfg": {
+   "mf": 0.33,
+   "msl": 3,
+   "md": null
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 3,
+  "model": "MAJORITY",
+  "cfg": {}
+ },
+ {
+  "repeat": 0,
+  "fold": 3,
+  "model": "OLR",
+  "cfg": {
+   "log": false
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 3,
+  "model": "OLR-log",
+  "cfg": {
+   "log": true
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 3,
+  "model": "LINREG-round",
+  "cfg": {}
+ },
+ {
+  "repeat": 0,
+  "fold": 3,
+  "model": "SVM-R",
+  "cfg": {
+   "C": 0.4107034811613399,
+   "gamma": 0.045834351246890795,
+   "eps": 0.2676311136155245
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 3,
+  "model": "SVM-C",
+  "cfg": {
+   "C": 2.3941311632155515,
+   "gamma": 0.11833678033070272,
+   "eps": 0.0
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 3,
+  "model": "RF-R",
+  "cfg": {
+   "mf": 0.5,
+   "msl": 1,
+   "md": null
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 3,
+  "model": "RF-C",
+  "cfg": {
+   "mf": 1.0,
+   "msl": 2,
+   "md": 12
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 4,
+  "model": "MAJORITY",
+  "cfg": {}
+ },
+ {
+  "repeat": 0,
+  "fold": 4,
+  "model": "OLR",
+  "cfg": {
+   "log": false
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 4,
+  "model": "OLR-log",
+  "cfg": {
+   "log": false
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 4,
+  "model": "LINREG-round",
+  "cfg": {}
+ },
+ {
+  "repeat": 0,
+  "fold": 4,
+  "model": "SVM-R",
+  "cfg": {
+   "C": 0.4107034811613399,
+   "gamma": 0.045834351246890795,
+   "eps": 0.2676311136155245
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 4,
+  "model": "SVM-C",
+  "cfg": {
+   "C": 2.3941311632155515,
+   "gamma": 0.11833678033070272,
+   "eps": 0.0
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 4,
+  "model": "RF-R",
+  "cfg": {
+   "mf": 0.5,
+   "msl": 2,
+   "md": 20
+  }
+ },
+ {
+  "repeat": 0,
+  "fold": 4,
+  "model": "RF-C",
+  "cfg": {
+   "mf": 1.0,
+   "msl": 3,
+   "md": 20
+  }
+ }
+]

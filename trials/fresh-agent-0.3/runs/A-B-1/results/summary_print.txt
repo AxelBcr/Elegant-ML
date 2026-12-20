@@ -1,0 +1,43 @@
+== split P
+mean            rmse 16.71 sd 0.01 mae 13.47 r2 -0.002 mape 60.1 rmselog 0.567
+abrams          rmse 11.08 sd 0.01 mae 8.97 r2 0.560 mape 33.5 rmselog 0.370
+abrams_scm      rmse 7.67 sd 0.01 mae 5.94 r2 0.789 mape 21.9 rmselog 0.263
+abrams_scm_sat  rmse 7.58 sd 0.01 mae 6.00 r2 0.794 mape 20.5 rmselog 0.247
+ridge           rmse 6.99 sd 0.01 mae 5.49 r2 0.825 mape 19.9 rmselog 0.329
+ridge_poly      rmse 5.65 sd 0.07 mae 4.27 r2 0.886 mape 14.5 rmselog 0.217
+rf              rmse 4.91 sd 0.01 mae 3.49 r2 0.914 mape 12.4 rmselog 0.170
+gbt             rmse 4.18 sd 0.15 mae 2.82 r2 0.937 mape 9.7 rmselog 0.143
+gbt_default     rmse 5.18 sd 0.06 mae 3.82 r2 0.904 mape 12.9 rmselog 0.170
+abrams_vs_gbt                ratio 2.649 [2.42, 2.889] diff 6.89 [6.16, 7.64]
+abrams_scm_vs_gbt            ratio 1.834 [1.681, 1.996] diff 3.49 [2.98, 4.0]
+abrams_scm_sat_vs_gbt        ratio 1.813 [1.659, 1.982] diff 3.40 [2.87, 3.94]
+abrams_vs_ridge              ratio 1.584 [1.47, 1.693] diff 4.08 [3.38, 4.75]
+abrams_vs_ridge_poly         ratio 1.960 [1.806, 2.127] diff 5.43 [4.65, 6.22]
+abrams_vs_mean               ratio 0.663 [0.625, 0.702] diff -5.64 [-6.51, -4.75]
+rf_vs_gbt                    ratio 1.175 [1.124, 1.233] diff 0.73 [0.53, 0.95]
+ridge_poly_vs_gbt            ratio 1.351 [1.272, 1.447] diff 1.47 [1.18, 1.78]
+gbt_default_vs_gbt           ratio 1.240 [1.199, 1.29] diff 1.00 [0.85, 1.16]
+{'A': {'mean': 70.84214532346202, 'sd': 1.221605830887692, 'cv_percent': 1.724405472631998}, 'B': {'mean': 0.9514152746198246, 'sd': 0.025505930431762032, 'cv_percent': 2.6808409652613503}, 'k': {'mean': 0.18348618824851506, 'sd': 0.0034842890843893703, 'cv_percent': 1.8989380713878166}} {'A': 0, 'B': 0, 'k': 0}
+{"abrams": {"coverage_mean": 0.8883495145631068, "coverage_min_fold": 0.8300970873786407, "coverage_max_fold": 0.9320388349514563, "mean_width_MPa": 34.62189097465209, "coverage_by_strength_tercile_low_mid_high": [0.9630709426627794, 0.9234496124031008, 0.7784256559766763], "binomial_se_overall": 0.009347654292746338}, "gbt": {"coverage_mean": 0.9032362459546924, "coverage_min_fold": 0.8349514563106796, "coverage_max_fold": 0.941747572815534, "mean_width_MPa": 14.21693576101555, "coverage_by_strength_tercile_low_mid_high": [0.9319727891156463, 0.9224806201550387, 0.8551992225461613], "binomial_se_overall": 0.009347654292746338}}
+== split Q
+mean            rmse 16.71 sd 0.00 mae 13.47 r2 -0.001 mape 60.1 rmselog 0.567
+abrams          rmse 11.13 sd 0.08 mae 8.99 r2 0.555 mape 33.5 rmselog 0.371
+abrams_scm      rmse 7.72 sd 0.00 mae 5.97 r2 0.786 mape 21.9 rmselog 0.264
+abrams_scm_sat  rmse 7.63 sd 0.01 mae 6.03 r2 0.791 mape 20.6 rmselog 0.247
+ridge           rmse 7.11 sd 0.04 mae 5.58 r2 0.819 mape 20.2 rmselog 0.335
+ridge_poly      rmse 6.57 sd 0.18 mae 4.81 r2 0.845 mape 16.5 rmselog 0.251
+rf              rmse 6.03 sd 0.13 mae 4.40 r2 0.870 mape 14.6 rmselog 0.190
+gbt             rmse 5.65 sd 0.12 mae 4.05 r2 0.886 mape 13.3 rmselog 0.181
+gbt_default     rmse 6.12 sd 0.09 mae 4.58 r2 0.866 mape 15.0 rmselog 0.193
+abrams_vs_gbt                ratio 1.971 [1.798, 2.149] diff 5.49 [4.68, 6.31]
+abrams_scm_vs_gbt            ratio 1.367 [1.26, 1.472] diff 2.07 [1.54, 2.57]
+abrams_scm_sat_vs_gbt        ratio 1.351 [1.242, 1.464] diff 1.98 [1.43, 2.55]
+abrams_vs_ridge              ratio 1.566 [1.451, 1.676] diff 4.03 [3.3, 4.71]
+abrams_vs_ridge_poly         ratio 1.694 [1.498, 1.903] diff 4.56 [3.55, 5.56]
+abrams_vs_mean               ratio 0.666 [0.628, 0.706] diff -5.58 [-6.45, -4.67]
+rf_vs_gbt                    ratio 1.067 [1.012, 1.125] diff 0.38 [0.07, 0.71]
+ridge_poly_vs_gbt            ratio 1.163 [1.056, 1.272] diff 0.92 [0.32, 1.53]
+gbt_default_vs_gbt           ratio 1.083 [1.048, 1.12] diff 0.47 [0.27, 0.66]
+{'A': {'mean': 70.9149869741711, 'sd': 1.5095401330946157, 'cv_percent': 2.1286616517950225}, 'B': {'mean': 0.952846026747379, 'sd': 0.03113854452582986, 'cv_percent': 3.2679513427918607}, 'k': {'mean': 0.18365297287816962, 'sd': 0.005099498461819173, 'cv_percent': 2.7767034651826963}} {'A': 0, 'B': 0, 'k': 0}
+{"abrams": {"coverage_mean": 0.9326860841423948, "coverage_min_fold": 0.8203883495145631, "coverage_max_fold": 0.9757281553398058, "mean_width_MPa": 41.69462890742315, "coverage_by_strength_tercile_low_mid_high": [0.9757045675413022, 0.9651162790697675, 0.8571428571428571], "binomial_se_overall": 0.009347654292746338}, "gbt": {"coverage_mean": 0.9035598705501617, "coverage_min_fold": 0.8398058252427184, "coverage_max_fold": 0.970873786407767, "mean_width_MPa": 20.582930412397573, "coverage_by_strength_tercile_low_mid_high": [0.956268221574344, 0.9428294573643411, 0.8114674441205053], "binomial_se_overall": 0.009347654292746338}}
+{'full_fit_abrams': [70.83404672938933, 0.9513498363578827, 0.18344113862881398], 'full_fit_abrams_scm': [121.29011998040349, 2.465762231641818, 0.21958572342558524, 0.8184370955068399, 0.6585926414587703], 'full_fit_abrams_scm_sat': [124.57466970867226, 2.2362772846074184, 0.0050000000000000044, 0.7343186922235786, 0.4964200647059796, 6.0449800795323885]} 279.1488239765167

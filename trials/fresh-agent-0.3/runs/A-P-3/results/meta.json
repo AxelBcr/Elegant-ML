@@ -1,0 +1,70 @@
+{
+ "recovery": {
+  "true": [
+   110.0,
+   1.1,
+   12.0
+  ],
+  "est": [
+   109.262,
+   1.098,
+   11.611
+  ]
+ },
+ "full_data_params": {
+  "A1[a,b,g]": [
+   38.4387,
+   0.9514,
+   0.1834
+  ],
+  "A2[a,b,tau]": [
+   94.0446,
+   0.9694,
+   5.6516
+  ],
+  "A3[a,b,tau,k_slag,k_ash,h_sp]": [
+   151.5587,
+   2.2373,
+   6.0443,
+   0.7344,
+   0.4968,
+   -0.0003
+  ]
+ },
+ "tuned_choices": [
+  "{'learning_rate': 0.1, 'n_estimators': 300, 'num_leaves': 4}",
+  "{'learning_rate': 0.1, 'n_estimators': 300, 'num_leaves': 4}",
+  "{'learning_rate': 0.03, 'n_estimators': 800, 'num_leaves': 4}",
+  "{'learning_rate': 0.1, 'n_estimators': 300, 'num_leaves': 4}",
+  "{'learning_rate': 0.03, 'n_estimators': 800, 'num_leaves': 4}",
+  "{'learning_rate': 0.03, 'n_estimators': 800, 'num_leaves': 4}",
+  "{'learning_rate': 0.1, 'n_estimators': 800, 'num_leaves': 4}",
+  "{'learning_rate': 0.03, 'n_estimators': 800, 'num_leaves': 4}",
+  "{'learning_rate': 0.03, 'n_estimators': 800, 'num_leaves': 4}",
+  "{'learning_rate': 0.1, 'n_estimators': 300, 'num_leaves': 15}",
+  "{'learning_rate': 0.1, 'n_estimators': 300, 'num_leaves': 4}",
+  "{'learning_rate': 0.1, 'n_estimators': 300, 'num_leaves': 4}",
+  "{'learning_rate': 0.1, 'n_estimators': 800, 'num_leaves': 15}",
+  "{'learning_rate': 0.1, 'n_estimators': 800, 'num_leaves': 4}",
+  "{'learning_rate': 0.1, 'n_estimators': 300, 'num_leaves': 31}",
+  "{'learning_rate': 0.03, 'n_estimators': 800, 'num_leaves': 4}",
+  "{'learning_rate': 0.03, 'n_estimators': 800, 'num_leaves': 4}",
+  "{'learning_rate': 0.1, 'n_estimators': 300, 'num_leaves': 15}",
+  "{'learning_rate': 0.1, 'n_estimators': 800, 'num_leaves': 15}",
+  "{'learning_rate': 0.1, 'n_estimators': 300, 'num_leaves': 4}",
+  "{'learning_rate': 0.1, 'n_estimators': 300, 'num_leaves': 4}",
+  "{'learning_rate': 0.1, 'n_estimators': 300, 'num_leaves': 4}",
+  "{'learning_rate': 0.1, 'n_estimators': 300, 'num_leaves': 4}",
+  "{'learning_rate': 0.1, 'n_estimators': 300, 'num_leaves': 4}",
+  "{'learning_rate': 0.1, 'n_estimators': 300, 'num_leaves': 15}",
+  "{'learning_rate': 0.1, 'n_estimators': 300, 'num_leaves': 15}",
+  "{'learning_rate': 0.1, 'n_estimators': 300, 'num_leaves': 15}",
+  "{'learning_rate': 0.03, 'n_estimators': 800, 'num_leaves': 4}",
+  "{'learning_rate': 0.1, 'n_estimators': 300, 'num_leaves': 4}",
+  "{'learning_rate': 0.03, 'n_estimators': 800, 'num_leaves': 4}"
+ ],
+ "n_groups": 428,
+ "n_rows": 1030,
+ "data_sha256": "710076c66b9ca3f8050e7942f3dcbdbe04013534daeb0077ffd3079a52d8e0c4",
+ "compute_seconds": 176
+}

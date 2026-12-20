@@ -1,0 +1,6 @@
+rep 0 done 63 s
+rep 1 done 123 s
+rep 2 done 180 s
+rep 3 done 252 s
+rep 4 done 339 s
+total s 338.8796401023865

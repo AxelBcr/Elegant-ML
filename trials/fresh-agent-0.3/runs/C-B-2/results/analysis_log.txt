@@ -1,0 +1,126 @@
+C:\Users\Axel\AppData\Local\Temp\elegant-ml-trial\runs\C-B-2\.venv\Lib\site-packages\sklearn\linear_model\_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+{
+ "verdict": "does not hold",
+ "noninferiority": {
+  "svm": {
+   "acc": false,
+   "qwk": false,
+   "within1": true,
+   "mae": true
+  },
+  "rf": {
+   "acc": false,
+   "qwk": false,
+   "within1": true,
+   "mae": false
+  }
+ },
+ "C1_lift_ci95": [
+  0.13291021275536627,
+  0.20013006092797755
+ ],
+ "C1_point": 0.16635397123202,
+ "C1_pass": true,
+ "strict": false,
+ "tolerant": false,
+ "proportional_odds_check": {
+  "olr_loglik": -1537.3835485032046,
+  "olr_k": 16,
+  "mnl_loglik": -1459.5387222953714,
+  "mnl_k": 60,
+  "olr_aic": 3106.767097006409,
+  "mnl_aic": 3039.0774445907427
+ },
+ "recall_by_grade": {
+  "olr": {
+   "3": 0.0,
+   "4": 0.0,
+   "5": 0.7403817914831131,
+   "6": 0.6156739811912225,
+   "7": 0.25125628140703515,
+   "8": 0.0
+  },
+  "svm": {
+   "3": 0.0,
+   "4": 0.0,
+   "5": 0.7383259911894273,
+   "6": 0.6235109717868339,
+   "7": 0.25125628140703515,
+   "8": 0.0
+  },
+  "rf": {
+   "3": 0.0,
+   "4": 0.0,
+   "5": 0.7527165932452277,
+   "6": 0.6366771159874608,
+   "7": 0.3246231155778894,
+   "8": 0.0
+  }
+ },
+ "compute_seconds": 338.8796401023865
+}
+             acc             qwk             mae         within1         logloss           brier             ece        
+            mean     std    mean     std    mean     std    mean     std    mean     std    mean     std    mean     std
+model                                                                                                                   
+majority  0.4259  0.0014  0.0000  0.0000  0.7273  0.0042  0.8580  0.0019  1.1847  0.0055  0.6427  0.0014  0.0014  0.0009
+mlr       0.5959  0.0246  0.5075  0.0394  0.4406  0.0276  0.9651  0.0067  0.9619  0.0365  0.5325  0.0173  0.0509  0.0190
+olr       0.5922  0.0281  0.5040  0.0413  0.4397  0.0313  0.9694  0.0060  0.9735  0.0353  0.5381  0.0185  0.0465  0.0162
+olrlog    0.5905  0.0275  0.5018  0.0411  0.4422  0.0302  0.9686  0.0066  0.9710  0.0372  0.5371  0.0194  0.0461  0.0178
+rf        0.6150  0.0291  0.5256  0.0408  0.4204  0.0317  0.9662  0.0064  0.9477  0.0361  0.5201  0.0164  0.0659  0.0196
+svm       0.5945  0.0219  0.4864  0.0320  0.4439  0.0261  0.9636  0.0069  0.9692  0.0304  0.5373  0.0177  0.0596  0.0166
+         a         b   metric    rule   point  boot90_lo  boot90_hi  nb90_lo  nb90_hi noninferior
+0      olr       svm      acc  argmax -0.0023    -0.0153     0.0102  -0.0275   0.0230       False
+1      olr       svm      qwk  argmax  0.0180    -0.0015     0.0375  -0.0215   0.0568       False
+2      olr       svm  within1  argmax  0.0058     0.0014     0.0104  -0.0019   0.0135        True
+3      olr       svm      mae  argmax -0.0043    -0.0177     0.0098  -0.0324   0.0239        True
+4      olr        rf      acc  argmax -0.0228    -0.0405    -0.0065  -0.0457   0.0002       False
+5      olr        rf      qwk  argmax -0.0217    -0.0453     0.0021  -0.0539   0.0109       False
+6      olr        rf  within1  argmax  0.0031    -0.0016     0.0078  -0.0034   0.0097        True
+7      olr        rf      mae  argmax  0.0193     0.0024     0.0375  -0.0050   0.0435       False
+8      olr  majority      acc  argmax  0.1664     0.1374     0.1949   0.1402   0.1926        True
+9      olr       svm      acc   round -0.0060    -0.0172     0.0047      NaN      NaN        True
+10     olr       svm      qwk   round  0.0172    -0.0004     0.0352      NaN      NaN        True
+11     olr       svm  within1   round  0.0028    -0.0007     0.0067      NaN      NaN        True
+12     olr       svm      mae   round  0.0030    -0.0085     0.0152      NaN      NaN        True
+13     olr        rf      acc   round -0.0250    -0.0408    -0.0105      NaN      NaN       False
+14     olr        rf      qwk   round -0.0174    -0.0391     0.0050      NaN      NaN       False
+15     olr        rf  within1   round -0.0001    -0.0044     0.0042      NaN      NaN        True
+16     olr        rf      mae   round  0.0258     0.0099     0.0426      NaN      NaN       False
+17     olr  majority      acc   round  0.1909     0.1598     0.2215      NaN      NaN        True
+18  olrlog       svm      acc  argmax -0.0040    -0.0168     0.0081  -0.0279   0.0198       False
+19     mlr       svm      acc  argmax  0.0014    -0.0094     0.0117  -0.0183   0.0211        True
+20  olrlog       svm      qwk  argmax  0.0157    -0.0037     0.0344  -0.0200   0.0507        True
+21     mlr       svm      qwk  argmax  0.0217     0.0045     0.0391  -0.0134   0.0557        True
+22  olrlog       svm  within1  argmax  0.0050     0.0009     0.0093  -0.0022   0.0123        True
+23     mlr       svm  within1  argmax  0.0015    -0.0028     0.0060  -0.0053   0.0083        True
+24  olrlog       svm      mae  argmax -0.0018    -0.0150     0.0118  -0.0269   0.0234        True
+25     mlr       svm      mae  argmax -0.0033    -0.0146     0.0088  -0.0251   0.0186        True
+26     olr       svm  logloss  argmax  0.0044    -0.0117     0.0204  -0.0279   0.0366         NaN
+27     olr       svm    brier  argmax  0.0008    -0.0072     0.0084  -0.0171   0.0187         NaN
+28     olr       svm      ece  argmax -0.0229    -0.0337     0.0051  -0.0344   0.0082         NaN
+29  olrlog        rf      acc  argmax -0.0245    -0.0416    -0.0081  -0.0464  -0.0026       False
+30     mlr        rf      acc  argmax -0.0191    -0.0354    -0.0039  -0.0424   0.0042       False
+31  olrlog        rf      qwk  argmax -0.0239    -0.0483    -0.0008  -0.0548   0.0071       False
+32     mlr        rf      qwk  argmax -0.0179    -0.0433     0.0056  -0.0463   0.0102       False
+33  olrlog        rf  within1  argmax  0.0024    -0.0029     0.0074  -0.0046   0.0094        True
+34     mlr        rf  within1  argmax -0.0011    -0.0066     0.0045  -0.0066   0.0043        True
+35  olrlog        rf      mae  argmax  0.0218     0.0047     0.0397  -0.0010   0.0446       False
+36     mlr        rf      mae  argmax  0.0203     0.0038     0.0378  -0.0031   0.0436       False
+37     olr        rf  logloss  argmax  0.0259     0.0027     0.0490  -0.0056   0.0572         NaN
+38     olr        rf    brier  argmax  0.0180     0.0072     0.0292   0.0053   0.0306         NaN
+39     olr        rf      ece  argmax -0.0243    -0.0363     0.0048  -0.0399   0.0011         NaN
+40  olrlog       olr      acc  argmax -0.0018    -0.0066     0.0031  -0.0089   0.0054        True
+41  olrlog       olr      qwk  argmax -0.0022    -0.0105     0.0049  -0.0146   0.0101        True
+                 feature  full_coef_std  sign_agree_frac  fold_coef_sd    vif
+0          fixed acidity          0.223              1.0         0.103  7.768
+1       volatile acidity         -0.608              1.0         0.038  1.789
+2            citric acid         -0.156              1.0         0.061  3.128
+3         residual sugar          0.124              1.0         0.048  1.703
+4              chlorides         -0.242              1.0         0.046  1.482
+5    free sulfur dioxide          0.143              1.0         0.038  1.963
+6   total sulfur dioxide         -0.366              1.0         0.044  2.187
+7                density         -0.144              1.0         0.072  6.344
+8                     pH         -0.131              1.0         0.057  3.330
+9              sulphates          0.492              1.0         0.036  1.429
+10               alcohol          0.885              1.0         0.061  3.031

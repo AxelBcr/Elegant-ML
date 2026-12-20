@@ -1,0 +1,19 @@
+model,age,n,rmse
+abrams_A2_hyperbolic_age,"(0, 3]",136,7.0
+abrams_A2_hyperbolic_age,"(3, 7]",126,10.428
+abrams_A2_hyperbolic_age,"(7, 14]",62,8.171
+abrams_A2_hyperbolic_age,"(14, 28]",425,10.694
+abrams_A2_hyperbolic_age,"(28, 60]",91,11.167
+abrams_A2_hyperbolic_age,"(60, 400]",190,12.086
+abrams_A3_scm_sp,"(0, 3]",136,5.943
+abrams_A3_scm_sp,"(3, 7]",126,7.624
+abrams_A3_scm_sp,"(7, 14]",62,4.897
+abrams_A3_scm_sp,"(14, 28]",425,7.707
+abrams_A3_scm_sp,"(28, 60]",91,8.539
+abrams_A3_scm_sp,"(60, 400]",190,9.039
+lightgbm,"(0, 3]",136,4.487
+lightgbm,"(3, 7]",126,5.316
+lightgbm,"(7, 14]",62,5.176
+lightgbm,"(14, 28]",425,5.674
+lightgbm,"(28, 60]",91,6.774
+lightgbm,"(60, 400]",190,5.131

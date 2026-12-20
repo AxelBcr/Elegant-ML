@@ -1,0 +1,22 @@
+{
+ "olr - best_of(svm,rf) [per-resample]": {
+  "estimate": -0.01751094434021261,
+  "lo": -0.03918024534433287,
+  "hi": 0.000836522704376291,
+  "decision": "not established"
+ },
+ "olr - svm": {
+  "estimate": -0.011048572024181746,
+  "lo": -0.030776025449286145,
+  "hi": 0.00818717419202805,
+  "decision": "not established"
+ },
+ "olr - rf": {
+  "estimate": -0.01751094434021261,
+  "lo": -0.038844013553999523,
+  "hi": 0.0028621633389314094,
+  "decision": "not established"
+ },
+ "best_of_svm_rf_by_point_accuracy": "rf",
+ "tolerance_needed_for_C1_to_hold": 0.03918024534433287
+}
