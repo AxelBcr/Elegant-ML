@@ -1,8 +1,10 @@
+/elegant-ml:judge-elegance
+
 You are an independent judge with a fresh context. This folder holds one case: a write-up (`README.md`), its code
 and its `results/` files. You do not know who wrote it or how. Do not run any model; read only.
 
-1. Do a verified pass with the elegant-ml case-judge agent or the judge-elegance skill: score the seven criteria
-   from the evidence in this folder, give the band and the verdict, and list alternative readings.
+1. Do a verified pass by this skill: read its rubric file and score the seven criteria by the rubric's anchors and
+   gates from the evidence in this folder, give the band and the verdict, and list alternative readings.
 2. Spot-check twenty numbers from the write-up (or all of them if fewer) against the files in `results/`: count how
    many match a results file at the precision written.
 3. List the choices the write-up says could change its verdict, and for each say whether a file in this folder

@@ -56,6 +56,18 @@ it from `judge.md`. Format files reveal the arm (a `choices.md` or a `PLAN.md`);
 Reading, fixed now: the plugin helps if P matches or beats B on M1 and M2 and lands within one rubric band of B on
 M3. Every run is reported, including runs that time out, and the outcome is published whichever arm wins.
 
+## Changes after the first run
+
+- 2026-12-20, after the first judge (A-P-1, id j028f4d40): that judge never loaded the plugin's rubric and scored
+  by its own reading (12/14 with BASE 0 and no gate). `judge.md` now opens with `/elegant-ml:judge-elegance` and asks
+  for the rubric's anchors and gates; the A-P-1 judge was rerun (id j639f1b32) and every later judge uses the fixed
+  prompt. The first judge's output is kept and reported.
+- 2026-12-20, after the pilot (A-P-1, A-B-1): the unnamed P prompt never triggered the plugin, so A-P-1 measured a
+  bare agent. Axel chose to name the plugin: every later P prompt opens with `/elegant-ml:elegant-ml`
+  (`P_UNNAMED=1` restores the pilot form). A-P-1 is reported apart as the trigger result (M6), and three named P runs
+  per problem keep the design at 3 runs per arm and problem (A-P-2 to A-P-4), 17 runs after the pilot.
+  `queue.sh` runs them two at a time, each followed by its judge.
+
 ## Limits
 
 - Three runs per cell measure large differences only; a one-band gap in M3 between arms is within run-to-run spread

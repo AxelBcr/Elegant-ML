@@ -21,11 +21,14 @@ git config user.email trial@localhost
 git commit -q --allow-empty -m "start"
 
 prompt=$root/runs/$name.prompt.md
-cat "$kit"/problems/"$problem"-*.md "$kit"/common.md > "$prompt"
+: > "$prompt"
 plugin=()
 if [ "$arm" = P ]; then
   plugin=(--plugin-dir ../../plugin-snapshot)
-else
+  [ "${P_UNNAMED:-0}" = 1 ] || printf '/elegant-ml:elegant-ml\n\n' > "$prompt"
+fi
+cat "$kit"/problems/"$problem"-*.md "$kit"/common.md >> "$prompt"
+if [ "$arm" = B ]; then
   printf '\n' >> "$prompt"; cat "$kit"/brief-B.md >> "$prompt"
 fi
 
