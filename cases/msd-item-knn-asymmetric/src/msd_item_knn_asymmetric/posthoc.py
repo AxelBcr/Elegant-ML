@@ -137,10 +137,20 @@ def step_report(r):
     by_f = {}
     for n, c in r.get("fits", {}).items():
         by_f.setdefault(c["factors"], []).append(n)
-    comp = {}
+    comp = dict(r.get("compare", {}))
     for f, names in sorted(by_f.items()):
+        have = []
+        for n in names:
+            try:
+                have.append(load_ap("e3", f"posthoc_{n}"))
+            except FileNotFoundError:
+                pass
+        if not have:  # fitted on an earlier pod, whose per-user vectors were not carried over: keep its comparison
+            continue
+        if len(have) != len(names):
+            raise FileNotFoundError(f"per-user vectors for {len(names) - len(have)} of {len(names)} fits at {f} factors")
         maps = [r["fits"][n]["e3"]["map500"] for n in names]
-        ap = np.mean([load_ap("e3", f"posthoc_{n}") for n in names], axis=0)
+        ap = np.mean(have, axis=0)
         p = metrics.paired(is_ap, ap, seed_var=seed_var(maps) if len(maps) > 1 else 0.0)
         comp[str(f)] = {"seeds": [r["fits"][n]["seed"] for n in names], "e3_maps": maps, "e3_map_mean": float(ap.mean()),
                         "val_maps": [r["fits"][n]["val_map"] for n in names], "IS_minus_iALS": p,

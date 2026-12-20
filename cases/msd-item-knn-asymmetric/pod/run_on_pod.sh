@@ -19,6 +19,11 @@
 #   ials_xl_report_2048     paired IS minus iALS on all test users                           1 to 2 min
 #   ials_xl_f4096_s<seed>   XL4096_SEEDS (default 2012 2013 2014), XL4096_TIMEOUT (4h)        2 to 8 h each
 #   ials_xl_report          the same with 4,096 factors                                      1 to 2 min
+# STAGE 2 (4,096 factors, one seed): push the stage 1 results/ and the stage 1 status files except ials_xl_report.done
+# (data/pod_push_xl4096 holds them), then
+#   POSTHOC=1 XL4096_SEEDS=2012 XL4096_TIMEOUT=6h TAG=_xl4096 bash pod/run_on_pod.sh
+# cost4, the tuning, the three 2048 fits and their report are skipped by their status files; fetch, the 4,096 fit and a
+# new report run; the archive is $WORKSPACE/msd-item-knn-asymmetric_out_xl4096.tgz (out/, results/, data/cache/ap).
 # At 4,096 factors the order-4,096 Gram matrix (64 MB) leaves the 32 MB L3, and the local benchmark slowed 8.8 times
 # from 2,048 to 4,096 factors against 3.5 times per doubling below; when the first 4,096 seed fails, the others are
 # skipped. Peak RAM under 40 GB (4,096 factors: training-user factors 16.7 GB, item factors 6.3 GB); disk under 5 GB.
@@ -56,6 +61,7 @@ if [ "${POSTHOC:-0}" = 1 ]; then
     run_part "ials_xl_f2048_s$s" 3h "$NT" $PY.posthoc fit 2048 "$s"
   done
   run_part ials_xl_report_2048 1h "$NT" $PY.posthoc report
+  run_part fetch 1h "$NT" $PY.fetch  # a fresh pod has no zips; cost4 fetched them in stage 1
   for s in ${XL4096_SEEDS-2012 2013 2014}; do
     run_part "ials_xl_f4096_s$s" "${XL4096_TIMEOUT:-4h}" "$NT" $PY.posthoc fit 4096 "$s"
     [ -f "$OUT/status/ials_xl_f4096_s$s.failed" ] && break
@@ -81,6 +87,7 @@ else
     run_part "$a" 4h "$NT" $PY.ablations --only "$a"
   done
 fi
-tar czf "$WORKSPACE/${SLUG}_out.tgz" "$OUT" results
-echo "archive $WORKSPACE/${SLUG}_out.tgz"
+# data/cache/ap holds the per-user vectors the paired intervals need (a few MB)
+tar czf "$WORKSPACE/${SLUG}_out${TAG:-}.tgz" "$OUT" results $([ -d data/cache/ap ] && echo data/cache/ap)
+echo "archive $WORKSPACE/${SLUG}_out${TAG:-}.tgz"
 exit 0
