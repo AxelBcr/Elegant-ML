@@ -1,0 +1,131 @@
+{
+ "label": "post hoc; derived from posthoc_ials_xl.json, method_only_threads4.json, method_only.json",
+ "cost4": {
+  "wall_s_total": 5983.3,
+  "wall_min": 99.72166666666666,
+  "wall_s_validation": 648.6,
+  "wall_s_fetch": 26.1,
+  "wall_s_load": 12.8,
+  "wall_s_test_scoring": 5295.799999999999,
+  "wall_s_without_fetch_and_cache": 5944.4,
+  "hardware": {
+   "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+   "processor": "AMD EPYC 9575F 64-Core Processor",
+   "cpus": 128,
+   "numba_threads": 4,
+   "python": "3.12.3",
+   "free_ram_gb": 353.7
+  },
+  "ratio_to_8_thread_run": 2.9801763211635204,
+  "ratio_validation_to_8_thread": 2.4031122638014084,
+  "eight_thread": {
+   "wall_s_total": 2007.7,
+   "wall_min": 33.461666666666666,
+   "hardware": {
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "processor": "AMD EPYC 4564P 16-Core Processor",
+    "cpus": 32,
+    "numba_threads": 8,
+    "python": "3.12.3",
+    "free_ram_gb": 114.6
+   }
+  },
+  "scores_identical_to_8_thread_run": true
+ },
+ "tune_512": {
+  "chosen": {
+   "alpha": 400.0,
+   "reg": 9.0,
+   "val_map": 0.1497951403863486,
+   "alphas_tried": [
+    51.0,
+    100.0,
+    200.0,
+    400.0,
+    800.0
+   ],
+   "regs_tried": [
+    0.1,
+    0.3,
+    1.0,
+    3.0,
+    9.0,
+    27.0
+   ],
+   "same_config_as_preset_512": {
+    "preset_val_map": 0.13405242929540268,
+    "posthoc_val_map": 0.13405325328701223
+   }
+  },
+  "preset_val": 0.13405325328701223,
+  "gain_over_preset": 0.015741887099336382,
+  "n_fits": 10
+ },
+ "ials_2048": {
+  "per_seed": [
+   {
+    "seed": 2012,
+    "val_map": 0.167218158283292,
+    "e3_map": 0.16684344554234348,
+    "is_minus_ials_e3": 0.001358992628937572,
+    "fit_s": 785.1,
+    "rank_s": 128.5,
+    "peak_rss_gb": 17.5
+   },
+   {
+    "seed": 2013,
+    "val_map": 0.16711200251225813,
+    "e3_map": 0.166956631889785,
+    "is_minus_ials_e3": 0.0012458062814960646,
+    "fit_s": 770.7,
+    "rank_s": 133.2,
+    "peak_rss_gb": 17.5
+   },
+   {
+    "seed": 2014,
+    "val_map": 0.16726915667749842,
+    "e3_map": 0.16675570121745387,
+    "is_minus_ials_e3": 0.001446736953827188,
+    "fit_s": 843.7,
+    "rank_s": 129.8,
+    "peak_rss_gb": 17.5
+   }
+  ],
+  "val_mean": 0.16719977249101617,
+  "e3_mean": 0.16685192621652684,
+  "is_e3": 0.16820243817128105,
+  "is_val": 0.16686961088698377,
+  "pooled_is_minus_ials_e3": {
+   "delta": 0.0013505119547535065,
+   "sd_user": 0.09112915298456456,
+   "se": 0.00029398577111675847,
+   "lo": 0.0007742998433646599,
+   "hi": 0.0019267240661423532,
+   "boot_lo": 0.0007856606394664735,
+   "boot_hi": 0.0019048851622091509,
+   "seed_sd": 5.8158476443880525e-05,
+   "n_users": 100000
+  },
+  "reading": "superior"
+ },
+ "trend_val": {
+  "ials_256_preset_51_1": 0.11658,
+  "ials_512_preset_51_1": 0.13405325328701223,
+  "ials_512_retuned_400_9": 0.1497951403863486,
+  "ials_1024_preset_51_1": 0.1497,
+  "ials_2048_retuned_400_9": 0.16719977249101617,
+  "is_0.1_3": 0.16686961088698377,
+  "ease41k": 0.15888190518417375,
+  "gain_512_to_2048_retuned": 0.017404632104667556,
+  "gain_per_doubling_512_to_2048_retuned_mean": 0.008702316052333778,
+  "gain_per_doubling_preset_256_to_512_to_1024": [
+   0.017473253287012228,
+   0.01564674671298777
+  ],
+  "ials_2048_minus_is_val": 0.0003301616040324029,
+  "val_to_e3_shift": {
+   "ials_2048": -0.0003478462744893329,
+   "is": 0.0013328272842972888
+  }
+ }
+}

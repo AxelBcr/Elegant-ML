@@ -1,0 +1,268 @@
+{
+ "label": "post hoc: run after the verified pass of 2026-12-17, outside the pre-set plan; the verified scores stay as set",
+ "hardware": {
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "processor": "AMD EPYC 9575F 64-Core Processor",
+  "cpus": 128,
+  "numba_threads": 32,
+  "python": "3.12.3",
+  "free_ram_gb": 357.4
+ },
+ "tune": {
+  "f512_r1_a51_s2012": {
+   "factors": 512,
+   "reg": 1.0,
+   "alpha": 51.0,
+   "seed": 2012,
+   "val_map": 0.13405325328701223,
+   "fit_s": 174.1,
+   "fold_s": 2.5,
+   "rank_s": 10.0,
+   "peak_rss_gb": 5.8
+  },
+  "f512_r1_a100_s2012": {
+   "factors": 512,
+   "reg": 1.0,
+   "alpha": 100.0,
+   "seed": 2012,
+   "val_map": 0.14072107796718286,
+   "fit_s": 175.5,
+   "fold_s": 2.0,
+   "rank_s": 7.4,
+   "peak_rss_gb": 6.4
+  },
+  "f512_r1_a200_s2012": {
+   "factors": 512,
+   "reg": 1.0,
+   "alpha": 200.0,
+   "seed": 2012,
+   "val_map": 0.1462422659332619,
+   "fit_s": 172.5,
+   "fold_s": 2.1,
+   "rank_s": 6.9,
+   "peak_rss_gb": 6.4
+  },
+  "f512_r1_a400_s2012": {
+   "factors": 512,
+   "reg": 1.0,
+   "alpha": 400.0,
+   "seed": 2012,
+   "val_map": 0.1485481338819821,
+   "fit_s": 174.4,
+   "fold_s": 2.0,
+   "rank_s": 7.1,
+   "peak_rss_gb": 6.4
+  },
+  "f512_r1_a800_s2012": {
+   "factors": 512,
+   "reg": 1.0,
+   "alpha": 800.0,
+   "seed": 2012,
+   "val_map": 0.14518961856637624,
+   "fit_s": 174.3,
+   "fold_s": 0.8,
+   "rank_s": 7.1,
+   "peak_rss_gb": 6.4
+  },
+  "f512_r0.1_a400_s2012": {
+   "factors": 512,
+   "reg": 0.1,
+   "alpha": 400.0,
+   "seed": 2012,
+   "val_map": 0.14405115092116552,
+   "fit_s": 175.7,
+   "fold_s": 0.9,
+   "rank_s": 7.1,
+   "peak_rss_gb": 6.4
+  },
+  "f512_r0.3_a400_s2012": {
+   "factors": 512,
+   "reg": 0.3,
+   "alpha": 400.0,
+   "seed": 2012,
+   "val_map": 0.14616005620787956,
+   "fit_s": 176.1,
+   "fold_s": 0.7,
+   "rank_s": 7.3,
+   "peak_rss_gb": 6.4
+  },
+  "f512_r3_a400_s2012": {
+   "factors": 512,
+   "reg": 3.0,
+   "alpha": 400.0,
+   "seed": 2012,
+   "val_map": 0.1494740261567767,
+   "fit_s": 176.4,
+   "fold_s": 2.0,
+   "rank_s": 7.5,
+   "peak_rss_gb": 6.4
+  },
+  "f512_r9_a400_s2012": {
+   "factors": 512,
+   "reg": 9.0,
+   "alpha": 400.0,
+   "seed": 2012,
+   "val_map": 0.1497951403863486,
+   "fit_s": 175.0,
+   "fold_s": 1.0,
+   "rank_s": 7.2,
+   "peak_rss_gb": 6.4
+  },
+  "f512_r27_a400_s2012": {
+   "factors": 512,
+   "reg": 27.0,
+   "alpha": 400.0,
+   "seed": 2012,
+   "val_map": 0.14888858703224675,
+   "fit_s": 175.0,
+   "fold_s": 1.7,
+   "rank_s": 7.2,
+   "peak_rss_gb": 6.4
+  }
+ },
+ "chosen": {
+  "alpha": 400.0,
+  "reg": 9.0,
+  "val_map": 0.1497951403863486,
+  "alphas_tried": [
+   51.0,
+   100.0,
+   200.0,
+   400.0,
+   800.0
+  ],
+  "regs_tried": [
+   0.1,
+   0.3,
+   1.0,
+   3.0,
+   9.0,
+   27.0
+  ],
+  "same_config_as_preset_512": {
+   "preset_val_map": 0.13405242929540268,
+   "posthoc_val_map": 0.13405325328701223
+  }
+ },
+ "fits": {
+  "f2048_r9_a400_s2012": {
+   "factors": 2048,
+   "seed": 2012,
+   "reg": 9.0,
+   "alpha": 400.0,
+   "val_map": 0.167218158283292,
+   "e3": {
+    "map500": 0.16684344554234348,
+    "p10": 0.2180659999999949,
+    "r500": 0.529976645945753,
+    "ndcg500": 0.36541801864750545,
+    "mrr": 0.49231468783828036
+   },
+   "fit_s": 785.1,
+   "fold_s": 15.4,
+   "rank_s": 128.5,
+   "peak_rss_gb": 17.5,
+   "hardware": {
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+    "processor": "AMD EPYC 9575F 64-Core Processor",
+    "cpus": 128,
+    "numba_threads": 32,
+    "python": "3.12.3",
+    "free_ram_gb": 362.2
+   }
+  },
+  "f2048_r9_a400_s2013": {
+   "factors": 2048,
+   "seed": 2013,
+   "reg": 9.0,
+   "alpha": 400.0,
+   "val_map": 0.16711200251225813,
+   "e3": {
+    "map500": 0.166956631889785,
+    "p10": 0.21845899999999266,
+    "r500": 0.5300350580033327,
+    "ndcg500": 0.36552687081698204,
+    "mrr": 0.49160108434196614
+   },
+   "fit_s": 770.7,
+   "fold_s": 15.3,
+   "rank_s": 133.2,
+   "peak_rss_gb": 17.5,
+   "hardware": {
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+    "processor": "AMD EPYC 9575F 64-Core Processor",
+    "cpus": 128,
+    "numba_threads": 32,
+    "python": "3.12.3",
+    "free_ram_gb": 355.8
+   }
+  },
+  "f2048_r9_a400_s2014": {
+   "factors": 2048,
+   "seed": 2014,
+   "reg": 9.0,
+   "alpha": 400.0,
+   "val_map": 0.16726915667749842,
+   "e3": {
+    "map500": 0.16675570121745387,
+    "p10": 0.21791399999999364,
+    "r500": 0.5300777989040415,
+    "ndcg500": 0.3653389700867622,
+    "mrr": 0.49165475884365556
+   },
+   "fit_s": 843.7,
+   "fold_s": 14.399999999999999,
+   "rank_s": 129.8,
+   "peak_rss_gb": 17.5,
+   "hardware": {
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+    "processor": "AMD EPYC 9575F 64-Core Processor",
+    "cpus": 128,
+    "numba_threads": 32,
+    "python": "3.12.3",
+    "free_ram_gb": 361.6
+   }
+  }
+ },
+ "compare": {
+  "2048": {
+   "seeds": [
+    2012,
+    2013,
+    2014
+   ],
+   "e3_maps": [
+    0.16684344554234348,
+    0.166956631889785,
+    0.16675570121745387
+   ],
+   "e3_map_mean": 0.16685192621652684,
+   "val_maps": [
+    0.167218158283292,
+    0.16711200251225813,
+    0.16726915667749842
+   ],
+   "IS_minus_iALS": {
+    "delta": 0.0013505119547535065,
+    "sd_user": 0.09112915298456456,
+    "se": 0.00029398577111675847,
+    "lo": 0.0007742998433646599,
+    "hi": 0.0019267240661423532,
+    "boot_lo": 0.0007856606394664735,
+    "boot_hi": 0.0019048851622091509,
+    "seed_sd": 5.8158476443880525e-05,
+    "n_users": 100000
+   },
+   "reading": "superior",
+   "base_score": 2
+  }
+ },
+ "pool_with_posthoc": {
+  "validation_maps": {
+   "ease41k": 0.15888190518417375,
+   "ials_2048": 0.16719977249101617
+  },
+  "best": "ials_2048",
+  "reading": "superior"
+ }
+}

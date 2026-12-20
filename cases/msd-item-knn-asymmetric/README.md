@@ -598,9 +598,14 @@ On E1's 20,000 test users unless named; "best baseline" is EASE-41K, the pool's 
 ### Post hoc runs (after the verified pass)
 
 Labelled post hoc: approved by Axel after the verified pass of 2026-12-17 to answer two of the judge's open checks,
-and kept apart from the pre-set results above; the verified scores stay as set. Status: prepared and smoke-tested at a
-tiny size, awaiting the pod run (`POSTHOC=1 bash pod/run_on_pod.sh`); results go to `results/posthoc_ials_xl.json`
-and `results/method_only_threads4.json`. Rules fixed before the runs:
+and kept apart from the pre-set results above. The pre-set scorecard (11/14), the verdict, the status and every target
+stay as set; nothing below changes them. Stage 1 ran on a rented AMD EPYC 9575F pod on 2026-12-17 (`POSTHOC=1 bash
+pod/run_on_pod.sh` with no 4,096-factor seeds; archive pulled 19:32, parts `cost4`, `ials_xl_tune`,
+`ials_xl_f2048_s2012` to `s2014`, `ials_xl_report_2048` all with status `.done`, run logs in `data/posthoc/out/`).
+Stage 2 (iALS at 4,096 factors) was held back by Axel's decision and has not run. Numbers below come from
+`results/method_only_threads4.json`, `results/posthoc_ials_xl.json` and the derived `results/posthoc_summary.json`.
+
+Rules fixed before the runs:
 - **COST at 4 threads** (part `cost4`): `run --method-only` with numba, BLAS and OpenMP at 4 threads, first and alone
   on the pod, with the download and the cache build inside the timed command (recorded as `wall_s_fetch` and
   `wall_s_load`).
@@ -616,6 +621,64 @@ and `results/method_only_threads4.json`. Rules fixed before the runs:
   check of the new path.
 - **Reading**: a post hoc iALS that beats EASE-41K on validation becomes the best baseline of a post hoc C4 reading,
   reported beside the pre-set C4.
+
+**Post hoc results (stage 1).**
+- **Path check**: the first tuning fit (512 factors, `alpha` 51, `regularization` 1) gives validation 0.134053 against
+  the pre-set 0.134052.
+- **COST at 4 threads**: the method-only run took 5,983.3 s = **99.7 min** wall at 4 numba threads on an AMD EPYC
+  9575F (128 vCPU visible, 353.7 GB free RAM), as the first and only job on the pod: download 26.1 s, cache build
+  12.8 s, validation sweep 648.6 s, test scoring 5,295.8 s (99.1 min without download and cache). Every score matches
+  the 8-thread run of 33.5 min (2,007.7 s) on the AMD EPYC 4564P: IS $(0.1, 3)$ 0.16820, blend 0.16932, C5 +0.00143
+  [0.00129, 0.00157], same 16-configuration grid and the same validation-best pair. The 4-thread run took 2.98 times the
+  8-thread wall time (the validation sweep 2.40 times) on a newer CPU, a ratio above the 2 that linear scaling gives;
+  the cause is unmeasured (the pod's neighbours are unknown) [inference].
+- **iALS at 512 factors, retuned** (10 fits of about 175 s each, validation users): `alpha` 51, 100, 200, 400, 800 at
+  `regularization` 1 gives 0.13405, 0.14072, 0.14624, 0.14855, 0.14519; at `alpha` 400, `regularization` 0.1, 0.3, 1,
+  3, 9, 27 gives 0.14405, 0.14616, 0.14855, 0.14947, 0.14980, 0.14889. The rule's extensions fired as written: `alpha`
+  doubled twice (the top moved from 200 to 400, then 800 lost) and `regularization` tripled twice (the top moved from
+  3 to 9, then 27 lost). Chosen: **`alpha` 400, `regularization` 9**, validation 0.14980, +0.01574 over the pre-set
+  (51, 1). The optimum lies above 1, so the values below 1 (0.1, 0.3) only bracket it.
+- **iALS at 2,048 factors** (`alpha` 400, `regularization` 9, three seeds; fit 771 to 844 s and scoring about 145 s per
+  seed at 32 threads, peak 17.5 GB): validation 0.16722, 0.16711, 0.16727 (mean 0.16720); E3 0.16684, 0.16696,
+  0.16676 (mean 0.16685, seed SD 0.00006).
+- **IS $(0.1, 3)$ minus iALS 2,048 on E3** (IS 0.16820): per seed +0.00136, +0.00125, +0.00145 (point values; the
+  per-user vectors stayed on the pod, so no per-seed interval exists; seed SD of 0.00006 against a pooled interval
+  half-width of 0.00058 places each seed's interval about that wide [inference]). Pooled over the seed-averaged iALS
+  and the 100,000 paired users: **+0.00135 [0.00077, 0.00193]** (bootstrap [0.00079, 0.00190], per-user SD 0.091).
+- **Trend, validation mAP@500 of iALS by factors**: 256: 0.11658; 1,024: 0.14970 (both at the pre-set (51, 1)); 512
+  retuned: 0.14980; 2,048 retuned: 0.16720 (see `results/posthoc_summary.json` `trend_val`). At the pre-set (51, 1)
+  the doublings from 256 gave +0.0175 and +0.0156. From 512 to 2,048 at the retuned pair the two doublings together
+  give +0.0174, +0.0087 per doubling on average. Retuning at 512 factors alone raised validation by +0.0157, the size
+  of one pre-set doubling. No retuned 1,024-factor fit exists, so the split of the +0.0174 between the two doublings
+  is unmeasured. The curve is still rising at 2,048 factors; the per-doubling gain is about half of the pre-set one
+  [inference from three configurations of two kinds].
+- **Validation against test**: on the 10,000 validation users iALS 2,048 (0.16720) is ahead of IS $(0.1, 3)$ (0.16687)
+  by +0.00033 (no interval computed); on the 100,000 test users IS is ahead by +0.00135. From validation to E3 IS
+  moves by +0.00133 and iALS by $-0.00035$.
+
+**Readings recorded for the judge (post hoc, beside the pre-set ones).**
+- **C4, post hoc pool**: iALS 2,048 (validation 0.16720) beats EASE-41K (0.15888) on validation and becomes the best
+  baseline of the post hoc pool. Under C4's rule ($\delta = 0.002$) the lower end of the interval, 0.00077, lies above
+  0: the reading stays **superior**, with a margin of 0.0014 against 0.0093 for EASE-41K. The pre-set C4 stays
+  +0.00926 [0.00851, 0.01002] against EASE-41K.
+- **BASE**: the pre-set rule (interval above 0 against the pool's best baseline) was scored on the pool of EASE-20K,
+  EASE-41K and iALS up to 1,024 factors and gives 2; the post hoc pool gives the same reading (interval above 0). The
+  judge's alternative condition, that iALS has plateaued, is unmet: validation still gains about 0.009 per doubling
+  at 2,048 factors, and iALS leads on validation. The alternative BASE 1 stays recorded beside the pre-set 2.
+- **COST under Axel's rule** (a rented CPU limited to 4 threads counts as laptop-class when the hardware is named;
+  hardware named: AMD EPYC 9575F, 4 numba threads): 99.7 min against the one-hour anchor. The anchor for COST 2 is
+  missed, so under that reading COST is 1, which is the judge's alternative reading (9/14, elegant). The pre-set
+  COST 2 stands on the plan's 8-core bar (33.5 min at 8 threads). The 4-thread timing therefore confirms the
+  alternative reading and leaves the pre-set score unchanged.
+- **Stage 2 recommendation** (for the Lead to put to Axel): the evidence says a 4,096-factor fit is likely to close or
+  invert the E3 gap. The gap is 0.00135; iALS gains about 0.009 per doubling on validation between 512 and 2,048
+  factors, and even a gain per doubling halved again at 4,096 would be 0.003 to 0.005, above 0.00135 [inference]. Neither outcome
+  changes a band: every reading so far (11/14, 9/14) is elegant, and the BASE alternative of 1 already holds because
+  iALS has not plateaued. The seed SD of 0.00006 is 20 times smaller than the gap, so three seeds add little. If Axel
+  wants the plateau question answered, run one seed at 4,096 factors (`POSTHOC=1 XL4096_SEEDS=2012 bash
+  pod/run_on_pod.sh` with the stage 1 files of `data/posthoc/out/status/` restored on the pod, so that `cost4` and the
+  tuning are skipped; 2 to 8 h, about a third of the 7 to 27 USD quoted for three seeds); the full three-seed stage 2
+  adds cost for a spread that stage 1 already shows to be small.
 
 ## Reproduction
 
@@ -1109,7 +1172,8 @@ From the reproduction of 2026-12-17 (numbers under Results) and from the derivat
   test whether the write-up's public gain of 0.0105 reproduces; this lies outside the plan and would be read as
   exploratory. From all 1,019,318 training users the statistic would take about 2 h on the pod at 32 threads
   [estimate from the 5.5 min for 50,000 users].
-- COST at 4 threads and iALS at 2,048 and 4,096 factors: prepared as the post hoc runs (Results). An `implicit` fit
+- COST at 4 threads and iALS at 2,048 factors ran as post hoc stage 1 (Results, Post hoc runs); iALS at 4,096 factors
+  is held back by Axel's decision. An `implicit` fit
   at 4,096 factors may take 2 to 8 h on a 32-vCPU pod of the first run's class [estimate]: in a local benchmark the
   per-row time grew 8.8 times from 2,048 to 4,096 factors, once the order-4,096 Gram matrix (64 MB) outgrew the 32 MB
   L3 cache, against 3.5 times per doubling below.
