@@ -5,9 +5,10 @@ set -u
 kit=$(cd "$(dirname "$0")" && pwd)
 export TRIAL_ROOT=${TRIAL_ROOT:?set TRIAL_ROOT to a scratch folder apart from the 0.3.0 one}
 snap=$TRIAL_ROOT/plugin-snapshot
-if [ ! -d "$snap" ]; then
+if [ ! -f "$snap/.claude-plugin/plugin.json" ]; then
   mkdir -p "$snap"
-  git -C "$kit" archive HEAD:plugins/elegant-ml | tar -x -C "$snap"
+  # from the repository root: run in a subfolder, git archive keeps only that subfolder's part of the tree
+  git -C "$(git -C "$kit" rev-parse --show-toplevel)" archive HEAD:plugins/elegant-ml | tar -x -C "$snap"
 fi
 grep -q '"version": "0.3.1"' "$snap/.claude-plugin/plugin.json" || { echo "snapshot is not 0.3.1: $snap" >&2; exit 2; }
 worker() {
