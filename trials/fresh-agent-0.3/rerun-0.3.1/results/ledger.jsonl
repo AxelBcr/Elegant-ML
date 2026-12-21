@@ -1,0 +1,6 @@
+{"run": "A-P-5", "model": "sonnet", "start": "2026-12-21T13:24:58Z", "wall_s": 691, "exit": 0, "subtype": "success", "turns": 28, "cost_usd": 0.5369246999999999, "is_error": false}
+{"run": "A-B-4", "model": "sonnet", "start": "2026-12-21T13:24:58Z", "wall_s": 852, "exit": 0, "subtype": "success", "turns": 27, "cost_usd": 0.9682972999999999, "is_error": false}
+{"run": "A-P-6", "model": "sonnet", "start": "2026-12-21T13:39:49Z", "wall_s": 268, "exit": 0, "subtype": "success", "turns": 23, "cost_usd": 0.4284779, "is_error": false}
+{"run": "A-B-5", "model": "sonnet", "start": "2026-12-21T13:37:11Z", "wall_s": 472, "exit": 0, "subtype": "success", "turns": 1, "cost_usd": 0.9851957999999998, "is_error": false}
+{"run": "A-P-7", "model": "sonnet", "start": "2026-12-21T13:45:45Z", "wall_s": 649, "exit": 0, "subtype": "success", "turns": 43, "cost_usd": 0.9294498, "is_error": false}
+{"run": "A-B-6", "model": "sonnet", "start": "2026-12-21T13:44:45Z", "wall_s": 931, "exit": 0, "subtype": "success", "turns": 43, "cost_usd": 1.0757361999999997, "is_error": false}
