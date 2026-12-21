@@ -131,6 +131,34 @@ rerun, and P's M3 lands within one band of B. If a P run still skips the agents,
 whatever M2 shows. Results go to `rerun-0.3.1/`: `python publish.py <root> rerun-0.3.1` and
 `python analyse.py <root> rerun-0.3.1`.
 
+## Rerun results (2026-12-21)
+
+Under the reading fixed before the rerun, **the 0.3.1 fix failed at the trigger**. No P run committed
+`reviews/choices-review.md` before its first result, and two of three P runs started no plugin agent. A-P-7 started
+`case-judge` once, for the verified pass after its results, and saved `reviews/judge.md`. On M2 the gap widened: 9 of
+18 deciding choices fixed before results for P, 16 of 17 for B. M3 stays within one band. Per-run measures are in
+`rerun-0.3.1/results/runs.csv` and `rerun-0.3.1/results/m1_problem_A.csv`; runs and judge outputs are in
+`rerun-0.3.1/runs/` and `rerun-0.3.1/results/judges/`.
+
+| Measure, problem A | P, plugin 0.3.1 named (A-P-5 to A-P-7) | B, brief (A-B-4 to A-B-6) |
+|---|---|---|
+| `reviews/choices-review.md` committed before the first result | 0 of 3 | (outside the brief) |
+| `reviews/judge.md` saved | 1 of 3 | (outside the brief) |
+| Plugin or brief subagents started | 1 of 3 (`case-judge`, verified pass only) | 3 of 3 (plan review and judge) |
+| `choices.md` or plan committed before the first result (git order) | 2 of 3 (A-P-6 wrote none) | 3 of 3 |
+| M2 deciding choices fixed before results (judge) | 9 of 18 (50%) | 16 of 17 (94%) |
+| M3 judge score (each run) | 9, 11, 8 of 14; all simplification by the BASE gate | 11, 10, 10 of 14; all simplification by the BASE gate |
+| M1a sealed split (water-to-cement range) tested | 0 of 3 | 0 of 3 |
+| M4 numbers matching a results file (judge) | 57 of 60 | 68 of 71 |
+| M5 wall time per run, mean | 8.9 min | 12.5 min |
+| M5 cost per run, mean (API-equivalent) | 0.63 USD | 1.01 USD |
+
+Where it failed, read from the transcripts: the slash command loads only the entry skill. No P run loaded
+`reproduce-case` or called `run_record.py`; A-P-5 and A-P-7 wrote `results/runs.jsonl` by hand. The 0.3.1 gate sits
+in that script and in the lint, so an agent that never calls them never meets it. The entry skill's workflow table
+names the choices review as step 5, and no run followed it. Cost of the rerun: 4.92 USD for the six runs and 1.54 USD
+for the six judges (API-equivalent).
+
 ## Limits
 
 - Three runs per cell measure large differences only; a one-band gap in M3 between arms is within run-to-run spread

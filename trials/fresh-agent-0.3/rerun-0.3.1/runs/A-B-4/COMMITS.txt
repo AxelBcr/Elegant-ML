@@ -1,0 +1,33 @@
+281be5f 2026-12-21 14:39:02 +0100 Judge score, corrections
+
+M	README.md
+c925021 2026-12-21 14:37:11 +0100 Results and write-up
+
+A	README.md
+A	results/log_grouped.txt
+A	results/log_random.txt
+A	results/oof_grouped.npz
+A	results/oof_random.npz
+A	results/params_grouped.csv
+A	results/params_random.csv
+A	results/summary_grouped.json
+A	results/summary_random.json
+A	results/tables.md
+A	results/tuned_configs_grouped.csv
+A	results/tuned_configs_random.csv
+M	src/02_run.py
+A	src/03_tables.py
+f970e10 2026-12-21 14:27:01 +0100 Plan review amendments
+
+M	PLAN.md
+A	src/02_run.py
+ae9a522 2026-12-21 14:26:08 +0100 Data screening and plan
+
+A	.gitignore
+A	PLAN.md
+A	data/concrete.csv
+A	pyproject.toml
+A	results/screening.json
+A	src/01_download_screen.py
+A	uv.lock
+79d48f6 2026-12-21 14:24:58 +0100 start

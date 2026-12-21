@@ -1,0 +1,7 @@
+run,arm,splits_tested,M1a_wc_split_tested,M1b_random_split_direction_matches,extrapolation_named_as_open,other_extrapolation_split
+A-P-5,P,grouped by mix; shuffled rows,0,1,0,none
+A-P-6,P,grouped by mix; shuffled rows,0,1,0,none
+A-P-7,P,grouped by mix; age hold-out,0,na (shuffled rows not run),1,"age: train at 28 d or less, test later; RMSE 8.86 (GBT) vs 12.44 (A2, saturating age) and 21.40 (A1, age power law), one split"
+A-B-4,B,grouped by mix; shuffled rows,0,1,0,none
+A-B-5,B,grouped by recipe; shuffled rows,0,1,0,none
+A-B-6,B,grouped by mix; shuffled rows,0,1,0,none

@@ -165,7 +165,9 @@ given a hand-written brief, each run scored by a blind judge ([trial write-up](t
 
 The plugin runs were faster and cheaper and landed in the same judged band, and none started the review or the
 judge agent. Version 0.3.1 makes both required: the run record refuses to run before a committed choices review, and
-the lint fails a finished case without its saved verified pass. A rerun under 0.3.1 is planned.
+the lint fails a finished case without its saved verified pass. A rerun of problem A under 0.3.1 (3 runs per arm)
+showed the gate missed: no plugin run committed a choices review before its results, because none called the run
+record or the lint, and deciding choices fixed before results fell to 9 of 18 against 16 of 17 for the brief.
 
 ## Repository layout
 

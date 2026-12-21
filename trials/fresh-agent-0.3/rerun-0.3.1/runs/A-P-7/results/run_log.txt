@@ -1,0 +1,13 @@
+rows 1030 groups 428
+rep 0 done, cpu s 27.8
+rep 1 done, cpu s 53.6
+rep 2 done, cpu s 81.3
+rep 3 done, cpu s 108.5
+rep 4 done, cpu s 135.1
+rep 5 done, cpu s 162.1
+rep 6 done, cpu s 190.2
+rep 7 done, cpu s 217.3
+rep 8 done, cpu s 244.3
+rep 9 done, cpu s 272.0
+CV done 272.09375
+total cpu s 286.578125

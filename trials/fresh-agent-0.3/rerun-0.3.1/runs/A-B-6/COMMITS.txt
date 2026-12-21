@@ -1,0 +1,40 @@
+e85f090 2026-12-21 15:00:08 +0100 Add independent judge result
+
+M	README.md
+652dfd2 2026-12-21 14:58:16 +0100 Results and README
+
+A	README.md
+A	results/logs/logs_mix.txt
+A	results/logs/logs_mix_analysis.txt
+A	results/logs/logs_row.txt
+A	results/logs/logs_row_analysis.txt
+A	results/mix/abrams_params_per_fold.csv
+A	results/mix/conformal_coverage.csv
+A	results/mix/fold_metrics.csv
+A	results/mix/oof_predictions.npz
+A	results/mix/selected_configs.csv
+A	results/mix/summary.json
+A	results/row/abrams_params_per_fold.csv
+A	results/row/conformal_coverage.csv
+A	results/row/fold_metrics.csv
+A	results/row/oof_predictions.npz
+A	results/row/selected_configs.csv
+A	results/row/summary.json
+D	scratch/bench.py
+M	src/run_cv.py
+68a9740 2026-12-21 14:47:15 +0100 Plan review amendments, CV script
+
+A	PLAN_REVIEW.md
+A	scratch/bench.py
+A	src/run_cv.py
+a456d48 2026-12-21 14:45:53 +0100 Plan, data fetch and screening
+
+A	.gitignore
+A	.python-version
+A	PLAN.md
+A	data/concrete.csv
+A	pyproject.toml
+A	results/screening.json
+A	src/fetch_screen.py
+A	uv.lock
+17c4440 2026-12-21 14:44:45 +0100 start

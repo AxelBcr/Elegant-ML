@@ -1,0 +1,32 @@
+f73c97c 2026-12-21 14:56:27 +0100 Add judge review, run log, recovery test at real fit
+
+M	README.md
+A	results/recovery_realfit.json
+A	results/runs.jsonl
+A	reviews/judge.md
+M	tests/test_recovery.py
+9fa1926 2026-12-21 14:54:19 +0100 Reproduction code, results and write-up
+
+A	README.md
+M	pyproject.toml
+A	results/cv_rmse_by_repeat.csv
+A	results/figure_main.png
+A	results/learning_curve.csv
+A	results/learning_curve_raw.csv
+A	results/oof_predictions_mean_over_repeats.csv
+A	results/recovery.json
+A	results/run_log.txt
+A	results/summary.json
+A	src/common.py
+A	src/fetch_data.py
+A	src/plot.py
+A	src/run.py
+A	tests/test_recovery.py
+M	uv.lock
+c5c84de 2026-12-21 14:46:29 +0100 Freeze choices and tolerance before any run
+
+A	.gitignore
+A	choices.md
+A	pyproject.toml
+A	uv.lock
+d08a614 2026-12-21 14:45:45 +0100 start

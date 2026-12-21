@@ -1,0 +1,101 @@
+grouped rep 0 done  26s
+grouped rep 1 done  52s
+grouped rep 2 done  78s
+random rep 0 done  95s
+random rep 1 done  112s
+random rep 2 done  129s
+     scheme             model    rmse  rmse_lo  rmse_hi    mae     r2  rmse_rep_min  rmse_rep_max
+0   grouped  linear_wc_logage  11.063   10.220   11.969  8.905  0.561        11.033        11.109
+1   grouped         abrams_A0  11.169   10.395   11.990  9.027  0.553        11.142        11.196
+2   grouped         abrams_A1  10.434    9.657   11.263  8.458  0.610        10.401        10.481
+3   grouped         abrams_A2   7.783    7.216    8.349  6.019  0.783         7.727         7.825
+4   grouped         abrams_A3   7.684    7.090    8.267  6.089  0.788         7.626         7.745
+5   grouped          lgbm_all   5.486    4.979    5.972  3.898  0.892         5.432         5.579
+6   grouped       lgbm_wc_age   8.873    8.206    9.530  7.000  0.718         8.780         8.937
+7    random  linear_wc_logage  10.990   10.156   11.882  8.855  0.567        10.984        10.999
+8    random         abrams_A0  11.076   10.318   11.867  8.966  0.560        11.067        11.093
+9    random         abrams_A1  10.359    9.596   11.146  8.408  0.615        10.348        10.368
+10   random         abrams_A2   7.676    7.131    8.217  5.941  0.789         7.658         7.695
+11   random         abrams_A3   7.587    7.017    8.147  6.006  0.794         7.572         7.596
+12   random          lgbm_all   4.022    3.640    4.399  2.670  0.942         3.939         4.166
+13   random       lgbm_wc_age   7.895    7.369    8.437  6.152  0.776         7.871         7.908
+     scheme             model  rmse_ratio_vs_lgbm     lo     hi  within_tolerance
+0   grouped  linear_wc_logage               2.017  1.821  2.238             False
+1   grouped         abrams_A0               2.036  1.838  2.257             False
+2   grouped         abrams_A1               1.902  1.718  2.110             False
+3   grouped         abrams_A2               1.419  1.303  1.544             False
+4   grouped         abrams_A3               1.401  1.284  1.529             False
+5   grouped       lgbm_wc_age               1.617  1.474  1.776             False
+6    random  linear_wc_logage               2.733  2.501  2.990             False
+7    random         abrams_A0               2.754  2.537  3.007             False
+8    random         abrams_A1               2.576  2.365  2.810             False
+9    random         abrams_A2               1.909  1.759  2.092             False
+10   random         abrams_A3               1.887  1.728  2.069             False
+11   random       lgbm_wc_age               1.963  1.802  2.156             False
+           coverage  mean_width_MPa
+model                              
+abrams_A2  0.892233       25.661197
+lgbm_all   0.906796       19.507806
+{
+ "n_rows": 1030,
+ "n_unique_mixes": 428,
+ "n_exact_duplicate_rows": 25,
+ "full_fits": {
+  "abrams_A0": {
+   "n_params": 3,
+   "params": {
+    "A": 70.8337,
+    "b": 0.9513,
+    "k": 0.1834
+   },
+   "in_sample_rmse": 11.039886163341881
+  },
+  "abrams_A1": {
+   "n_params": 3,
+   "params": {
+    "A": 94.0444,
+    "b": 0.9694,
+    "tau": 5.6516
+   },
+   "in_sample_rmse": 10.325502372880207
+  },
+  "abrams_A2": {
+   "n_params": 5,
+   "params": {
+    "A": 121.2819,
+    "b": 2.4656,
+    "k": 0.2196,
+    "s_slag": 0.8184,
+    "s_flyash": 0.6585
+   },
+   "in_sample_rmse": 7.627634604983976
+  },
+  "abrams_A3": {
+   "n_params": 5,
+   "params": {
+    "A": 151.4645,
+    "b": 2.2362,
+    "tau": 6.044,
+    "s_slag": 0.7343,
+    "s_flyash": 0.4964
+   },
+   "in_sample_rmse": 7.538960072369599
+  },
+  "lgbm_all": {
+   "chosen_config": {
+    "num_leaves": 8,
+    "n_estimators": 800,
+    "learning_rate": 0.05
+   },
+   "approx_n_leaves_total": 6400
+  }
+ },
+ "compute_seconds": 130.7,
+ "constants": {
+  "N_FOLDS": 10,
+  "N_REPEATS": 3,
+  "N_BOOT": 2000,
+  "TOLERANCE": 1.1,
+  "ALPHA": 0.1
+ }
+}

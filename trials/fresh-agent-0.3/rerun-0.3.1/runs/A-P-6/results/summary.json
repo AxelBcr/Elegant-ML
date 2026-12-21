@@ -1,0 +1,63 @@
+{
+  "n_rows": 1030,
+  "n_unique_mixes": 428,
+  "n_exact_duplicate_rows": 25,
+  "full_fits": {
+    "abrams_A0": {
+      "n_params": 3,
+      "params": {
+        "A": 70.8337,
+        "b": 0.9513,
+        "k": 0.1834
+      },
+      "in_sample_rmse": 11.039886163341881
+    },
+    "abrams_A1": {
+      "n_params": 3,
+      "params": {
+        "A": 94.0444,
+        "b": 0.9694,
+        "tau": 5.6516
+      },
+      "in_sample_rmse": 10.325502372880207
+    },
+    "abrams_A2": {
+      "n_params": 5,
+      "params": {
+        "A": 121.2819,
+        "b": 2.4656,
+        "k": 0.2196,
+        "s_slag": 0.8184,
+        "s_flyash": 0.6585
+      },
+      "in_sample_rmse": 7.627634604983976
+    },
+    "abrams_A3": {
+      "n_params": 5,
+      "params": {
+        "A": 151.4645,
+        "b": 2.2362,
+        "tau": 6.044,
+        "s_slag": 0.7343,
+        "s_flyash": 0.4964
+      },
+      "in_sample_rmse": 7.538960072369599
+    },
+    "lgbm_all": {
+      "chosen_config": {
+        "num_leaves": 8,
+        "n_estimators": 800,
+        "learning_rate": 0.05
+      },
+      "approx_n_leaves_total": 6400
+    }
+  },
+  "compute_seconds": 130.7,
+  "constants": {
+    "N_FOLDS": 10,
+    "N_REPEATS": 3,
+    "N_BOOT": 2000,
+    "TOLERANCE": 1.1,
+    "ALPHA": 0.1
+  }
+}

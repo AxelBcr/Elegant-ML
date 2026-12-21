@@ -1,0 +1,25 @@
+8c26349 2026-12-21 14:36:21 +0100 Run experiments, results and README with verdict
+
+A	README.md
+A	models.py
+A	results/abrams_full_fit.json
+A	results/conformal_grouped.csv
+A	results/grouped_rmse_by_age.csv
+A	results/learning_curve.csv
+A	results/learning_curve_table.csv
+A	results/oof_grouped.csv
+A	results/oof_random.csv
+A	results/ratios_vs_xgb_tuned.csv
+A	results/run_stdout.txt
+A	results/runs.jsonl
+A	results/summary.csv
+A	run.py
+A	tests/test_recovery.py
+122a040 2026-12-21 14:26:01 +0100 Frozen choices, fetch script, uv project
+
+A	.gitignore
+A	choices.md
+A	fetch.py
+A	pyproject.toml
+A	uv.lock
+79d48f6 2026-12-21 14:24:58 +0100 start

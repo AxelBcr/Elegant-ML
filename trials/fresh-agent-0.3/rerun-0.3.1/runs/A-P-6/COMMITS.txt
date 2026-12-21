@@ -1,0 +1,20 @@
+4255590 2026-12-21 14:44:10 +0100 Abrams-law vs LightGBM on concrete strength: reproducible case, verdict does not hold
+
+A	.gitignore
+A	.python-version
+A	README.md
+A	fetch.py
+A	pyproject.toml
+A	results/conformal_folds.csv
+A	results/conformal_summary.csv
+A	results/metrics.csv
+A	results/oof_predictions.csv.gz
+A	results/ratios_vs_lgbm.csv
+A	results/rmse_by_age.csv
+A	results/rmse_by_scm.csv
+A	results/run.log
+A	results/summary.json
+A	run.py
+A	test_recovery.py
+A	uv.lock
+1a8aaab 2026-12-21 14:39:49 +0100 start

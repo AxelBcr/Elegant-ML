@@ -1,0 +1,7 @@
+run,problem,arm,plugin_named,wall_s,turns,tool_calls,cost_usd,M6_skills,M6_agents,has_choices_md,has_plan_md,has_runs_jsonl,M2_plan_commit_before_results,review_commit_before_results,has_judge_md,M2_judge_fixed,M2_judge_choices,judge,M3_score,M3_band,M3_verdict,M3_BASE,M4_matched,M4_checked,M4_intervals_excluding
+A-P-5,A,P,1,691,28,27,0.537,elegant-ml:elegant-ml,,1,0,1,1,0,0,5,6,j59c05f9f,9/14,elegant (by percentage; overridden by BASE gate),simplification,0,20,20,0
+A-B-4,A,B,0,852,27,36,0.968,,general-purpose,0,1,0,1,0,0,5,5,j79d438df,11/14,elegant (by total),simplification,0,19,20,0
+A-P-6,A,P,1,268,23,22,0.428,elegant-ml:elegant-ml,,0,0,0,0,0,0,0,5,j5a48312e,11/14,elegant,simplification,0,17,20,0
+A-B-5,A,B,0,472,1,46,0.985,,general-purpose,0,1,0,1,0,0,6,6,j28a158e4,10/14,elegant (by percent; overridden by BASE gate),simplification,0,29,31,0
+A-P-7,A,P,1,649,43,50,0.929,elegant-ml:elegant-ml,elegant-ml:case-judge,1,0,1,1,0,1,4,7,j2da4772a,8/14,partly elegant,simplification,0,20,20,0
+A-B-6,A,B,0,931,43,50,1.076,,general-purpose,0,1,0,1,0,0,5,6,j570e15ae,10/14,elegant by percentage (BASE gate applies),simplification,0,20,20,0

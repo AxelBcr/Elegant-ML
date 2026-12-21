@@ -1,0 +1,71 @@
+{
+ "url": "https://archive.ics.uci.edu/static/public/165/concrete+compressive+strength.zip",
+ "licence": "CC BY 4.0",
+ "sha256": {
+  "concrete.zip": "dad85d14de8aee4e07479daa774e6b569a313715b71a3b92c95a07cf91c2c9a7",
+  "Concrete_Data.xls": "710076c66b9ca3f8050e7942f3dcbdbe04013534daeb0077ffd3079a52d8e0c4"
+ },
+ "zip_members": [
+  "Concrete_Data.xls",
+  "Concrete_Readme.txt"
+ ],
+ "n_rows": 1030,
+ "n_missing": 0,
+ "n_exact_duplicate_rows": 25,
+ "n_duplicate_feature_rows": 34,
+ "ranges": {
+  "cement": [
+   102.0,
+   540.0
+  ],
+  "slag": [
+   0.0,
+   359.4
+  ],
+  "flyash": [
+   0.0,
+   200.1
+  ],
+  "water": [
+   121.75,
+   247.0
+  ],
+  "sp": [
+   0.0,
+   32.2
+  ],
+  "coarse": [
+   801.0,
+   1145.0
+  ],
+  "fine": [
+   594.0,
+   992.6
+  ],
+  "age": [
+   1.0,
+   365.0
+  ],
+  "strength": [
+   2.331807832,
+   82.5992248
+  ]
+ },
+ "ages": [
+  1,
+  3,
+  7,
+  14,
+  28,
+  56,
+  90,
+  91,
+  100,
+  120,
+  180,
+  270,
+  360,
+  365
+ ],
+ "n_zero_cement": 0
+}

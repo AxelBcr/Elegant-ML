@@ -1,0 +1,32 @@
+a26da2e 2026-12-21 14:42:46 +0100 Add judge result, corrections
+
+M	README.md
+f4425d7 2026-12-21 14:42:01 +0100 README write-up
+
+A	README.md
+4a68eb2 2026-12-21 14:41:25 +0100 Run results and analysis
+
+A	results/fold_params.csv
+A	results/interval_coverage.csv
+A	results/metrics_table.csv
+A	results/oof_predictions.csv
+A	results/ratios_table.csv
+A	results/run_log.json
+A	results/run_stdout.txt
+A	results/summary.json
+A	results/tuned_hyperparams.csv
+A	src/analyse.py
+94711bf 2026-12-21 14:39:28 +0100 Plan amendments from independent review (pre-run); run script
+
+M	PLAN.md
+A	src/run_cv.py
+1a9d5f8 2026-12-21 14:38:23 +0100 Plan, data download and screening (no model fit yet)
+
+A	.gitignore
+A	PLAN.md
+A	data/concrete.csv
+A	pyproject.toml
+A	results/data_screen.json
+A	src/download_screen.py
+A	uv.lock
+f1fd5bb 2026-12-21 14:37:11 +0100 start

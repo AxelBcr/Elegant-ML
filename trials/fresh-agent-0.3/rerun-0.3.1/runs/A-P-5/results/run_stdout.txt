@@ -1,0 +1,4 @@
+{'stage': 'learning_curve', 'seconds': 4.6, 'elapsed_s': 4.7}
+{'stage': 'cv_grouped', 'seconds': 166.8, 'n_rep': 5, 'elapsed_s': 171.5}
+{'stage': 'cv_random', 'seconds': 160.7, 'n_rep': 5, 'elapsed_s': 332.4}
+{'stage': 'total', 'seconds': 332.6, 'elapsed_s': 332.6}

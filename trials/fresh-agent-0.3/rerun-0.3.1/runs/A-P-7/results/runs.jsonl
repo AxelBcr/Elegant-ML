@@ -1,0 +1,5 @@
+{"step": "fetch", "cmd": "uv run python src/fetch_data.py", "exit": 0, "commit_before": "c5c84de", "note": "zip sha256 dad85d14de8aee4e07479daa774e6b569a313715b71a3b92c95a07cf91c2c9a7"}
+{"step": "recovery", "cmd": "uv run python tests/test_recovery.py", "exit": 0, "output": "results/recovery.json", "note": "ran before the assert was added; passes (all medians within 10%)"}
+{"step": "main", "cmd": "uv run python src/run.py", "exit": 0, "commit_before": "c5c84de", "cpu_seconds": 286.6, "output": "results/summary.json, run_log.txt"}
+{"step": "plot", "cmd": "uv run python src/plot.py", "exit": 0, "output": "results/figure_main.png"}
+{"step": "recovery_realfit", "cmd": "uv run python tests/test_recovery.py --real", "exit": 0, "output": "results/recovery_realfit.json", "note": "added after judge review; simulates at the real-data fit"}
