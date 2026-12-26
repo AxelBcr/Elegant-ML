@@ -22,12 +22,14 @@ Stock and deliveries are simulated: on time, complete, shelves empty on the firs
 | | Cost | Against the rule, 90 percent interval |
 |---|---|---|
 | Rule of thumb, 4 average days | 7.50 million | +2.37 million (+1.77 to +3.25) |
+| Rule of thumb at 8 days, added after the test | 5.37 million | +0.23 million (+0.03 to +0.45) |
 | The rule | 5.14 million | |
 | Boosted trees | 4.87 million | -0.27 million (-0.78 to -0.003) |
 
-Bar of `BAR.md`: at least 5 percent below the rule of thumb, interval clear of 0. **Met: 32 percent below.** The trees had
-stayed within noise on validation, which decided the delivery; their lead on the test is a reason to score them again on
-fresh rows.
+Bar of `BAR.md`: at least 5 percent below the rule of thumb, interval clear of 0. **Met: 32 percent below.** Nine tenths of
+that gain come from holding 8 days where the rule of thumb holds 4; against the rule of thumb at 8 days the rule is 4 percent
+below. The trees had stayed within noise on validation, which decided the delivery; their lead on the test is a reason to
+score them again on fresh rows.
 
 **Known limits.**
 
@@ -35,6 +37,7 @@ fresh rows.
 - Demand lost to empty shelves is absent from the data, so true needs may be higher.
 - One test period, one shop. A related earlier study had already used these months.
 - The alarm on sales stayed silent over Christmas 2011, a mild one for these products, and misses a rise by half that
-  starts from a quiet season.
+  starts from a quiet season. Sales on the wrong codes show in the stock books; the ranking alarm behind them catches
+  about 6 cases in 10.
 
 **Upkeep.** Train every six months or when an `ACT` message appears; the gate decides. Way back: `uv run shop back`.

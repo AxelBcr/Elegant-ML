@@ -25,8 +25,8 @@ def sold_alarm(recent: pd.DataFrame, average: pd.Series) -> list[str]:
 def books_alarms(logged: dict[str, np.ndarray], average: pd.Series) -> list[str]:
     """Tonight's stock and units on order against last evening's, the deliveries due and the units sold."""
     stock, sold, on_order, ordered = (logged[name] for name in ("stock", "sold", "on_order", "ordered"))
-    if len(stock) <= rule.LEAD:
-        return []
+    if len(stock) <= rule.LEAD or np.isnan(stock[-2]).any():
+        return ["NOTE stock not checked tonight: the log lacks last evening's stock or the orders of 3 evenings ago"]
     due = stock[-2] + ordered[-1 - rule.LEAD] - sold[-1]
     gaps = {"stock or sold": stock[-1] - due, "on_order": on_order[-1] - ordered[-rule.LEAD:-1].sum(axis=0)}
     return [f"LOOK {name}: {np.nansum(abs(gap)):.0f} units differ from last evening's stock, orders and deliveries"

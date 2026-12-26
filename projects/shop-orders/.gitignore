@@ -1,4 +1,5 @@
 # Raw data; what the daily run writes (orders, log, models); test runs.
 data/
 state/
+replay/
 .pytest_tmp/
