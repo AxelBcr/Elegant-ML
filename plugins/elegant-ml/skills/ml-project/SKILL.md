@@ -43,8 +43,8 @@ Commit `BAR.md` alone, before any code has scored anything:
 ## 4. Model
 
 - Score three things on the same rows: a rule of thumb, a simple model (linear or a law of the domain), and the heavier
-  candidate. Keep the heavier one only if it beats the others beyond noise on validation. A rule that wins is a fine
-  delivery.
+  candidate. Give the rule of thumb its best setting on validation first: a gain over a badly set rule says little. Keep
+  the heavier one only if it beats the others beyond noise on validation. A rule that wins is a fine delivery.
 - Put in `results/`: the headline comparison with its interval and what varies in it; results by segment that matters to
   the user and over time, both with row counts. Name the weak segments in the README.
 - Measure ageing on validation rows: train once, then score month after month (or week after week) without retraining.
@@ -66,8 +66,10 @@ Commit `BAR.md` alone, before any code has scored anything:
 ## 6. Operation
 
 - **One command per run**, ready for a scheduler: contract, features, predictions, log, alarms. On failure: non-zero code and
-  a message that says what is missing. Run twice on the same day, it stores the same rows once.
-- **Replay.** One command plays past days through the regular run. Its score equals the evaluation's.
+  a message that says what is missing. Run twice on the same day, it stores the same rows once; a second run that fails
+  keeps the good output of the first. A future date is refused, and a wrong past batch can be corrected.
+- **Replay.** One command plays past days through the regular run, in a folder of its own. Its score equals the
+  evaluation's.
 - **Log** every prediction with the time it was made, its inputs and the model's version.
 - **Inputs watched**: each batch against the training data, column by column, missing values included, on averages or
   distributions, since a range check lets a column times 1.5 through. Find window and threshold on past validation
@@ -101,7 +103,8 @@ there. Fix what does not react as written, and keep the lines that a test can ho
 | one input times 1.5 over one window, in two seasons | raise the input alarm, with its name |
 | outcomes shuffled over one window | raise the outcome alarm |
 | ten ordinary past windows | stay quiet, one alarm at most |
-| the regular command twice; without its input; without its model; after a run with a wrong date | same rows once; message, non-zero code, fallback; the next day still works |
+| the regular command twice; without its input; without its model | same rows once; message, non-zero code, fallback |
+| a run dated next year; a good run, then the same day with a bad batch | the next day still works; the good output stays |
 | the README's five main claims | be true when you run them |
 
 The delivery is the last commit.
