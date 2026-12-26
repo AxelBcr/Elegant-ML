@@ -84,10 +84,9 @@ def test_tuning_finds_the_cover_that_costs_nothing():
 def test_no_candidate_sees_the_days_to_come(sales):
     changed = sales.copy()
     changed.iloc[121:] = 7
-    for each in (sales, changed):
-        assert (evaluate.simple_levels(each.to_numpy(), 120, 121) == evaluate.simple_levels(sales.to_numpy(), 120, 121)).all()
-        assert (evaluate.tree_levels(each, 120, 121, (3, 200, 0.03, 20, True))
-                == evaluate.tree_levels(sales, 120, 121, (3, 200, 0.03, 20, True))).all()
+    simple, changed_simple = (evaluate.simple_levels(each.to_numpy(), 120, 121) for each in (sales, changed))
+    trees, changed_trees = (evaluate.tree_levels(each, 120, 121, (3, 200, 0.03, 20, True)) for each in (sales, changed))
+    assert (simple == changed_simple).all() and (trees == changed_trees).all()
 
 
 def test_cleaning_keeps_what_was_known_that_evening():
@@ -195,7 +194,8 @@ def test_a_damaged_log_or_too_few_evenings_keep_the_model_in_use(shop):
     assert models.current(shop)["version"] == 1
 
 
-@pytest.mark.parametrize("column, name", [("sold", "stock or sold"), ("stock", "stock or sold"), ("on_order", "on_order")])
+@pytest.mark.parametrize("column, name", [
+    ("sold", "stock or sold"), ("stock", "stock or sold"), ("on_order", "on_order")])
 def test_an_input_times_one_and_a_half_is_named(shop, column, name):
     assert tonight(shop)[1] == []
     _, alarms = tonight(shop, lambda rows: rows.assign(**{column: (rows[column] * 1.5).astype(int)}))
@@ -211,7 +211,8 @@ def test_a_rise_of_all_sales_is_named(sales):
 def test_shuffled_outcomes_raise_the_outcome_alarm(shop):
     with closing(store.connect(shop)) as db:
         logged = store.evenings(db).tail(23 * 50)
-    level, sold = (logged.pivot(index="day", columns="product", values=name).to_numpy(float) for name in ("level", "sold"))
+    level, sold = (logged.pivot(index="day", columns="product", values=name).to_numpy(float)
+                   for name in ("level", "sold"))
     need = rule.need(sold)
     assert watch.outcome_alarms(level[:20], level[:20], need) == []
     shuffled = np.random.default_rng(0).permutation(need.ravel()).reshape(need.shape)

@@ -27,7 +27,7 @@ def read_file(path: Path, day: str, products: list[str]) -> pd.DataFrame:
 
 
 def run(state: Path, day: str) -> tuple[list[str], list[str]]:
-    """Write the order list of the evening and log it. Returns the problems, which mean a fallback list, and the alarms."""
+    """Write and log the evening's order list. Returns the problems, which mean a fallback list, and the alarms."""
     with closing(store.connect(state)) as db:
         last = db.execute("SELECT max(day) FROM evenings WHERE sold IS NOT NULL").fetchone()[0]
         if last and day < last:

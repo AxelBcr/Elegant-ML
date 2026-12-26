@@ -16,7 +16,7 @@ SALES_SHA256 = "fefa320af04decd42690831d51ccce7ec8467c9ccea24dcfc13301c6ba6deb90
 OPENING = "2011-06-01"  # first evening of the daily run; every choice rests on the days before
 N_PRODUCTS = 50
 NON_PRODUCT = {"POST", "DOT", "C2", "C3", "M", "D", "S", "B", "BANK CHARGES", "ADJUST", "ADJUST2", "AMAZONFEE", "CRUK"}
-# Whole numbers the contract accepts. The largest day of the past is 10,800 units; stock is negative when units are owed.
+# Whole numbers the contract accepts. The largest day of the past is 10,800 units; negative stock is units owed.
 LIMITS = {"sold": (0, 20_000), "stock": (-100_000, 100_000), "on_order": (0, 100_000)}
 
 

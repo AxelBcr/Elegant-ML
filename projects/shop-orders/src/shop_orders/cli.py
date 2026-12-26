@@ -14,7 +14,7 @@ def day(text: str) -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="shop", description="Every evening, how much to order for each of 50 products")
+    parser = argparse.ArgumentParser(prog="shop", description="Every evening, the order for 50 products")
     parser.add_argument("--state", type=Path, default=Path("state"), help="folder of the daily run (default: state)")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("fetch", help="download the past sales and check them")

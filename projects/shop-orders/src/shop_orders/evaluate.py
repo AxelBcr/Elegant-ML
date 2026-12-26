@@ -60,7 +60,8 @@ def compare(cost: dict[str, np.ndarray]) -> pd.DataFrame:
 
 
 def by_month(cost: dict[str, np.ndarray], days: pd.Index) -> pd.DataFrame:
-    return pd.DataFrame({name: each.sum(axis=1) for name, each in cost.items()}, days).groupby(lambda day: day[:7]).sum()
+    daily = pd.DataFrame({name: each.sum(axis=1) for name, each in cost.items()}, days)
+    return daily.groupby(lambda day: day[:7]).sum()
 
 
 def write(table: pd.DataFrame, name: str, index: bool = False) -> None:
@@ -81,13 +82,13 @@ def validation() -> None:
     months = sorted({day[:7] for day in days if day >= VALIDATION})
     starts = [int((days < month).sum()) for month in months] + [opening - rule.LEAD]
     first, last = starts[0], starts[-1]
-    monthly = lambda levels: np.vstack([levels(*span) for span in zip(starts, starts[1:])])
+    spans = list(zip(starts, starts[1:]))
     once = rule.tune(values[:first])
     level = {"rule of thumb": simple_levels(values, first, last, rule.THUMB),
-             "simple rule": monthly(lambda *span: simple_levels(values, *span)),
+             "simple rule": np.vstack([simple_levels(values, *span) for span in spans]),
              "simple rule, tuned once": simple_levels(values, first, last, once)}
     for name, setting in TREES.items():
-        level[name] = monthly(lambda *span: tree_levels(sales, *span, setting))
+        level[name] = np.vstack([tree_levels(sales, *span, setting) for span in spans])
     cost = {name: rule.costs(each, values[first:]) for name, each in level.items()}
     write(compare(cost), "validation")
     write(by_month({name: cost[name] for name in list(cost)[:3]}, days[first:last]), "ageing", index=True)
