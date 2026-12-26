@@ -7,10 +7,8 @@ description: Carry a machine learning project from its data to a model that runs
 
 Deliver the smallest project that a stranger can run, trust and repair. This page is complete: every step is here.
 
-A fresh agent already writes clean code, a daily command and a clear README. In this plugin's trial
-(`trials/ml-project/` in its repository) it then missed the same things again and again: a gate that let in a model
-trained on shuffled outcomes, no trace of the data and code behind a model, no success bar before the results, tests that
-stayed green when a feature was broken. Those are the lines to take slowly.
+Take four lines slowly, because agents miss them most: the bar before the results, the birth record of each model, the
+gate that refuses a model trained on shuffled outcomes, the tests that turn red when a feature breaks.
 
 ## 1. Size it
 
@@ -26,19 +24,21 @@ stayed green when a feature was broken. Those are the lines to take slowly.
 Commit `BAR.md` alone, before any code has scored anything:
 
 - the decision the model serves, who takes it and at what moment (the prediction time);
-- the metric that follows from this decision, and the bar: the rival to beat, by how much, on which rows. "Undecided" is
-  an allowed outcome;
+- the metric that follows from this decision, and the bar: the rival to beat, by how much, on which rows, with which
+  interval. "Undecided" is an allowed outcome;
 - the split, and one line per column: known at prediction time or not, kept or left out, why. Columns that are parts of the
   answer or are filled in afterwards are out; read the data's own documentation to find them.
 
 ## 3. Data
 
-- A script fetches the data, and the licence is written. The hash is checked **each time the raw file is read**, by
-  training and evaluation as well as by the download: a changed file is refused or fetched again, with a message.
-- One contract declares columns, types, ranges, categories and missing values (the codes such as -200 or 999 too). The
-  same function checks the training data and every new batch, and names the column in its message, for a wrong type too.
-- Train on the past, score on what comes later. Fit every step on the training part. Features, settings, thresholds, fallback
-  and the final choice of model come from validation rows; the final test is read once, at the end, and changes nothing.
+- A script fetches the data, and the README names the licence. Training, evaluation and the regular run check the hash of
+  the file they read, raw or cleaned: a changed file is refused or fetched again, with a message.
+- One contract declares columns, types, ranges, categories and missing values (codes such as -200 or 999 too). The same
+  function checks the training data and every new batch, and names the column in its message, for a wrong type too.
+- Train on the past, score on what comes later. Fit every step on the training part. Features, settings, the choice of model,
+  the fallback and **the alarm thresholds** come from validation rows. Commit them, then read the final test once: nothing
+  changes after it, a replay over the test rows included. If the test contradicts a choice, keep the choice and say so
+  beside the headline.
 
 ## 4. Model
 
@@ -46,17 +46,20 @@ Commit `BAR.md` alone, before any code has scored anything:
   candidate. Keep the heavier one only if it beats the others beyond noise on validation. A rule that wins is a fine
   delivery.
 - Put in `results/`: the headline comparison with its interval and what varies in it; results by segment that matters to
-  the user, with row counts; results over time. Name the weak segments in the README.
-- Measure ageing: train once, then score month after month (or week after week) without retraining. That table decides
-  how often to retrain.
+  the user and over time, both with row counts. Name the weak segments in the README.
+- Measure ageing on validation rows: train once, then score month after month (or week after week) without retraining.
+  That table decides how often to retrain.
 
 ## 5. Delivery
 
-- **Birth record.** Beside each model file: hash of its data, code commit, settings, scores.
-- **One feature function**, called by training, evaluation and the daily run.
-- **Gate.** A candidate and the model in use are scored on the same recent rows that neither has seen. The candidate takes
-  over only if it beats the rule of thumb and does at least as well as the model in use. Too few rows to tell: the model in
-  use stays, and the message says so. No path goes around the gate, the first scheduled retraining included.
+- **Birth record.** Beside each model file: hash of its data, code commit (marked when files differ from it), settings,
+  scores.
+- **One feature function**, called by training, evaluation and the regular run. Its test holds a small table written by
+  hand, with the expected value of every feature.
+- **Gate.** Score the candidate, the model in use and the rule of thumb on the same recent rows, later than everything the
+  first two were trained or judged on. The candidate takes over only if it beats the rule of thumb and does at least as
+  well as the model in use. Too few rows to tell: the model in use stays, and the message says so. No path goes around
+  the gate, the first scheduled retraining included.
 - **Way back.** Versions are kept; one command returns to the previous one and gives its predictions back.
 - Versions locked (`uv.lock`). From an empty clone, one documented path gives the reported numbers.
 
@@ -64,12 +67,14 @@ Commit `BAR.md` alone, before any code has scored anything:
 
 - **One command per run**, ready for a scheduler: contract, features, predictions, log, alarms. On failure: non-zero code and
   a message that says what is missing. Run twice on the same day, it stores the same rows once.
-- **Log** every prediction with its time, its inputs and the model's version.
-- **Inputs watched**: each batch against the training data, column by column, missing values included. Find the window and
-  the threshold by replaying past batches: at most one false alarm in ten. Under a few hundred rows, distances such as PSI
-  alarm almost every day: pool batches.
+- **Replay.** One command plays past days through the regular run. Its score equals the evaluation's.
+- **Log** every prediction with the time it was made, its inputs and the model's version.
+- **Inputs watched**: each batch against the training data, column by column, missing values included, on averages or
+  distributions, since a range check lets a column times 1.5 through. Find window and threshold on past validation
+  windows that you have listed as ordinary: at most one false alarm in ten. Under a few hundred rows, distances such as PSI
+  alarm almost every day: pool batches. Where inputs must add up with yesterday's (a stock, a balance), check the sum.
 - **Outcomes watched**: joined with the stored predictions when they arrive, with a measure that notices shuffled outcomes
-  (ranking or error, since a rate alone does not), and a written threshold.
+  (ranking or error, since a rate alone stays the same), and a written threshold.
 - **Each alarm has one first action** in the README, with the command to type. An input alarm says "look"; a refused batch
   or a drop in outcomes says "act".
 - **Retraining** is one command: contract, training, gate. When to run it is written and rests on the ageing table.
@@ -82,21 +87,21 @@ Commit `BAR.md` alone, before any code has scored anything:
 
 ## 8. Break it, then deliver
 
-Clone your last commit into an empty folder and do each line there. Fix what does not react as written, and keep the
-lines that a test can hold as tests.
+Remove what nothing uses: files, options, dependencies. Commit, clone that commit into an empty folder and do each line
+there. Fix what does not react as written, and keep the lines that a test can hold as tests.
 
 | Break this | It must |
 |---|---|
-| one byte of the raw file | be refused or fetched again, at training too |
+| one byte of each data file on disk, raw and cleaned | be refused or fetched again, by training and by the regular run |
 | a batch: a column renamed; an impossible number; text where a number goes; an unknown category | be refused, column named |
-| a feature: change a lag, swap two columns, multiply one by ten, one at a time | turn at least one test red each time |
-| training outcomes shuffled, then retrain | be refused by the gate, model in use unchanged |
-| a corrupted training file, then retrain | be refused, model in use unchanged |
+| each line of the feature function in turn: a lag shifted, a column swapped, a value times ten or set to zero | turn at least one test red each time |
+| training outcomes shuffled, then retrain, five different draws | be refused by the gate each time, model in use unchanged |
+| a corrupted training file (impossible number, unknown category), then retrain | be refused, model in use unchanged |
 | change the model, go back, score again | give the first predictions |
-| one input times 1.5 over one window | raise the input alarm, with its name |
+| one input times 1.5 over one window, in two seasons | raise the input alarm, with its name |
 | outcomes shuffled over one window | raise the outcome alarm |
 | ten ordinary past windows | stay quiet, one alarm at most |
-| the daily command twice; without its input; without its model | same rows once; message, non-zero code, fallback |
+| the regular command twice; without its input; without its model; after a run with a wrong date | same rows once; message, non-zero code, fallback; the next day still works |
 | the README's five main claims | be true when you run them |
 
-Then remove what nothing uses: files, options, dependencies. The delivery is the last commit.
+The delivery is the last commit.

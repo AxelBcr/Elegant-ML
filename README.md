@@ -4,7 +4,7 @@
 
 **Find, judge and reproduce elegant solutions to ML, optimisation and AI problems, with a Claude Code plugin.**
 
-[![Version](https://img.shields.io/badge/version-0.3.1-informational)](plugins/elegant-ml/.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.4.0-informational)](plugins/elegant-ml/.claude-plugin/plugin.json)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8A63D2)](plugins/elegant-ml)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)](https://www.python.org/)
 [![uv](https://img.shields.io/badge/deps-uv-DE5FE9)](https://github.com/astral-sh/uv)
@@ -78,6 +78,10 @@ has them reviewed, builds and runs the reproduction, lints it and has it scored 
 | `/elegant-ml:judge-elegance` | score a candidate from its source (claimed) or a case from its reproduction (verified) |
 | `/elegant-ml:reproduce-case` | freeze the choices, build the uv project, run baselines and method, set the verdict |
 | `/elegant-ml:write-case` | write the case with its first-screen card, update the index and the dropped-candidates log |
+| `/elegant-ml:ml-project` | carry a whole project, from its data to a model that runs every day and is watched, with the fewest parts |
+
+`ml-project` stands alone: call it directly for a model that has to run. [`projects/shop-orders/`](projects/shop-orders/)
+is a project delivered by following it: the evening orders of 50 products, from the raw sales to the alarms.
 
 ## How it works
 
@@ -175,6 +179,7 @@ record or the lint, and deciding choices fixed before results fell to 9 of 18 ag
 .claude-plugin/marketplace.json     the marketplace
 plugins/elegant-ml/                 the plugin: .claude-plugin/plugin.json, skills/, agents/
 cases/                              the cases: one folder each, the index and the dropped-candidates log
+projects/                           whole projects delivered with ml-project
 trials/                             trials of the plugin itself
 AGENTS.md                           commands and rules for agents working on this repository
 ```
@@ -229,7 +234,7 @@ cd cases/<slug> && uv run pytest
   author  = {AxelBcr},
   title   = {Elegant ML: find, judge and reproduce elegant solutions to ML problems},
   year    = {2026},
-  version = {0.3.1},
+  version = {0.4.0},
   url     = {https://github.com/AxelBcr/Elegant-ML}
 }
 ```

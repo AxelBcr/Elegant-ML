@@ -7,10 +7,11 @@ Rules and commands for agents working on this repository: the `elegant-ml` Claud
 ```
 .claude-plugin/marketplace.json            marketplace manifest (name: elegant-ml)
 plugins/elegant-ml/.claude-plugin/plugin.json
-plugins/elegant-ml/skills/<skill>/SKILL.md  five skills; details in references/, templates in assets/
+plugins/elegant-ml/skills/<skill>/SKILL.md  six skills; details in references/, templates in assets/
 plugins/elegant-ml/agents/<agent>.md        three agents
 cases/README.md                            the cases index
 cases/<slug>/                              one case: README.md write-up + its own uv project
+projects/<name>/                           one project delivered with the ml-project skill, its own uv project
 trials/<name>/                             a trial of the plugin: design, scripts, published runs and results
 ```
 
