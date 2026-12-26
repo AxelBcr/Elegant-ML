@@ -38,6 +38,7 @@ ARMS = {  # plugin: git revision of plugins/elegant-ml to load; command: how the
     "N": {},
     "P": {"plugin": "b5d8a6e", "command": "/elegant-ml:elegant-ml"},
     "B": {"brief": "brief.md"},
+    "Q": {"plugin": "e956f8b", "command": "/elegant-ml:ml-project"},
 }
 TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "WebFetch", "WebSearch", "TodoWrite", "Task", "Agent", "Skill"] + [
     f"Bash({c}:*)" for c in ("uv uvx python git curl ls mkdir cat head tail wc sha256sum unzip find grep cp mv rm echo "

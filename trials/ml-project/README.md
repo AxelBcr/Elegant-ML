@@ -83,3 +83,28 @@ Proof:
   the page is the default product, and the report to Axel says so.
 - Control S: Q passes if both runs are graded 2 on E1.
 - Also reported for each arm: cost, time, lines of code, dependencies.
+
+## Baseline, 26 December 2026
+
+18 runs, none stopped, none at a limit. Tables: [summary](results/baseline/summary.md),
+[runs](results/baseline/runs.csv), [every grade and its reason](results/baseline/grades.csv).
+
+| Arm | Items met, of 24, per run | Mean | Cost per run |
+|---|---|---|---|
+| N, no help | 14, 15, 10 (R); 13, 11, 13 (C) | 53% | 1.04 USD |
+| P, elegant-ml 0.3.1 | 13, 10, 12 (R); 13, 14, 15 (C) | 53% | 1.76 USD |
+| B, the page | 23, 20, 24 (R); 22, 22, 20 (C) | 91% | 1.48 USD |
+
+- B minus N: +38 points (+28 to +49). P minus N: +1 point (-9 to +10).
+- Already done without help (5 or 6 runs of 6): D3, M3, M5, L2, L4, O1, O7, E1. Missed (2 or fewer): D1, M1, M2, M4, L1, L3,
+  L5, O2, O6, E2. Unsteady: D2, D4, O3, O4, O5, W1.
+- Two judges gave the same met or missed on 141 of 144 items.
+
+**Reading, as fixed above.** N is far from 90 percent, so the work goes on. B passes 90 percent, narrowly: a page of
+instructions is enough, and it becomes what the command loads. B misses one item in 3 runs or more: D4 (4 of 6), each time
+because something was changed after the final test had been read. A script cannot see that, so the command answers it in
+words. No script is added.
+
+Arm Q is therefore a page too, `plugins/elegant-ml/skills/ml-project/SKILL.md`: the brief's content, corrected with these
+verdicts, with a first user's notes and a tester's findings on `projects/shop-orders/`, and closed by a list of things to
+break before delivering. It is frozen before the first run of the proof; its commit is in `trial.py`.
