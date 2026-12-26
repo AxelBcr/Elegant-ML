@@ -8,3 +8,4 @@ simple rule,10800,8466825,0,0,0
 "trees, depth 6, calendar, leaf 50",10800,9900972,1434147,488485,2693436
 "trees, depth 3, leaf 200",10800,8304114,-162711,-717139,480609
 "trees, depth 3, calendar, leaf 200",10800,8202672,-264153,-889298,376174
+rule of thumb at 8 days (added after the test),10800,8636355,169530,-359672,480450

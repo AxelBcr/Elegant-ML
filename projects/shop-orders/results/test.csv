@@ -1,4 +1,5 @@
 candidate,rows,cost,minus_simple_rule,low,high
 rule of thumb,8050,7503093,2367282,1772538,3252328
 simple rule,8050,5135811,0,0,0
+rule of thumb at 8 days (added after the test),8050,5367616,231805,25641,447903
 "trees, depth 3, calendar, leaf 200",8050,4865804,-270007,-776859,-3356

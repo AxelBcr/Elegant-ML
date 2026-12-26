@@ -1,8 +1,10 @@
-"""The past sales: download, hash, cleaning, choice of the 50 products; and the contract every batch must meet."""
+"""The past sales (download, hash, cleaning, choice of products), the contract of every batch, and the shop's log."""
 
 import hashlib
+import sqlite3
 import urllib.request
 import zipfile
+from contextlib import closing
 from pathlib import Path
 
 import pandas as pd
@@ -18,6 +20,7 @@ N_PRODUCTS = 50
 NON_PRODUCT = {"POST", "DOT", "C2", "C3", "M", "D", "S", "B", "BANK CHARGES", "ADJUST", "ADJUST2", "AMAZONFEE", "CRUK"}
 # Whole numbers the contract accepts. The largest day of the past is 10,800 units; negative stock is units owed.
 LIMITS = {"sold": (0, 20_000), "stock": (-100_000, 100_000), "on_order": (0, 100_000)}
+LOG = ["day", "product", *LIMITS, "level", "ordered", "version", "written"]
 
 
 class Refused(Exception):
@@ -99,10 +102,11 @@ def check(rows: pd.DataFrame, products: list[str], columns: list[str]) -> pd.Dat
     if len(unknown):
         raise Refused(f"column product: {unknown['product'].iloc[0]!r} is unknown to the shop")
     lines = rows.groupby("day")["product"].agg(["size", "nunique"])
-    uneven = lines[(lines != len(products)).any(axis=1)]
-    if len(uneven):
-        raise Refused(f"column product: {uneven.index[0]} has {uneven['size'].iloc[0]} lines for "
-                      f"{uneven['nunique'].iloc[0]} products; expected one line for each of the {len(products)}")
+    for day in lines.index[(lines != len(products)).any(axis=1)]:
+        codes = rows["product"][rows.day == day]
+        lacks, repeats = set(products) - set(codes), set(codes[codes.duplicated()])
+        raise Refused(f"column product: {day} lacks {', '.join(sorted(lacks)) or 'none'} "
+                      f"and repeats {', '.join(sorted(repeats)) or 'none'}")
     return rows
 
 
@@ -110,3 +114,35 @@ def table(rows: pd.DataFrame) -> pd.DataFrame:
     """Checked units sold, one row per day and one column per product, in the order of the past sales."""
     products = list(rows["product"].unique()[:N_PRODUCTS])
     return check(rows, products, ["sold"]).pivot(index="day", columns="product", values="sold")[products]
+
+
+def connect(state: Path) -> sqlite3.Connection:
+    (state / "inbox").mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(state / "shop.db")
+    db.execute(f"CREATE TABLE IF NOT EXISTS evenings ({', '.join(LOG)}, PRIMARY KEY (day, product))")
+    return db
+
+
+def log(state: Path) -> pd.DataFrame:
+    with closing(connect(state)) as db:
+        return pd.read_sql("SELECT * FROM evenings ORDER BY day", db)
+
+
+def save(state: Path, rows: pd.DataFrame) -> None:
+    values = rows[LOG].astype(object).where(rows[LOG].notna(), None).values.tolist()
+    with closing(connect(state)) as db, db:
+        db.executemany(f"INSERT OR REPLACE INTO evenings VALUES ({', '.join('?' * len(LOG))})", values)
+
+
+def forget(state: Path, day: str) -> str:
+    """Take an evening that never took place out of the log."""
+    with closing(connect(state)) as db, db:
+        if not db.execute("DELETE FROM evenings WHERE day = ?", [day]).rowcount:
+            raise Refused(f"evening {day} is not in the log")
+    return f"evening {day} is out of the log; its files stay in {state}"
+
+
+def history(state: Path) -> pd.DataFrame:
+    """Units sold per day and product: the past up to the opening, then the evenings logged since."""
+    past, logged = past_sales(), log(state).dropna(subset="sold")
+    return table(pd.concat([past[past.day < OPENING], logged[["day", "product", "sold"]]]))

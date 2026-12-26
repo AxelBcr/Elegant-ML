@@ -1,25 +1,23 @@
 """The daily run: tonight's file in, the order list out; and the replay of past evenings as if they were to come."""
 
-from contextlib import closing
-from datetime import datetime
+import shutil
+from datetime import date, datetime
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from . import data, models, rule, store, watch
+from . import data, models, rule, watch
 from .data import Refused
 
-INPUTS = ["sold", "stock", "on_order"]
+INPUTS = list(data.LIMITS)
 
 
 def read_file(path: Path, day: str, products: list[str]) -> pd.DataFrame:
     try:
         rows = pd.read_csv(path, dtype=str, keep_default_na=False)
-    except FileNotFoundError as why:
-        raise Refused(f"{path} is missing: export tonight's sales and stock there") from why
-    except ValueError as why:
-        raise Refused(f"{path} is unreadable: {why}") from why
+    except (OSError, ValueError) as why:
+        raise Refused(f"{path} is missing, damaged or held by another program: {why}") from why
     rows = data.check(rows, products, INPUTS)
     if set(rows.day) != {day}:
         raise Refused(f"column day: the file is about {', '.join(sorted(set(rows.day))) or 'no day'}, tonight is {day}")
@@ -27,66 +25,79 @@ def read_file(path: Path, day: str, products: list[str]) -> pd.DataFrame:
 
 
 def run(state: Path, day: str) -> tuple[list[str], list[str]]:
-    """Write and log the evening's order list. Returns the problems, which mean a fallback list, and the alarms."""
-    with closing(store.connect(state)) as db:
-        last = db.execute("SELECT max(day) FROM evenings WHERE sold IS NOT NULL").fetchone()[0]
-        if last and day < last:
-            raise Refused(f"evening {last} is already logged: {day} can no longer change")
-        sales = store.history(db)
-        sales = sales[sales.index < day]
-        problems, model = [], None
-        rows = pd.DataFrame(None, index=sales.columns, columns=INPUTS)
-        try:
-            rows = read_file(state / "inbox" / f"{day}.csv", day, list(sales.columns))
-            sales.loc[day] = rows.sold
-        except Refused as why:
-            problems.append(str(why))
-        try:
-            model = models.current(state)
-        except Refused as why:
-            problems.append(str(why))
+    """Write and log the evening's order list. Returns the problems, which mean a fallback list, and the messages.
 
-        if problems:
-            level, ordered = None, np.ceil(sales.tail(rule.THUMB["window"]).mean())
-            version = "FALLBACK: one average day"
-        else:
-            level = rule.levels(sales.to_numpy(), model["window"], model["cover"])[-1].astype(int)
-            ordered = np.maximum(level - rows.stock - rows.on_order, 0)
-            version = f"version {model['version']}"
-        rows = rows.assign(day=day, level=level, ordered=ordered.astype(int), version=version,
-                           written=datetime.now().isoformat(timespec="seconds")).reset_index()
-        store.save(db, rows)
-        orders = state / "orders"
-        orders.mkdir(exist_ok=True)
-        rows[["day", "product", "ordered", "stock", "on_order", "level", "version"]].to_csv(
-            orders / f"{day}.csv", index=False)
-        logged = store.evenings(db)
-        alarms = [] if problems else watch.alarms(logged[logged.day <= day], sales, pd.Series(model["average"]))
-    return problems, alarms
+    An evening followed by others only has its inputs corrected. A failed rerun leaves the log and the list alone."""
+    if not data.OPENING <= day <= date.today().isoformat():
+        raise Refused(f"{day} is before the opening, {data.OPENING}, or after today, {date.today()}: "
+                      "check the date typed, or the clock of this computer")
+    inbox = state / "inbox" / f"{day}.csv"
+    logged = data.log(state)
+    known = logged.dropna(subset="sold").day
+    if len(known) and day < known.max():
+        sent = logged[logged.day == day].set_index("product")
+        if sent.empty:
+            raise Refused(f"{day} was never run and {known.max()} is already logged. If {known.max()} is a wrong day: "
+                          f"`uv run shop forget {known.max()}`")
+        data.save(state, sent.assign(**read_file(inbox, day, list(sent.index))[INPUTS]).reset_index())
+        return [], [f"NOTE {day} is corrected in the log; its order list stays as it was sent"]
+
+    sales = data.history(state)
+    newest, sales = sales.index[-1], sales[sales.index < day]
+    problems, model, rows = [], None, pd.DataFrame(None, index=sales.columns, columns=INPUTS)
+    try:
+        rows = read_file(inbox, day, list(sales.columns))
+        sales.loc[day] = rows.sold
+    except Refused as why:
+        problems.append(str(why))
+    try:
+        model = models.current(state)
+    except Refused as why:
+        problems.append(str(why))
+    if problems and day in set(known):
+        raise Refused(f"{'; '.join(problems)}. The log and the order list of {day} stay as they were")
+
+    if problems:
+        level, ordered = None, np.ceil(sales.tail(rule.THUMB["window"]).mean())
+        version = "FALLBACK: one average day"
+    else:
+        level = rule.levels(sales.to_numpy(), model["window"], model["cover"])[-1].astype(int)
+        ordered = np.maximum(level - rows.stock - rows.on_order, 0)
+        version = f"version {model['version']}"
+    rows = rows.assign(day=day, level=level, ordered=ordered.astype(int), version=version,
+                       written=datetime.now().isoformat(timespec="seconds")).reset_index()
+    (state / "orders").mkdir(exist_ok=True)
+    listed = rows[["day", "product", "ordered", "stock", "on_order", "level", "version"]]
+    listed.to_csv(state / "orders" / f"{day}.csv", index=False)
+    data.save(state, rows)
+    if problems:
+        return problems, []
+    logged = data.log(state)
+    messages = watch.alarms(logged[logged.day <= day], sales, pd.Series(model["average"]))
+    if newest < model["seen_to"]:
+        messages.append(f"NOTE the log stopped on {newest}, but version {model['version']} was made with sales up to "
+                        f"{model['seen_to']}: put back the last copy of {state / 'shop.db'}")
+    return [], messages
 
 
-def replay(state: Path, last: str) -> None:
-    """Play the real sales from the next evening to `last`. Stock and deliveries are simulated: every order arrives
-    complete on the third trading day; the shelves are empty on the first evening."""
+def replay(folder: Path, last: str) -> None:
+    """Play the real sales from the opening to `last` in a folder emptied first, with a model trained there. Stock and
+    deliveries are simulated: shelves empty on the first evening, every order complete on the third trading day."""
+    if folder.exists():
+        shutil.rmtree(folder)
+    print(models.train(folder))
     sales = data.table(data.past_sales())
-    (state / "inbox").mkdir(parents=True, exist_ok=True)
-    with closing(store.connect(state)) as db:
-        logged = store.evenings(db)
-    done = logged.day.max() if len(logged) else ""
-    memory = {name: list(logged.pivot(index="day", columns="product", values=name)[sales.columns].to_numpy(float))
-              for name in ("stock", "ordered")} if len(logged) else {"stock": [], "ordered": []}
-    for day in sales.index[(sales.index >= data.OPENING) & (sales.index > done) & (sales.index <= last)]:
-        stock, ordered = memory["stock"], memory["ordered"]
-        delivery = ordered[-rule.LEAD] if len(ordered) >= rule.LEAD else 0
+    stock, ordered = [], []
+    for day in sales.index[(sales.index >= data.OPENING) & (sales.index <= last)]:
         tonight = pd.DataFrame({"day": day, "product": sales.columns, "sold": sales.loc[day].to_numpy()})
-        tonight["stock"] = (stock[-1] + delivery - tonight.sold).astype(int) if stock else 0
-        tonight["on_order"] = np.sum(ordered[1 - rule.LEAD:], axis=0, dtype=int) if ordered else 0
-        tonight.to_csv(state / "inbox" / f"{day}.csv", index=False)
-        problems, alarms = run(state, day)
-        for message in problems + alarms:
+        delivery = ordered[-rule.LEAD] if len(ordered) >= rule.LEAD else 0
+        tonight["stock"] = stock[-1] + delivery - tonight.sold if stock else 0
+        tonight["on_order"] = np.sum(ordered[1 - rule.LEAD:], axis=0, dtype=int)
+        tonight.to_csv(folder / "inbox" / f"{day}.csv", index=False)
+        problems, messages = run(folder, day)
+        for message in problems + messages:
             print(day, message)
         stock.append(tonight.stock.to_numpy())
-        ordered.append(pd.read_csv(state / "orders" / f"{day}.csv").ordered.to_numpy())
-    closing_stock = np.array(memory["stock"])[rule.LEAD:]
-    print(f"{len(memory['stock'])} evenings logged; cost at the end of the days since the first delivery: "
-          f"{rule.cost(closing_stock).sum():,.0f}")
+        ordered.append(pd.read_csv(folder / "orders" / f"{day}.csv").ordered.to_numpy())
+    print(f"{len(stock)} evenings in {folder}; cost at the end of the days since the first delivery: "
+          f"{rule.cost(np.array(stock)[rule.LEAD:]).sum():,.0f}")

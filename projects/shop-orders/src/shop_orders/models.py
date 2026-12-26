@@ -3,23 +3,24 @@
 import hashlib
 import json
 import subprocess
-from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
 
-from . import data, rule, store, watch
+from . import data, rule, watch
 from .data import Refused
 
 GATE = 40  # evenings that judge a candidate, about seven weeks
+USED = ("version", "window", "cover", "average", "seen_to", "replaces")  # what the commands read in a birth record
 
 
 def current(state: Path) -> dict:
     folder = state / "models"
     try:
-        return json.loads((folder / f"{(folder / 'current').read_text()}.json").read_text())
-    except (OSError, ValueError) as why:
+        record = json.loads((folder / f"{(folder / 'current').read_text()}.json").read_text())
+        return {name: record[name] for name in USED}
+    except (OSError, ValueError, KeyError, TypeError) as why:
         raise Refused(f"no usable model in {folder}: run `uv run shop train`") from why
 
 
@@ -31,9 +32,7 @@ def candidate(sales: pd.DataFrame) -> tuple[dict, int]:
 
 def train(state: Path) -> str:
     """Contract, training, gate. Returns the message of a new version; raises Refused when the one in use stays."""
-    data.check_raw()
-    with closing(store.connect(state)) as db:
-        sales = store.history(db)
+    sales = data.history(state)
     try:
         in_use = current(state)
     except Refused:
@@ -52,8 +51,7 @@ def train(state: Path) -> str:
                       f"{watch.RANKING} needed); the model in use stays")
 
     rivals = {"candidate": tuned, "rule of thumb": rule.THUMB}
-    if in_use:
-        rivals["in use"] = {name: in_use[name] for name in rule.THUMB}
+    rivals |= {"in use": {name: in_use[name] for name in rule.THUMB}} if in_use else {}
     cost = {name: int(rule.costs(rule.levels(values[first + 1 - r["window"]:-rule.LEAD], **r), values[first:]).sum())
             for name, r in rivals.items()}
     scores = ", ".join(f"{name} {total:,}" for name, total in cost.items())

@@ -2,7 +2,6 @@
 
 import json
 import shutil
-import sqlite3
 from contextlib import closing
 from pathlib import Path
 
@@ -10,25 +9,23 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from shop_orders import data, evaluate, evening, models, rule, store, watch
+from shop_orders import data, evaluate, evening, models, rule, watch
 from shop_orders.data import Refused
 
 DAYS = [day.strftime("%Y-%m-%d") for day in pd.bdate_range("2010-08-02", "2011-12-09")]
 CODES = [f"P{number:02}" for number in range(50)]
 OPEN = DAYS.index(data.OPENING)
+LAST = DAYS[OPEN + 49]
+PAST_SALES = data.past_sales
 
 
 @pytest.fixture(scope="module")
-def sales(tmp_path_factory):
-    """Uneven sales, products of very different sizes, behind an accepted raw file."""
+def sales():
+    """Uneven sales, products of very different sizes."""
     draw = np.random.default_rng(1)
     units = draw.poisson(draw.gamma(1.0, np.geomspace(5, 200, 50), (len(DAYS), 50)))
     table = pd.DataFrame(units, pd.Index(DAYS, name="day"), pd.Index(CODES, name="product"))
-    raw = tmp_path_factory.mktemp("data") / "raw.zip"
-    raw.write_bytes(b"as published")
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(data, "RAW", raw)
-        patch.setattr(data, "RAW_SHA256", data.sha256(raw))
         patch.setattr(data, "past_sales", lambda: table.stack().rename("sold").reset_index().astype(str))
         yield table
 
@@ -36,8 +33,7 @@ def sales(tmp_path_factory):
 @pytest.fixture(scope="module")
 def fifty_evenings(sales, tmp_path_factory):
     state = tmp_path_factory.mktemp("shop")
-    models.train(state)
-    evening.replay(state, DAYS[OPEN + 49])
+    evening.replay(state, LAST)
     return state
 
 
@@ -47,16 +43,21 @@ def shop(fifty_evenings, tmp_path):
     return Path(shutil.copytree(fifty_evenings, tmp_path / "state"))
 
 
-def tonight(shop, change=None) -> tuple[list[str], list[str]]:
-    """Run the last evening again, its file first altered by `change`."""
-    path = shop / "inbox" / f"{DAYS[OPEN + 49]}.csv"
-    rows = pd.read_csv(path)
-    (change(rows) if change else rows).to_csv(path, index=False)
-    return evening.run(shop, path.stem)
+def export(shop, day, change=lambda rows: rows) -> None:
+    """Write the file of `day`: that of the last evening, altered by `change`."""
+    rows = pd.read_csv(shop / "inbox" / f"{LAST}.csv").assign(day=day)
+    change(rows).to_csv(shop / "inbox" / f"{day}.csv", index=False)
 
 
-def orders(shop) -> pd.DataFrame:
-    return pd.read_csv(shop / "orders" / f"{DAYS[OPEN + 49]}.csv").set_index("product")
+def tonight(shop, change=lambda rows: rows) -> tuple[list[str], list[str]]:
+    """Live the last evening as if for the first time, its file altered by `change`."""
+    data.forget(shop, LAST)
+    export(shop, LAST, change)
+    return evening.run(shop, LAST)
+
+
+def orders(shop, day=LAST) -> pd.DataFrame:
+    return pd.read_csv(shop / "orders" / f"{day}.csv").set_index("product")
 
 
 def test_level_is_cover_times_the_average_of_the_last_window():
@@ -98,11 +99,14 @@ def test_cleaning_keeps_what_was_known_that_evening():
     assert data.clean(raw).to_dict() == {"A1": {"2011-01-03": 5}}
 
 
-def test_one_changed_byte_stops_the_training(shop, monkeypatch, tmp_path):
-    monkeypatch.setattr(data, "RAW", tmp_path / "raw.zip")
-    data.RAW.write_bytes(b"as publisheD")
-    with pytest.raises(Refused, match="has changed"):
-        models.train(shop)
+def test_changed_data_files_are_refused(shop, monkeypatch, tmp_path):
+    monkeypatch.setattr(data, "past_sales", PAST_SALES)
+    for name in ("RAW", "SALES"):
+        monkeypatch.setattr(data, name, tmp_path / name)
+        (tmp_path / name).write_bytes(b"changed")
+    for command in (lambda: models.train(shop), lambda: evening.run(shop, LAST)):
+        with pytest.raises(Refused, match="has changed"):
+            command()
 
 
 @pytest.mark.parametrize("column, change", [
@@ -130,24 +134,62 @@ def test_an_evening_by_hand(shop, sales):
 
 def test_twice_the_same_evening_is_logged_once(shop):
     first = orders(shop)
-    tonight(shop)
-    with closing(store.connect(shop)) as db:
-        assert len(store.evenings(db)) == 50 * 50
-    assert orders(shop).equals(first)
+    assert evening.run(shop, LAST) == ([], [])
+    assert len(data.log(shop)) == 50 * 50 and orders(shop).equals(first)
 
 
-def test_without_a_model_the_list_is_a_marked_fallback(shop):
-    (shop / "models" / "current").unlink()
+@pytest.mark.parametrize("break_it", [Path.unlink, lambda model: model.write_text('{"version": 1}')])
+def test_without_a_usable_model_the_list_is_a_marked_fallback(shop, break_it):
+    break_it(shop / "models" / "1.json")
     problems, _ = tonight(shop)
     assert "no usable model" in problems[0] and orders(shop).version.str.startswith("FALLBACK").all()
 
 
-def test_a_mistyped_evening_blocks_nothing(shop):
-    assert evening.run(shop, "2012-01-01")[0]
-    assert tonight(shop) == ([], [])
+@pytest.mark.parametrize("replace", [lambda path: None, Path.mkdir])
+def test_a_rerun_without_a_readable_file_leaves_log_and_list_alone(shop, replace):
+    before, listed, path = data.log(shop), orders(shop), shop / "inbox" / f"{LAST}.csv"
+    path.unlink()
+    replace(path)
+    with pytest.raises(Refused, match="stay as they were"):
+        evening.run(shop, LAST)
+    assert data.log(shop).equals(before) and orders(shop).equals(listed)
 
 
-def test_the_replay_costs_what_the_evaluation_says(shop, sales, capsys):
+def test_a_past_evening_is_corrected_and_its_list_kept(shop):
+    day = DAYS[OPEN + 30]
+    listed = orders(shop, day)
+    export(shop, day, lambda rows: rows.assign(sold=5, stock=6, on_order=7))
+    assert "corrected" in evening.run(shop, day)[1][0]
+    logged = data.log(shop).set_index(["day", "product"]).loc[day].loc[listed.index]
+    assert (logged[["sold", "stock", "on_order"]] == [5, 6, 7]).all(axis=None)
+    assert orders(shop, day).equals(listed) and (logged.ordered == listed.ordered).all()
+
+
+def test_a_wrong_day_is_refused_or_can_be_forgotten(shop):
+    for day in ("2011-05-30", "2999-01-01"):
+        with pytest.raises(Refused, match="check the date typed"):
+            evening.run(shop, day)
+    for day in ("2021-07-01", DAYS[OPEN + 50]):
+        export(shop, day)
+    evening.run(shop, "2021-07-01")
+    with pytest.raises(Refused, match="shop forget 2021-07-01"):
+        evening.run(shop, DAYS[OPEN + 50])
+    data.forget(shop, "2021-07-01")
+    assert evening.run(shop, DAYS[OPEN + 50])[0] == []
+
+
+def test_what_cannot_be_checked_is_said(shop):
+    with closing(data.connect(shop)) as db, db:
+        db.execute("UPDATE evenings SET sold = NULL, stock = NULL, on_order = NULL WHERE day = ?", [DAYS[OPEN + 48]])
+    assert "stock not checked" in tonight(shop)[1][0]
+    record = json.loads((shop / "models" / "1.json").read_text())
+    (shop / "models" / "1.json").write_text(json.dumps({**record, "seen_to": LAST}))
+    (shop / "shop.db").unlink()
+    assert "put back the last copy" in evening.run(shop, LAST)[1][-1]
+
+
+def test_the_replay_starts_afresh_and_costs_what_the_evaluation_says(shop, sales, capsys):
+    evening.run(shop, "2011-11-15")
     evening.replay(shop, DAYS[-1])
     tuned = {name: models.current(shop)[name] for name in rule.THUMB}
     values = sales.to_numpy()
@@ -156,7 +198,6 @@ def test_the_replay_costs_what_the_evaluation_says(shop, sales, capsys):
 
 
 def test_the_way_back_gives_the_first_orders_again(shop):
-    tonight(shop)
     first = orders(shop)
     other = {**models.current(shop), "version": 2, "cover": 11.0, "replaces": 1}
     (shop / "models" / "2.json").write_text(json.dumps(other))
@@ -168,26 +209,23 @@ def test_the_way_back_gives_the_first_orders_again(shop):
     assert orders(shop).equals(first)
 
 
-@pytest.mark.parametrize("break_it, message", [
-    (lambda sold, draw: draw.permutation(sold.ravel()).reshape(sold.shape), "do not follow their own past"),
-    (lambda sold, draw: np.where(np.arange(len(sold))[:, None] < len(sold) - 60, sold // 3, sold * 3), "cost over"),
-])
-def test_the_gate_keeps_the_model_in_use(shop, sales, monkeypatch, break_it, message):
-    broken = pd.DataFrame(break_it(sales.to_numpy(), np.random.default_rng(0)), sales.index, sales.columns)
-    monkeypatch.setattr(store, "history", lambda db: broken.iloc[:OPEN + 50])
-    if message == "cost over":
-        monkeypatch.setattr(rule, "tune", lambda sold: {"window": 60, "cover": 3.0})
-    with pytest.raises(Refused, match=message):
+def test_the_gate_keeps_the_model_in_use(shop, sales, monkeypatch):
+    with monkeypatch.context() as patch, pytest.raises(Refused, match="cost over"):
+        patch.setattr(rule, "tune", lambda sold: {"window": 60, "cover": 3.0})
+        models.train(shop)
+    shuffled = np.random.default_rng(0).permutation(sales.to_numpy().ravel()).reshape(sales.shape)
+    monkeypatch.setattr(data, "history", lambda state: pd.DataFrame(shuffled, sales.index, sales.columns))
+    with pytest.raises(Refused, match="do not follow their own past"):
         models.train(shop)
     assert models.current(shop)["version"] == 1
 
 
 def test_a_damaged_log_or_too_few_evenings_keep_the_model_in_use(shop):
-    with closing(sqlite3.connect(shop / "shop.db")) as db, db:
+    with closing(data.connect(shop)) as db, db:
         db.execute("UPDATE evenings SET sold = 'x' WHERE day = ? AND product = 'P03'", [DAYS[OPEN + 5]])
     with pytest.raises(Refused, match="column sold: 'x' for product P03"):
         models.train(shop)
-    with closing(sqlite3.connect(shop / "shop.db")) as db, db:
+    with closing(data.connect(shop)) as db, db:
         db.execute("DELETE FROM evenings WHERE day > ?", [DAYS[OPEN + 4]])
     with pytest.raises(Refused, match="too few rows"):
         models.train(shop)
@@ -209,8 +247,7 @@ def test_a_rise_of_all_sales_is_named(sales):
 
 
 def test_shuffled_outcomes_raise_the_outcome_alarm(shop):
-    with closing(store.connect(shop)) as db:
-        logged = store.evenings(db).tail(23 * 50)
+    logged = data.log(shop).tail(23 * 50)
     level, sold = (logged.pivot(index="day", columns="product", values=name).to_numpy(float)
                    for name in ("level", "sold"))
     need = rule.need(sold)
