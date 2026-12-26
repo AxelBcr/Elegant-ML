@@ -37,7 +37,8 @@ score them again on fresh rows.
 - Demand lost to empty shelves is absent from the data, so true needs may be higher.
 - One test period, one shop. A related earlier study had already used these months.
 - The alarm on sales stayed silent over Christmas 2011, a mild one for these products, and misses a rise by half that
-  starts from a quiet season. Sales on the wrong codes show in the stock books; the ranking alarm behind them catches
-  about 6 cases in 10.
+  starts from a quiet season.
+- Sales on the wrong codes show in the stock books only when the stock figure is counted apart from them. Otherwise the
+  ranking alarm is alone, and it catches about 6 cases in 10.
 
 **Upkeep.** Train every six months or when an `ACT` message appears; the gate decides. Way back: `uv run shop back`.

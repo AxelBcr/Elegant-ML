@@ -68,7 +68,7 @@ code 1: read the message. `PROBLEM` comes with a fallback list; `REFUSED` writes
 | `column sold: '-200' for product ...` | The file breaks the contract; the column, value and product are named. | Correct the export, run the evening again. |
 | `no usable model` | The model file is missing or damaged. | `uv run shop train`, then run the evening again. |
 | `LOOK stock or sold`, `LOOK on_order` | Tonight's figures differ from last evening's stock, plus deliveries, minus sales. | Compare the delivery note and the export with `state/orders/`; correct the file, run the evening again. A late delivery also shows here, from about 330 units in all. |
-| `NOTE stock not checked tonight` | That comparison needs last evening's stock and the order of 3 evenings ago. Usual on the first 3 evenings and after a fallback. | Look over the stock figures yourself. If an evening was a fallback, correct its file and run it again. |
+| `NOTE stock not checked tonight` | That comparison needs last evening's stock and the order of 3 evenings ago. Usual on the first 3 evenings and after a fallback. | Look over the stock figures yourself. If an evening was a fallback, correct its file and run it again. On any other evening the log was lost: put back the last copy of `state/shop.db`. |
 | `NOTE the log stopped on ...` | The log is older than the model in use, so evenings are lost. | Put back the last copy of `state/shop.db`. |
 | `LOOK sold` | Over 20 evenings, total sales left the range 0.6 to 1.3 times the training average, or 5 products sell over 3 times theirs. The highest are named. | Compare these products with the till. A season or a promotion needs nothing: the rule follows sales by itself. |
 | `ACT outcome: ranking` | Over 20 evenings, large sales no longer fall on the products with high levels: sales are probably written on the wrong codes. | Compare the codes of the last files in `state/inbox/` with the till. Correct each wrong file and run its day again. |
@@ -125,9 +125,11 @@ over the 161 evenings of the replay come from a check made once, outside this fo
 
 - Of the 14 windows outside the run-up to Christmas, 1 raises an alarm.
 - **Wrong figures in tonight's file** are the work of the stock books. A column multiplied by 1.5 is caught the same evening:
-  stock and units on order on 161 of 161 evenings, sales on 152. Sales written on the wrong codes: 161 of 161.
+  stock and units on order on 161 of 161 evenings, sales on 152. Sales written on the wrong codes: 161 of 161, as long as
+  `stock` is right. If the export computes `stock` from the same wrong sales, the books agree and stay silent.
 - **The ranking alarm is a second, weaker net.** It catches outcomes shuffled over products and days in 20 windows of 20.
-  When codes are swapped among products from one evening on, it speaks 20 evenings later in 117 trials of 200.
+  When codes are swapped among products from one evening on, it speaks 20 evenings later in 117 trials of 200. In a
+  tester's trial with 49 wrong codes and stock computed from them, 45 evenings passed without an alarm.
 - A true rise of all sales by half is caught in 14 of 20 windows: after a quiet January it only brings sales back to their
   average.
 - Christmas 2010 raises `LOOK sold`. **In the replay, Christmas 2011 raises no alarm**: these 50 products sold at most
