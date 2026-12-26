@@ -76,7 +76,8 @@ Commit `BAR.md` alone, before any code has scored anything:
   windows that you have listed as ordinary: at most one false alarm in ten. Under a few hundred rows, distances such as PSI
   alarm almost every day: pool batches. Where inputs must add up with yesterday's (a stock, a balance), check the sum.
 - **Outcomes watched**: joined with the stored predictions when they arrive, with a measure that notices shuffled outcomes
-  (ranking or error, since a rate alone stays the same), and a written threshold.
+  (ranking or error, since a rate or a total stays the same), a written threshold, and a window long enough to notice nine
+  shuffles in ten.
 - **Each alarm has one first action** in the README, with the command to type. An input alarm says "look"; a refused batch
   or a drop in outcomes says "act".
 - **Retraining** is one command: contract, training, gate. When to run it is written and rests on the ageing table.
@@ -97,11 +98,11 @@ there. Fix what does not react as written, and keep the lines that a test can ho
 | one byte of each data file on disk, raw and cleaned | be refused or fetched again, by training and by the regular run |
 | a batch: a column renamed; an impossible number; text where a number goes; an unknown category | be refused, column named |
 | each line of the feature function in turn: a lag shifted, a column swapped, a value times ten or set to zero | turn at least one test red each time |
-| training outcomes shuffled, then retrain, five different draws | be refused by the gate each time, model in use unchanged |
+| training outcomes shuffled, then retrain, five different draws | be refused by the gate each time; model in use, its record and its expected rates unchanged |
 | a corrupted training file (impossible number, unknown category), then retrain | be refused, model in use unchanged |
 | change the model, go back, score again | give the first predictions |
 | one input times 1.5 over one window, in two seasons | raise the input alarm, with its name |
-| outcomes shuffled over one window | raise the outcome alarm |
+| outcomes shuffled over one window, ten different draws | raise the outcome alarm at least nine times |
 | ten ordinary past windows | stay quiet, one alarm at most |
 | the regular command twice; without its input; without its model | same rows once; message, non-zero code, fallback |
 | a run dated next year; a good run, then the same day with a bad batch | the next day still works; the good output stays |
