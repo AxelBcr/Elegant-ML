@@ -94,7 +94,7 @@ Thresholds were set on 20 windows before the opening (`results/alarms_on_past.cs
 - An export where one column is multiplied by 1.5 is caught the same evening by the stock books. A true rise of all sales by
   half is caught in 14 of 20 windows: after a quiet January it only brings sales back to their average.
 - Christmas 2010 raises `LOOK sold`. **In the replay, Christmas 2011 raises no alarm**: these 50 products sold at most
-  about 1.15 times their training average, 3 of them over 3 times, and orders fell short no more often than usual.
+  1.2 times their training average, 3 of them over 3 times, and orders fell short no more often than usual.
 
 ## Limits
 
