@@ -29,7 +29,7 @@ def read_file(path: Path, day: str, products: list[str]) -> pd.DataFrame:
 def run(state: Path, day: str) -> tuple[list[str], list[str]]:
     """Write the order list of the evening and log it. Returns the problems, which mean a fallback list, and the alarms."""
     with closing(store.connect(state)) as db:
-        last = db.execute("SELECT max(day) FROM evenings").fetchone()[0]
+        last = db.execute("SELECT max(day) FROM evenings WHERE sold IS NOT NULL").fetchone()[0]
         if last and day < last:
             raise Refused(f"evening {last} is already logged: {day} can no longer change")
         sales = store.history(db)
@@ -60,7 +60,8 @@ def run(state: Path, day: str) -> tuple[list[str], list[str]]:
         orders.mkdir(exist_ok=True)
         rows[["day", "product", "ordered", "stock", "on_order", "level", "version"]].to_csv(
             orders / f"{day}.csv", index=False)
-        alarms = [] if problems else watch.alarms(store.evenings(db), sales, pd.Series(model["average"]))
+        logged = store.evenings(db)
+        alarms = [] if problems else watch.alarms(logged[logged.day <= day], sales, pd.Series(model["average"]))
     return problems, alarms
 
 

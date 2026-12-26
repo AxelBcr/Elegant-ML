@@ -84,11 +84,9 @@ def back(state: Path) -> str:
 
 
 def commit() -> str:
-    """The code commit, marked when files of this project differ from it."""
-    here = Path(__file__).resolve().parents[2]
+    """The code commit, ending in -dirty when tracked files differ from it."""
+    command = ["git", "describe", "--always", "--dirty", "--exclude=*", "--abbrev=40"]
     try:
-        head, changed = (subprocess.run(["git", *command], cwd=here, capture_output=True, text=True, check=True).stdout
-                         for command in (["rev-parse", "HEAD"], ["status", "--porcelain", "."]))
-    except (OSError, subprocess.CalledProcessError):
-        return "unknown"
-    return head.strip() + (" with local changes" if changed else "")
+        return subprocess.run(command, cwd=Path(__file__).parent, capture_output=True, text=True).stdout.strip()
+    except OSError:
+        return "unknown: git is not installed"

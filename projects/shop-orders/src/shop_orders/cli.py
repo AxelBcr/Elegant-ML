@@ -9,6 +9,10 @@ from pathlib import Path
 from . import data, evening, models
 
 
+def day(text: str) -> str:
+    return date.fromisoformat(text).isoformat()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="shop", description="Every evening, how much to order for each of 50 products")
     parser.add_argument("--state", type=Path, default=Path("state"), help="folder of the daily run (default: state)")
@@ -19,9 +23,9 @@ def main() -> None:
     commands.add_parser("train", help="tune the rule on the logged sales; the gate decides")
     commands.add_parser("back", help="return to the previous version")
     commands.add_parser("evening", help="write tonight's order list").add_argument(
-        "day", nargs="?", default=date.today().isoformat(), help="YYYY-MM-DD (default: today)")
+        "day", type=day, nargs="?", default=date.today().isoformat(), help="YYYY-MM-DD (default: today)")
     commands.add_parser("replay", help="play real past evenings, deliveries simulated").add_argument(
-        "last", help="last evening, YYYY-MM-DD, up to 2011-12-09")
+        "last", type=day, help="last evening, YYYY-MM-DD, up to 2011-12-09")
     asked = parser.parse_args()
     try:
         if asked.command == "fetch":

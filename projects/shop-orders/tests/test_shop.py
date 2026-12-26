@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from shop_orders import data, evening, models, rule, store, watch
+from shop_orders import data, evaluate, evening, models, rule, store, watch
 from shop_orders.data import Refused
 
 DAYS = [day.strftime("%Y-%m-%d") for day in pd.bdate_range("2010-08-02", "2011-12-09")]
@@ -59,8 +59,6 @@ def orders(shop) -> pd.DataFrame:
     return pd.read_csv(shop / "orders" / f"{DAYS[OPEN + 49]}.csv").set_index("product")
 
 
-# The rule
-
 def test_level_is_cover_times_the_average_of_the_last_window():
     sold = np.array([[90, 1], [10, 2], [20, 3], [33, 4]])
     assert rule.levels(sold, window=2, cover=3).tolist() == [[150, 5], [45, 8], [80, 11]]
@@ -83,7 +81,14 @@ def test_tuning_finds_the_cover_that_costs_nothing():
     assert rule.tune(np.full((120, 2), 10))["cover"] == rule.LEAD
 
 
-# The data
+def test_no_candidate_sees_the_days_to_come(sales):
+    changed = sales.copy()
+    changed.iloc[121:] = 7
+    for each in (sales, changed):
+        assert (evaluate.simple_levels(each.to_numpy(), 120, 121) == evaluate.simple_levels(sales.to_numpy(), 120, 121)).all()
+        assert (evaluate.tree_levels(each, 120, 121, (3, 200, 0.03, 20, True))
+                == evaluate.tree_levels(sales, 120, 121, (3, 200, 0.03, 20, True))).all()
+
 
 def test_cleaning_keeps_what_was_known_that_evening():
     lines = [("1", "a1 ", 5, "2011-01-03 09:00", 1.0, 7), ("2", "A1", 8, "2011-01-03 10:00", 1.0, 7),
@@ -117,8 +122,6 @@ def test_a_faulty_file_is_named_and_a_marked_fallback_is_written(shop, sales, co
     assert (orders(shop).ordered == np.ceil(sales.iloc[OPEN + 29:OPEN + 49].mean())).all()
 
 
-# The evening
-
 def test_an_evening_by_hand(shop, sales):
     model = models.current(shop)
     tonight(shop, lambda rows: rows.assign(stock=100, on_order=7))
@@ -140,6 +143,11 @@ def test_without_a_model_the_list_is_a_marked_fallback(shop):
     assert "no usable model" in problems[0] and orders(shop).version.str.startswith("FALLBACK").all()
 
 
+def test_a_mistyped_evening_blocks_nothing(shop):
+    assert evening.run(shop, "2012-01-01")[0]
+    assert tonight(shop) == ([], [])
+
+
 def test_the_replay_costs_what_the_evaluation_says(shop, sales, capsys):
     evening.replay(shop, DAYS[-1])
     tuned = {name: models.current(shop)[name] for name in rule.THUMB}
@@ -147,8 +155,6 @@ def test_the_replay_costs_what_the_evaluation_says(shop, sales, capsys):
     level = rule.levels(values[OPEN + 1 - tuned["window"]:-rule.LEAD], **tuned)
     assert f"{rule.costs(level, values[OPEN:]).sum():,.0f}" in capsys.readouterr().out
 
-
-# The versions
 
 def test_the_way_back_gives_the_first_orders_again(shop):
     tonight(shop)
@@ -188,8 +194,6 @@ def test_a_damaged_log_or_too_few_evenings_keep_the_model_in_use(shop):
         models.train(shop)
     assert models.current(shop)["version"] == 1
 
-
-# The alarms
 
 @pytest.mark.parametrize("column, name", [("sold", "stock or sold"), ("stock", "stock or sold"), ("on_order", "on_order")])
 def test_an_input_times_one_and_a_half_is_named(shop, column, name):
