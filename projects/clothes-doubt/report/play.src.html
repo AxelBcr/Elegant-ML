@@ -45,7 +45,9 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .raw { flex: none; height: 18px; font-size: 13px; color: var(--soft); white-space: nowrap; margin-top: -6px; }
 .facts { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; text-align: center; } .facts > div { padding: 8px 4px; background: var(--well); border-radius: 16px; } .facts p { height: 20px; line-height: 20px; font-size: 13px; color: var(--soft); white-space: nowrap; overflow: hidden; } .facts b { display: block; height: 44px; line-height: 44px; font-size: 36px; letter-spacing: -.03em; } .facts p.big { font-size: 15px; color: var(--ink); }
 .source { flex: none; font-size: 13px; color: var(--soft); }
+.key { flex: none; height: 20px; line-height: 20px; font-size: 13px; color: var(--soft); } .key i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 4px; vertical-align: -1px; } .key span + i { margin-left: 18px; } .key .caught { background: #fde0bb; border: 1.5px solid #f0881a; } .key .red { background: #f9c9c3; } .ghost { display: inline-block; width: 12px; height: 10px; margin-right: 5px; border: 1px solid #8c99ab; border-radius: 3px; } .ghost ~ .full { display: inline-block; width: 12px; height: 10px; margin: 0 5px 0 12px; border-radius: 3px; background: #5ea3f5; }
 nav { order: 1; flex: none; display: flex; border-top: 1px solid var(--line); padding: 4px 6px; } nav button { flex: 1; min-width: 0; min-height: 50px; padding: 5px 0 3px; background: none; border-radius: 12px; font-size: 13px; color: var(--soft); } nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 1px; } nav [aria-selected=true] { color: var(--ours); font-weight: 650; }
+@media (max-width: 375px) { #sort .kpis { gap: 4px; } #sort .kpis span { font-size: 12px; } }
 @media (min-width: 700px) { nav { order: -1; border: 0; padding-top: 12px; } nav button { font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -57,7 +59,7 @@ nav { order: 1; flex: none; display: flex; border-top: 1px solid var(--line); pa
   <button role="tab" id="to-test" aria-controls="test"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h9"/></svg><span data-t="tabTest"></span></button>
 </nav>
 <section id="sort" role="tabpanel" aria-labelledby="to-sort">
-  <h1 id="cut" aria-live="polite"></h1><p class="sub" id="shown"></p>
+  <h1 id="cut" aria-live="polite"></h1><p class="sub" data-t="shown"></p>
   <div class="stage" id="map"><canvas id="dots" role="img"></canvas></div><label class="hidden" for="chosen" data-t="chosen"></label><input class="hidden" id="chosen" type="range" min="0">
   <div class="kpis"><div><b id="asked"></b><span><i class="ring"></i><span data-t="asked"></span></span></div><div><b id="left"></b><span><i class="red"></i><span data-t="left"></span></span></div><div><b id="cost"></b><span data-t="cost"></span></div></div>
   <div class="dials"><label for="price"><span data-t="price"></span> <b></b></label><input id="price" type="range"></div>
@@ -65,13 +67,14 @@ nav { order: 1; flex: none; display: flex; border-top: 1px solid var(--line); pa
 <section id="why" role="tabpanel" aria-labelledby="to-why" hidden>
   <h1 id="verdict" aria-live="polite"></h1><p class="sub" data-t="same"></p>
   <div class="stage" id="chart"><canvas id="columns" role="img"></canvas></div>
-  <div class="kpis"><div><b id="says"></b><span><i class="tick"></i><span data-t="says"></span></span></div><div><b id="right"></b><span><i class="blue"></i><span data-t="right"></span></span></div><div><b id="gap"></b><span><i class="red"></i><span data-t="gap"></span></span></div></div>
+  <div class="kpis"><div><b id="says"></b><span><i class="tick"></i><span data-t="says"></span></span></div><div><b id="right"></b><span><i class="blue"></i><span data-t="right"></span></span></div><div><b id="gap"></b><span><i style="background:linear-gradient(90deg,#f6b3ab 50%,#8fbaf0 50%)"></i><span data-t="gap"></span></span></div></div>
   <div class="dials split"><div class="ours"><label for="heat"><span data-t="heat"></span> <b></b></label><input id="heat" type="range" min="100" max="400"></div><button id="back"></button></div>
 </section>
 <section id="photos" role="tabpanel" aria-labelledby="to-photos" hidden>
   <h1 id="above" aria-live="polite"></h1><p class="sub" id="line"></p>
   <div class="stage" id="wall"><canvas id="grid" role="img"></canvas>
     <div id="card" class="shut"><canvas id="big" width="96" height="96" role="img"></canvas><div aria-live="polite"><p id="is"></p><p id="said"></p><p id="doubt-raw"></p><p id="doubt-now"></p><p id="fate"></p></div><button id="shut">×</button></div></div><label class="hidden" for="opened" data-t="opened"></label><input class="hidden" id="opened" type="range" min="0">
+  <p class="key"><i class="caught"></i><span data-t="caught"></span><i class="red"></i><span data-t="missed"></span></p>
   <div class="dials"><label for="price-photos"><span data-t="price"></span> <b></b></label><input id="price-photos" type="range"></div>
 </section>
 <section id="rule" role="tabpanel" aria-labelledby="to-rule" hidden>
@@ -83,7 +86,7 @@ nav { order: 1; flex: none; display: flex; border-top: 1px solid var(--line); pa
   <p class="raw" id="raw"></p>
 </section>
 <section id="test" role="tabpanel" aria-labelledby="to-test" hidden>
-  <h1 data-t="unseen"></h1>
+  <h1 data-t="unseen"></h1><p class="sub" data-t="against"></p>
   <div class="facts"><div><p class="big" data-t="few"></p><b id="gain" style="color:var(--ours)"></b><p data-t="gainNote"></p><p id="gain-of"></p><p data-t="per"></p></div><div><p class="big" data-t="many"></p><b id="loss"></b><p data-t="lossWho"></p><p id="loss-of"></p><p id="loss-note"></p></div></div>
   <div class="stage"><canvas id="sizes" role="img"></canvas></div>
   <p class="source" data-t="source"></p>
@@ -93,25 +96,25 @@ const data = {{data}};
 const FR = (navigator.language || "en").startsWith("fr"), $ = id => document.getElementById(id);
 const T = FR ? {
   tabSort: "Tri", tabWhy: "Doute", tabPhotos: "Photos", tabRule: "Règle", tabTest: "Test",
-  cut: p => `Relis au-dessus de <b class="given">${p}</b> de doute`, shown: h => `400 photos sur 10 000${h ? `, ÷ ${h}` : ""}`, asked: "relues sur 100", left: "erreurs sur 1 000", cost: "coût sur 1 000", price: "Une erreur =", worth: n => `${n} relectures`, chosen: "Photo choisie",
-  sure: h => `Divisé par <b>${h}</b>, il dit vrai`, bold: "Trop sûr de lui", shy: "Trop hésitant", same: "Ses réponses restent, son assurance bouge", says: "il se dit sûr", right: "il a juste", gap: "écart", heat: "Scores divisés par", back: h => `À ${h}`,
-  axis: "sûr à", count: "photos par colonne",
-  above: (n, of) => `<b class="given">${n}</b> à relire sur ${of}`, line: p => `Au-dessus du trait : plus de ${p} de doute`, opened: "Photo ouverte", close: "Fermer",
-  is: c => `C'est : ${c}`, said: c => `Réseau : ${c}`, doubtRaw: a => `Doute brut : ${a}`, doubtNow: b => `Divisé : ${b}`, ask: "À relire", keep: "Gardée",
-  divided: h => `score ÷ ${h}`, chance: "chance", doubt: "Doute", limit: n => `1 ÷ ${n}`, raw: p => `Sans diviser, le doute était de ${p}`, before: "Photo précédente", after: "Photo suivante",
-  unseen: "Gagne à 100 photos, perd à 10 000", few: "100 étiquetées", many: "10 000 étiquetées", of: (a, b) => `${a} contre ${b}`, gainNote: "un nombre gagne", lossWho: "le seuil gagne", per: "pour 1 000 photos", lossNote: (a, b) => `90 % : de ${a} à ${b}`, ours: "un nombre", tuned: "seuil réglé", perK: "coût / 1 000 photos", labelled: "photos étiquetées",
-  source: "Test : 10 000 photos, 8 prix choisis (2 à 100), moyenne de 5 entraînements (les points). Fashion-MNIST, licence MIT.",
+  cut: p => `Relis au-dessus de <b class="given">${p}</b> de doute`, shown: "Un réseau nomme ces photos (400 sur 10 000)", asked: "relues sur 1 000", left: "erreurs laissées", cost: "coût en relectures", price: "Une erreur =", worth: n => `${n} relectures`, chosen: "Photo choisie",
+  sure: h => `Divisé par <b>${h}</b> : juste en moyenne`, bold: "Le réseau est trop sûr", shy: "Le réseau hésite trop", same: "Mêmes réponses, assurance corrigée", truth: "% de réponses justes", says: "il se dit sûr", right: "il a juste", gap: "écart", heat: "Scores divisés par", back: h => `À ${h}`,
+  axis: "se dit sûr à", count: "photos par colonne",
+  above: (n, of) => `<b class="given">${n}</b> à relire sur ${of}`, line: p => `Au-dessus du trait : plus de ${p} de doute`, caught: "erreur rattrapée", missed: "erreur laissée", opened: "Photo ouverte", close: "Fermer",
+  is: c => `Vrai nom : ${c}`, said: c => `Le réseau dit : ${c}`, doubtRaw: a => `Doute avant : ${a}`, doubtNow: b => `Doute corrigé : ${b}`, spot: (c, fate, d) => `${c}, ${fate.toLowerCase()} : doute ${d}`, ask: "À relire", keep: "Gardée",
+  divided: h => `÷ ${h}`, score: "score", chance: "chance", doubt: "Doute", limit: "Seuil", raw: (p, n) => `Doute avant correction : ${p}. Seuil : 1 ÷ ${n}`, before: "Photo précédente", after: "Photo suivante",
+  unseen: "Gagne à 100 photos, perd à 10 000", against: "Un seul nombre contre 8 seuils, un par prix", few: "Réglé sur 100 photos", many: "Réglé sur 10 000", of: (a, b) => `${a} contre ${b}`, gainNote: "un nombre gagne", lossWho: "les 8 seuils gagnent", per: "pour 1 000 photos", lossNote: (a, b) => `écart de ${a} à ${b} (90 %)`, ours: "un nombre", tuned: "8 seuils", perK: "Coût pour 1 000", labelled: "photos pour le réglage",
+  source: "Coût en relectures, sur 10 000 photos de test : moyenne de 8 prix (2 à 100) et de 5 entraînements (les points). Fashion-MNIST, licence MIT.",
   names: ["T-shirt", "Pantalon", "Pull", "Robe", "Manteau", "Sandale", "Chemise", "Basket", "Sac", "Bottine"],
 } : {
   tabSort: "Sort", tabWhy: "Doubt", tabPhotos: "Photos", tabRule: "Rule", tabTest: "Test",
-  cut: p => `Read again above <b class="given">${p}</b> doubt`, shown: h => `400 photos of 10,000${h ? `, ÷ ${h}` : ""}`, asked: "read per 100", left: "errors per 1,000", cost: "cost per 1,000", price: "One error =", worth: n => `${n} readings`, chosen: "Chosen photo",
-  sure: h => `Divided by <b>${h}</b>, it is true`, bold: "Too sure of itself", shy: "Too hesitant", same: "Same answers, other confidence", says: "says it is sure", right: "is right", gap: "gap", heat: "Scores divided by", back: h => `To ${h}`,
-  axis: "sure at", count: "photos per column",
-  above: (n, of) => `<b class="given">${n}</b> to read of ${of}`, line: p => `Above the line: over ${p} doubt`, opened: "Opened photo", close: "Close",
-  is: c => `It is: ${c}`, said: c => `Network: ${c}`, doubtRaw: a => `Raw doubt: ${a}`, doubtNow: b => `Divided: ${b}`, ask: "Read again", keep: "Kept",
-  divided: h => `score ÷ ${h}`, chance: "chance", doubt: "Doubt", limit: n => `1 ÷ ${n}`, raw: p => `Undivided, the doubt was ${p}`, before: "Previous photo", after: "Next photo",
-  unseen: "Wins at 100 photos, loses at 10,000", few: "100 labelled", many: "10,000 labelled", of: (a, b) => `${a} against ${b}`, gainNote: "one number wins", lossWho: "the threshold wins", per: "per 1,000 photos", lossNote: (a, b) => `90 %: ${a} to ${b}`, ours: "one number", tuned: "tuned threshold", perK: "cost / 1,000", labelled: "labelled photos",
-  source: "Test: 10,000 photos, 8 chosen prices (2 to 100), mean of 5 trainings (the dots). Fashion-MNIST, MIT licence.",
+  cut: p => `Read again above <b class="given">${p}</b> doubt`, shown: "A network names these photos (400 of 10,000)", asked: "read per 1,000", left: "errors left", cost: "cost in readings", price: "One error =", worth: n => `${n} readings`, chosen: "Chosen photo",
+  sure: h => `Divided by <b>${h}</b>: right on average`, bold: "The network is too sure", shy: "The network is too shy", same: "Same answers, corrected confidence", truth: "% of right answers", says: "says it is sure", right: "is right", gap: "gap", heat: "Scores divided by", back: h => `To ${h}`,
+  axis: "says it is sure at", count: "photos per column",
+  above: (n, of) => `<b class="given">${n}</b> to read of ${of}`, line: p => `Above the line: over ${p} doubt`, caught: "error caught", missed: "error left", opened: "Opened photo", close: "Close",
+  is: c => `True name: ${c}`, said: c => `The network says: ${c}`, doubtRaw: a => `Doubt before: ${a}`, doubtNow: b => `Corrected doubt: ${b}`, spot: (c, fate, d) => `${c}, ${fate.toLowerCase()}: doubt ${d}`, ask: "Read again", keep: "Kept",
+  divided: h => `÷ ${h}`, score: "score", chance: "chance", doubt: "Doubt", limit: "Limit", raw: (p, n) => `Doubt before correction: ${p}. Limit: 1 ÷ ${n}`, before: "Previous photo", after: "Next photo",
+  unseen: "Wins at 100 photos, loses at 10,000", against: "One number against 8 thresholds, one per price", few: "Set on 100 photos", many: "Set on 10,000", of: (a, b) => `${a} against ${b}`, gainNote: "one number wins", lossWho: "the 8 thresholds win", per: "per 1,000 photos", lossNote: (a, b) => `gap of ${a} to ${b} (90%)`, ours: "one number", tuned: "8 thresholds", perK: "Cost per 1,000", labelled: "photos to set it",
+  source: "Cost in readings, on 10,000 test photos: mean of 8 prices (2 to 100) and 5 trainings (the dots). Fashion-MNIST, MIT licence.",
   names: data.classes,
 };
 const LOCALE = FR ? "fr-FR" : "en-GB", num = (n, d = 0) => n.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -169,9 +172,9 @@ const cutText = () => percent(100 / state.price, 100 / state.price % 1 && state.
 const heatText = () => num(state.heat, 2);
 function texts() {
   const cut = 1 / state.price, { asked, left } = countAt(D, state.price), cost = (asked + state.price * left) / N * 1000;
-  $("cut").innerHTML = T.cut(cutText()); $("shown").textContent = T.shown(Math.abs(state.heat - data.T) > .001 ? heatText() : "");
-  $("asked").textContent = num(asked / N * 100, 1); $("left").textContent = num(left / N * 1000, 1); $("cost").textContent = num(cost);
-  $("dots").ariaLabel = `${$("cut").textContent}. ${num(asked / N * 100, 1)} ${T.asked}, ${num(left / N * 1000, 1)} ${T.left}, ${num(cost)} ${T.cost}`;
+  $("cut").innerHTML = T.cut(cutText()); 
+  $("asked").textContent = num(asked / N * 1000); $("left").textContent = num(left / N * 1000, 1); $("cost").textContent = num(cost);
+  $("dots").ariaLabel = `${$("cut").textContent}. ${num(asked / N * 1000)} ${T.asked}, ${num(left / N * 1000, 1)} ${T.left}, ${num(cost)} ${T.cost}`;
   for (const id of ["price", "price-photos"]) { const input = $(id), at = data.prices.indexOf(state.price); input.value = at; input.style.setProperty("--at", at / (data.prices.length - 1) * 100 + "%"); input.setAttribute("aria-valuetext", T.worth(state.price)); input.labels[0].querySelector("b").textContent = T.worth(state.price); }
 
   const gap = (bins.mean - accuracy) * 100;
@@ -191,7 +194,7 @@ function ruleTexts() {
   $("one-is").textContent = T.is(T.names[truth[r]]); $("one-said").textContent = T.said(T.names[said[r]]); $("one-said").style.color = wrong[r] ? "var(--bad)" : "";
   $("one").ariaLabel = `${$("one-is").textContent}, ${$("one-said").textContent}`;
   if (inks.length) { const c = $("one").getContext("2d"); c.clearRect(0, 0, 112, 112); thumb(c, i, false, 0, 0, 112); }
-  $("divided").textContent = T.divided(heatText());
+  $("divided").innerHTML = `<i class="ghost"></i>${T.score}<i class="full"></i>${T.divided(heatText())}`;
   const z = Array.from(Z.subarray(r * 10, r * 10 + 10), v => v / 100), low = Math.min(0, ...z), span = Math.max(0, ...z) - low, zero = -low / span * 100;
   const high = z[said[r]], sum = z.reduce((a, v) => a + Math.exp((v - high) / state.heat), 0);
   z.forEach((v, k) => {
@@ -202,8 +205,8 @@ function ruleTexts() {
   });
   const most = Math.max(d, cut) * 1.08;
   $("doubt").textContent = doubtText(d); $("doubt-bar").style.width = d / most * 100 + "%";
-  $("limit-name").textContent = T.limit(state.price); $("limit").textContent = cutText(); $("limit-bar").style.width = cut / most * 100 + "%";
-  $("raw").textContent = T.raw(doubtText(RAW[r]));
+  $("limit-name").textContent = T.limit; $("limit").textContent = cutText(); $("limit-bar").style.width = cut / most * 100 + "%";
+  $("raw").textContent = T.raw(doubtText(RAW[r]), state.price);
 }
 T.names.forEach(name => {
   const row = document.createElement("div"); row.className = "score"; row.innerHTML = "<span></span><i><u></u><s></s></i><b></b>"; row.firstElementChild.textContent = name; $("scores").append(row);
@@ -249,7 +252,7 @@ function drawMap(dt) {
     if (up) box(c, X, Y, s, s, 4, null, `rgba(240,136,26,${Math.min(1, l)})`, 1.6);
   }
   if ((bubble -= dt) > 0) {
-    const i = state.photo, r = photos.row[i], [x, y] = cells.at[i], text = `${D[r] > cut ? T.ask : T.keep} : ${T.names[truth[r]]}, ${doubtText(D[r])}`; c.font = `650 13px ${FONT}`;
+    const i = state.photo, r = photos.row[i], [x, y] = cells.at[i], text = T.spot(T.names[said[r]], D[r] > cut ? T.ask : T.keep, doubtText(D[r])); c.font = `650 13px ${FONT}`;
     const wide = c.measureText(text).width + 22, X = Math.max(2, Math.min(w - wide - 2, x + size / 2 - wide / 2)), Y = y > 40 ? y - 34 : y + size + 6;
     box(c, x, y - (D[r] > cut ? 3 : 0), size + 2, size + 2, 4, null, "#141a24", 2.5);
     c.globalAlpha = Math.min(1, bubble * 3); box(c, X, Y, wide, 28, 14, "#141a24"); say(c, text, X + 11, Y + 18.5, { fill: "#fff", weight: 650 }); c.globalAlpha = 1; moving = true;
@@ -262,10 +265,11 @@ const drawn = { says: Float64Array.from(bins.says), right: Float64Array.from(bin
 let plot = null, held = false;
 function drawColumns(dt, time) {
   const p = pen("columns"); if (!p) return true; const [c, w, h] = p;
-  const left = 30, up = 14, foot = 62, pw = w - left - 4, ph = h - up - foot, X = v => left + (v - LOW) / (1 - LOW) * pw, Y = v => up + (1 - v) * ph, step = pw / 10;
+  const left = 30, up = 22, foot = 62, pw = w - left - 4, ph = h - up - foot, X = v => left + (v - LOW) / (1 - LOW) * pw, Y = v => up + (1 - v) * ph, step = pw / 10;
   plot = { pw };
   let moving = false; const s = calm ? 1 : Math.min(1, dt * 16);
   for (const name in drawn) for (let b = 0; b < 10; b++) { const gap = bins[name][b] - drawn[name][b]; drawn[name][b] += gap * s; if (Math.abs(gap) > (name === "n" ? 2 : .001)) moving = true; }
+  say(c, T.truth, left, 12);
   for (const v of [0, .5, 1]) { c.fillStyle = "#e4e9f0"; c.fillRect(left, Y(v), pw, 1); say(c, num(v * 100), left - 7, Y(v) + 4.5, { align: "right" }); }
   for (let b = 0; b < 10; b++) {
     const x = left + b * step + 2, wide = step - 4, right = drawn.right[b], says = drawn.says[b];
@@ -313,8 +317,8 @@ function drawWall(dt) {
   if (edge < 0 || calm) edge = above; else edge += (above - edge) * Math.min(1, dt * 14);
   list.forEach((i, j) => {
     const r = photos.row[i], x = j % COLUMNS * cell + (cell - size) / 2, y = 3 + Math.floor(j / COLUMNS) * tall + (tall - size) / 2, ask = j < above;
-    if (wrong[r]) box(c, x - 1, y - 1, size + 2, size + 2, 7, "#f9c9c3");
-    thumb(c, i, wrong[r], x + 1, y + 1, size - 2);
+    if (wrong[r]) box(c, x - 1, y - 1, size + 2, size + 2, 7, ask ? "#fde0bb" : "#f9c9c3");
+    thumb(c, i, wrong[r] && !ask, x + 1, y + 1, size - 2);
     if (ask) box(c, x - 1, y - 1, size + 2, size + 2, 7, null, "#f0881a", 1.8);
     if (j === state.open) box(c, x - 3, y - 3, size + 6, size + 6, 9, null, "#141a24", 2.5);
   });
@@ -332,14 +336,14 @@ function card() {
   $("is").textContent = T.is(T.names[truth[r]]); $("said").textContent = T.said(T.names[said[r]]); $("said").style.color = wrong[r] ? "var(--bad)" : "";
   $("doubt-raw").textContent = T.doubtRaw(doubtText(RAW[r])); $("doubt-now").textContent = T.doubtNow(doubtText(D[r])); $("fate").textContent = ask ? T.ask : T.keep; $("fate").style.color = ask ? "var(--given)" : "var(--ours)";
   $("big").ariaLabel = `${$("is").textContent}, ${$("said").textContent}`;
-  if (inks.length) { const c = $("big").getContext("2d"); c.clearRect(0, 0, 96, 96); thumb(c, i, wrong[r], 0, 0, 96); }
+  if (inks.length) { const c = $("big").getContext("2d"); c.clearRect(0, 0, 96, 96); thumb(c, i, wrong[r] && !ask, 0, 0, 96); }
 }
 
 /* the test: fixed, no control moves it */
 const SIZES = [100, 300, 1000, 3000, 10000], seeds = (arm, size) => data.few.filter(row => row[0] === arm && row[1] === size).map(row => row[2]), mean = list => list.reduce((a, v) => a + v, 0) / list.length;
 const small = [mean(seeds("temperature", 100)), mean(seeds("tuned", 100))], large = [mean(seeds("temperature", 10000)), mean(seeds("tuned", 10000))], beaten = data.rivals["a threshold tuned for each price"];
 $("gain").textContent = "\u2212" + percent(Math.round((1 - small[0] / small[1]) * 100)); $("gain-of").textContent = T.of(num(small[0]), num(small[1]));
-$("loss").textContent = "+" + num(-beaten.extra); $("loss-of").textContent = T.of(num(large[0]), num(large[1])); $("loss-note").textContent = T.lossNote(num(-beaten.interval[1]), num(-beaten.interval[0]));
+$("loss").textContent = "+" + percent((large[0] / large[1] - 1) * 100, 1); $("loss-of").textContent = T.of(num(large[0]), num(large[1])); $("loss-note").textContent = T.lossNote(num(-beaten.interval[1]), num(-beaten.interval[0]));
 function drawSizes() {
   const p = pen("sizes"); if (!p) return true; const [c, w, h] = p, up = 42, foot = 56, ph = h - up - foot, step = w / SIZES.length, wide = Math.min(30, step / 2 - 5), Y = v => up + ph * (1 - v / 800);
   say(c, T.perK, 0, 12, { fill: "#141a24", weight: 650 });
@@ -411,7 +415,7 @@ function show(tab) {
   for (const other of tabs) { const on = other === tab; other.setAttribute("aria-selected", on); other.tabIndex = on ? 0 : -1; $(other.getAttribute("aria-controls")).hidden = !on; }
   dirty[state.tab] = true; bubble = 0;
   if (state.tab === "why" && !played) { played = true; if (!calm && state.heat === data.T) { heated(1); for (const name in drawn) drawn[name].set(bins[name]); texts(); playing = {}; } }
-  else if (state.tab !== "why" && playing) setHeat(data.T);
+  else if (state.tab !== "why") setHeat(data.T); // a trial stays in its tab: the others show the rule as delivered
   if (state.tab === "photos") { wall(); card(); }
 }
 tabs.forEach((tab, i) => { tab.addEventListener("click", () => show(tab)); tab.addEventListener("keydown", event => { const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key]; if (move) { const next = tabs[(i + move + tabs.length) % tabs.length]; show(next); next.focus(); } }); });

@@ -11,8 +11,8 @@ person. A person costs 1. A wrong label costs `c`, which the shop may change any
 
 ## Results
 
-In pictures: [the notebook](report/report.ipynb). Cost per 1,000 test photos, mean of 5 trainings, with 90 percent intervals
-on the mean over the 8 values of `c`:
+In pictures: [the notebook](report/report.ipynb), and [a page to play with](report/play.html), to download and open. Cost per
+1,000 test photos, mean of 5 trainings, with 90 percent intervals on the mean over the 8 values of `c`:
 
 | Arm | c = 2 | c = 3 | c = 5 | c = 10 | c = 20 | c = 30 | c = 50 | c = 100 | Mean | Mean minus tuned |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
