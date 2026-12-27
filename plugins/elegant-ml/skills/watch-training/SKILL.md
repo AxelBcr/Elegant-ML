@@ -1,6 +1,6 @@
 ---
 name: watch-training
-description: Follow a model while it trains, on one live page that opens in the browser - a state line in plain words (Fine, Look, Stop) with the time left, the validation error against the best rival and against an earlier run, the loss curves, the worst examples of the latest evaluation, and ten alarms that each name their action (loss not a number, explosion, overfitting, no progress, leak, collapsed learning rate, slow data loading, dead process). One Python file, standard library only, copied into the project; it also saves the page as a file to keep and gives scripts an exit code. Use whenever a training is started, takes more than a minute, or goes wrong, when someone asks how the training is going, whether to stop it, why the loss is stuck, NaN or exploding, whether the model overfits, how two runs compare, or wants a dashboard, loss curves or live metrics without TensorBoard or an account, even when they only say "train it and tell me".
+description: Follow a model while it trains, on one live page that opens in the browser - a state line in plain words (Fine, Look, Stop) with the time left and a verdict at the end, the validation error against the best rival and against an earlier run, the loss curves, the worst examples of the latest evaluation, and ten alarms that each name their action (loss not a number, explosion, overfitting, no progress, leak, collapsed learning rate, slow data loading, dead process). One Python file, standard library only, copied into the project; it also saves the page as a file to keep and gives scripts an exit code. Use whenever a training is started, takes more than a minute, or goes wrong, when someone asks how the training is going, whether to stop it, why the loss is stuck, NaN or exploding, whether the model overfits, how two runs compare, or wants a dashboard, loss curves or live metrics without TensorBoard or an account, even when they only say "train it and tell me".
 ---
 
 # Watching a training
@@ -39,7 +39,14 @@ python watch.py runs/a.jsonl --check                    # state and alarms as te
 
 As an agent: start the training in the background, give the user the address of the page, and run `--check` after the
 first tenth of the steps, then at each quarter. On exit 1, stop the training and fix the cause before starting again.
-Save the page at the end and give its path with the result.
+At the end, save the page and give its path with its verdict, word for word.
+
+Once the run has ended, the state line is a verdict on the last evaluation:
+
+- `Finished, ahead of nearest neighbour: 0.9% against 1.11%`, or `behind`, or `level with`;
+- `Finished, look: overfitting. ...` when an alarm still stands;
+- `Broke at step 417: ...` after a STOP alarm. The worst examples then come from the last evaluation before the break,
+  because a broken network gives the same answer to everything.
 
 ## The alarms
 
@@ -73,10 +80,11 @@ one run on fresh seeds (`scripts/bench.csv`).
 
 These counts are small and come from one kind of problem: read "Fine" as "none of these ten signs so far".
 
-Faults that leave the state line at "Fine":
+The verdict at the end was added after the bench and is outside its counts. It compares two figures on one validation
+set: a gap of a few examples is noise.
 
-- a training that improves all along and still ends far behind the rival (one healthy run ended at 16.4% error against
-  0.6%): compare the two figures above the error curve;
+Faults that raise no alarm:
+
 - a leak shared with the rival (both look good), and any leak when no rival is given;
 - a validation set that differs from real use, a wrong metric, or an error in the evaluation code itself;
 - a few wrong labels, or a class that is always missed while the average looks fine: read the worst examples;
