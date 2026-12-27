@@ -19,7 +19,7 @@ h2 { font-size: 21px; letter-spacing: -.015em; line-height: 1.2; }
 .note { font-size: 13px; }
 .mine { margin-top: 12px; font-size: 15px; color: var(--soft); } .mine b, .sum .mine-too { background: var(--ink); color: var(--ground); border-radius: 99px; padding: 2px 11px; font-weight: 700; } .sum .mine-too { padding: 0 9px; }
 .kpis { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 10px; margin-top: 8px; max-width: 460px; }
-.kpis b { display: block; font-size: 23px; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.kpis b { display: block; white-space: nowrap; font-size: 23px; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .kpis span { font-size: 13px; color: var(--soft); }
 #hill { position: relative; padding: 0; height: clamp(250px, 70vw, 560px); touch-action: pan-y; cursor: pointer; }
 #hill canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -167,7 +167,7 @@ const now = { end: new Float64Array(COUNT * N), before: new Float64Array(COUNT *
 let table, best, floor, ball = { x: 0, z: 0, y: 0, v: 0, rolling: false }, trail = [];
 
 /* ---- the land: height is the cost, colour is what your choice adds to it ---- */
-const NX = DAYS.length, NZ = PRICES.length, GX = NX + 2, GZ = NZ + 2, DEEP = -.16;
+const NX = DAYS.length, NZ = PRICES.length, GX = NX + 2, GZ = NZ + 2, DEEP = -.24;
 const xOf = d => (d - .5) / 23.5 * 2 - 1, dOf = x => (x + 1) / 2 * 23.5 + .5, zOf = p => .62 - Math.log(p / 2) / Math.log(20) * 1.24, pOf = z => 2 * 20 ** ((.62 - z) / 1.24);
 const shape = { y: new Float32Array(NX * NZ), regret: new Float32Array(NX * NZ), law: new Float32Array(NZ) }, goal = { y: new Float32Array(NX * NZ), regret: new Float32Array(NX * NZ), law: new Float32Array(NZ) };
 let moving = 1;
@@ -177,7 +177,7 @@ function survey() {
   const usual = runsOf(40, true, 3);
   PRICES.forEach((price, j) => {
     const low = costOf(best[floorOf(best, price)], price), base = costOf(usual[floorOf(usual, price)], price), allowed = 1 / (1 + price);
-    table.forEach((run, i) => { const c = costOf(run, price); goal.y[j * NX + i] = .62 * (1 - .82 * base / c) - .1; goal.regret[j * NX + i] = 1 - Math.min(1, low / c); });
+    table.forEach((run, i) => { const c = costOf(run, price); const rise = (c / base) ** 1.4; goal.y[j * NX + i] = .8 * rise / (rise + 1.6) - .36; goal.regret[j * NX + i] = 1 - Math.min(1, low / c); });
     let i = table.findIndex(run => run.chance <= allowed); if (i < 1) i = NX - 1;
     const a = table[i - 1].chance, b = table[i].chance;
     goal.law[j] = xOf(DAYS[i - 1] + .25 * Math.min(1, Math.max(0, (a - allowed) / (a - b || 1))));
@@ -242,8 +242,8 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const unit = a => { const l = Math.hypot(...a); return a.map(v => v / l); };
 let axes, zoom;
 function aim(sway) {
-  const fov = Math.tan(.27), aspect = size.w / size.h, far = Math.max(1.1 / (fov * aspect) + .42, .72 / fov), tilt = .86;
-  const at = [0, .05, .03];
+  const fov = Math.tan(.27), aspect = size.w / size.h, far = Math.max(1.14 / (fov * aspect) + .42, .72 / fov), tilt = .86;
+  const at = [0, .075, .03];
   eye = [Math.sin(sway) * far * Math.cos(tilt), at[1] + far * Math.sin(tilt), at[2] + far * Math.cos(sway) * Math.cos(tilt)];
   const f = unit(at.map((v, i) => v - eye[i])), r = unit(cross(f, [0, 1, 0])), u = cross(r, f), a = .1, b = 20;
   axes = { f, r, u }; zoom = { x: 1 / (fov * aspect), y: 1 / fov };
@@ -377,19 +377,19 @@ function drawOver(time) {
   const slice = Array.from({ length: 60 }, (_, i) => { const x = i / 59 * 2 - 1; return toScreen(x, heightAt(x, ball.z) + .004, ball.z); });
   line(slice, "rgba(255,171,87,.85)", 1.8);
   if (trail.length > 1) for (let i = 1; i < trail.length; i++) line([toScreen(...trail[i - 1]), toScreen(...trail[i])], `rgba(255,255,255,${i / trail.length * .5})`, 1 + i / trail.length * 5);
-  for (const [text, days, price] of [[T.few, 1.9, 26], [T.many, 19.2, 4.2]]) { const [x, y] = toScreen(xOf(days), heightAt(xOf(days), zOf(price)), zOf(price)); c.font = "600 13px system-ui, sans-serif"; c.fillStyle = "#fff"; c.shadowColor = "#0a0d13"; c.shadowBlur = 6; const m = toScreen(ball.x, ball.y, ball.z); if (Math.abs(x - m[0]) > 84 || Math.abs(y - m[1] + 24) > 46) c.fillText(text, Math.max(32, x), y); c.shadowBlur = 0; }
+  for (const [text, days, price] of [[T.few, 1.9, 26], [T.many, 19.2, 4.2]]) { const [x, y] = toScreen(xOf(days), heightAt(xOf(days), zOf(price)), zOf(price)); c.font = "600 13px system-ui, sans-serif"; c.fillStyle = "#fff"; c.shadowColor = "#0a0d13"; c.shadowBlur = 6; const m = toScreen(ball.x, ball.y, ball.z); const tick = toScreen(xOf(4), heightAt(xOf(4), ball.z), ball.z); if ((Math.abs(x - m[0]) > 118 || Math.abs(y - m[1] + 24) > 46) && (days > 12 || Math.abs(y - tick[1] - 18) > 18)) c.fillText(text, Math.max(32, x), y); c.shadowBlur = 0; }
+  { const [px, py] = slice[59], close = px - toScreen(ball.x, ball.y, ball.z)[0] < 150; tag(T.tagged(state.price), size.w, py + (close ? 34 : -20), "#ffab57", "#0a0d13"); }
   // the scale of days along that line, and how much dearer each contour is
   const near = (x, y, reach) => Math.abs(x - mark[0]) < reach && Math.abs(y - mark[1]) < 34, mark = toScreen(ball.x, ball.y, ball.z);
   c.fillStyle = "#fff"; c.shadowColor = "#0a0d13"; c.shadowBlur = 5;
   for (const d of [4, 8, 12, 16, 20]) { const [x, y] = toScreen(xOf(d), heightAt(xOf(d), ball.z), ball.z); c.beginPath(); c.arc(x, y, 2.4, 0, 7); c.fill(); if (!near(x, y + 14, 24)) c.fillText(d + " " + T.unit, x, y + 18); }
-  // the ball
+  // the ball, in front of every tag but its own
   c.shadowBlur = 0; const ground = mark, r = Math.max(11, 26 / ground[2] * (size.w > 700 ? 1.9 : 1.35)), [x, y] = [ground[0], ground[1] - r * .82];
   c.fillStyle = "rgba(0,0,0,.42)"; c.beginPath(); c.ellipse(ground[0] + r * .35, ground[1] + 1, r * 1.05, r * .45, 0, 0, 7); c.fill();
   if (!state.touched && !ball.rolling && !calm) { const s = time * .8 % 1; c.strokeStyle = `rgba(255,255,255,${.8 * (1 - s)})`; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r + s * 22, 0, 7); c.stroke(); }
   const g = c.createRadialGradient(x - r * .35, y - r * .42, r * .1, x, y, r); g.addColorStop(0, "#fff"); g.addColorStop(.55, "#dbe6f5"); g.addColorStop(1, "#7f93b3"); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
   if ($("days") === document.activeElement) { c.strokeStyle = "#fff"; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r + 5, 0, 7); c.stroke(); }
   tag(T.day(+state.days.toFixed(2)).replace(".", FR ? "," : "."), y - r > 36 ? x : x + r + 52, y - r > 36 ? y - r - 20 : y, "#f1f4fa", "#0a0d13", true);
-  const [px, py] = slice[59]; tag(T.tagged(state.price), size.w, py - 20, "#ffab57", "#0a0d13");
   c.shadowBlur = 0; $("grip").style.transform = `translate(${x}px, ${y}px)`;
 }
 
@@ -415,7 +415,7 @@ function frame(ms) {
   }
   ball.y = heightAt(ball.x, ball.z);
   if (ball.rolling || glide) trail.push([ball.x, ball.y + .02, ball.z]); else trail.shift(); if (trail.length > 26) trail.shift();
-  if (seen) { const matrix = aim(-ball.x * .12); draw3d(matrix, moving > .0015 || size.fresh !== w); size.fresh = w; drawOver(time); }
+  if (seen) { const matrix = aim(-ball.x * .07); draw3d(matrix, moving > .0015 || size.fresh !== w); size.fresh = w; drawOver(time); }
   if (state.playing && (clock += dt) > .34) { clock = 0; advance(); strip(); }
   if (onScreen("jars")) drawJars(calm ? 0 : time, dt);
   if (onScreen("picture")) drawRule(calm ? 0 : time);
@@ -462,7 +462,7 @@ WINDOWS.forEach(w => choice("windows", w, T.day(w).replace(/ours$|ays$/, ""), "w
 const order = [0, 2, 1, 3], habit = data.test[0].cost;
 const parts = (count, text) => { // what each one is made of: two numbers, or 150 trees of three questions deep
   const each = count === 2 ? (x, y) => `<circle cx="${x + 3.5}" cy="${y + 6}" r="3.2" fill="#6cb8ff"/>` : (x, y) => `<path d="M${x + 3.5} ${y}v2M${x + 1.500} ${y + 5}v-3h4v3M${x + .5} ${y + 8}v-3h2v3M${x + 4.500} ${y + 8}v-3h2v3" fill="none" stroke="#8493ab" stroke-width=".7"/>`;
-  return `<svg class="size" viewBox="0 0 350 ${Math.ceil(count / 50) * 11 + 1}" role="img" aria-label="${text}">${Array.from({ length: count }, (_, i) => each(i % 50 * 7, Math.floor(i / 50) * 11 + 1)).join("")}</svg><span>${text}</span>`;
+  return `<svg class="size" viewBox="0 0 210 ${Math.ceil(count / 30) * 11 + 1}" role="img" aria-label="${text}">${Array.from({ length: count }, (_, i) => each(i % 30 * 7, Math.floor(i / 30) * 11 + 1)).join("")}</svg><span>${text}</span>`;
 };
 $("later-title").textContent = T.later(data.test[0].rows / N);
 $("bars").innerHTML = order.map(i => { const row = data.test[i], gap = Math.round((1 - row.cost / habit) * 100); return `<div class="bar${i === 1 ? " rule" : ""}"><p><span>${T.names[i]}</span><b>${num(row.cost / 1e6, 2)} ${T.million}${gap ? ` &nbsp;&minus;${gap} %` : ""}</b></p><i style="width:${row.cost / habit * 100}%"></i>${i === 1 ? parts(2, T.numbers) : i === 3 ? parts(150, T.trees) : ""}</div>`; }).join("");
