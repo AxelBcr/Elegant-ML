@@ -1,0 +1,34 @@
+{
+ "Weibull 5k": {
+  "mean_bins": {
+   "BestFit": 2067.0,
+   "FirstFit": 2071.8,
+   "WorstFit": 2250.4,
+   "SumOfSquares": 1997.4,
+   "c14": 2001.4,
+   "EoH": 2001.4,
+   "TwoThresholds": 2001.4
+  },
+  "lower_bound": 1987.8,
+  "checked": {
+   "BestFit": 2067.0,
+   "c14": 2001.4
+  }
+ },
+ "OR3": {
+  "mean_bins": {
+   "BestFit": 212.0,
+   "FirstFit": 212.75,
+   "WorstFit": 230.7,
+   "SumOfSquares": 215.5,
+   "SumOfSquaresPrime": 216.4,
+   "c12": 207.45,
+   "TwoThresholds": 207.25
+  },
+  "lower_bound": 201.2,
+  "checked": {
+   "BestFit": 212.0,
+   "c12": 207.45
+  }
+ }
+}
