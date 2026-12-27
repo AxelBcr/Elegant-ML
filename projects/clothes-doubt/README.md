@@ -11,7 +11,8 @@ person. A person costs 1. A wrong label costs `c`, which the shop may change any
 
 ## Results
 
-Cost per 1,000 test photos, mean of 5 trainings, with 90 percent intervals on the mean over the 8 values of `c`:
+In pictures: [the notebook](report/report.ipynb), and [a page to play with](report/play.html), to download and open. Cost per
+1,000 test photos, mean of 5 trainings, with 90 percent intervals on the mean over the 8 values of `c`:
 
 | Arm | c = 2 | c = 3 | c = 5 | c = 10 | c = 20 | c = 30 | c = 50 | c = 100 | Mean | Mean minus tuned |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -35,8 +36,7 @@ Temperature is the rule above; raw is the same with `T = 1`. Tuned is the raw-do
 - **When `c` changes**, the rule needs nothing. A threshold tuned at `c = 10` and kept costs 202 more than the rule (176 to
   227). The luckiest stale threshold, tuned at 30, still costs 86 more (`stale.csv`).
 - **The staircase needs no retuning either**, and it costs the same as the tuned threshold. With 10,000 labelled photos it
-  is the cheaper choice. One number wins when labelled photos are few: with 100 or 300, in each of the 5 trainings
-  (means below, from `few_calibration.csv`):
+  is the cheaper choice. One number wins with 100 or 300, in each of the 5 trainings (`few_calibration.csv`, means):
 
 | Labelled photos | 100 | 300 | 1,000 | 3,000 | 10,000 |
 | --- | --- | --- | --- | --- | --- |
