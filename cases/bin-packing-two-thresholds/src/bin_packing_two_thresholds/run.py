@@ -207,6 +207,17 @@ def part_size():
     return out
 
 
+def part_hindsight():
+    """Run because targets were missed (sheet, key claim): the two integers picked for every instance after seeing it."""
+    out = {}
+    for law, (_, _, then) in PUBLISHED.items():
+        _, capacity, _ = draws.LAWS[law]
+        instances = draws.draw(law, 1000)
+        rule = np.min([two(instances, capacity, a, last, then) for a in range(11) for last in range(a, 41)], axis=0)
+        out[law] = summary(rule, rivals(law, instances, capacity), instances, capacity)
+    return out
+
+
 PARTS = {k.removeprefix("part_"): v for k, v in globals().items() if k.startswith("part_")}
 
 
