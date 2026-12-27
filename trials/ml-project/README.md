@@ -158,3 +158,10 @@ and regraded four deliveries by running them. The corrections it asked for are i
 - The judge does not know the arm, and `BAR.md` or `CARD.md` can give the command away.
 - One agent model, one judge model, three daily problems on small tables, one user profile. The intervals cover new runs on
   these problems.
+
+## Data
+
+UCI Machine Learning Repository, CC BY 4.0: Bike Sharing, Fanaee-T (2013), [doi:10.24432/C5W894](https://doi.org/10.24432/C5W894);
+Bank Marketing, Moro and Rita (2014), [doi:10.24432/C5K306](https://doi.org/10.24432/C5K306); Air Quality, Vito (2008),
+[doi:10.24432/C59K5F](https://doi.org/10.24432/C59K5F); Wine Quality, Cortez and Cerdeira (2009),
+[doi:10.24432/C56S3T](https://doi.org/10.24432/C56S3T). The repository holds grades and results, and no copy of the data.
