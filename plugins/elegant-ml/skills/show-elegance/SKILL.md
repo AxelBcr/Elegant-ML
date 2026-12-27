@@ -1,0 +1,87 @@
+---
+name: show-elegance
+description: Show an ML, optimisation or decision result so that a newcomer sees why it is elegant - a mostly visual Jupyter notebook (the data, the idea, each piece taken out, the rivals with intervals, where it breaks, what it misses) and one interactive HTML page that opens by double click, with sliders on the few numbers that matter, both drawn from one results file and checked by a script. Use whenever someone wants a report, a notebook, charts, a demo, a playground, an explanation or something to show a client, a class or a team about a model or a result, or finds a write-up too long, too technical or too textual, even if they only say "make it visual" or "explain it simply".
+---
+
+# Showing why a solution is elegant
+
+A solution is elegant when one idea carries it. So show the idea at work, take it out and let the reader watch the result
+fall. The figures speak: a title, a curve, a number.
+
+Worked example in the plugin's repository (AxelBcr/Elegant-ML): `projects/shop-orders/report/`.
+
+## What to deliver
+
+A folder `report/` beside the results:
+
+| File | What it is |
+|---|---|
+| `data.py`, `data.json` | one script computes every number shown and writes it to one file |
+| `figures.py`, `look.py` | one function per figure; `look.py` is copied from `${CLAUDE_SKILL_DIR}/assets/` |
+| `report.py`, `report.ipynb` | the notebook as text (jupytext, `# %%`), and the same one executed, readable on GitHub |
+| `play.src.html`, `play.html` | the page's source, and the page in one file |
+
+```bash
+uv add --group report matplotlib jupytext nbconvert ipykernel
+uv run python report/data.py
+cd report && uv run --group report jupytext --to ipynb report.py
+uv run --group report jupyter nbconvert --to notebook --execute --inplace report.ipynb && cd ..
+python ${CLAUDE_SKILL_DIR}/scripts/make_page.py report/play.src.html
+python ${CLAUDE_SKILL_DIR}/scripts/check_show.py report
+```
+
+## 1. Find the one picture
+
+Before any drawing, write one sentence: "It works because ...". Then find the figure where that reason can be seen: two
+curves that cross at the right place, points that fall on a line the theory gave beforehand, a cloud that turns round. A
+chart of scores shows that it works; this one shows why. If no such figure exists, say so in the report: the solution may
+be a good fit without being elegant.
+
+## 2. The notebook, in this order
+
+1. **Title**: the decision and what it is worth, in one line, with the rival it is measured against.
+2. **Against its rivals**: the paired difference to each rival with its interval and the zero line, on rows no choice has
+   seen. A rival that wins stays in the figure, in red. Equal within the interval is written as equal.
+3. **The data**: images, series or rows as they are, drawn by a written seed. For images, a random sheet, then the errors.
+4. **The idea**: the picture of step 1, then the proof that it holds beyond one case (other prices, seeds, sizes).
+5. **Without each piece**: every piece taken out in turn, the rest tuned again. Add a **placebo**, a piece that should not
+   matter (noise on an input), so the reader sees the size of chance. A piece no better than the placebo leaves the solution.
+6. **It falls if**: the condition that breaks it, pushed step by step until the curve breaks, with the solution tuned again
+   beside it.
+7. **What it misses**: the largest errors by a written rule, or the group that loses even though the average wins.
+
+A failed or tied result gets the same report, at the same size.
+
+## 3. The page
+
+- One question in the title, one gesture to answer it. Two or three controls at most, on the numbers the user owns (a price,
+  a budget) or the one the idea is about. Every control must be able to change the answer.
+- **Let the reader guess first**: they move the control and leave a trail, then a button shows the answer. Every conclusion of
+  the page is also in the notebook, for the reader who touches nothing.
+- **Real numbers only**: precomputed on a grid, or recomputed exactly in the page from the data it carries. A state that was
+  never computed is greyed and says so.
+- **Controls act on validation rows.** The test result is fixed text: a slider wired to it would let the reader tune on it.
+- Start from `{{look}}` (styles, `chart()`, `live()`) and `{{data}}` as the example does. Native `<input>` and `<button>`, each
+  with its label; every drawing has `role="img"` and an `aria-label` that states the current numbers.
+- Colours keep one meaning: blue is the solution, orange is what the problem gives (a price, a law), grey is everything else,
+  red is a loss.
+
+## 4. Few words
+
+The reader sees the curve: leave out the sentence that reads it to them. Under a figure, write only what it cannot show: how
+the examples were drawn, what is simulated, the interval's kind. Leave nothing important behind a click.
+
+## 5. Honest figures
+
+- Zero is on the axis when a difference is shown. All seeds are drawn. No line joins points across values nobody computed.
+- Every interval says what was drawn again; days or groups that move together are drawn together.
+- Rivals had the same data and the same tuning effort. If one did not, the figure says it.
+- What is simulated is called simulated on the figure's page.
+
+## 6. Check, then look
+
+`check_show.py` refuses a notebook that did not run from top to bottom, figures without a text alternative, long cells, too
+many words, a stale page, a request to another site, a control without a label, and a missing part. Then open both files
+yourself, the page at 390 pixels wide too, in light and dark, and use it with the keyboard. Look at every figure and fix what
+overlaps, is cut or needs an explanation. Last, give the page alone to someone who has not seen the work (a fresh agent if
+nobody is there) and ask three things: what to do, why it works, when to stop using it. A wrong answer is a figure to redo.
