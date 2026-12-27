@@ -14,18 +14,20 @@ Copy `${CLAUDE_SKILL_DIR}/scripts/watch.py` beside the training code, then add t
 
 ```python
 from watch import Run, png
-run = Run("runs/a.jsonl", steps=2000, classes=10, rival={"name": "nearest neighbour", "val_error": 0.011})
+run = Run("runs/a.jsonl", name="first try", about="Reads handwritten digits", steps=2000, classes=10,
+          rival={"name": "nearest neighbour", "val_error": 0.011})
 run.step(loss=loss, grad_norm=norm, lr=rate, examples=seen)                # at every training step
 run.eval(train_loss=a, val_loss=b, val_error=c, worst=[                    # about 20 times per run
     {"id": i, "image": png(rows), "truth": "3", "said": "8", "sure": 0.97}, ...])
 run.end()
 ```
 
+- `about` says in one short line what the model does, for a reader who opens the page cold; `name` tells the runs apart.
 - `steps` is the planned number of steps: the time left and most alarms are measured against it.
 - `rival` is the best simple method, scored on the same validation set before the training starts. It gives the error
   its meaning, and the leak alarm needs it.
 - `worst`: the 6 to 12 validation examples with the largest loss, chosen by the code. Give `text` where there is no
-  image. `png` takes rows of grey values from 0 to 255. Keep `id` stable, so that the page marks the examples that stay.
+  image. `png` takes rows of grey values from 0 to 255. Keep `id` stable, so that the page says since when each one stays.
 - `examples` is the total seen since the start. `val_error` is a share between 0 and 1 when `classes` is set.
 - Leave out what the project does not have: its curve and its alarms disappear.
 
@@ -41,28 +43,33 @@ As an agent: start the training in the background, give the user the address of 
 first tenth of the steps, then at each quarter. On exit 1, stop the training and fix the cause before starting again.
 At the end, save the page and give its path with its verdict, word for word.
 
+The page has five tabs (error, examples, loss, engine, alarms) and one slider that moves all of them to any step of the
+run; the button beside it replays the run. It speaks French in a French browser, English elsewhere. `--against` places
+the other run at equal examples seen, and refuses a run whose rival, under the same name, has another error: the two
+were scored on different examples.
+
 Once the run has ended, the state line is a verdict on the last evaluation:
 
 - `Finished, ahead of nearest neighbour: 0.9% against 1.11%`, or `behind`, or `level with`;
 - `Finished, look: overfitting. ...` when an alarm still stands;
-- `Broke at step 417: ...` after a STOP alarm. The worst examples then come from the last evaluation before the break,
-  because a broken network gives the same answer to everything.
+- `Broke at step 417: ...` after a STOP alarm. The examples tab then keeps those of the last evaluation before the
+  break, because a broken network gives the same answer to everything. The best error, and its step, stay beside it.
 
 ## The alarms
 
-An alarm stands until an evaluation passes without it, then stays on the page as "passed". Each one puts a numbered dot
-on its curve.
+An alarm stands until an evaluation passes without it. The page colours the time it stood, on its own line of the alarms
+tab and behind the curve it reads.
 
 | State | Fires when | What to do |
 |---|---|---|
-| Stop | a loss, a gradient norm or an error is NaN or infinite | find the batch at that step; if its data is clean, lower the rate |
+| Stop | a loss, a gradient norm or an error is NaN or infinite | check the data of that batch; if it is clean, lower the rate |
 | Stop | loss above 3 times its first value, after 5% of the steps | divide the learning rate by 10 |
 | Look | no line for 60 s and for 10 times the longest wait so far | check that the process is alive |
 | Look | validation error at a third of the rival's or below, or validation loss under half the training loss | look for the label, the future or duplicates in the inputs |
 | Look | no new best validation loss for 5 evaluations while the training loss falls | keep the best checkpoint; add data or regularise |
 | Look | mean loss of a tenth of the run within 2% of the tenth before, and above half its first value | check that labels match inputs, then change the rate |
 | Look | learning rate under 1% of its peak before 80% of the steps | check the schedule's length and unit (steps or epochs) |
-| Look | gradient norm above 10 times its median so far | open that batch; clip the gradient |
+| Look | gradient norm above 10 times its median so far | check that batch; clip the gradient |
 | Look | speed under half its median so far | check data loading and what else runs on the machine |
 | Look | first loss more than 50% away from ln(classes) | check labels, input scale and the size of the last layer |
 

@@ -76,9 +76,17 @@ def test_silence_is_an_alarm_until_the_run_ends():
 
 def test_an_alarm_passes_once_an_evaluation_is_clean():
     log = a_log(ended=False, **SICK["gradient_jump"])
-    [jump] = watch.view(log)["alarms"]
-    assert jump["said"] == "gradient jump at step 60, passed. Check that batch, clip the gradient"
-    assert watch.view(log)["state"] == "Fine"
+    words, stop = watch.report(log)
+    state, jump = words.splitlines()
+    assert state.startswith("Fine (") and not stop
+    assert jump == "  Look: gradient jump at step 60, passed. Check that batch, clip the gradient"
+
+
+def test_an_alarm_that_comes_back_is_dated_by_its_return():
+    log = a_log(loss=lambda n: math.nan if n == 20 or n >= 70 else 1.0)
+    [alarm] = [alarm for alarm in watch.alarms(log) if alarm["rule"] == "not_finite"]
+    assert alarm["stretches"] == [[20, 25], [70, None]]
+    assert watch.report(log)[0].startswith("Broke at step 70:")
 
 
 @pytest.mark.parametrize(
@@ -88,31 +96,45 @@ def test_an_alarm_passes_once_an_evaluation_is_clean():
         ({"rival": {"name": "r", "val_error": 0.0111}}, {}, "Finished, behind r: 3.21% against 1.11%"),
         ({}, {"val_error": lambda n: 0.05}, "Finished, level with r: 5% against 5%"),
         ({"rival": None}, {}, "Finished: 3.21% error, no rival given"),
-        ({}, SICK["overfitting"], "Finished, look: overfitting. Keep the best checkpoint, add data or regularise"),
+        ({}, SICK["overfitting"], "Finished, look: overfitting. Keep the best checkpoint, add data"),
         (
             {},
             SICK["not_finite"],
-            "Broke at step 50: loss or gradient not a number. Find the bad batch, lower the learning rate (peak 0.1)",
+            "Broke at step 50: NaN or infinite. Check the data of that batch",
         ),
     ],
 )
 def test_a_finished_run_gets_a_verdict(start, curves, words):
-    assert watch.view(a_log(start=start, **curves))["state"] == words
+    log = a_log(start=start, **curves)
+    assert watch.state(log, watch.alarms(log))[1] == words
 
 
 def test_a_broken_run_whose_process_died_is_over():
     log = a_log(ended=False, **SICK["not_finite"])
-    assert watch.view(log)["state"].startswith("Stop: loss or gradient not a number.")
-    assert watch.view(log | {"now": 500.0})["state"].startswith("Broke at step 50:")
+    assert watch.report(log)[0].startswith("Stop: NaN or infinite.")
+    assert watch.report(log | {"now": 500.0})[0].startswith("Broke at step 50:")
 
 
-def test_the_worst_examples_come_from_before_the_break():
-    log = a_log(**SICK["not_finite"])
-    for e in log["evals"]:
-        e["worst"] = [{"id": "always"}, {"id": e["step"]}]
-    page = watch.view(log)
-    assert page["before_break"] == "45"
-    assert [(w["id"], w["again"]) for w in page["worst"]] == [("always", True), ("45", False)]
+def test_an_example_is_dated_by_the_start_of_its_stay():
+    log = a_log(evals=4)
+    for e, ids in zip(log["evals"], (["a", "b"], ["a"], ["a", "b"], ["a", "b"])):
+        e["worst"] = [{"id": i} for i in ids]
+    assert [(x["id"], x["since"]) for x in watch.view(log)["worst"][-1]["examples"]] == [("a", 25), ("b", 75)]
+
+
+def test_another_run_is_placed_at_equal_examples_seen():
+    twice_the_batch = a_log()
+    for step in twice_the_batch["steps"]:
+        step["examples"] *= 2
+    assert [at for at, _ in watch.beside(a_log(), twice_the_batch)][:2] == [10, 20]
+
+
+def test_runs_scored_on_different_examples_are_refused(tmp_path):
+    for name, error in (("a", 0.01), ("b", 0.02)):
+        watch.Run(tmp_path / f"{name}.jsonl", rival={"name": "r", "val_error": error}).end()
+    command = [sys.executable, str(SCRIPT), str(tmp_path / "a.jsonl"), "--save", str(tmp_path / "a.html")]
+    refused = subprocess.run([*command, "--against", str(tmp_path / "b.jsonl")], capture_output=True, text=True)
+    assert refused.returncode == 2 and "scored on other examples" in refused.stderr and not (tmp_path / "a.html").exists()
 
 
 def test_numbers_read_as_on_the_page():
@@ -145,7 +167,7 @@ def test_log_round_trip_with_nan_and_a_cut_last_line(tmp_path):
 
     log = watch.read(path)
     assert len(log["steps"]) == 2 and math.isnan(log["steps"][1]["loss"]) and not log["ended"]
-    assert json.loads(watch.data(path), parse_constant=pytest.fail)["worst"] == []
+    assert json.loads(watch.data(path), parse_constant=pytest.fail)["curves"]["val_loss"] == [[2, None]]
     [example] = watch.examples(log["evals"][0])
     assert example["truth"] == "0" and example["said"] == "3" and example["sure"] is None
 
@@ -158,7 +180,8 @@ def test_log_round_trip_with_nan_and_a_cut_last_line(tmp_path):
 
 def test_a_log_of_only_a_start_line_has_a_page(tmp_path):
     watch.Run(tmp_path / "a.jsonl")
-    assert watch.view(watch.read(tmp_path / "a.jsonl"))["state"] == "Fine"
+    assert watch.report(watch.read(tmp_path / "a.jsonl")) == ("Fine (step 0, 0 s)", False)
+    assert "null /* data */" not in watch.saved_page(tmp_path / "a.jsonl")
 
 
 def test_saved_page_is_offline_and_escapes_logged_text(tmp_path):
@@ -175,7 +198,7 @@ def test_saved_page_is_offline_and_escapes_logged_text(tmp_path):
 def test_thinning_keeps_the_spike_and_the_last_point():
     points = [(n, 100.0 if n == 1234 else 1.0) for n in range(5000)]
     kept = watch.thin(points)
-    assert len(kept) <= 601 and (1234, 100.0) in kept and kept[-1] == (4999, 1.0)
+    assert len(kept) <= 2001 and (1234, 100.0) in kept and kept[-1] == (4999, 1.0)
 
 
 @pytest.mark.parametrize("loss, code", [(1.0, 0), (float("nan"), 1)])
