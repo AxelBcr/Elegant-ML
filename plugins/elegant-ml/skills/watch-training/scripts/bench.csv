@@ -1,0 +1,12 @@
+runs planted with,runs,caught,fault starts at,caught at,runs with a false alarm,alarms fired
+nothing (healthy),20,,,,4,overfitting 4
+rate 100 times too high,2,2,0%,30%,0,"no_progress 2, gradient_jump 1"
+rate 1000 times too low,2,2,0%,20%,0,no_progress 2
+shuffled labels,2,2,0%,20%,0,"overfitting 2, no_progress 2"
+label leaked into the inputs,2,1,0%,30%,0,too_good 1
+NaN in a batch,2,2,41%,42%,0,not_finite 2
+40 training examples,2,2,0%,44%,0,overfitting 2
+rate collapses early,2,2,37%,37%,0,rate_collapsed 2
+steps 3 to 5 times slower,2,2,53%,56%,0,slower 2
+one batch 100 times too bright,2,2,31%,31%,0,"gradient_jump 2, no_progress 1"
+last layer starts 30 times too large,2,2,0%,0%,0,"odd_start 2, overfitting 1"
