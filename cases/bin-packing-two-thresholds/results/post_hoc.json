@@ -1,0 +1,46 @@
+{
+ "squares_against_c14": {
+  "gap": 0.1586,
+  "low": 0.1505,
+  "high": 0.1669,
+  "fewer": 0.844,
+  "equal": 0.089
+ },
+ "squares_against_best_fit": {
+  "gap": 3.3263,
+  "low": 3.3151,
+  "high": 3.3373,
+  "fewer": 1.0,
+  "equal": 0.0
+ },
+ "deepmind_instances": {
+  "SumOfSquares": [
+   2022,
+   1993,
+   1989,
+   1995,
+   1988
+  ],
+  "c14": [
+   2019,
+   2002,
+   1992,
+   2000,
+   1994
+  ],
+  "BestFit": [
+   2094,
+   2059,
+   2057,
+   2067,
+   2058
+  ]
+ },
+ "deepmind_lower_bounds": [
+  2012,
+  1983,
+  1978,
+  1986,
+  1980
+ ]
+}
