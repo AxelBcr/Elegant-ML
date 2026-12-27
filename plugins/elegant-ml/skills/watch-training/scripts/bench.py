@@ -43,8 +43,15 @@ FAULTS = {
     "40 training examples": {"overfitting"},
     "rate collapses early": {"rate_collapsed"},
     "steps 3 to 5 times slower": {"slower"},
+    "one batch 100 times too bright": {"gradient_jump"},
+    "last layer starts 30 times too large": {"odd_start"},
 }
-MIDWAY = {"NaN in a batch", "rate collapses early", "steps 3 to 5 times slower"}
+MIDWAY = {
+    "NaN in a batch",
+    "rate collapses early",
+    "steps 3 to 5 times slower",
+    "one batch 100 times too bright",
+}
 
 
 def train(seed, fault, path):
@@ -78,6 +85,8 @@ def train(seed, fault, path):
     )
     weights = [rng.normal(0, (2 / x.shape[1]) ** 0.5, (x.shape[1], width)), np.zeros(width)]
     weights += [rng.normal(0, width**-0.5, (width, 10)), np.zeros(10)]
+    if fault == "last layer starts 30 times too large":
+        weights[2] *= 30
     speeds = [np.zeros_like(w) for w in weights]
     durations = []
     for step in range(1, steps + 1):
@@ -88,8 +97,11 @@ def train(seed, fault, path):
             lr = peak * 1e-4
         rows = rng.integers(0, len(y), batch)
         inputs = x[rows]
-        if fault == "NaN in a batch" and started and not (step - 1) / steps >= start:
-            inputs[0, 0] = np.nan
+        if started and (step - 1) / steps < start:
+            if fault == "NaN in a batch":
+                inputs[0, 0] = np.nan
+            if fault == "one batch 100 times too bright":
+                inputs = 100 * inputs
         loss, gradients = slopes(weights, inputs, y[rows])
         for w, speed, gradient in zip(weights, speeds, gradients):
             speed *= 0.9

@@ -174,7 +174,7 @@ def beyond_median(points, condition):
 
 
 def gradient_jump(log):
-    return beyond_median(series(log, "grad_norm"), lambda norm, usual: norm > 5 * usual)
+    return beyond_median(series(log, "grad_norm"), lambda norm, usual: norm > 10 * usual)
 
 
 def overfitting(log):
@@ -189,8 +189,8 @@ def overfitting(log):
 
 
 def no_progress(log):
-    """The mean loss of the last fifth of the plan against the fifth before, while the loss is still high."""
-    points, window = series(log, "loss"), int(0.2 * total(log))
+    """The mean loss of the last tenth of the plan against the tenth before, while the loss is still high."""
+    points, window = series(log, "loss"), int(0.1 * total(log))
     if window < 1 or not points:
         return []
     sums = [0, *accumulate(loss for _, loss in points)]
@@ -217,7 +217,7 @@ def too_good(log):
     return [
         e["step"]
         for e in log["evals"]
-        if (level and e.get("val_error", math.inf) < level[1] / 3)
+        if (level and e.get("val_error", math.inf) <= level[1] / 3)
         or e.get("val_loss", math.inf) < 0.5 * e.get("train_loss", -math.inf)
     ]
 
