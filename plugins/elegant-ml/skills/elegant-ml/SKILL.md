@@ -65,7 +65,7 @@ it. Use it to generate search angles and to recognise elegance in a candidate.
 | 8. Finish the case | `write-case` | | card, final write-up, cases index, `cases/DROPPED.md` |
 | 9. Show it | `show-elegance` | | `report/`: a mostly visual notebook and one interactive page |
 
-Two commands stand beside this path: `ml-project` delivers a model that runs again and again, and `watch-training` follows a
+Two commands stand beside this path: `ml-project` delivers a model that runs again and again, and `watch-training` judges a
 training while it runs.
 
 Keep the judge independent: the agent that scores a candidate should be a different one from the agent that found or

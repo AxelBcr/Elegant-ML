@@ -8,7 +8,7 @@
     {
       "name": "elegant-ml",
       "source": "./plugins/elegant-ml",
-      "description": "Eight skills and three agents: what an elegant solution is (a 7-criteria rubric), a wide search of arXiv, theory, Kaggle top write-ups and GitHub with every candidate verified, an independent judge, runnable reproductions and case write-ups, one command that carries a whole project from its data to a watched model, one that shows a result as a visual notebook and an interactive page, and one that follows a training live"
+      "description": "Eight skills and three agents: what an elegant solution is (a 7-criteria rubric), a wide search of arXiv, theory, Kaggle top write-ups and GitHub with every candidate verified, an independent judge, runnable reproductions and case write-ups, one command that carries a whole project from its data to a watched model, one that shows a result as a visual notebook and an interactive page, and one that judges a training while it runs"
     }
   ]
 }

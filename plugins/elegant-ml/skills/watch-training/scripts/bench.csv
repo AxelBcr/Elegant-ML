@@ -1,12 +1,22 @@
-runs planted with,runs,caught,fault starts at,caught at,runs with a false alarm,alarms fired
-nothing (healthy),20,,,,4,overfitting 4
-rate 100 times too high,2,2,0%,30%,0,"no_progress 2, gradient_jump 1"
-rate 1000 times too low,2,2,0%,20%,0,no_progress 2
-shuffled labels,2,2,0%,20%,0,"overfitting 2, no_progress 2"
-label leaked into the inputs,2,1,0%,30%,0,too_good 1
-NaN in a batch,2,2,41%,42%,0,not_finite 2
-40 training examples,2,2,0%,44%,0,overfitting 2
-rate collapses early,2,2,37%,37%,0,rate_collapsed 2
-steps 3 to 5 times slower,2,2,53%,56%,0,slower 2
-one batch 100 times too bright,2,2,31%,31%,0,"gradient_jump 2, no_progress 1"
-last layer starts 30 times too large,2,2,0%,0%,0,"odd_start 2, overfitting 1"
+family,runs planted with,runs,caught,caught at,runs with a false alarm,alarms fired,next trial,gap to the rival within the noise
+network,nothing (healthy),40,,,3,"overconfident 2, missed_group 1","fit 22, data 18",6
+network,rate 100 times too high,10,10,22%,0,"no_progress 10, overfitting 5, overconfident 4, loss_grew 3, gradient_jump 2, missed_group 1, slower 1",fit 10,0
+network,rate 1000 times too low,10,10,20%,0,"no_progress 10, slower 1",fit 10,0
+network,shuffled labels,10,10,20%,0,"no_progress 10, slower 1",fit 10,9
+network,NaN in a batch,10,10,38%,0,"not_finite 10, slower 1",None 10,0
+network,40 training examples,10,10,100%,0,missed_group 6,data 10,3
+network,rate collapses early,10,10,41%,0,"rate_collapsed 10, overfitting 3, overconfident 3, missed_group 2, no_progress 1",fit 10,1
+network,steps 3 to 5 times slower,10,10,37%,0,"slower 10, overconfident 1, missed_group 1","fit 6, data 4",5
+network,one batch 100 times too bright,10,7,35%,1,"no_progress 7, overfitting 7, overconfident 7, gradient_jump 7, loss_grew 6, missed_group 2","fit 7, data 3",2
+network,last layer starts 30 times too large,10,10,0%,0,"odd_start 10, missed_group 2, overfitting 1, overconfident 1","fit 8, data 2",1
+network,one class nearly absent,10,10,34%,0,"missed_group 10, overconfident 2, overfitting 1","data 9, fit 1",1
+network,"answer copied in a column, rival too",10,10,0%,0,"telling_column 10, overconfident 1, too_good 1","data 7, fit 3",8
+network,copies on both sides of the split,10,10,0%,0,"copied 10, overconfident 1, missed_group 1","fit 8, data 2",5
+network,3 hidden units,10,10,100%,0,"no_progress 5, missed_group 3, overfitting 1",fit 10,0
+network,stopped at a tenth of the run,10,10,100%,0,"missed_group 9, no_progress 3, overfitting 1",fit 10,0
+trees,nothing (healthy),40,,,1,missed_group 1,"data 23, fit 17",1
+trees,a region nearly absent,10,10,33%,0,"missed_group 10, overconfident 2",data 10,1
+trees,"answer copied in a column, rival too",10,10,0%,0,"telling_column 10, too_good 5, overconfident 3",data 10,10
+trees,copies on both sides of the split,10,10,0%,0,copied 10,"fit 6, data 4",0
+trees,trees without limits,10,10,23%,0,overconfident 10,data 10,0
+trees,stopped at 10 trees,10,10,100%,0,no_progress 1,fit 10,3

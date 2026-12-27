@@ -80,7 +80,7 @@ has them reviewed, builds and runs the reproduction, lints it and has it scored 
 | `/elegant-ml:write-case` | write the case with its first-screen card, update the index and the dropped-candidates log |
 | `/elegant-ml:ml-project` | carry a whole project, from its data to a model that runs every day and is watched, with the fewest parts |
 | `/elegant-ml:show-elegance` | show a result so that a newcomer sees why it works: a mostly visual notebook and one interactive page |
-| `/elegant-ml:watch-training` | follow a training on a live page that says when to look and when to stop |
+| `/elegant-ml:watch-training` | judge a training while it runs: better than a simple rival, a score to believe, who is missed, what to try next |
 
 `ml-project` stands alone: call it directly for a model that has to run. [`projects/shop-orders/`](projects/shop-orders/)
 is a project delivered by following it: the evening orders of 50 products, from the raw sales to the alarms. Its
