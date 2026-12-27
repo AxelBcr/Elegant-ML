@@ -1,12 +1,12 @@
 {
   "name": "elegant-ml",
   "displayName": "Elegant ML",
-  "version": "0.4.0",
-  "description": "Skills and agents to recognise, find, judge and reproduce elegant solutions to ML, optimisation and AI problems: a 7-criteria elegance rubric (optimises the true goal, theory-grounded, few parameters, interpretable, beats a strong baseline, cheap to reproduce, calibrated uncertainty), a wide search of arXiv, statistical laws and theory, Kaggle top write-ups and GitHub with every candidate verified on its primary source, an independent judge, runnable reproductions (Python 3.12, uv) and case write-ups. One more command, ml-project, carries a project from its data to a model that runs and is watched, with the fewest parts.",
+  "version": "0.5.0",
+  "description": "Skills and agents to recognise, find, judge and reproduce elegant solutions to ML, optimisation and AI problems: a 7-criteria elegance rubric (optimises the true goal, theory-grounded, few parameters, interpretable, beats a strong baseline, cheap to reproduce, calibrated uncertainty), a wide search of arXiv, statistical laws and theory, Kaggle top write-ups and GitHub with every candidate verified on its primary source, an independent judge, runnable reproductions (Python 3.12, uv) and case write-ups. Three more commands: ml-project carries a project from its data to a model that runs and is watched, with the fewest parts; show-elegance turns a result into a visual notebook and an interactive page; watch-training follows a training live.",
   "author": {
     "name": "AxelBcr"
   },
   "repository": "https://github.com/AxelBcr/Elegant-ML",
   "license": "MIT",
-  "keywords": ["machine-learning", "optimisation", "forecasting", "decision-making", "reproducibility", "mlops", "arxiv", "kaggle", "agents"]
+  "keywords": ["machine-learning", "optimisation", "forecasting", "decision-making", "reproducibility", "mlops", "visualisation", "arxiv", "kaggle", "agents"]
 }

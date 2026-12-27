@@ -4,7 +4,7 @@
 
 **Find, judge and reproduce elegant solutions to ML, optimisation and AI problems, with a Claude Code plugin.**
 
-[![Version](https://img.shields.io/badge/version-0.4.0-informational)](plugins/elegant-ml/.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.5.0-informational)](plugins/elegant-ml/.claude-plugin/plugin.json)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8A63D2)](plugins/elegant-ml)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)](https://www.python.org/)
 [![uv](https://img.shields.io/badge/deps-uv-DE5FE9)](https://github.com/astral-sh/uv)
@@ -79,9 +79,12 @@ has them reviewed, builds and runs the reproduction, lints it and has it scored 
 | `/elegant-ml:reproduce-case` | freeze the choices, build the uv project, run baselines and method, set the verdict |
 | `/elegant-ml:write-case` | write the case with its first-screen card, update the index and the dropped-candidates log |
 | `/elegant-ml:ml-project` | carry a whole project, from its data to a model that runs every day and is watched, with the fewest parts |
+| `/elegant-ml:show-elegance` | show a result so that a newcomer sees why it works: a mostly visual notebook and one interactive page |
+| `/elegant-ml:watch-training` | follow a training on a live page that says when to look and when to stop |
 
 `ml-project` stands alone: call it directly for a model that has to run. [`projects/shop-orders/`](projects/shop-orders/)
-is a project delivered by following it: the evening orders of 50 products, from the raw sales to the alarms.
+is a project delivered by following it: the evening orders of 50 products, from the raw sales to the alarms. Its
+[`report/`](projects/shop-orders/report/) is the first one made with `show-elegance`.
 
 ## How it works
 
@@ -170,6 +173,8 @@ Most of the gain comes from having the practices written down at all. The comman
 (95% interval 2 to 11), in five practices that it spells out more precisely; on the problem kept unseen while it was
 written, it adds 3 (-7 to 13). The trial grades practices; it did not compare how well the models predict.
 
+**`show-elegance` and `watch-training` (0.5.0): not yet compared with a plain page of instructions.**
+
 **Elegant solutions, the other commands (0.3): no measured gain yet.** 18 headless Claude Code runs on three public
 problems, a plugin arm against an arm given a hand-written brief, each run scored by a blind judge
 ([trial write-up](trials/fresh-agent-0.3/README.md)).
@@ -194,7 +199,7 @@ record or the lint, and deciding choices fixed before results fell to 9 of 18 ag
 .claude-plugin/marketplace.json     the marketplace
 plugins/elegant-ml/                 the plugin: .claude-plugin/plugin.json, skills/, agents/
 cases/                              the cases: one folder each, the index and the dropped-candidates log
-projects/                           whole projects delivered with ml-project
+projects/                           whole projects delivered with ml-project, and worked examples with their report
 trials/                             trials of the plugin itself
 AGENTS.md                           commands and rules for agents working on this repository
 ```
@@ -249,7 +254,7 @@ cd cases/<slug> && uv run pytest
   author  = {AxelBcr},
   title   = {Elegant ML: find, judge and reproduce elegant solutions to ML problems},
   year    = {2026},
-  version = {0.4.0},
+  version = {0.5.0},
   url     = {https://github.com/AxelBcr/Elegant-ML}
 }
 ```
