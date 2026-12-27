@@ -73,6 +73,7 @@ def test_each_notebook_rule(report: Path, change, said: str) -> None:
     ("<svg", '<script src="https://cdn.example/x.js"></script><svg', "asks another site"),
     ("const data", 'fetch("x.json"); const data', "asks another site"),
     ('<input id="days" type="range">', "", "no control"),
+    ("<svg", "<style>@media (prefers-color-scheme: dark) { p { color: red } }</style><svg", "turns dark"),
 ])
 def test_each_page_rule(report: Path, old: str, new: str, said: str) -> None:
     source = report / "play.src.html"

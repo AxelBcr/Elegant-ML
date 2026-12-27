@@ -441,10 +441,8 @@ PAGE = r"""<!doctype html>
 <link rel="icon" href="data:,">
 <title>Training</title>
 <style>
-:root { color-scheme: light dark; --paper: #fbfbfa; --ink: #1b1d1f; --soft: #5c6166; --line: #dcdee0;
+:root { color-scheme: light; --paper: #fff; --ink: #1b1d1f; --soft: #5c6166; --line: #dcdee0;
   --val: #1f5fbf; --train: #b8500c; --ghost: #858b92; --Fine: #1d7a43; --Look: #8f5600; --Stop: #b3261e }
-@media (prefers-color-scheme: dark) { :root { --paper: #15171a; --ink: #eceef0; --soft: #a3a9b0; --line: #34393f;
-  --val: #7db0ff; --train: #ffab66; --ghost: #7f868e; --Fine: #7fd6a0; --Look: #ffc46b; --Stop: #ff8a80 } }
 * { box-sizing: border-box }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.4 system-ui, sans-serif }
 main { max-width: 1180px; margin: auto; padding: 20px 16px 40px; display: grid; gap: 28px }

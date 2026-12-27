@@ -77,6 +77,8 @@ def page(folder: Path) -> list[str]:
     if re.search(r"""(?:src|href)\s*=\s*["']?(?:https?:)?//(?!www\.w3\.org)|url\(\s*["']?https?:|@import|\bfetch\(|XMLHttpRequest|\bimport\(""",
                  re.sub(r"<a\s[^>]*>", "", built)):
         problems.append("play.html asks another site or file for something: put it inside the page")
+    if re.search(r"prefers-color-scheme:\s*dark|color-scheme:[\w\s]*\bdark", built):
+        problems.append("play.html turns dark with the phone: keep one white ground")
     seen = Page()
     seen.feed(built)
     problems += [f'control {name} has no label: <label for="{name}">' for name, named in seen.controls if not named and name not in seen.targets]

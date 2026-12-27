@@ -60,35 +60,45 @@ the model itself and everything answers at once. Build that:
 - **One scene, and it is the idea.** Turn the picture of step 1 into a place: a relief whose valley is the best setting, a map
   of examples that change side, a network that fades as pieces leave. The reader acts inside it, with a finger, on the very
   thing the title names. A slider stays for what the world decides (a price, a delay), next to the scene, two at most.
-- **Everything moves together.** One gesture changes the scene, the title, the numbers and the real cases underneath in the same
-  frame. Changes glide and things have weight: a ball rolls to the best point, water settles. Motion always carries a
-  meaning (time that passes, stock that arrives); a decoration that moves goes.
-- **Real cases live under the scene.** The products, photos or patients themselves, each one a small object whose state can be
+- **One question per tab, one tab per screen.** What to do, why, how it goes day after day, the rule itself, the test: each tab
+  is one picture that answers one question, whole on a phone (390 x 640) without scrolling. Tabs at the bottom, under the
+  thumb, five at most, all on the same settings: a change made in one is there in the others.
+- **Everything answers together.** One gesture changes the scene, the title and the numbers in the same frame. Changes glide
+  and things have weight: a ball rolls to the best point, a balance tips, water settles. Motion always carries a meaning
+  (time that passes, stock that arrives); a decoration that moves goes.
+- **The page itself never moves.** Only what is inside a picture does. Every line has its height, columns are
+  `minmax(0, 1fr)`, digits are tabular, a button that comes and goes keeps its place, a canvas is measured on resize only,
+  and a scale covers the whole history, so that playing never redraws the axis. Prove it: follow every
+  `getBoundingClientRect()` across frames while the page plays and a slider is dragged; no block may change.
+- **Real cases have their tab.** The products, photos or patients themselves, each one a small object whose state can be
   read without a legend, with time that plays, pauses and can be scrubbed. Touching one shows the rule at work on it, with its numbers.
-- **The whole method in one line.** Write the solution as the sum it is, with tonight's numbers in it, and let the reader change
+- **The method in one line has its own.** Write the solution as the sum it is, with tonight's numbers in it, and let the reader change
   each piece: beside every other choice, what it would cost.
-- **On opening, the answer, its number and the scene are on screen**, without a gesture or scrolling on a phone (390 x 640). The
-  scene plays its own demonstration once, in two seconds: from the usual practice to the best point.
-- The title is the best setting for the world as set. The tag on the reader's hand and the numbers under the title are the
-  reader's own setting.
+- **On opening, the answer, its number and the scene are on screen**, without a gesture. The scene plays its own demonstration
+  once, in two seconds: from the usual practice to the best point.
+- The title is the best setting for the world as set, and the scene follows it when a slider moves. Once the reader's hand puts
+  it elsewhere, the tag and the numbers are the reader's own setting, and one button brings it back.
 - **The condition that breaks the solution is one of the controls**: it answers "when do I stop using this?".
 - **One number everywhere**: the page, the notebook and the delivered setting agree. Draw the scene on the rows that set the
   number, and let the page compare its own total with the one in the results file when it opens.
 - **Real numbers only**: recomputed exactly in the page from the data it carries (a few million sums take milliseconds), or
   precomputed on a grid. The method's prediction is drawn over the measured result, so that the reader sees them meet.
-- **Controls act on validation rows.** The test result is fixed, further down, rivals at the same size.
+- **Controls act on validation rows.** The test result is fixed, in its own tab, rivals at the same size.
 - Colours keep one meaning, in the notebook too: blue is the solution, orange is what the problem gives (a price, a law),
-  grey is everything else, rivals included, red is what goes missing or is paid too much. One dark ground, no frames
-  around parts, one typeface, two text sizes besides the title.
+  grey is everything else, rivals included, red is what goes missing or is paid too much. A white ground whatever
+  the phone's theme, no frames around parts, one typeface, three text sizes besides the title.
 - Finger and keyboard: targets of 44 px, the page still scrolls when a finger lands on the scene, every gesture has a native
   `<input>` or `<button>` with its `<label for>`, every canvas has `role="img"` and an `aria-label` with the current numbers,
   and `prefers-reduced-motion` opens on the final state.
 
-`projects/shop-orders/report/play.src.html` holds the parts to start from, without any library: a WebGL relief with its camera and
-its finger ray, the rolling ball, the jars, the time strip. `{{data}}` receives `data.json`; `{{look}}` brings the plain
+`projects/shop-orders/report/play.src.html` holds the parts to start from, without any library: the tabs, a WebGL relief with its camera
+and its finger ray, the rolling ball, the balance, the jars, the time strip. `{{data}}` receives `data.json`; `{{look}}` brings the plain
 styles and the `chart()` helper for a page that needs one curve only.
 
 ## 4. Few words
+
+On the page: a title that answers, labels of one to four words, no paragraph. A number says its unit, and a word is the one the
+reader would use at work.
 
 The reader sees the curve: leave out the sentence that reads it to them. Under a figure, write only what it cannot show: how
 the examples were drawn, what is simulated, the interval's kind. Write formulas as plain text: a viewer without
@@ -107,7 +117,7 @@ average" says more than "our rule", "a missing unit hurts as much as 19 unsold" 
 ## 6. Check, then look
 
 `check_show.py` refuses a notebook that did not run from top to bottom, figures without a text alternative, long cells, too
-many words, a stale page, a request to another site, a control without a label, and a missing part. Then open both files
+many words, a stale page, a request to another site, a dark theme, a control without a label, and a missing part. Then open both files
 yourself, at 390 pixels wide too (`look.figure` draws for that width), and use the page with a finger and with the keyboard. Look at every figure and fix what
 overlaps, is cut or needs an explanation. Last, give the page alone to someone who has not seen the work (a fresh agent if
 nobody is there) and ask three things: what to do, why it works, when to stop using it. A wrong answer is a figure to redo.
