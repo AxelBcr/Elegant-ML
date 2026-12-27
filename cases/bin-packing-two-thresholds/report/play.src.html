@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Which box for the next item</title>
+<style>
+:root { --ground: #fff; --ink: #141a24; --soft: #5a6576; --line: #e4e9f0; --well: #f3f6fa; --ours: #1467d8; --given: #b45500; --bad: #d23326; color-scheme: light; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--ground); color: var(--ink); font: 16px/1.3 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-text-size-adjust: 100%; font-variant-numeric: tabular-nums; }
+body { display: flex; flex-direction: column; max-width: 860px; margin: auto; }
+section { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px 20px 10px; overflow: hidden auto; } section[hidden] { display: none; }
+h1 { flex: none; height: 34px; font-size: clamp(18px, 5.4vw, 30px); line-height: 34px; letter-spacing: -.025em; font-weight: 720; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } h1 b { color: var(--ours); }
+.sub { flex: none; height: 20px; line-height: 20px; margin-top: -8px; font-size: 15px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage { position: relative; flex: 1; min-height: 150px; } .stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+button { font: inherit; color: var(--ink); min-height: 44px; border: 0; border-radius: 99px; background: var(--well); cursor: pointer; } button svg { width: 18px; fill: currentColor; display: block; margin: auto; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } input[type=range]:focus-visible { outline: none; }
+input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ink); outline-offset: 2px; } input:focus-visible::-moz-range-thumb { outline: 2px solid var(--ink); outline-offset: 2px; }
+.dials { flex: none; } .dials label { display: block; height: 20px; line-height: 20px; font-size: 15px; white-space: nowrap; }
+input[type=range] { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 44px; margin: -4px 0 0; background: none; color: var(--ours); cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, currentColor var(--at, 0%), #c3ccd9 0); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, currentColor var(--at, 0%), #c3ccd9 0); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: #fff; border: 7px solid currentColor; box-shadow: 0 2px 6px #141a2440; }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 7px solid currentColor; box-shadow: 0 2px 6px #141a2440; }
+.dials.split { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: end; } .dials.split > button { padding: 0 14px; } .dials.split > button:first-of-type { padding: 0; } .dials.split label { grid-column: 1 / -1; margin-bottom: -10px; }
+.dials.steps { display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px; gap: 8px; align-items: end; }
+.key { flex: none; height: 20px; line-height: 20px; font-size: 13px; color: var(--soft); white-space: nowrap; } .key i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; } .key span + i { margin-left: 16px; } .ends { display: flex; justify-content: space-between; margin-bottom: -6px; }
+.lanes { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.lane { display: flex; flex-direction: column; min-height: 0; } .lane p { flex: none; display: flex; align-items: baseline; height: 24px; line-height: 24px; font-size: 15px; white-space: nowrap; gap: 4px; } .lane p b { margin-left: auto; font-size: 18px; } .lane p span:last-child { font-size: 13px; color: var(--soft); width: 96px; text-align: right; }
+.lane.wins p { color: var(--ours); font-weight: 650; } .lane .stage { min-height: 0; }
+.choice { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; padding: 3px; border-radius: 99px; background: var(--well); } .choice button { min-height: 44px; background: none; font-size: 14px; white-space: nowrap; } .choice [aria-pressed=true] { background: #fff; box-shadow: 0 1px 4px #141a2430; font-weight: 650; }
+.source { flex: none; font-size: 13px; line-height: 17px; color: var(--soft); } #source { height: 68px; } #three { height: 51px; } @media (max-width: 380px) { #source { height: 85px; } }
+.options { flex: none; display: grid; gap: 4px; } .options div { display: grid; grid-template-columns: minmax(0, 1fr) 92px 50px; gap: 8px; height: 24px; align-items: center; font-size: 14px; color: var(--soft); white-space: nowrap; } .options div b { text-align: right; } .options div.taken { color: var(--ours); font-weight: 700; } .options i { position: relative; height: 14px; border-left: 1px solid #aab6c6; margin-left: 46px; } .options s { position: absolute; top: 0; bottom: 0; border-radius: 2px; background: #c3ccd9; } .options .taken s { background: var(--ours); }
+nav { order: 1; flex: none; display: flex; border-top: 1px solid var(--line); padding: 4px 6px; } nav button { flex: 1; min-width: 0; min-height: 50px; padding: 5px 0 3px; background: none; border-radius: 12px; font-size: 13px; color: var(--soft); } nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 1px; } nav [aria-selected=true] { color: var(--ours); font-weight: 650; }
+@media (min-width: 700px) { nav { order: -1; border: 0; padding-top: 12px; } nav button { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+<nav role="tablist">
+  <button role="tab" id="to-race" aria-controls="race"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h11M4 19h14"/></svg><span data-t="tabRace"></span></button>
+  <button role="tab" id="to-holes" aria-controls="holes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V7M10 20v-9M15 20v-5M20 20v-3"/></svg><span data-t="tabHoles"></span></button>
+  <button role="tab" id="to-rule" aria-controls="rule"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v11h16V9M12 3v10M8 9.500l4 3.500 4-3.500"/></svg><span data-t="tabRule"></span></button>
+  <button role="tab" id="to-band" aria-controls="band"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 17h18"/><circle cx="9" cy="7" r="2.500"/><circle cx="16" cy="17" r="2.500"/></svg><span data-t="tabBand"></span></button>
+  <button role="tab" id="to-test" aria-controls="test"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 8l5 6 3-2 5 5"/></svg><span data-t="tabTest"></span></button>
+</nav>
+<section id="race" role="tabpanel" aria-labelledby="to-race">
+  <h1 id="winner" aria-live="polite"></h1><p class="sub" id="race-sub"></p>
+  <div class="lanes">
+    <div class="lane" id="lane-best"><p><span data-t="best"></span><b></b><span></span></p><div class="stage"><canvas id="c-best" role="img"></canvas></div></div>
+    <div class="lane" id="lane-ai"><p><span data-t="aiRule"></span><b></b><span></span></p><div class="stage"><canvas id="c-ai" role="img"></canvas></div></div>
+    <div class="lane" id="lane-squares"><p><span data-t="squares"></span><b></b><span></span></p><div class="stage"><canvas id="c-squares" role="img"></canvas></div></div>
+  </div>
+  <p class="key"><i style="background:#cfd8e6"></i><span data-t="full"></span><i style="background:linear-gradient(90deg,#f5c1ba,#d23326)"></i><span data-t="hole"></span></p>
+  <p class="source" id="three" data-t="three"></p>
+  <div class="dials split"><label for="n-race"><span data-t="placed"></span> <b></b></label><button id="go"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2v14l12-7z"/></svg></button><input id="n-race" type="range"><button id="next-draw"></button></div>
+</section>
+<section id="holes" role="tabpanel" aria-labelledby="to-holes" hidden>
+  <h1 id="small" aria-live="polite"></h1><p class="sub" data-t="holesSub"></p>
+  <div class="stage"><canvas id="c-holes" role="img"></canvas></div>
+  <div class="dials"><label for="n-holes"><span data-t="placed"></span> <b></b></label><input id="n-holes" type="range"></div>
+</section>
+<section id="rule" role="tabpanel" aria-labelledby="to-rule" hidden>
+  <h1 id="move" aria-live="polite"></h1><p class="sub" data-t="ruleSub"></p>
+  <div class="stage"><canvas id="c-rule" role="img"></canvas></div>
+  <p class="key" data-t="score"></p>
+  <p class="key ends"><span data-t="choices"></span><span data-t="effect"></span></p>
+  <div class="options" id="options"></div>
+  <div class="dials steps"><div><label for="n-rule"><span data-t="item"></span> <b></b></label><input id="n-rule" type="range"></div><button id="before"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M12 2 5 9l7 7z"/></svg></button><button id="after"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m6 2 7 7-7 7z"/></svg></button></div>
+</section>
+<section id="band" role="tabpanel" aria-labelledby="to-band" hidden>
+  <h1 id="banned" aria-live="polite"></h1><p class="sub" data-t="bandSub"></p>
+  <div class="stage"><canvas id="c-band" role="img"></canvas></div>
+  <div class="dials"><label for="last"><span data-t="last"></span> <b></b></label><input id="last" type="range" min="2" max="40"></div>
+</section>
+<section id="test" role="tabpanel" aria-labelledby="to-test" hidden>
+  <h1 id="best-at" aria-live="polite"></h1><p class="sub" id="test-sub"></p>
+  <div class="choice"><button id="law-weibull" aria-pressed="true"></button><button id="law-uniform" aria-pressed="false"></button></div>
+  <div class="stage"><canvas id="c-test" role="img"></canvas></div>
+  <div class="dials"><label for="size"><span data-t="size"></span> <b></b></label><input id="size" type="range" min="0"></div>
+  <p class="source" id="source"></p>
+</section>
+<script>
+const data = {{data}};
+const FR = (navigator.language || "en").startsWith("fr"), $ = id => document.getElementById(id);
+const LOCALE = FR ? "fr-FR" : "en-GB", num = (n, d = 0) => n.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
+const percent = (v, d) => num(v, d) + (FR ? "\u202f%" : "%");
+const T = FR ? {
+  tabRace: "Course", tabHoles: "Trous", tabRule: "Règle", tabBand: "Seuils", tabTest: "Test",
+  best: "Au plus juste", ai: "Règle de l'IA, 2023", aiRule: "Règle de l'IA", aiShort: "IA", squares: "Règle de 1999", two: "Deux seuils, 2025",
+  wins: { best: "« Au plus juste » gagne", ai: "La règle de l'IA gagne", squares: "La règle de 1999 gagne" }, tie: "Égalité en tête",
+  raceSub: n => `Tailles 1 à 94, cartons de 100, minimum ${num(n)}`, three: "Au plus juste : le carton le plus plein où l'objet tient. IA : formule trouvée par une IA de DeepMind en 2023. 1999 : varie le niveau des cartons, voir Règle.", boxes: n => `${num(n)} cartons`, extra: n => `dont ${num(n)} de trop`, full: "carton plein", hole: "trou laissé dans un carton",
+  placed: "Objets rangés :", of: (n, all) => `${num(n)} sur ${num(all)}`, draw: i => `Liste ${i} sur 5`, play: "Rejouer", pause: "Pause", nextDraw: "Liste suivante",
+  small: n => `Au plus juste : ${num(n)} petits trous`, holesSub: "Nombre de cartons selon la place qui y reste", axis: "place qui reste (en rouge : 1 à 10, petit trou)", smallKey: (used, n) => `${num(used)} cartons, ${num(n)} petit${n > 1 ? "s" : ""} trou${n > 1 ? "s" : ""}`, count: "cartons",
+  move: (s, h) => h === 0 ? `Objet de ${s} : dans un carton neuf` : h + s === 100 ? `Objet de ${s} : il finit un carton` : `Objet de ${s} : dans un carton à ${h}`, ruleSub: "La règle de 1999 varie le niveau des cartons", level: "remplissage du carton", item: "Objet n°",
+  pile: "une pile = les cartons au même niveau", score: "Score = somme des piles au carré ; le plus bas gagne", choices: "Choix possibles", effect: "effet sur le score", option: (h, s) => h === 0 ? "Carton neuf" : h + s === 100 ? `Carton à ${h}, plein` : `Carton à ${h}, puis ${h + s}`,
+  banned: extra => `${num(extra, 1)} cartons de trop`, published: " (réglage publié)", bandSub: "Deux seuils, 2025 : trou presque nul ou grand", last: "Trous interdits : de 2 à", over: "cartons de trop, pour 1 988 au minimum (5 listes)", bandAxis: "plus grand trou interdit",
+  bestAt: { best: "Peu d'objets : au plus juste", ai: "Ici, la règle de l'IA gagne", squares: "Beaucoup d'objets : règle de 1999", two: "Entre les deux : deux seuils" }, testSub: room => `Cartons de ${room} : part de trop sur le minimum`, size: "Objets à ranger :",
+  laws: { weibull: "Tailles autour de 40", uniform: "Tailles de 20 à 100" }, items: "objets ; chaque repère : 10 fois plus",
+  source: (law, g, a, b) => `Moyennes sur 200 tirages simulés (10 seulement pour 100 000 objets). ${law === "weibull" ? "Vérifié après coup sur 1 000 autres, à 5 000 objets : la règle de 1999 prend" : "Test sur 1 000 autres, à 500 objets : les deux seuils prennent"} ${percent(g, 2)} de cartons de moins que l'IA (marge à 95\u202f% : ${num(a, 2)} à ${num(b, 2)}).`,
+  before: "Objet précédent", after: "Objet suivant",
+} : {
+  tabRace: "Race", tabHoles: "Holes", tabRule: "Rule", tabBand: "Thresholds", tabTest: "Test",
+  best: "Tightest fit", ai: "AI's rule, 2023", aiRule: "AI's rule", aiShort: "AI", squares: "1999 rule", two: "Two thresholds, 2025",
+  wins: { best: "The tightest fit wins", ai: "The AI's rule wins", squares: "The 1999 rule wins" }, tie: "A tie for the lead",
+  raceSub: n => `Items of 1 to 94, boxes of 100; least possible ${num(n)}`, three: "Tightest fit: the fullest box the item still fits in. AI: a formula found by a DeepMind AI in 2023. 1999: spreads the levels of the boxes, see Rule.", boxes: n => `${num(n)} boxes`, extra: n => `${num(n)} too many`, full: "full box", hole: "hole left in a box",
+  placed: "Items packed:", of: (n, all) => `${num(n)} of ${num(all)}`, draw: i => `List ${i} of 5`, play: "Play again", pause: "Pause", nextDraw: "Next list",
+  small: n => `Tightest fit: ${num(n)} small holes`, holesSub: "Number of boxes by the room left in them", axis: "room left (in red: 1 to 10, a small hole)", smallKey: (used, n) => `${num(used)} boxes, ${num(n)} small hole${n === 1 ? "" : "s"}`, count: "boxes",
+  move: (s, h) => h === 0 ? `Item of ${s}: into a new box` : h + s === 100 ? `Item of ${s}: it completes a box` : `Item of ${s}: into a box at ${h}`, ruleSub: "The 1999 rule spreads the levels of the boxes", level: "how full the box is", item: "Item",
+  pile: "a pile = the boxes at the same level", score: "Score = sum of the squared piles; the lowest wins", choices: "Possible choices", effect: "effect on the score", option: (h, s) => h === 0 ? "New box" : h + s === 100 ? `Box at ${h}, full` : `Box at ${h}, then ${h + s}`,
+  banned: extra => `${num(extra, 1)} boxes too many`, published: " (as published)", bandSub: "Two thresholds, 2025: a tiny hole or a large one", last: "Banned holes: 2 to", over: "boxes too many, for 1,988 at least (5 lists)", bandAxis: "largest banned hole",
+  bestAt: { best: "Few items: the tightest fit", ai: "Here the AI's rule wins", squares: "Many items: the 1999 rule", two: "In between: two thresholds" }, testSub: room => `Boxes of ${room}: share above the least possible`, size: "Items to pack:",
+  laws: { weibull: "Sizes around 40", uniform: "Sizes 20 to 100" }, items: "items; each mark: 10 times more",
+  source: (law, g, a, b) => `Means of 200 simulated draws (only 10 for 100,000 items). ${law === "weibull" ? "Checked afterwards on 1,000 others, at 5,000 items: the 1999 rule uses" : "Test on 1,000 others, at 500 items: the two thresholds use"} ${percent(g, 2)} fewer boxes than the AI (95% margin: ${num(a, 2)} to ${num(b, 2)}).`,
+  before: "Previous item", after: "Next item",
+};
+document.documentElement.lang = FR ? "fr" : "en";
+for (const node of document.querySelectorAll("[data-t]")) node.textContent = T[node.dataset.t];
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---- the three rules, run here on DeepMind's items: the box each item goes to ---- */
+const C = 100, bytes = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+const draws = data.items.map(bytes), ALL = draws[0].length, RULES = ["best", "ai", "squares"], FILE = { best: "BestFit", ai: "c14", squares: "SumOfSquares" };
+const own = new Float64Array((C + 1) * (C + 1)); // FunSearch's c14 before its last line, which subtracts the box before
+for (let s = 1; s <= C; s++) for (let r = s; r <= C; r++) { const v = (r - C) ** 2 / s + r ** 2 / s ** 2 + r ** 2 / s ** 3; own[s * (C + 1) + r] = r > s ? -v : v; }
+function scan(items, ai) {
+  const rooms = new Int16Array(items.length + 2).fill(C), to = new Int16Array(items.length), open = []; let top = 0; // open: the boxes with room, in opening order
+  items.forEach((s, i) => {
+    let most = -Infinity, chosen = -1, before = 0;
+    const look = k => { const r = rooms[k]; if (r < s) return; const v = ai ? own[s * (C + 1) + r] : -r, value = ai ? v - before : v; before = v; if (chosen < 0 || value > most) { most = value; chosen = k; } };
+    for (const k of open) look(k);
+    look(top); if (ai) look(top + 1);
+    while (top <= chosen) open.push(top++);
+    rooms[chosen] -= s; to[i] = chosen; if (!rooms[chosen]) open.splice(open.indexOf(chosen), 1);
+  });
+  return to;
+}
+function change(count, s, h) { return (h ? 1 - 2 * count[h] : 0) + (h + s < C ? 1 + 2 * count[h + s] : 0); }
+function squares(items) {
+  const at = Array.from({ length: C }, () => []), count = new Int16Array(C + 1), to = new Int16Array(items.length), from = new Int16Array(items.length); let top = 0;
+  items.forEach((s, i) => {
+    let best = Infinity, chosen = 0;
+    for (let h = C - s; h >= 0; h--) if (!h || count[h]) { const d = change(count, s, h); if (d < best) { best = d; chosen = h; } }
+    const box = chosen ? at[chosen].pop() : top++; if (chosen) count[chosen]--;
+    if (chosen + s < C) { at[chosen + s].push(box); count[chosen + s]++; }
+    to[i] = box; from[i] = chosen;
+  });
+  return { to, from };
+}
+const packed = draws.map(() => null);
+function pack(d) {
+  if (!packed[d]) { const s = squares(draws[d]); packed[d] = { best: scan(draws[d], false), ai: scan(draws[d], true), squares: s.to, from: s.from }; }
+  return packed[d];
+}
+const state = { draw: 1, n: ALL, item: 1204, tab: "race", last: 21, law: "weibull", size: 5 };
+const now = {}; // for each rule, the level of every box once n items are placed
+for (const id of [...RULES, "turn"]) now[id] = { level: new Uint8Array(ALL + 2), n: 0, draw: -1, used: 0 }; // turn: the Rule tab's own
+function advance(x, to, n) {
+  if (x.draw !== state.draw || x.n > n) { x.level.fill(0); x.n = x.used = 0; x.draw = state.draw; }
+  for (; x.n < n; x.n++) { const box = to[x.n]; if (!x.level[box]) x.used++; x.level[box] += draws[state.draw][x.n]; }
+}
+function follow() { for (const rule of RULES) advance(now[rule], pack(state.draw)[rule], state.n); }
+function least() { let sum = 0; for (let i = 0; i < state.n; i++) sum += draws[state.draw][i]; return Math.ceil(sum / C); }
+function levels(rule, n) { const count = new Int16Array(C + 1), x = now[rule]; for (let k = 0; k < x.level.length; k++) if (x.level[k]) count[x.level[k]]++; return count; }
+
+/* ---- words that follow the settings ---- */
+const dirty = {}, fill = (id, at) => { const e = $(id); e.style.setProperty("--at", (at - e.min) / (e.max - e.min) * 100 + "%"); e.value = at; };
+function texts() {
+  follow(); const min = least(), used = RULES.map(rule => now[rule].used), fewest = Math.min(...used), first = RULES.filter((_, i) => used[i] === fewest); $("race-sub").textContent = T.raceSub(min);
+  $("winner").textContent = first.length > 1 ? T.tie : T.wins[first[0]];
+  RULES.forEach((rule, i) => {
+    const lane = $("lane-" + rule), [, count, extra] = lane.querySelector("p").children; lane.classList.toggle("wins", used[i] === fewest);
+    count.textContent = T.boxes(used[i]); extra.textContent = T.extra(used[i] - min); $("c-" + rule).ariaLabel = `${T[rule]}: ${count.textContent}, ${extra.textContent}`;
+  });
+  for (const [id, n] of [["n-race", state.n], ["n-holes", state.n], ["n-rule", state.item]]) { fill(id, n); $(id).labels[0].querySelector("b").textContent = T.of(n, ALL); $(id).setAttribute("aria-valuetext", T.of(n, ALL)); }
+  $("next-draw").textContent = T.draw(state.draw + 1); $("next-draw").ariaLabel = `${T.draw(state.draw + 1)}. ${T.nextDraw}`;
+  const small = Object.fromEntries(RULES.map(rule => [rule, levels(rule).slice(90, 100).reduce((a, v) => a + v, 0)]));
+  $("small").textContent = T.small(small.best); $("c-holes").ariaLabel = RULES.map(rule => `${T[rule]}: ${T.smallKey(now[rule].used, small[rule])}`).join("; "); state.small = small;
+  step(); for (const id of ["race", "holes", "rule"]) dirty[id] = true;
+}
+/* one decision of the 1999 rule: the levels before item n, its choices, the one it takes */
+let turn = null;
+function step() {
+  advance(now.turn, pack(state.draw).squares, state.item);
+  const i = state.item - 1, s = draws[state.draw][i], from = pack(state.draw).from[i], count = levels("turn");
+  if (from + s < C) count[from + s]--; else count[C]--; if (from) count[from]++; count[0] = 0;
+  const choices = []; for (let h = C - s; h >= 0; h--) if (!h || count[h]) choices.push([h, change(count, s, h)]);
+  choices.sort((a, b) => a[1] - b[1] || b[0] - a[0]);
+  const shown = choices.slice(0, 3); if (choices.length > 3) shown.push(choices.at(-1));
+  turn = { s, from, count, choices, shown };
+  $("move").textContent = T.move(s, from);
+  const most = Math.max(...shown.map(c => Math.abs(c[1])), 1), rows = $("options").children;
+  for (let k = 0; k < 4; k++) {
+    const [name, bar, value] = rows[k].children, c = shown[k]; rows[k].style.visibility = c ? "" : "hidden"; if (!c) continue;
+    rows[k].className = k ? "" : "taken"; name.textContent = T.option(c[0], s); value.textContent = (c[1] > 0 ? "+" : c[1] < 0 ? "−" : "") + num(Math.abs(c[1]));
+    const wide = Math.abs(c[1]) / most * 44; bar.firstElementChild.style.cssText = c[1] < 0 ? `right:100%;width:${wide}px` : `left:0;width:${wide}px`;
+  }
+  $("c-rule").ariaLabel = `${$("move").textContent}. ${T.effect}: ${choices[0][1]}`;
+}
+for (let k = 0; k < 4; k++) { const row = document.createElement("div"); row.innerHTML = "<span></span><i><s></s></i><b></b>"; $("options").append(row); }
+const LEAST = data.least.reduce((a, v) => a + v, 0) / 5, over = rule => data.bins[FILE[rule]].reduce((a, v) => a + v, 0) / 5 - LEAST;
+function bandTexts() {
+  fill("last", state.last); $("last").labels[0].querySelector("b").textContent = state.last + (state.last === 21 ? T.published : ""); $("banned").textContent = T.banned(data.band[state.last] - LEAST);
+  $("c-band").ariaLabel = `${$("banned").textContent}. ${T.ai} ${num(over("ai"), 1)}, ${T.squares} ${num(over("squares"), 1)}`; dirty.band = true;
+}
+const SIZES = Object.keys(data.sizes.weibull).map(Number), KEYS = ["best", "ai", "two", "squares"], INK = { best: "#6b7686", ai: "#b45500", two: "#0b7f55", squares: "#1467d8" };
+function testTexts() {
+  const at = data.sizes[state.law][SIZES[state.size]], first = KEYS.reduce((a, b) => at[b] < at[a] ? b : a);
+  $("best-at").textContent = T.bestAt[first]; $("best-at").style.color = INK[first]; $("size").max = SIZES.length - 1; fill("size", state.size);
+  $("size").labels[0].querySelector("b").textContent = num(SIZES[state.size]); $("size").setAttribute("aria-valuetext", num(SIZES[state.size]));
+  for (const law in T.laws) { $("law-" + law).textContent = T.laws[law]; $("law-" + law).setAttribute("aria-pressed", law === state.law); }
+  $("test-sub").textContent = T.testSub(state.law === "weibull" ? 100 : 150); $("source").textContent = T.source(state.law, ...data.saved[state.law]).replace(/(\d) (000)/g, "$1\u202f$2"); $("c-test").ariaLabel = KEYS.map(k => `${T[k]} ${percent(at[k], 2)}`).join(", "); dirty.test = true;
+}
+
+/* ---- canvases: sized when the window changes, and only then ---- */
+const sizes = new Map();
+function pen(id) {
+  const canvas = $(id), ratio = Math.min(2, devicePixelRatio || 1);
+  if (!sizes.has(id)) { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w) return null; sizes.set(id, [w, h]); canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
+  const [w, h] = sizes.get(id), c = canvas.getContext("2d"); c.setTransform(ratio, 0, 0, ratio, 0, 0); c.clearRect(0, 0, w, h); return [c, w, h];
+}
+const say = (c, text, x, y, { size = 13, weight = 400, fill = "#5a6576", align = "left" } = {}) => { c.font = `${weight} ${size}px system-ui, sans-serif`; c.fillStyle = fill; c.textAlign = align; c.fillText(text, x, y); };
+const REDS = Array.from({ length: C }, (_, hole) => { const k = Math.min(1, hole / 30); return `rgb(${[[245, 210], [193, 51], [186, 38]].map(([a, b]) => Math.round(a + (b - a) * k))})`; });
+const MOST = Math.max(...Object.values(data.bins).flat());
+
+function drawRace() {
+  for (const rule of RULES) {
+    const p = pen("c-" + rule); if (!p) return true; const [c, w, h] = p;
+    let columns = 1, side = 0; for (let n = 20; n < 400; n++) { const cell = Math.min(w / n, h / Math.ceil(MOST / n)); if (cell > side) { side = cell; columns = n; } }
+    const wide = w / columns, tall = h / Math.ceil(MOST / columns), gap = side > 5 ? 1 : .6, { level } = now[rule], groups = new Map();
+    for (let k = 0; k < MOST; k++) { const ink = level[k] === C ? "#cfd8e6" : level[k] ? REDS[C - level[k]] : "#f5f7fa"; if (!groups.has(ink)) groups.set(ink, []); groups.get(ink).push(k); }
+    for (const [ink, list] of groups) { c.fillStyle = ink; for (const k of list) c.fillRect(k % columns * wide, Math.floor(k / columns) * tall, wide - gap, tall - gap); }
+  }
+}
+function bars(c, count, x, y, w, h, most, ink) { // boxes by hole, 1 to 60
+  const step = w / 60; for (let hole = 1; hole <= 60; hole++) { const tall = Math.min(1, count[C - hole] / most) * h; if (tall) { c.fillStyle = ink(hole); c.fillRect(x + (hole - 1) * step, y + h - Math.max(1.5, tall), step - 1, Math.max(1.5, tall)); } }
+  c.fillStyle = "#c3ccd9"; c.fillRect(x, y + h, w, 1);
+}
+let ceiling = 0; // the tallest pile of the whole history, so that the axis never moves
+function tallest() { const keep = state.n; ceiling = 0; state.n = ALL; follow(); for (const rule of RULES) ceiling = Math.max(ceiling, ...levels(rule).slice(1, C)); state.n = keep; follow(); }
+function drawHoles() {
+  const p = pen("c-holes"); if (!p) return true; const [c, w, h] = p, foot = 34, each = (h - foot) / 3;
+  RULES.forEach((rule, i) => {
+    const y = i * each; say(c, rule === "ai" ? T.aiRule : T[rule], 0, y + 16, { size: 15, fill: "#141a24", weight: 650 }); say(c, T.smallKey(now[rule].used, state.small[rule]), w, y + 16, { align: "right", fill: "#d23326", weight: 650 });
+    c.fillStyle = "#fdf0ee"; c.fillRect(0, y + 24, w / 6, each - 34);
+    bars(c, levels(rule), 0, y + 24, w, each - 34, ceiling, hole => hole <= 10 ? "#d23326" : "#8c99ab");
+  });
+  for (const hole of [1, 10, 20, 30, 40, 50, 60]) say(c, hole, (hole - .5) * w / 60, h - 20, { align: hole === 60 ? "right" : hole === 1 ? "left" : "center" });
+  say(c, T.axis, w / 2, h - 3, { align: "center" });
+}
+function drawRule(dt, time) {
+  const p = pen("c-rule"); if (!p) return true; const [c, w, h] = p, foot = 36, up = 30, ph = h - foot - up, X = v => v / C * (w - 2) + 1, step = (w - 2) / C;
+  const { s, from, count } = turn, most = Math.max(4, ...count.slice(1, C)), unit = Math.min(ph / (most + 2), 30), to = from + s, base = up + ph;
+  for (let l = 1; l < C; l++) for (let k = 0; k < count[l]; k++) { c.fillStyle = l === from && k === count[l] - 1 ? "#1467d8" : "#b9c4d3"; c.fillRect(X(l) - step / 2, base - (k + 1) * unit, Math.max(1.5, step - .7), unit - 1); }
+  c.fillStyle = "#c3ccd9"; c.fillRect(0, base, w, 1);
+  const land = base - ((to < C ? count[to] : 0) + 1) * unit, k = calm ? 1 : Math.min(1, (time % 2.4) / 1.1), ease = 1 - (1 - k) ** 3, a = X(from), b = X(to), start = base - (from ? count[from] : 0) * unit, x = a + (b - a) * ease, y = start + (land - start) * ease - Math.sin(Math.PI * ease) * 22;
+  c.strokeStyle = "#b45500"; c.lineWidth = 2; c.setLineDash([3, 4]); c.beginPath(); for (let j = 0; j <= 24; j++) { const q = j / 24; c.lineTo(a + (b - a) * q, start + (land - start) * q - Math.sin(Math.PI * q) * 22); } c.stroke(); c.setLineDash([]);
+  c.fillStyle = "#f0881a"; c.fillRect(x - Math.max(5, step) / 2, y, Math.max(5, step), Math.max(5, unit - 1));
+  say(c, `+${s}`, Math.max(14, Math.min(w - 14, (a + b) / 2)), Math.max(14, (start + land) / 2 - 32), { size: 15, weight: 700, fill: "#b45500", align: "center" });
+  for (const v of [0, 25, 50, 75, 100]) say(c, v, X(v), base + 16, { align: v === 0 ? "left" : v === 100 ? "right" : "center" });
+  say(c, T.level, w / 2, h - 3, { align: "center" }); say(c, T.pile, 0, 12);
+  return !calm;
+}
+let shown = state.last;
+function drawBand(dt) {
+  const p = pen("c-band"); if (!p) return true; const [c, w, h] = p, left = 26, up = 26, foot = 38, pw = w - left - 12, ph = h - up - foot, X = v => left + (v - 2) / 38 * pw, Y = v => up + ph * (1 - Math.min(v, 80) / 80);
+  const gap = state.last - shown; shown += calm ? gap : gap * Math.min(1, dt * 16); if (Math.abs(gap) < .01) shown = state.last;
+  say(c, T.over, 0, 12);
+  for (const v of [0, 20, 40, 60, 80]) { c.fillStyle = "#e4e9f0"; c.fillRect(left, Y(v), pw, 1); say(c, v, left - 6, Y(v) + 4.5, { align: "right" }); }
+  const value = v => { const a = Math.floor(v), b = Math.min(40, a + 1); return data.band[a] - LEAST + (data.band[b] - data.band[a]) * (v - a); };
+  c.save(); c.beginPath(); c.rect(left, up - 4, pw + 6, ph + 8); c.clip(); c.strokeStyle = INK.two; c.lineWidth = 3; c.lineJoin = "round"; c.beginPath(); for (let v = 2; v <= 40; v++) { const y = up + ph * (1 - (data.band[v] - LEAST) / 80); c.lineTo(X(v), y); } c.stroke(); c.restore();
+  const lines = [["ai", over("ai"), -7], ["squares", over("squares"), 17]];
+  for (const [rule, v, shift] of lines) { c.strokeStyle = INK[rule]; c.lineWidth = 2; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(left, Y(v)); c.lineTo(left + pw, Y(v)); c.stroke(); c.setLineDash([]); say(c, `${rule === "ai" ? T.aiShort : T[rule]}${FR ? " :" : ":"} ${num(v, 1)}`, left + 4, Y(v) + shift, { fill: INK[rule], weight: 650 }); }
+  for (const v of [2, 10, 20, 30, 40]) say(c, v, X(v), h - 21, { align: "center" }); say(c, T.bandAxis, left + pw / 2, h - 3, { align: "center" });
+  const x = X(shown), y = Y(value(shown)); c.fillStyle = "rgba(20,26,36,.18)"; c.beginPath(); c.arc(x, y + 2, 14, 0, 7); c.fill(); c.fillStyle = "#fff"; c.strokeStyle = INK.two; c.lineWidth = 6; c.beginPath(); c.arc(x, y, 11, 0, 7); c.fill(); c.stroke();
+  return shown !== state.last;
+}
+const drawn = Object.fromEntries(KEYS.map(k => [k, SIZES.map(n => data.sizes.weibull[n][k])]));
+function drawTest(dt) {
+  const p = pen("c-test"); if (!p) return true; const [c, w, h] = p, left = 38, right = 116, up = 10, foot = 34, pw = w - left - right, ph = h - up - foot, top = Math.log(30), low = Math.log(.025);
+  const X = i => left + (Math.log(SIZES[i]) - Math.log(100)) / Math.log(1000) * pw, Y = v => up + ph * (top - Math.log(v)) / (top - low); let moving = false;
+  for (const v of [.1, 1, 10]) { c.fillStyle = "#e4e9f0"; c.fillRect(left, Y(v), pw, 1); say(c, percent(v, v < 1 ? 1 : 0), left - 5, Y(v) + 4.5, { align: "right" }); }
+  for (const n of [100, 1000, 10000, 100000]) say(c, num(n), X(SIZES.indexOf(n)), h - 20, { align: "center" }); say(c, T.items, left + pw / 2, h - 3, { align: "center" });
+  c.fillStyle = "#e8eef7"; c.fillRect(X(state.size) - 7, up, 14, ph);
+  for (const k of KEYS) {
+    SIZES.forEach((n, i) => { const goal = data.sizes[state.law][n][k], gap = Math.log(goal / drawn[k][i]); drawn[k][i] *= Math.exp(calm ? gap : gap * Math.min(1, dt * 14)); if (Math.abs(gap) > .003) moving = true; else drawn[k][i] = goal; });
+    c.strokeStyle = c.fillStyle = INK[k]; c.lineWidth = k === "squares" ? 3.5 : 2.2; c.lineJoin = "round"; c.beginPath(); drawn[k].forEach((v, i) => c.lineTo(X(i), Y(v))); c.stroke();
+    drawn[k].forEach((v, i) => { c.beginPath(); c.arc(X(i), Y(v), i === state.size ? 5.5 : 2.6, 0, 7); c.fill(); });
+  }
+  // the four figures at the chosen size, best first, in a column of their own
+  const at = data.sizes[state.law][SIZES[state.size]];
+  [...KEYS].sort((a, b) => at[a] - at[b]).forEach((k, i) => { const y = up + 16 + i * Math.min(54, ph / 4); say(c, T[k].split(",")[0], w - right + 12, y, { fill: INK[k], weight: 650 }); say(c, percent(at[k], 2), w - right + 12, y + 20, { fill: INK[k], weight: 700, size: 18 }); });
+  return moving;
+}
+
+/* ---- time ---- */
+let last = 0, playing = null;
+const icon = () => { $("go").innerHTML = `<svg viewBox="0 0 18 18" aria-hidden="true"><path d="${playing ? "M4 2h4v14H4zM10 2h4v14h-4z" : "M4 2v14l12-7z"}"/></svg>`; $("go").ariaLabel = playing ? T.pause : T.play; };
+function frame(ms) {
+  const dt = Math.min(.05, (ms - last) / 1000); last = ms;
+  if (playing) {
+    playing.from ??= ms; const k = Math.min(1, (ms - playing.from) / playing.long); state.n = Math.max(1, Math.round(playing.start + (ALL - playing.start) * k)); if (k === 1) { playing = null; icon(); } texts();
+  }
+  const draw = { race: drawRace, holes: drawHoles, rule: () => drawRule(dt, ms / 1000), band: () => drawBand(dt), test: () => drawTest(dt) }[state.tab];
+  if (dirty[state.tab]) dirty[state.tab] = draw();
+  requestAnimationFrame(frame);
+}
+addEventListener("resize", () => { sizes.clear(); for (const id of ["race", "holes", "rule", "band", "test"]) dirty[id] = true; });
+const play = long => { const start = state.n >= ALL ? 1 : state.n; playing = { start, long: long * (ALL - start) / ALL }; icon(); };
+
+/* ---- hands ---- */
+const pick = n => { state.item = Math.max(1, Math.min(ALL, n)); texts(); };
+const place = n => { playing = null; icon(); state.n = Math.max(1, Math.min(ALL, n)); texts(); };
+for (const id of ["n-race", "n-holes", "n-rule"]) { $(id).min = 1; $(id).max = ALL; $(id).addEventListener("input", event => id === "n-rule" ? pick(+event.target.value) : place(+event.target.value)); }
+$("go").addEventListener("click", () => { if (playing) { playing = null; icon(); } else play(7000); });
+$("next-draw").addEventListener("click", () => { state.draw = (state.draw + 1) % 5; tallest(); texts(); });
+for (const id of ["before", "after"]) { $(id).ariaLabel = T[id]; $(id).addEventListener("click", () => pick(state.item + (id === "after" ? 1 : -1))); }
+$("last").addEventListener("input", event => { state.last = +event.target.value; bandTexts(); });
+$("size").addEventListener("input", event => { state.size = +event.target.value; testTexts(); });
+for (const law of ["weibull", "uniform"]) $("law-" + law).addEventListener("click", () => { state.law = law; testTexts(); });
+
+/* ---- tabs ---- */
+const tabs = [...document.querySelectorAll("[role=tab]")];
+function show(tab) {
+  state.tab = tab.getAttribute("aria-controls"); if (playing && state.tab !== "race") place(ALL);
+  for (const other of tabs) { const on = other === tab; other.setAttribute("aria-selected", on); other.tabIndex = on ? 0 : -1; $(other.getAttribute("aria-controls")).hidden = !on; }
+  dirty[state.tab] = true;
+}
+tabs.forEach((tab, i) => { tab.addEventListener("click", () => show(tab)); tab.addEventListener("keydown", event => { const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key]; if (move) { const next = tabs[(i + move + tabs.length) % tabs.length]; show(next); next.focus(); } }); });
+
+tallest(); show(tabs[0]); texts(); bandTexts(); testTexts(); icon(); if (!calm) play(3000);
+requestAnimationFrame(frame);
+
+/* ---- the page against the results file: the boxes of every rule on the five draws ---- */
+setTimeout(() => {
+  const off = [];
+  draws.forEach((items, d) => { const all = pack(d); for (const rule of RULES) { const used = new Set(all[rule]).size, want = data.bins[FILE[rule]][d]; if (used !== want) off.push(`draw ${d + 1}, ${rule}: ${used} against ${want}`); } });
+  if (off.length) document.title = `This page and results/ disagree: ${off.join("; ")}`;
+  document.documentElement.dataset.check = off.length ? off.join("; ") : "15 counts equal";
+}, 3500);
+</script>
+</html>

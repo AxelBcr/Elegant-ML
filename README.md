@@ -8,7 +8,7 @@
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8A63D2)](plugins/elegant-ml)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)](https://www.python.org/)
 [![uv](https://img.shields.io/badge/deps-uv-DE5FE9)](https://github.com/astral-sh/uv)
-[![Cases](https://img.shields.io/badge/cases-12-2E7D32)](cases/README.md)
+[![Cases](https://img.shields.io/badge/cases-13-2E7D32)](cases/README.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 [Install](#install) · [Quickstart](#quickstart) · [How it works](#how-it-works) · [The rubric](#what-counts-as-elegant) ·
@@ -33,7 +33,7 @@ baseline, and rerun it on public data until the claim holds or breaks.
   again from the reproduction.
 - **Reproductions anyone can rerun**: one uv project per case, hash-checked public data, baselines first,
   parameter-recovery tests on simulated data, a run record per run and a lint.
-- **Twelve published cases** with their verdicts, the six that did not reproduce included.
+- **Thirteen published cases** with their verdicts, the seven that did not reproduce included.
 - **Two trials of the plugin itself** against a hand-written brief, published with their grades, the lost one included.
 
 ## Install
@@ -142,6 +142,7 @@ and the candidates that never became cases are in [cases/DROPPED.md](cases/DROPP
 | Case | Elegant candidate against its rival | Verdict | Verified | Finding |
 |---|---|---|---|---|
 | [inventory-sde-vs-xgboost-cqr](cases/inventory-sde-vs-xgboost-cqr/README.md) | seasonal OU SDE against XGBoost plus CQR, same Bellman step | not reproduced | 7/14 | XGBoost plus CQR costs 6.19M against 11.17M; a base-stock policy tuned on cost scores 9/14 |
+| [bin-packing-two-thresholds](cases/bin-packing-two-thresholds/README.md) | two whole numbers against the packing rules FunSearch evolved | not reproduced | 11/14 | fixed in advance, the two numbers tie FunSearch on 5,000 items; Sum-of-Squares, a 1999 rule with nothing to set, uses 0.16 percent fewer bins |
 | [etas-vs-neural-point-processes](cases/etas-vs-neural-point-processes/README.md) | ETAS, nine parameters, against five neural point processes | partly reproduced | 9/14 | ETAS leads AutoSTPP by 1.06 nats per event, mostly from its long memory of past events |
 | [garch-evt-tail-risk](cases/garch-evt-tail-risk/README.md) | GARCH filter plus a generalised Pareto tail for VaR and ES | reproduced | 8/14 | violation counts match the paper in 24 of 24 cells; the volatility filter does most of the work |
 | [intermittent-demand-metric-decides](cases/intermittent-demand-metric-decides/README.md) | quantile fit at the critical fractile against pooled regression | not reproduced | 7/14 | the quantile fit costs 4.7 percent more in stock decisions |

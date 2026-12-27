@@ -42,5 +42,81 @@
   1978,
   1986,
   1980
- ]
+ ],
+ "hindsight_nearest": {
+  "rule": {
+   "bins": 2021.375,
+   "excess": 0.6008,
+   "mean_saved": 3.3719,
+   "median_saved": 3.3697
+  },
+  "rivals": {
+   "BestFit": {
+    "bins": 2091.922,
+    "excess": 4.1118,
+    "mean_saved": 0.0,
+    "median_saved": 0.0,
+    "gap": 3.3724,
+    "low": 3.361,
+    "high": 3.3838,
+    "fewer": 1.0,
+    "equal": 0.0
+   },
+   "FirstFit": {
+    "bins": 2098.875,
+    "excess": 4.4578,
+    "mean_saved": -0.3324,
+    "median_saved": -0.3347,
+    "gap": 3.6925,
+    "low": 3.6819,
+    "high": 3.703,
+    "fewer": 1.0,
+    "equal": 0.0
+   },
+   "WorstFit": {
+    "bins": 2271.744,
+    "excess": 13.0612,
+    "mean_saved": -8.5962,
+    "median_saved": -8.6014,
+    "gap": 11.021,
+    "low": 11.0054,
+    "high": 11.0364,
+    "fewer": 1.0,
+    "equal": 0.0
+   },
+   "SumOfSquares": {
+    "bins": 2020.811,
+    "excess": 0.5727,
+    "mean_saved": 3.3989,
+    "median_saved": 3.3923,
+    "gap": -0.0279,
+    "low": -0.034,
+    "high": -0.0218,
+    "fewer": 0.292,
+    "equal": 0.196
+   },
+   "c14": {
+    "bins": 2023.833,
+    "excess": 0.7231,
+    "mean_saved": 3.2544,
+    "median_saved": 3.2549,
+    "gap": 0.1215,
+    "low": 0.1121,
+    "high": 0.1308,
+    "fewer": 0.733,
+    "equal": 0.112
+   },
+   "EoH": {
+    "bins": 2024.329,
+    "excess": 0.7478,
+    "mean_saved": 3.2307,
+    "median_saved": 3.2366,
+    "gap": 0.1459,
+    "low": 0.1388,
+    "high": 0.153,
+    "fewer": 0.872,
+    "equal": 0.09
+   }
+  }
+ }
 }

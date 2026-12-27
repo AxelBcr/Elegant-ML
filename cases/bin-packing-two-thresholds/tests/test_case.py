@@ -34,8 +34,9 @@ def test_c14_agrees_with_deepminds_loop():
     assert fast.tolist() == [used_by_skeleton(x, rules.c14) for x in instances]
 
 
-def squares_by_hand(items, capacity):
+def squares_by_hand(items, capacity, weight=None, penalty=0):
     """Sum-of-Squares by trying every bin and recounting the levels, the definition word for word."""
+    weight = np.ones(capacity + 1) if weight is None else weight
     bins = []
     for item in items:
         options = []
@@ -44,8 +45,8 @@ def squares_by_hand(items, capacity):
             if level + item > capacity:
                 continue
             after = [*bins[:k], level + item, *bins[k + 1:]]
-            counts = np.bincount([b for b in after if b < capacity], minlength=1)
-            options.append(((counts.astype(int) ** 2).sum(), -level, k))
+            counts = np.bincount([b for b in after if b < capacity], minlength=capacity + 1).astype(int)
+            options.append(((weight * (counts**2 + penalty * counts)).sum(), -level, k))
         k = min(options)[2]
         bins[k:k + 1] = [(bins[k] if k < len(bins) else 0) + item]
     return len(bins)
@@ -54,6 +55,15 @@ def squares_by_hand(items, capacity):
 def test_sum_of_squares_agrees_with_its_definition():
     instances = draws.draw("weibull", 4, 120, split="development")
     assert pack.squares(instances, CAPACITY, np.ones(CAPACITY + 1)).tolist() == [squares_by_hand(x, CAPACITY) for x in instances]
+
+
+def test_weighted_squares_agree_with_their_definition():
+    weight = 2.0 ** -(np.arange(151) % 5)  # powers of two, so that sums are exact and ties are true ties
+    dead = np.ones(151)
+    dead[draws.dead_ends("uniform")] = 2.0**30
+    instances = draws.draw("uniform", 4, 80, split="development")
+    for w, penalty in ((weight, 4), (dead, 0)):
+        assert pack.squares(instances, 150, w, float(penalty)).tolist() == [squares_by_hand(x, 150, w, penalty) for x in instances]
 
 
 def test_levels_no_items_can_complete():

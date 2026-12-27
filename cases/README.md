@@ -9,6 +9,7 @@ an "At a glance" card; candidates that never became cases are listed with the st
 | Case | Domain | Status | Claimed | Verified | Updated |
 |---|---|---|---|---|---|
 | [Forecast accuracy versus decision cost: XGBoost + CQR against a seasonal OU SDE](inventory-sde-vs-xgboost-cqr/README.md) | inventory control | not-reproduced | 6/14 | 7/14 | 2026-12-17 |
+| [Two whole numbers against FunSearch: online bin packing](bin-packing-two-thresholds/README.md) | online decisions (packing) | not-reproduced | 7/14 | 11/14 | 2026-12-27 |
 | [ETAS, a nine-parameter Hawkes process, against five neural point processes for earthquake forecasting](etas-vs-neural-point-processes/README.md) | earthquake forecasting | partly-reproduced | 11/14 | 9/14 | 2026-12-20 |
 | [Tail risk from a theorem: a GARCH filter plus a generalised Pareto tail for VaR and expected shortfall](garch-evt-tail-risk/README.md) | financial risk measurement | reproduced | 10/14 | 8/14 | 2026-12-17 |
 | [The error metric picks the winner on intermittent spare-parts demand](intermittent-demand-metric-decides/README.md) | intermittent demand and inventory | not-reproduced | 4/14 | 7/14 | 2026-12-17 |

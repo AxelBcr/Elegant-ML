@@ -207,19 +207,22 @@ def part_size():
     return out
 
 
+def with_hindsight(law, instances):
+    """The two integers picked for every instance after seeing it, against every rival."""
+    _, capacity, _ = draws.LAWS[law]
+    then = PUBLISHED[law][2]
+    rule = np.min([two(instances, capacity, a, last, then) for a in range(11) for last in range(a, 41)], axis=0)
+    return summary(rule, rivals(law, instances, capacity), instances, capacity)
+
+
 def part_hindsight():
-    """Run because targets were missed (sheet, key claim): the two integers picked for every instance after seeing it."""
-    out = {}
-    for law, (_, _, then) in PUBLISHED.items():
-        _, capacity, _ = draws.LAWS[law]
-        instances = draws.draw(law, 1000)
-        rule = np.min([two(instances, capacity, a, last, then) for a in range(11) for last in range(a, 41)], axis=0)
-        out[law] = summary(rule, rivals(law, instances, capacity), instances, capacity)
-    return out
+    """Run because targets were missed (sheet, key claim)."""
+    return {law: with_hindsight(law, draws.draw(law, 1000)) for law in PUBLISHED}
 
 
 def part_post_hoc():
-    """After the results: Sum-of-Squares against FunSearch's c14 directly, on the test draws and on DeepMind's own five."""
+    """After the results: Sum-of-Squares against c14, on the test draws and on DeepMind's own five; and, asked by the
+    judge, the choice with hindsight on sizes rounded to the nearest integer."""
     _, capacity, _ = draws.LAWS["weibull"]
     public = json.loads((DATA / "instances.json").read_text(encoding="utf-8"))["Weibull 5k"]
     public = np.array([x["items"] for x in public])
@@ -228,7 +231,8 @@ def part_post_hoc():
     return {"squares_against_c14": gap(drawn["SumOfSquares"], drawn["c14"]),
             "squares_against_best_fit": gap(drawn["SumOfSquares"], drawn["BestFit"]),
             "deepmind_instances": {k: own[k].tolist() for k in ("SumOfSquares", "c14", "BestFit")},
-            "deepmind_lower_bounds": np.ceil(public.sum(1) / capacity).astype(int).tolist()}
+            "deepmind_lower_bounds": np.ceil(public.sum(1) / capacity).astype(int).tolist(),
+            "hindsight_nearest": with_hindsight("weibull", draws.draw("weibull", 1000, nearest=True))}
 
 
 PARTS = {k.removeprefix("part_"): v for k, v in globals().items() if k.startswith("part_")}

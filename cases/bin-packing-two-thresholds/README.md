@@ -15,7 +15,7 @@ data:
   licence: Apache-2.0 (code), CC BY 4.0 (other material)
   sha256: eec45846a8661722addbb856179327cf2ede0bc502e32be4ad58a6ac54e0aca6
 score_claimed: 7/14
-score_verified: n/a
+score_verified: 11/14
 rubric: 0.2.0
 plugin_version: 0.5.0
 updated: 2026-12-27
@@ -26,21 +26,24 @@ updated: 2026-12-27
 ## At a glance
 
 - **Verdict**: not-reproduced (simplification: BASE gate)
-- **Score**: verified n/a; claimed 7/14; rubric 0.2.0
+- **Score**: verified 11/14; claimed 7/14; rubric 0.2.0
 - **Deciding choice**: when the two integers are chosen; flips if they are chosen again for every instance after seeing it (tested by rerun)
 - **Regime**: independent items from a known law, 5,000 items (Weibull) or 500 (uniform), every bin stays open; laptop CPU, under four minutes
 - **Main failure**: with integers fixed in advance, the rule ties FunSearch's c14: gap 0.008 % [-0.0001, 0.0171], where the source reports 0.12 %
-- **Checks**: script lint pending; judge pending
+- **Checks**: script lint 0.5.0 clean 2026-12-27; judge verified 2026-12-27
 
 ## In one paragraph
 
 Items arrive one by one and each must go into a bin at once. In 2023 DeepMind's FunSearch had a language model evolve
 packing rules that beat Best Fit; a 2025 paper answered with a rule of two whole numbers and reported that it beats them.
 With the two numbers fixed in advance, none of the paper's five gaps comes back within tolerance; with the numbers chosen
-again for each instance after seeing it, all five do. The stronger rival was older: Sum-of-Squares, a 1999 rule with
-nothing to set, uses fewer bins than FunSearch's c14 and than the two thresholds on the 5,000-item Weibull problem, on
-1,000 new instances and on average over DeepMind's own five. It needs many items: on the 500-item uniform problem it comes
-after Best Fit, and the two thresholds win.
+again for each instance after seeing it, all five do. An older rule was missing from the comparison: Sum-of-Squares, from
+1999, with nothing to set, uses fewer bins than FunSearch's c14 and than the two thresholds on the 5,000-item Weibull
+problem, on 1,000 new instances and on average over DeepMind's own five. It needs many items: on the 500-item uniform
+problem it comes after Best Fit, and the two thresholds win.
+
+In pictures: [a page to play with](report/play.html), to download and open. It packs DeepMind's own items with three of the
+rules, live.
 
 ## The problem
 
@@ -63,7 +66,7 @@ For an item of size $s$ and a bin with room $r$, look at the hole that would be 
 
 Published integers: $a = 1$, $b = 21$ (worst fit) for the Weibull items; $a = 5$, $b = 24$ (first fit) for the uniform.
 
-**The rule that wins here, Sum-of-Squares.** With $N(h)$ the number of open bins filled to level $h$ and $C$ the capacity,
+**The older rule, Sum-of-Squares.** With $N(h)$ the number of open bins filled to level $h$ and $C$ the capacity,
 put each item where $\sum_{0<h<C} N(h)^2$ ends smallest; ties go to the highest level. The square makes a tall pile of
 bins at one level expensive, so the open bins stay spread over all levels, and most items soon find a bin they fill
 exactly. No number to set, no knowledge of the size law. Csirik et al. prove that, as items grow, its waste stays small
@@ -81,8 +84,22 @@ against their number on every discrete law where the best packing's does.
 
 ## Why it is elegant
 
-Claimed pass, from the source alone (`reviews/choices-review.md`): 7/14, verdict "unverified". The verified pass is
-pending.
+Claimed pass, from the source alone (`reviews/choices-review.md`): 7/14. Verified pass, by an independent judge after the
+runs (`reviews/judge.md`):
+
+| Criterion | Claimed | Verified | Evidence |
+|---|---|---|---|
+| GOAL | 2 | 2 | the integers are searched on the judged count of bins |
+| THEORY | 1 | 1 | a mechanism in words, supported by the ablation; the thresholds come from a search |
+| PARAMS | 1 | 2 | two integers, stable over 200 resamples |
+| READ | 2 | 2 | every placement follows from three cases |
+| BASE | 0 | 0 | loses to a Sum-of-Squares variant on Weibull |
+| COST | 1 | 2 | public data, scripted, minutes on a desktop CPU |
+| UNC | 0 | 2 | the interval this case built covers 96.0 and 95.8 % for 95 % announced |
+
+Total 11/14, verdict **simplification**: BASE at 0 caps it. Against the source's own family of rivals, without any
+Sum-of-Squares, BASE would be 1 and the total 12/14. UNC belongs to this case; the published rule gives no forecast, and
+counts 9/14 with UNC at 0.
 
 ## Results
 
@@ -98,14 +115,22 @@ is the share of bins the rule saves against the rival, with its 95 % paired boot
 | T5, uniform, against BestFit | 2.71 % (p. 14) | 2.144 [2.104, 2.1853] | 0.20 | no |
 
 The setup itself is exact: on DeepMind's public instances the code gives the four means printed in their notebook (BestFit
-2067.0 and c14 2001.4; BestFit 212.0 and c12 207.45, `results/setup.json`).
+2067.0 and c14 2001.4; BestFit 212.0 and c12 207.45, `results/setup.json`). The source's own summaries, against BestFit,
+say the same: on Weibull the rule saves 3.180 % in mean and 3.185 % in median against 3.172 and 3.168 % for c14; on uniform
+2.145 and 2.326 % against 2.013 and 1.932 % for c12.
 
-**Why the gaps are smaller.** The source says the integers were "selected separately for each problem instance" (p. 15).
-Read as one choice per instance, made after seeing it, the five gaps come back: 0.112, 0.147, 3.281, 0.730 and 2.727
-(`results/hindsight.json`, the run the sheet sets aside for a missed target). A packer who meets the items one by one
-cannot make that choice. The authors' code was out of reach, so this explanation is the one that fits, and it is open.
+**The status is a decision taken after the results.** The frozen sheet names not-reproduced when T1 is contradicted and
+partly-reproduced when at least one target matches. Here T1 is inconclusive and none matches, a case it left out; with
+zero matches out of five the write-up takes not-reproduced.
 
-**Every rule, on the same instances** (excess over the lower bound, %):
+**A likely explanation of the smaller gaps.** The source gives one pair of integers per distribution (p. 14) and also says
+they were "selected separately for each problem instance" (p. 15), where "instance" can mean the distribution or the draw.
+Read as one choice per draw, made after seeing it, the five gaps come back within tolerance: 0.112, 0.147, 3.281, 0.730 and
+2.727 (`results/hindsight.json`, the run the sheet sets aside for a missed target). On Weibull, sizes rounded to the nearest
+integer bring them closer still (post hoc, below). A packer who meets the items one by one cannot make that choice. The
+authors' code was out of reach, so their procedure stays unconfirmed.
+
+**The rules on the same instances** (excess over the lower bound, %; WorstFit and SS' are in `results/main.json`):
 
 | Rule | Numbers to set | Weibull, 5,000 items | Uniform, 500 items |
 |---|---|---|---|
@@ -136,11 +161,11 @@ thresholds level off, because their banned band keeps losing a little space for 
 
 **Ablations** (`results/ablations.json`, share of bins the full rule saves against the cut one):
 
-- The banned band carries the gain: without it, 2.777 % more bins on Weibull and 1.949 % on uniform.
-- The tolerance on tight fits matters where few items fill a bin exactly: with exact fits only, 0.100 % on Weibull, 6.164 %
-  on uniform.
-- The order past the band matters a lot, against what the sheet expected (0.12 point): on Weibull, first fit loses 1.786 %
-  and best fit 3.924 % to worst fit with the same band.
+- The banned band carries the gain: it saves 2.777 % of the bins on Weibull and 1.949 % on uniform.
+- The tolerance on tight fits matters where few items fill a bin exactly: against exact fits only, it saves 0.100 % on
+  Weibull and 6.164 % on uniform.
+- The order past the band matters a lot, against what the sheet expected (0.12 point): on Weibull, worst fit saves 1.786 %
+  against first fit and 3.924 % against best fit, with the same band.
 - Few small items is the condition: on Uniform{1..100} the published integers use 0.854 % more bins than Best Fit; integers
   chosen again save 0.113 %.
 
@@ -149,15 +174,17 @@ banned hole), and score the same as the published ones. Over 200 resamples of th
 or 5 to 6 (uniform), and the last banned hole moves between 19 and 24, then 21 and 25 (`results/choices.json`).
 
 **Transfer** (`results/transfer.json`). Moved unchanged to Weibull(5, 60) in bins of 300, the rule saves 1.260 % on Best Fit
-and loses 0.709 % to Sum-of-Squares, which needs no change. Chosen again there (1 and 39), it saves 0.054 % on
-Sum-of-Squares. On Uniform{40..120} in bins of 250, integers chosen again save 2.355 % on the best rival.
+and loses 0.709 % to Sum-of-Squares, which needs no change. Chosen again there (1 and 39, with first fit
+past the band in place of worst fit), it saves 0.054 % on Sum-of-Squares. On Uniform{40..120}
+in bins of 250, integers chosen again save 2.355 % on the best rival.
 
 **How many bins to have ready.** An interval from 200 development instances covers 96.0 % of the 1,000 Weibull instances
 and 95.8 % of the uniform ones, for 95 % announced.
 
 **Alternatives of the sheet.** Rounding sizes to the nearest integer moves T1 to 0.027 % and opening a new bin for items too
-large for the band to 0.009 %: neither reaches the tolerance. Per instance, the rule uses fewer bins than c14 on 42 % of
-the Weibull instances and as many on 15 %.
+large for the band to 0.009 %: neither reaches the tolerance. Rounding brings one target back, T3, at 3.281 % for 3.39 %
+claimed: with that choice the status would be partly-reproduced. Per instance, T1 fails too: the rule uses fewer bins than
+c14 on 42 % of the Weibull instances, as many on 15 %, and the sheet asked for more than half.
 
 ## Reproduction
 
@@ -168,10 +195,11 @@ for p in setup main choices ablations transfer hindsight size post_hoc; do
   uv run python -m bin_packing_two_thresholds.run --part $p
 done
 uv run python -m bin_packing_two_thresholds.figures
+uv run python report/data.py    # the figures of the page
 uv run pytest
 ```
 
-About 3.5 minutes in all on 4 threads of a Ryzen 7 7700 (`results/runs.jsonl`). The fast simulator gives the same number of
+About five minutes in all on 4 threads of a Ryzen 7 7700 (`results/runs.jsonl`). The fast simulator gives the same number of
 bins as DeepMind's own loop for every rule, c14 included (`tests/`).
 
 ## Post hoc
@@ -180,13 +208,17 @@ bins as DeepMind's own loop for every rule, c14 included (`tests/`).
   [0.1505, 0.1669] on the 1,000 Weibull instances, with fewer bins on 84 % of them. On DeepMind's own five instances it
   averages 1997.4 bins against 2001.4, with fewer on four and more on one (`results/post_hoc.json`). The searches made for
   this case found no publication of that comparison.
+- 2026-12-27, asked by the judge after the results: integers chosen for each draw with hindsight, sizes rounded to the
+  nearest integer. The three Weibull gaps become 0.122 % against c14, 0.146 % against EoH and 3.372 % against BestFit, for
+  0.12, 0.15 and 3.39 % in the source (`results/post_hoc.json`). Hindsight and rounding together explain what each leaves
+  open alone.
 
 ## Lessons
 
 - Before a new rule, look for the old one: a 1999 rule with nothing to set was missing from the comparisons that made this
   problem known.
-- A number chosen after seeing the instance it is scored on is part of the score. Here it is worth about 0.1 point of 0.12
-  on one problem and 0.6 of 0.7 on the other.
+- A number chosen after seeing the instance it is scored on is part of the score. In this case's own hindsight run it is
+  worth about 0.1 point of a 0.112 gap on one problem and 0.6 of 0.730 on the other.
 - Keeping options open can be a rule by itself: spreading the open bins over all levels plans for every size without
   naming any.
 - Say how many decisions the method needs before it pays. The ranking here turns between 500 and 5,000 items.
@@ -194,8 +226,10 @@ bins as DeepMind's own loop for every rule, c14 included (`tests/`).
 ## Limits and open checks
 
 - The size law is known and constant, and every bin stays open; closing bins or a drifting law would need new runs.
-- The truncation of Weibull sizes is inferred from DeepMind's public instances (mean 39.75; truncation gives 39.68).
-- The source's WorstFit sits near Best Fit in its Fig. 10d, and 8.6 % above it here: its variant is described nowhere.
+- The truncation of Weibull sizes is inferred from DeepMind's public instances (mean 39.75, computed from the
+  fetched notebook; truncation gives 39.68). The source may have rounded (see Post hoc).
+- WorstFit uses 8.6 % more bins than Best Fit here and seems to sit near it in the source's Fig. 10d, read by eye: its
+  variant is described nowhere.
 - The interval of T1 reaches 0 by a hair; more instances would settle its sign, far below the 0.12 % claimed.
 - A published result with Sum-of-Squares on these two distributions may exist and have escaped the search.
 - The authors' code (gitlab.inria.fr) would settle how the integers were chosen.
