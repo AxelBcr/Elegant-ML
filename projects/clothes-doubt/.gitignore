@@ -1,0 +1,4 @@
+# Fetched images; trained networks.
+data/
+out/
+.pytest_tmp/

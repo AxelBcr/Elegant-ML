@@ -1,0 +1,23 @@
+[project]
+name = "clothes-doubt"
+version = "0.1.0"
+description = "One number that makes a network's doubt usable: trust it, or ask a person"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy>=2.3",
+    "scikit-learn>=1.7",
+]
+
+[project.scripts]
+clothes = "clothes_doubt.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.8,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+addopts = "--basetemp=.pytest_tmp"  # stays clear of a shared temporary folder
