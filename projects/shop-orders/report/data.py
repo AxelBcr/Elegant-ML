@@ -60,7 +60,7 @@ def main() -> None:
     held, ours = cheapest(base, sales, need)
     since = pd.DataFrame(values).expanding().mean().to_numpy()[first:last]
     pieces = {
-        "the price (4 days, by habit)": rule.cost(end_stock(4 * base, sales, need)),
+        "the price (4 days held)": rule.cost(end_stock(4 * base, sales, need)),
         "an average per product": cheapest(np.repeat(base.mean(axis=1, keepdims=True), 50, 1), sales, need)[1],
         "the last 40 days (all the past)": cheapest(since, sales, need)[1],
         "nothing (levels shaken by 5 %)": cheapest(base * draw.normal(1, 0.05, base.shape), sales, need)[1],

@@ -95,10 +95,10 @@ function draw() {
 }
 
 const later = data.test, names = { "rule of thumb": "4 days, by habit", "simple rule": "this rule" };
-$("later-title").textContent = `${later[0].rows / products} later evenings, read once: total cost, in millions`;
+$("later-title").textContent = `${later[0].rows / products} later evenings: total cost, in millions`;
 $("later").append(...later.flatMap(row => {
   const name = document.createElement("span"), bar = document.createElement("i"), value = document.createElement("b");
-  name.textContent = names[row.candidate] ?? (row.candidate.startsWith("trees") ? "boosted trees" : "8 days, by hand");
+  name.textContent = names[row.candidate] ?? (row.candidate.startsWith("trees") ? "boosted trees" : "8 days, by hand (added after)");
   bar.className = row.candidate === "simple rule" ? "ours" : "";
   bar.style.width = row.cost / Math.max(...later.map(r => r.cost)) * 100 + "%";
   value.textContent = (row.cost / 1e6).toFixed(2);
