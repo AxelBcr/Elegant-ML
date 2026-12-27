@@ -72,7 +72,8 @@ A failed or tied result gets the same report, at the same size.
 ## 4. Few words
 
 The reader sees the curve: leave out the sentence that reads it to them. Under a figure, write only what it cannot show: how
-the examples were drawn, what is simulated, the interval's kind. Name things as the user does: "8 days of the 40-day
+the examples were drawn, what is simulated, the interval's kind. Write formulas as plain text: a viewer without
+MathJax shows raw LaTeX. Name things as the user does: "8 days of the 40-day
 average" says more than "our rule", "a missing unit hurts as much as 19 unsold" more than "the price ratio".
 
 ## 5. Honest figures

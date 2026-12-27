@@ -29,8 +29,8 @@ figures.sales()
 figures.idea()
 
 # %% [markdown]
-# One more unit saves 19 when it is missing and costs 1 when it is not. The two balance at 1 evening in 20,
-# $\frac{1}{1 + 19}$, for any product. Other prices, other delivery times, same law:
+# One more unit saves 19 when it is missing and costs 1 when it is not. The two balance at 1 evening in 1 + 19, for any
+# product. Other prices, other delivery times, same law:
 
 # %%
 figures.everywhere()
