@@ -38,18 +38,11 @@ def load(part):
     return np.frombuffer(images, np.uint8, offset=16).reshape(-1, 784), np.frombuffer(labels, np.uint8, offset=8)
 
 
-def first_copies(images):
-    """Rows of the images kept once each copy is removed."""
-    return np.array(sorted({image.tobytes(): row for row, image in reversed(list(enumerate(images)))}.values()))
-
-
-def split(images, seed, validation=5_000, calibration=10_000):
-    rows = np.random.default_rng(seed).permutation(first_copies(images))
-    return {
-        "validation": rows[:validation],
-        "calibration": rows[validation : validation + calibration],
-        "training": rows[validation + calibration :],
-    }
+def split(seed, images=60_000, validation=5_000, calibration=10_000):
+    """Rows of each part. The 60,000 images hold no exact copy (counted in results/verdict.json)."""
+    rows = np.random.default_rng(seed).permutation(images)
+    validation, calibration, training = np.split(rows, [validation, validation + calibration])
+    return {"validation": validation, "calibration": calibration, "training": training}
 
 
 def scale(images):

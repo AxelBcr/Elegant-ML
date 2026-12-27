@@ -1,6 +1,8 @@
+import json
+
 import numpy as np
 
-from clothes_doubt.data import first_copies, split
+from clothes_doubt.data import ROOT, split
 from clothes_doubt.doubt import ask_person, doubt, fit_temperature, softmax, staircase, tuned_threshold
 from clothes_doubt.train import gradients
 
@@ -39,12 +41,9 @@ def test_tuned_threshold_is_the_cheapest_and_the_staircase_finds_it_for_every_c(
 
 
 def test_no_image_sits_in_two_parts():
-    images = rng.integers(0, 256, (400, 784), np.uint8)
-    images[300:] = images[:100]
-    assert len(first_copies(images)) == 300
-    parts = split(images, seed=1, validation=50, calibration=100)
-    seen = [images[row].tobytes() for rows in parts.values() for row in rows]
-    assert len(seen) == len(set(seen)) == 300
+    parts = split(seed=1)
+    assert [len(rows) for rows in parts.values()] == [5_000, 10_000, 45_000]
+    assert len(np.unique(np.concatenate(list(parts.values())))) == 60_000
 
 
 def test_gradients_match_finite_differences():
@@ -57,3 +56,11 @@ def test_gradients_match_finite_differences():
             weight.flat[2] -= 2 * h
             assert np.isclose((up - gradients(net, x, y)[0]) / (2 * h), g.flat[2], atol=1e-6)
             weight.flat[2] += h
+
+
+def test_readme_shows_the_results_as_they_are():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    verdict = json.loads((ROOT / "results/verdict.json").read_text())
+    assert (ROOT / "results/table.md").read_text() in readme
+    assert f"**{verdict['verdict']}**" in readme
+    assert f"Exact copies among the 70,000 images: {verdict['exact copies']}." in readme

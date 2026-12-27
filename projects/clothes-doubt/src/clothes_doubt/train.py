@@ -72,7 +72,7 @@ def fit(x, y, seed, sizes, epochs, log=lambda **event: None, evaluate=lambda net
 
 def train(seed):
     images, labels = load("train")
-    parts = split(images, seed)
+    parts = split(seed)
     x, y = scale(images[parts["training"]]), labels[parts["training"]]
     val, val_y = scale(images[parts["validation"]]), labels[parts["validation"]]
 
