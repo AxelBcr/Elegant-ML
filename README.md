@@ -272,6 +272,10 @@ Exceptions:
   in the file).
 - `cases/symbolic-regression-physical-laws/` is GPL-3.0 ([its LICENSE](cases/symbolic-regression-physical-laws/LICENSE)),
   because `exact.py` contains code from [SRBench](https://github.com/cavalab/srbench).
+- `projects/shop-orders/` contains sales and product names from [Online Retail II](https://doi.org/10.24432/C5CG6D)
+  (Daqing Chen, UCI Machine Learning Repository), CC BY 4.0, reduced to 50 products and daily totals.
+- `projects/clothes-doubt/` contains images from [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist),
+  MIT, © 2017 Zalando SE ([its notice](projects/clothes-doubt/README.md)).
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may
 contact Retrosheet at "www.retrosheet.org".
