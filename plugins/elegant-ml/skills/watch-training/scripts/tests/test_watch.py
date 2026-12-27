@@ -80,12 +80,24 @@ def test_an_alarm_passes_once_an_evaluation_is_clean():
     assert watch.view(a_log(**SICK["gradient_jump"]))["state"] == "Fine"
 
 
+def test_standing_alarms_come_first():
+    log = a_log(loss=lambda n: 9.0 if 50 < n < 58 else 2.3)
+    assert [(alarm["rule"], alarm["stands"]) for alarm in watch.alarms(log)] == [("no_progress", True), ("loss_grew", False)]
+
+
+class Scalar:
+    """Stands for a numpy or torch whole number."""
+
+    def item(self):
+        return 3
+
+
 def test_log_round_trip_with_nan_and_a_cut_last_line(tmp_path):
     path = tmp_path / "runs" / "a.jsonl"
     run = watch.Run(path, steps=3, classes=10)
     run.step(loss=2.3, examples=32)
     run.step(loss=float("nan"), grad_norm=float("inf"), examples=64)
-    run.eval(val_loss=-math.inf, worst=[{"id": 1, "truth": "a", "said": "b", "sure": 0.9}])
+    run.eval(val_loss=-math.inf, worst=[{"id": 1, "truth": 0, "said": Scalar(), "sure": float("nan")}])
     with path.open("a") as file:
         file.write('{"event":"step","step":3,"lo')
     strict = [json.loads(line, parse_constant=pytest.fail) for line in path.read_text().splitlines()[:-1]]
@@ -93,7 +105,8 @@ def test_log_round_trip_with_nan_and_a_cut_last_line(tmp_path):
 
     log = watch.read(path)
     assert len(log["steps"]) == 2 and math.isnan(log["steps"][1]["loss"]) and not log["ended"]
-    json.loads(watch.data(path), parse_constant=pytest.fail)
+    [example] = json.loads(watch.data(path), parse_constant=pytest.fail)["worst"]
+    assert example["truth"] == "0" and example["said"] == "3" and example["sure"] is None
 
     again = watch.Run(path, name="second")
     again.step(loss=1.0)
