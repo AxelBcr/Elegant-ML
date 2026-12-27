@@ -97,8 +97,12 @@ styles and the `chart()` helper for a page that needs one curve only.
 
 ## 4. Few words
 
-On the page: a title that answers, labels of one to four words, no paragraph. A number says its unit, and a word is the one the
-reader would use at work.
+On the page: a title that answers, one line under it that says what is looked at (who, how many, what costs 1), labels of one to
+four words, no paragraph. A word is the one the reader would use at work.
+
+A number is understood alone when its label says what is counted, out of how many, and at which moment: "errors per 1,000",
+"3.4 of 50 out of stock per evening", "validation, step 1,070". "Cost", "gap" or "at this step" send the reader back to the
+code. A total shows its sum ("cost: 307 + 10 × 12.1"), and a difference is taken between the two rounded figures beside it.
 
 The reader sees the curve: leave out the sentence that reads it to them. Under a figure, write only what it cannot show: how
 the examples were drawn, what is simulated, the interval's kind. Write formulas as plain text: a viewer without
@@ -121,3 +125,4 @@ many words, a stale page, a request to another site, a dark theme, a control wit
 yourself, at 390 pixels wide too (`look.figure` draws for that width), and use the page with a finger and with the keyboard. Look at every figure and fix what
 overlaps, is cut or needs an explanation. Last, give the page alone to someone who has not seen the work (a fresh agent if
 nobody is there) and ask three things: what to do, why it works, when to stop using it. A wrong answer is a figure to redo.
+Then ask for a table of every number on the page: what it means, read cold, before any source. Each guess is a label to redo.

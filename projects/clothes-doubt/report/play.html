@@ -19,6 +19,7 @@ input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ink); outli
 section:has(.hidden:focus-visible) .stage { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
 .kpis { flex: none; height: 50px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr) minmax(0, .9fr); gap: 6px; } .kpis b { display: block; height: 30px; line-height: 30px; font-size: 24px; letter-spacing: -.02em; white-space: nowrap; } .kpis span { display: flex; align-items: center; gap: 5px; height: 20px; font-size: 13px; color: var(--soft); white-space: nowrap; }
 .kpis i { flex: none; width: 11px; height: 11px; } i.ring { border: 2.5px solid var(--fill); border-radius: 3px; } i.red { background: var(--bad); border-radius: 3px; } i.blue { background: var(--ours); border-radius: 3px; } i.tick { height: 3px; background: var(--ink); }
+#sort .kpis, #why .kpis { grid-template-columns: max-content max-content minmax(0, 1fr); } .kpis span, #raw { font-size: min(13px, 3.34vw) !important; }
 .dials label { display: block; height: 20px; line-height: 20px; font-size: 15px; white-space: nowrap; } .dials b { color: var(--given); } .dials .ours b { color: var(--ours); }
 .dials { flex: none; }
 input[type=range] { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 44px; margin: -4px 0 0; background: none; color: var(--fill); cursor: pointer; } .ours input[type=range] { color: var(--ours); }
@@ -61,7 +62,7 @@ nav { order: 1; flex: none; display: flex; border-top: 1px solid var(--line); pa
 <section id="sort" role="tabpanel" aria-labelledby="to-sort">
   <h1 id="cut" aria-live="polite"></h1><p class="sub" data-t="shown"></p>
   <div class="stage" id="map"><canvas id="dots" role="img"></canvas></div><label class="hidden" for="chosen" data-t="chosen"></label><input class="hidden" id="chosen" type="range" min="0">
-  <div class="kpis"><div><b id="asked"></b><span><i class="ring"></i><span data-t="asked"></span></span></div><div><b id="left"></b><span><i class="red"></i><span data-t="left"></span></span></div><div><b id="cost"></b><span data-t="cost"></span></div></div>
+  <div class="kpis"><div><b id="asked"></b><span><i class="ring"></i><span data-t="asked"></span></span></div><div><b id="left"></b><span><i class="red"></i><span data-t="left"></span></span></div><div><b id="cost"></b><span id="cost-of"></span></div></div>
   <div class="dials"><label for="price"><span data-t="price"></span> <b></b></label><input id="price" type="range"></div>
 </section>
 <section id="why" role="tabpanel" aria-labelledby="to-why" hidden>
@@ -87,7 +88,7 @@ nav { order: 1; flex: none; display: flex; border-top: 1px solid var(--line); pa
 </section>
 <section id="test" role="tabpanel" aria-labelledby="to-test" hidden>
   <h1 data-t="unseen"></h1><p class="sub" data-t="against"></p>
-  <div class="facts"><div><p class="big" data-t="few"></p><b id="gain" style="color:var(--ours)"></b><p data-t="gainNote"></p><p id="gain-of"></p><p data-t="per"></p></div><div><p class="big" data-t="many"></p><b id="loss"></b><p data-t="lossWho"></p><p id="loss-of"></p><p id="loss-note"></p></div></div>
+  <div class="facts"><div><p class="big" data-t="few"></p><b id="gain" style="color:var(--ours)"></b><p data-t="gainNote"></p><p id="gain-of"></p><p data-t="per"></p></div><div><p class="big" data-t="many"></p><b id="loss"></b><p data-t="gainNote"></p><p id="loss-of"></p><p id="loss-note"></p></div></div>
   <div class="stage"><canvas id="sizes" role="img"></canvas></div>
   <p class="source" data-t="source"></p>
 </section>
@@ -96,25 +97,25 @@ const data = {"T":1.91,"heats":[1.0,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.91,2.0,2.1
 const FR = (navigator.language || "en").startsWith("fr"), $ = id => document.getElementById(id);
 const T = FR ? {
   tabSort: "Tri", tabWhy: "Doute", tabPhotos: "Photos", tabRule: "Règle", tabTest: "Test",
-  cut: p => `Relis au-dessus de <b class="given">${p}</b> de doute`, shown: "Un réseau nomme ces photos (400 sur 10 000)", asked: "relues sur 1 000", left: "erreurs laissées", cost: "coût en relectures", price: "Une erreur =", worth: n => `${n} relectures`, chosen: "Photo choisie",
-  sure: h => `Divisé par <b>${h}</b> : juste en moyenne`, bold: "Le réseau est trop sûr", shy: "Le réseau hésite trop", same: "Mêmes réponses, assurance corrigée", truth: "% de réponses justes", says: "il se dit sûr", right: "il a juste", gap: "écart", heat: "Scores divisés par", back: h => `À ${h}`,
+  cut: p => `Relis au-dessus de <b class="given">${p}</b> de doute`, shown: "Un réseau nomme ces photos (400 sur 10 000)", asked: "relues sur 1 000", left: "erreurs sur 1 000", cost: "coût", sum: (a, p, l) => `coût : ${a} + ${p} × ${l}`, price: "Une erreur =", worth: n => `${n} relectures`, chosen: "Photo choisie",
+  sure: "Le réseau annonce juste", bold: "Le réseau est trop sûr", shy: "Le réseau hésite trop", same: "10 000 photos : ce qu'il annonce, ce qu'il réussit", truth: "% de réponses justes", says: "confiance annoncée", right: "réponses justes", gap: "écart", heat: "Scores du réseau divisés par", back: h => `À ${h}`,
   axis: "se dit sûr à", count: "photos par colonne",
-  above: (n, of) => `<b class="given">${n}</b> à relire sur ${of}`, line: p => `Au-dessus du trait : plus de ${p} de doute`, caught: "erreur rattrapée", missed: "erreur laissée", opened: "Photo ouverte", close: "Fermer",
+  above: (n, of) => `<b class="given">${n}</b> à relire sur ${of}`, line: p => `Rangées par doute, le trait est à ${p}`, caught: "erreur rattrapée", missed: "erreur laissée", opened: "Photo ouverte", close: "Fermer",
   is: c => `Vrai nom : ${c}`, said: c => `Le réseau dit : ${c}`, doubtRaw: a => `Doute avant : ${a}`, doubtNow: b => `Doute corrigé : ${b}`, spot: (c, fate, d) => `${c}, ${fate.toLowerCase()} : doute ${d}`, ask: "À relire", keep: "Gardée",
-  divided: h => `÷ ${h}`, score: "score", chance: "chance", doubt: "Doute", limit: "Seuil", raw: (p, n) => `Doute avant correction : ${p}. Seuil : 1 ÷ ${n}`, before: "Photo précédente", after: "Photo suivante",
-  unseen: "Gagne à 100 photos, perd à 10 000", against: "Un seul nombre contre 8 seuils, un par prix", few: "Réglé sur 100 photos", many: "Réglé sur 10 000", of: (a, b) => `${a} contre ${b}`, gainNote: "un nombre gagne", lossWho: "les 8 seuils gagnent", per: "pour 1 000 photos", lossNote: (a, b) => `écart de ${a} à ${b} (90 %)`, ours: "un nombre", tuned: "8 seuils", perK: "Coût pour 1 000", labelled: "photos pour le réglage",
-  source: "Coût en relectures, sur 10 000 photos de test : moyenne de 8 prix (2 à 100) et de 5 entraînements (les points). Fashion-MNIST, licence MIT.",
+  divided: h => `÷ ${h}`, score: "score", chance: "chance", doubt: "Doute", limit: "Seuil", raw: (p, n, high) => `Doute = 100 % − ${high}, seuil = 1 ÷ ${n}. Avant division : ${p}`, before: "Photo précédente", after: "Photo suivante",
+  unseen: "Gagne à 100 photos, perd à 10 000", against: "Un nombre face à 8 seuils, un par prix d'erreur", few: "Réglé sur 100 photos", many: "Réglé sur 10 000", of: (a, b) => `${a} contre ${b}`, gainNote: "coût d'un seul nombre", per: "pour 1 000 photos", lossNote: (more, a, b) => `${more} de plus (entre ${a} et ${b})`, ours: "un nombre", tuned: "8 seuils", perK: "Coût pour 1 000", labelled: "photos pour le réglage",
+  source: "Coût = relectures + prix × erreurs, sur 10 000 photos de test. Moyenne de 8 prix (2 à 100), 5 entraînements (points), intervalle à 90 %. Fashion-MNIST, licence MIT.",
   names: ["T-shirt", "Pantalon", "Pull", "Robe", "Manteau", "Sandale", "Chemise", "Basket", "Sac", "Bottine"],
 } : {
   tabSort: "Sort", tabWhy: "Doubt", tabPhotos: "Photos", tabRule: "Rule", tabTest: "Test",
-  cut: p => `Read again above <b class="given">${p}</b> doubt`, shown: "A network names these photos (400 of 10,000)", asked: "read per 1,000", left: "errors left", cost: "cost in readings", price: "One error =", worth: n => `${n} readings`, chosen: "Chosen photo",
-  sure: h => `Divided by <b>${h}</b>: right on average`, bold: "The network is too sure", shy: "The network is too shy", same: "Same answers, corrected confidence", truth: "% of right answers", says: "says it is sure", right: "is right", gap: "gap", heat: "Scores divided by", back: h => `To ${h}`,
+  cut: p => `Read again above <b class="given">${p}</b> doubt`, shown: "A network names these photos (400 of 10,000)", asked: "read per 1,000", left: "errors per 1,000", cost: "cost", sum: (a, p, l) => `cost: ${a} + ${p} × ${l}`, price: "One error =", worth: n => `${n} readings`, chosen: "Chosen photo",
+  sure: "The network claims what it gets", bold: "The network is too sure", shy: "The network is too shy", same: "10,000 photos: what it claims, what it gets right", truth: "% of right answers", says: "claimed confidence", right: "right answers", gap: "gap", heat: "Network scores divided by", back: h => `To ${h}`,
   axis: "says it is sure at", count: "photos per column",
-  above: (n, of) => `<b class="given">${n}</b> to read of ${of}`, line: p => `Above the line: over ${p} doubt`, caught: "error caught", missed: "error left", opened: "Opened photo", close: "Close",
+  above: (n, of) => `<b class="given">${n}</b> to read of ${of}`, line: p => `Sorted by doubt, the line is at ${p}`, caught: "error caught", missed: "error left", opened: "Opened photo", close: "Close",
   is: c => `True name: ${c}`, said: c => `The network says: ${c}`, doubtRaw: a => `Doubt before: ${a}`, doubtNow: b => `Corrected doubt: ${b}`, spot: (c, fate, d) => `${c}, ${fate.toLowerCase()}: doubt ${d}`, ask: "Read again", keep: "Kept",
-  divided: h => `÷ ${h}`, score: "score", chance: "chance", doubt: "Doubt", limit: "Limit", raw: (p, n) => `Doubt before correction: ${p}. Limit: 1 ÷ ${n}`, before: "Previous photo", after: "Next photo",
-  unseen: "Wins at 100 photos, loses at 10,000", against: "One number against 8 thresholds, one per price", few: "Set on 100 photos", many: "Set on 10,000", of: (a, b) => `${a} against ${b}`, gainNote: "one number wins", lossWho: "the 8 thresholds win", per: "per 1,000 photos", lossNote: (a, b) => `gap of ${a} to ${b} (90%)`, ours: "one number", tuned: "8 thresholds", perK: "Cost per 1,000", labelled: "photos to set it",
-  source: "Cost in readings, on 10,000 test photos: mean of 8 prices (2 to 100) and 5 trainings (the dots). Fashion-MNIST, MIT licence.",
+  divided: h => `÷ ${h}`, score: "score", chance: "chance", doubt: "Doubt", limit: "Limit", raw: (p, n, high) => `Doubt = 100% − ${high}, limit = 1 ÷ ${n}. Undivided: ${p}`, before: "Previous photo", after: "Next photo",
+  unseen: "Wins at 100 photos, loses at 10,000", against: "One number against 8 thresholds, one per price", few: "Set on 100 photos", many: "Set on 10,000", of: (a, b) => `${a} against ${b}`, gainNote: "cost of one number", per: "per 1,000 photos", lossNote: (more, a, b) => `${more} more (${a} to ${b})`, ours: "one number", tuned: "8 thresholds", perK: "Cost per 1,000", labelled: "photos to set it",
+  source: "Cost = readings + price × errors, on 10,000 test photos. Mean of 8 prices (2 to 100), 5 trainings (dots), 90% interval. Fashion-MNIST, MIT licence.",
   names: data.classes,
 };
 const LOCALE = FR ? "fr-FR" : "en-GB", num = (n, d = 0) => n.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -173,12 +174,12 @@ const heatText = () => num(state.heat, 2);
 function texts() {
   const cut = 1 / state.price, { asked, left } = countAt(D, state.price), cost = (asked + state.price * left) / N * 1000;
   $("cut").innerHTML = T.cut(cutText()); 
-  $("asked").textContent = num(asked / N * 1000); $("left").textContent = num(left / N * 1000, 1); $("cost").textContent = num(cost);
+  $("asked").textContent = num(asked / N * 1000); $("left").textContent = num(left / N * 1000, 1); $("cost").textContent = num(cost); $("cost-of").textContent = T.sum(num(asked / N * 1000), state.price, num(left / N * 1000, 1));
   $("dots").ariaLabel = `${$("cut").textContent}. ${num(asked / N * 1000)} ${T.asked}, ${num(left / N * 1000, 1)} ${T.left}, ${num(cost)} ${T.cost}`;
   for (const id of ["price", "price-photos"]) { const input = $(id), at = data.prices.indexOf(state.price); input.value = at; input.style.setProperty("--at", at / (data.prices.length - 1) * 100 + "%"); input.setAttribute("aria-valuetext", T.worth(state.price)); input.labels[0].querySelector("b").textContent = T.worth(state.price); }
 
-  const gap = (bins.mean - accuracy) * 100;
-  $("verdict").innerHTML = gap > 1.5 ? T.bold : gap < -1.5 ? T.shy : T.sure(heatText());
+  const gap = (Math.round(bins.mean * 1000) - Math.round(accuracy * 1000)) / 10; // between the two rounded figures shown beside it
+  $("verdict").innerHTML = gap > 1.5 ? T.bold : gap < -1.5 ? T.shy : T.sure;
   $("says").textContent = percent(bins.mean * 100, 1); $("right").textContent = percent(accuracy * 100, 1);
   $("gap").textContent = (gap > .05 ? "+" : gap < -.05 ? "\u2212" : "") + num(Math.abs(gap), 1) + " pt"; $("gap").style.color = Math.abs(gap) > 1.5 ? "var(--bad)" : "";
   $("heat").value = Math.round(state.heat * 100); $("heat").style.setProperty("--at", (state.heat - 1) / 3 * 100 + "%"); $("heat").setAttribute("aria-valuetext", heatText()); $("heat").labels[0].querySelector("b").textContent = heatText();
@@ -206,7 +207,7 @@ function ruleTexts() {
   const most = Math.max(d, cut) * 1.08;
   $("doubt").textContent = doubtText(d); $("doubt-bar").style.width = d / most * 100 + "%";
   $("limit-name").textContent = T.limit; $("limit").textContent = cutText(); $("limit-bar").style.width = cut / most * 100 + "%";
-  $("raw").textContent = T.raw(doubtText(RAW[r]), state.price);
+  $("raw").textContent = T.raw(doubtText(RAW[r]), state.price, percent(100 - d * 100, d < .2 ? 1 : 0));
 }
 T.names.forEach(name => {
   const row = document.createElement("div"); row.className = "score"; row.innerHTML = "<span></span><i><u></u><s></s></i><b></b>"; row.firstElementChild.textContent = name; $("scores").append(row);
@@ -281,7 +282,7 @@ function drawColumns(dt, time) {
       c.fillStyle = "#141a24"; c.fillRect(x - 1, Y(says) - 1.75, wide + 2, 3.5);
     }
     const many = Math.round(drawn.n[b]);
-    say(c, many < 1000 ? num(many) : num(many / 1000, 1) + "k", x + wide / 2, h - 3, { align: "center", fill: "#141a24" });
+    say(c, num(many), x + wide / 2, h - 3, { align: "center", fill: "#141a24" });
   }
   c.strokeStyle = "#141a24"; c.globalAlpha = .55; c.lineWidth = 1.5; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(X(LOW), Y(LOW)); c.lineTo(X(1), Y(1)); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
   say(c, `${T.axis} ${percent(40)}`, left, Y(0) + 17);
@@ -343,7 +344,7 @@ function card() {
 const SIZES = [100, 300, 1000, 3000, 10000], seeds = (arm, size) => data.few.filter(row => row[0] === arm && row[1] === size).map(row => row[2]), mean = list => list.reduce((a, v) => a + v, 0) / list.length;
 const small = [mean(seeds("temperature", 100)), mean(seeds("tuned", 100))], large = [mean(seeds("temperature", 10000)), mean(seeds("tuned", 10000))], beaten = data.rivals["a threshold tuned for each price"];
 $("gain").textContent = "\u2212" + percent(Math.round((1 - small[0] / small[1]) * 100)); $("gain-of").textContent = T.of(num(small[0]), num(small[1]));
-$("loss").textContent = "+" + percent((large[0] / large[1] - 1) * 100, 1); $("loss-of").textContent = T.of(num(large[0]), num(large[1])); $("loss-note").textContent = T.lossNote(num(-beaten.interval[1]), num(-beaten.interval[0]));
+$("loss").textContent = "+" + percent((large[0] / large[1] - 1) * 100, 1); $("loss-of").textContent = T.of(num(large[0]), num(large[1])); $("loss-note").textContent = T.lossNote(num(Math.round(large[0]) - Math.round(large[1])), num(-beaten.interval[1]), num(-beaten.interval[0]));
 function drawSizes() {
   const p = pen("sizes"); if (!p) return true; const [c, w, h] = p, up = 42, foot = 56, ph = h - up - foot, step = w / SIZES.length, wide = Math.min(30, step / 2 - 5), Y = v => up + ph * (1 - v / 800);
   say(c, T.perK, 0, 12, { fill: "#141a24", weight: 650 });

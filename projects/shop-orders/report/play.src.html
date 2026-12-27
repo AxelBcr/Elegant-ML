@@ -21,9 +21,9 @@ button { font: inherit; color: var(--ink); min-height: 44px; border: 0; border-r
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } input[type=range]:focus-visible { outline: none; }
 input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ink); outline-offset: 2px; } input:focus-visible::-moz-range-thumb { outline: 2px solid var(--ink); outline-offset: 2px; }
 #nights:has(#evening:focus-visible) #strip, #nights:has(#product:focus-visible) .stage { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
-.kpis { flex: none; height: 48px; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, .8fr) minmax(0, 1.1fr); gap: 8px; } .kpis b { display: block; height: 28px; line-height: 28px; font-size: 20px; letter-spacing: -.02em; white-space: nowrap; } .kpis div > span { font-size: 13px; color: var(--soft); white-space: nowrap; } .kpis small { font-size: 13px; letter-spacing: 0; font-weight: 400; color: var(--soft); }
+.kpis { flex: none; height: 48px; display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); gap: 10px; } .kpis b { display: block; min-width: 86px; height: 28px; line-height: 28px; font-size: 20px; letter-spacing: -.02em; white-space: nowrap; } .kpis div > span { font-size: 13px; color: var(--soft); white-space: nowrap; }
 .mine { background: var(--ink); color: #fff; border-radius: 99px; padding: 0 11px; font-weight: 700; width: max-content; }
-.dials { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .dials.one { grid-template-columns: minmax(0, 1fr); } .dials.wide { grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); } .dials.late { grid-template-columns: minmax(0, 1fr) minmax(0, 1.28fr); } .dials label { display: block; height: 20px; line-height: 20px; font-size: 15px; white-space: nowrap; } .dials b { color: var(--given); } .dials .own b { color: var(--ink); }
+.dials { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .dials.one { grid-template-columns: minmax(0, 1fr); } .dials.wide { grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); } .dials.late { grid-template-columns: minmax(0, 1fr) minmax(0, 1.13fr); gap: 10px; } .dials label { display: block; height: 20px; line-height: 20px; font-size: min(15px, 3.85vw); white-space: nowrap; } .dials b { color: var(--given); } .dials .own b { color: var(--ink); }
 input[type=range] { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 44px; margin: -4px 0 0; background: none; color: var(--fill); cursor: pointer; } .own input[type=range] { color: var(--ink); }
 input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, currentColor var(--at, 0%), #c3ccd9 0); }
 input[type=range]::-moz-range-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, currentColor var(--at, 0%), #c3ccd9 0); }
@@ -55,12 +55,12 @@ nav { order: 1; flex: none; display: flex; border-top: 1px solid var(--line); pa
   <button role="tab" id="to-test" aria-controls="test"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h9"/></svg><span data-t="tabTest"></span></button>
 </nav>
 <section id="stock" role="tabpanel" aria-labelledby="to-stock">
-  <h1 id="title" aria-live="polite"></h1>
+  <h1 id="title" aria-live="polite"></h1><p class="sub" data-t="shop"></p>
   <div class="stage" id="hill"><canvas id="land" aria-hidden="true"></canvas><canvas id="over" role="img"></canvas>
     <label class="hidden" for="days" data-t="days"></label><input class="hidden" id="days" data-bind="days" type="range">
     <div id="grip"></div>
     <button id="again"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3a6 6 0 1 0 6 6h-2.200A3.800 3.800 0 1 1 9 5.200V8l5-4-5-4z"/></svg></button><button id="roll" data-t="roll"></button></div>
-  <div class="kpis"><div><b><span id="cost"></span> <small data-t="unitOf"></small></b><span id="at"></span></div><div><b id="extra"></b><span data-t="extra"></span></div><div><b id="out"></b><span data-t="out"></span></div></div>
+  <div class="kpis"><div><b id="cost"></b><span data-t="cost"></span></div><div><b id="extra"></b><span data-t="extra"></span></div><div><b id="out"></b><span data-t="out"></span></div></div>
   <div class="dials wide"><div><label for="price"><span data-t="price"></span> <b></b></label><input id="price" data-bind="price" type="range"></div><div><label for="delay"><span data-t="delay"></span> <b></b></label><input id="delay" data-bind="delay" type="range"></div></div>
 </section>
 <section id="why" role="tabpanel" aria-labelledby="to-why" hidden>
@@ -72,6 +72,7 @@ nav { order: 1; flex: none; display: flex; border-top: 1px solid var(--line); pa
   <div class="row"><h1 id="date"></h1><button id="step"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 2v14l9-7zM13 2h3v14h-3z"/></svg></button><button id="go" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="off" d="M4 1.500v15l12-7.500z"/><path class="on" d="M3 2h4v14H3zM11 2h4v14h-4z"/></svg></button></div>
   <div class="row"><p class="sub" style="flex:1;margin:0" data-t="late"></p><p id="late"></p></div>
   <canvas id="strip" role="img"></canvas><label class="hidden" for="evening" data-t="evening"></label><input class="hidden" id="evening" type="range" min="0">
+  <p class="sub" style="margin:0" data-t="jar"></p>
   <div class="stage"><canvas id="jars" role="img"></canvas></div><label class="hidden" for="product" data-t="product"></label><input class="hidden" id="product" type="range" min="0">
   <div class="dials one"><div class="own"><label for="days-nights"><span data-t="held"></span> <b></b></label><input id="days-nights" data-bind="days" type="range"></div></div>
 </section>
@@ -91,26 +92,26 @@ const data = {{data}};
 const FR = (navigator.language || "en").startsWith("fr"), $ = id => document.getElementById(id);
 const T = FR ? {
   tabStock: "Stock", tabWhy: "Pourquoi", tabNights: "Soirs", tabRule: "Règle", tabTest: "Test",
-  title: (d, n) => `Garde <b>${d}</b> jour${n >= 2 ? "s" : ""} de stock`, at: "à", cost: "coût d'un soir", unitOf: "en invendus", extra: "surcoût", out: "soirs en rupture", oneIn: n => `1 sur ${n}`,
+  title: (d, n) => `Garde <b>${d}</b> jour${n >= 2 ? "s" : ""} de stock`, shop: "Boutique de 50 produits : 1 invendu le soir coûte 1", cost: "coût par soir", extra: "face au moins cher", out: "en rupture par soir", of: n => `${n} sur 50`,
   days: "Jours de stock gardés", held: "Stock gardé", price: "Vente ratée =", worth: n => `${n} invendus`, delay: "Livraison en", roll: "Lâche la bille", again: "Revenir au départ",
-  day: n => `${n} jour${n >= 2 ? "s" : ""}`, unit: "j", few: "pas assez", many: "trop", floor: "le moins cher", edge: p => `ratée = ${p}`,
-  even: d => `Équilibre à ${d}`, little: d => `${d} : pas assez`, much: d => `${d} : trop`, last: "Une pièce de plus, sur 100 soirs", saved: n => `${n} vente${n >= 2 ? "s" : ""} sauvée${n >= 2 ? "s" : ""}`, lefts: n => `${n} invendu${n >= 2 ? "s" : ""}`,
-  late: "Produits en rupture, soir par soir", count: n => n ? `${n} sur 50` : "aucun", play: "Lecture", step: "Soir suivant", evening: "Soir affiché", product: "Produit affiché",
-  buyNow: n => n > 0 ? `À commander : ${num(n)}` : "Rien à commander", mean: "vente par jour", times: "jours gardés", have: "en stock ou en route", buy: "à commander", spare: "de trop", owed: "dus aux clients", before: "Produit précédent", after: "Produit suivant",
-  window: "Moyenne sur, et surcoût", own: "Une moyenne pour", owns: ["chaque produit", "tous ensemble"],
-  unseen: gap => `8 jours au lieu de 4 : \u2212${gap} %`, total: n => `${n} soirs mis de côté, coût en millions`, names: ["4 jours, moyenne sur 20", "8 jours, moyenne sur 40", "8 jours, moyenne sur 20", "Modèle de 150 arbres"], notes: ["l'habitude", "la règle : 2 nombres", "essayé après coup", "à égalité avant ce test, donc la règle a été gardée"],
-  source: "Coût compté en pièces invendues. Ventes réelles (UCI Online Retail II, CC BY 4.0), stock et livraisons simulés.",
+  day: n => `${n} jour${n >= 2 ? "s" : ""}`, unit: "j", few: "pas assez", many: "trop", floor: "le moins cher", edge: p => `vente ratée = ${p}`,
+  even: d => `Équilibre à ${d}`, little: d => `${d} : pas assez`, much: d => `${d} : trop`, last: "Si on ajoute 100 pièces à ce stock", saved: n => `${n} vente${n >= 2 ? "s" : ""} sauvée${n >= 2 ? "s" : ""}`, lefts: n => `${n} invendu${n >= 2 ? "s" : ""}`,
+  late: "Produits en rupture, soir par soir", count: n => n ? `${n} sur 50` : "aucun", jar: "Bocal = produit ; plein = 15 jours ; rose = vide", play: "Lecture", step: "Soir suivant", evening: "Soir affiché", product: "Produit affiché",
+  buyNow: n => n > 0 ? `À commander : ${num(n)}` : "Rien à commander", sold: "Ventes des 60 derniers jours", mean: "vendus par jour", times: "jours gardés", have: "en stock ou en route", buy: "à commander", spare: "de trop", owed: "dus aux clients", before: "Produit précédent", after: "Produit suivant",
+  window: "Ventes moyennées sur (coût en plus)", own: "Une moyenne pour (coût en plus)", owns: ["chaque produit", "les 50 ensemble"],
+  unseen: gap => `8 jours au lieu de 4 : \u2212${gap} %`, total: n => `Coût total de ${n} soirs mis de côté`, names: ["4 j de stock, moyenne sur 20 j", "8 j de stock, moyenne sur 40 j", "8 j de stock, moyenne sur 20 j", "Modèle complexe (150 arbres)"], notes: ["l'habitude", "la règle : 8 jours et 40 jours", "essayé après coup", "à égalité aux essais : la règle, plus simple, a été gardée"],
+  source: "Coût en millions (M) : 1 par invendu le soir, 19 par vente ratée. Ventes réelles (UCI Online Retail II, CC BY 4.0), stock et livraisons simulés.",
 } : {
   tabStock: "Stock", tabWhy: "Why", tabNights: "Evenings", tabRule: "Rule", tabTest: "Test",
-  title: (d, n) => `Keep <b>${d}</b> day${n >= 2 ? "s" : ""} of stock`, at: "at", cost: "evening cost", unitOf: "in unsold units", extra: "extra cost", out: "evenings short", oneIn: n => `1 in ${n}`,
+  title: (d, n) => `Keep <b>${d}</b> day${n >= 2 ? "s" : ""} of stock`, shop: "A 50-product shop: 1 unsold unit a night costs 1", cost: "cost per evening", extra: "over the cheapest", out: "short per evening", of: n => `${n} of 50`,
   days: "Days of stock kept", held: "Stock kept", price: "Lost sale =", worth: n => `${n} unsold`, delay: "Delivery in", roll: "Let the ball go", again: "Back to the start",
-  day: n => `${n} day${n >= 2 ? "s" : ""}`, unit: "d", few: "too little", many: "too much", floor: "cheapest", edge: p => `lost = ${p}`,
-  even: d => `Level at ${d}`, little: d => `${d}: too little`, much: d => `${d}: too much`, last: "One more unit, over 100 evenings", saved: n => `${n} sale${n >= 2 ? "s" : ""} saved`, lefts: n => `${n} unsold`,
-  late: "Products out of stock, each evening", count: n => n ? `${n} of 50` : "none", play: "Play", step: "Next evening", evening: "Evening shown", product: "Product shown",
-  buyNow: n => n > 0 ? `To order: ${num(n)}` : "Nothing to order", mean: "sales per day", times: "days kept", have: "in stock or on the way", buy: "to order", spare: "too many", owed: "owed to customers", before: "Previous product", after: "Next product",
-  window: "Average over, and extra cost", own: "One average for", owns: ["each product", "all together"],
-  unseen: gap => `8 days instead of 4: \u2212${gap} %`, total: n => `${n} evenings set aside, cost in millions`, names: ["4 days, average over 20", "8 days, average over 40", "8 days, average over 20", "Model of 150 trees"], notes: ["the habit", "the rule: 2 numbers", "tried afterwards", "level before this test, so the rule was kept"],
-  source: "Cost counted in unsold units. Real sales (UCI Online Retail II, CC BY 4.0), simulated stock and deliveries.",
+  day: n => `${n} day${n >= 2 ? "s" : ""}`, unit: "d", few: "too little", many: "too much", floor: "cheapest", edge: p => `lost sale = ${p}`,
+  even: d => `Level at ${d}`, little: d => `${d}: too little`, much: d => `${d}: too much`, last: "If 100 units join this stock", saved: n => `${n} sale${n >= 2 ? "s" : ""} saved`, lefts: n => `${n} unsold`,
+  late: "Products out of stock", count: n => n ? `${n} of 50` : "none", jar: "Jar = product; full = 15 days; pink = empty", play: "Play", step: "Next evening", evening: "Evening shown", product: "Product shown",
+  buyNow: n => n > 0 ? `To order: ${num(n)}` : "Nothing to order", sold: "Sales of the last 60 days", mean: "sold per day", times: "days kept", have: "in stock or on the way", buy: "to order", spare: "too many", owed: "owed to customers", before: "Previous product", after: "Next product",
+  window: "Sales averaged over (extra cost)", own: "One average for (extra cost)", owns: ["each product", "all 50 together"],
+  unseen: gap => `8 days instead of 4: \u2212${gap} %`, total: n => `Total cost of ${n} evenings set aside`, names: ["4 d of stock, average over 20 d", "8 d of stock, average over 40 d", "8 d of stock, average over 20 d", "Complex model (150 trees)"], notes: ["the habit", "the rule: 8 days and 40 days", "tried afterwards", "level in the trials: the rule, simpler, was kept"],
+  source: "Cost in millions (M): 1 per unsold unit a night, 19 per lost sale. Real sales (UCI Online Retail II, CC BY 4.0), simulated stock and deliveries.",
 };
 const LOCALE = FR ? "fr-FR" : "en-GB", num = (n, d = 0) => n.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 const nice = d => num(d, d % 1 ? (d * 2 % 1 ? 2 : 1) : 0), dateOf = (day, o) => new Date(day + "T12:00").toLocaleDateString(LOCALE, o);
@@ -262,10 +263,10 @@ function settle() { // everything that follows the choice of days
   for (let t = 0; t < COUNT; t++) for (let k = 0; k < N; k++) if (now.end[t * N + k] < 0) now.late[t]++;
   floor = floorOf(table, state.price);
   const cost = costOf(run, state.price), low = costOf(best[floorOf(best, state.price)], state.price), extra = Math.round((cost / low - 1) * 100);
-  $("title").innerHTML = T.title(local(DAYS[floor]), DAYS[floor]); $("at").textContent = `${T.cost} ${T.at} ${local(state.days)} ${T.unit}`;
+  $("title").innerHTML = T.title(local(DAYS[floor]), DAYS[floor]);
   $("cost").textContent = num(cost); $("extra").textContent = "+" + num(extra) + " %"; $("extra").style.color = extra > 9 ? "var(--bad)" : "";
-  $("out").textContent = run.chance > .4 ? Math.round(run.chance * 100) + " %" : T.oneIn(Math.round(1 / Math.max(run.chance, .001)));
-  $("over").ariaLabel = `${plain(state.days)}, ${T.price} ${T.worth(state.price)}: ${$("cost").textContent} ${T.cost}, ${$("extra").textContent} ${T.extra}`;
+  $("out").textContent = T.of(num(now.late.reduce((a, b) => a + b, 0) / COUNT, 1));
+  $("over").ariaLabel = `${plain(state.days)}, ${T.price} ${T.worth(state.price)}: ${$("cost").textContent} ${T.cost}, ${$("extra").textContent} ${T.extra}, ${$("out").textContent} ${T.out}`;
   $("roll").disabled = ball.rolling || Math.abs(state.days - DAYS[floor]) < .13; $("again").disabled = Object.keys(FIRST).every(name => state[name] === FIRST[name]);
   weigh(); dials(); evening(); draw.strip = true;
 }
@@ -310,7 +311,7 @@ function weigh() {
   const pull = Math.log(run.chance * state.price / (1 - run.chance || 1e-3) || 1e-3), level = Math.abs(state.days - DAYS[floor]) < .3;
   beam.goal = level ? 0 : Math.max(-1, Math.min(1, pull / 2)) || 0; if (!level && Math.abs(beam.goal) < .12) beam.goal = state.days < DAYS[floor] ? .12 : -.12;
   $("verdict").textContent = (level ? T.even : beam.goal > 0 ? T.little : T.much)(plain(state.days)); $("verdict").style.color = level ? "var(--ours)" : "";
-  $("scale").ariaLabel = `${$("verdict").textContent}. ${T.last}: ${T.saved(beam.miss)} × ${state.price}, ${T.lefts(beam.left)} × 1`;
+  $("scale").ariaLabel = `${$("verdict").textContent}. ${T.last}: ${T.saved(beam.miss)} × ${state.price} = ${beam.miss * state.price}, ${T.lefts(beam.left)}`;
 }
 function drawScale(dt) {
   const p = pen("scale"); if (!p) return; const [c, w, h] = p, cx = w / 2, arm = Math.min(w * .29, 150), top = h * .68, unit = Math.min(10, arm / 11.5, h * .68 / 26);
@@ -327,8 +328,8 @@ function drawScale(dt) {
   c.restore(); c.save(); c.translate(cx + dx, top + dy - 3); c.rotate(angle);
   c.fillStyle = "#e0483a"; for (let i = 0; i < beam.left; i++) c.fillRect((i % 10 - 5) * unit, -(Math.floor(i / 10) + 1) * unit, unit - 1.2, unit - 1.2);
   c.restore(); c.restore();
-  say(c, `${T.saved(beam.miss)} × ${state.price}`, 0, h - 10, { size: 15, weight: 650, fill: "#1467d8" });
-  say(c, `${T.lefts(beam.left)} × 1`, w, h - 10, { size: 15, weight: 650, fill: "#d23326", align: "right" });
+  say(c, `${T.saved(beam.miss)} × ${state.price} = ${beam.miss * state.price}`, 0, h - 10, { size: 15, weight: 650, fill: "#1467d8" });
+  say(c, T.lefts(beam.left), w, h - 10, { size: 15, weight: 650, fill: "#d23326", align: "right" });
 }
 
 /* the jars */
@@ -381,8 +382,9 @@ const tops = Array.from({ length: N }, (_, k) => { let top = 1; for (let i = k; 
 function drawRule(time) {
   const p = pen("picture"); if (!p) return; const [c, w, h] = p, t = state.t, k = state.product, at = t * N + k, jar = 62, right = w - jar, plot = right - 50, foot = h - 4, mean = meanOf(state.window, state.own)[at], step = plot / 60, level = now.level[at], have = Math.max(0, now.before[at]);
   let peak = 1; for (let i = k; i < COUNT * N; i += N) peak = Math.max(peak, now.level[i]);
-  const high = n => Math.sqrt(Math.min(1, n / tops[k])) * (foot - 10), water = n => 6 + (h - 12) * (1 - .92 * Math.sqrt(Math.min(1, n / peak)));
+  const high = n => Math.sqrt(Math.min(1, n / tops[k])) * (foot - 26), water = n => 6 + (h - 12) * (1 - .92 * Math.sqrt(Math.min(1, n / peak)));
   for (let i = 0; i < 60; i++) { const b = Math.max(2, high(sales[(t + WARM - 59 + i) * N + k])); c.fillStyle = i >= 60 - state.window ? "#5ea3f5" : "#d5dde8"; c.beginPath(); c.roundRect(i * step, foot - b, Math.max(1.5, step - 1.5), b, 2); c.fill(); }
+  say(c, T.sold, 0, 12);
   const y = foot - high(mean), aimed = water(level);
   c.save(); c.beginPath(); c.roundRect(right + 6, 6, jar - 12, h - 12, 12); c.fillStyle = "#eef2f8"; c.fill(); c.clip();
   const wave = (from, style) => { c.beginPath(); c.moveTo(right, h); for (let s = 0; s <= 8; s++) c.lineTo(right + jar * s / 8, from + Math.sin(time * 2.4 + s) * 1.2); c.lineTo(w, h); c.fillStyle = style; c.fill(); };
@@ -402,7 +404,7 @@ function drawOver(time) {
   line(Array.from({ length: 60 }, (_, i) => { const x = i / 59 * 2 - 1; return toScreen(x, heightAt(x, ball.z) + .004, ball.z); }), "#f0881a", 2.2);
   const r = Math.max(11, Math.min(18, size_.w / 32)), [x, y] = [mark[0], mark[1] - r * .82], [px, py] = toScreen(1, heightAt(1, ball.z), ball.z);
   taken.push([x, y + 6, r * 2 + 6, r * 2 + 18], y - r > 36 ? [x, y - r - 20, 96, 32] : [x + r + 52, y, 96, 32]);
-  for (const [z, drop] of [[-.62, -16], [.62, -20]]) { const [x, y] = toScreen(1, heightAt(1, z), z), left = Math.min(size_.w - 46, x - 38); if (free(left, y + drop, 84, 26)) { tag(T.edge(z < 0 ? 40 : 2), left, y + drop, "#fff", "#b45500", 12); taken.pop(); } }
+  for (const [z, drop] of [[-.62, -16], [.62, -20]]) { const [x, y] = toScreen(1, heightAt(1, z), z), left = Math.min(size_.w - 62, x - 54); if (free(left, y + drop, 116, 26)) { tag(T.edge(z < 0 ? 40 : 2), left, y + drop, "#fff", "#b45500", 12); taken.pop(); } }
   { const j = PRICES.findIndex(p => p >= 3.6), [x, y] = toScreen(shape.law[j], heightAt(shape.law[j], zOf(PRICES[j])), zOf(PRICES[j])); if (free(x + 58, y, 92, 24)) { tag(T.floor, x + 58, y, "#fff", "#1467d8", 12); taken.pop(); } }
   for (const d of [4, 8, 12, 16, 20]) { const [x, y] = toScreen(xOf(d), heightAt(xOf(d), ball.z), ball.z); c.fillStyle = "#141a24"; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); if (free(x, y + 14, 30, 16)) say(c, d + " " + T.unit, x, y + 18, { fill: "#141a24", align: "center", weight: 600 }); }
   for (const [text, days, prices] of [[T.few, 1.7, [9, 24, 4]], [T.many, 19.2, [4, 14, 30]]]) for (const price of prices) { const away = days - dOf(shape.law[PRICES.findIndex(p => p >= price)]); if (text === T.few ? away > -2 : away < 2) continue; const [x, y] = toScreen(xOf(days), heightAt(xOf(days), zOf(price)), zOf(price)); if (free(Math.max(36, x), y - 4, 66, 18)) { say(c, text, Math.max(36, x), y, { fill: "#141a24", align: "center", weight: 600 }); break; } }
@@ -487,7 +489,7 @@ tabs.forEach((tab, i) => { tab.addEventListener("click", () => show(tab)); tab.a
 /* ---- the later evenings, fixed ---- */
 const habit = data.test[0].cost;
 $("unseen").textContent = T.unseen(Math.round((1 - data.test[1].cost / habit) * 100)); $("total").textContent = T.total(data.test[0].rows / N);
-$("bars").innerHTML = [0, 2, 1, 3].map(i => { const row = data.test[i], gap = Math.round((1 - row.cost / habit) * 100); return `<div class="bar${i === 1 ? " rule" : ""}"><p><span>${T.names[i]}</span><b>${num(row.cost / 1e6, 2)}${gap ? ` &nbsp;&minus;${gap} %` : ""}</b></p><i style="width:${row.cost / habit * 100}%"></i><small>${T.notes[i]}</small></div>`; }).join("");
+$("bars").innerHTML = [0, 2, 1, 3].map(i => { const row = data.test[i], gap = Math.round((1 - row.cost / habit) * 100); return `<div class="bar${i === 1 ? " rule" : ""}"><p><span>${T.names[i]}</span><b>${num(row.cost / 1e6, 2)} M${gap ? ` &nbsp;&minus;${gap} %` : ""}</b></p><i style="width:${row.cost / habit * 100}%"></i><small>${T.notes[i]}</small></div>`; }).join("");
 
 ball.x = xOf(state.days); ball.z = zOf(state.price);
 show(tabs[0]); world();
