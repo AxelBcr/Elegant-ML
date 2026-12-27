@@ -117,6 +117,7 @@ for (const node of document.querySelectorAll("[data-t]")) node.textContent = T[n
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---- the three rules, run here on DeepMind's items: the box each item goes to ---- */
+/* c14 from FunSearch, (c) 2023 DeepMind Technologies Limited, Apache-2.0, modified; items: DeepMind's Weibull instances, CC BY 4.0; github.com/google-deepmind/funsearch */
 const C = 100, bytes = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
 const draws = data.items.map(bytes), ALL = draws[0].length, RULES = ["best", "ai", "squares"], FILE = { best: "BestFit", ai: "c14", squares: "SumOfSquares" };
 const own = new Float64Array((C + 1) * (C + 1)); // FunSearch's c14 before its last line, which subtracts the box before

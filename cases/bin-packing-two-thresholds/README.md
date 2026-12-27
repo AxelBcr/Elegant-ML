@@ -115,8 +115,8 @@ is the share of bins the rule saves against the rival, with its 95 % paired boot
 | T5, uniform, against BestFit | 2.71 % (p. 14) | 2.144 [2.104, 2.1853] | 0.20 | no |
 
 The setup itself is exact: on DeepMind's public instances the code gives the four means printed in their notebook (BestFit
-2067.0 and c14 2001.4; BestFit 212.0 and c12 207.45, `results/setup.json`). The source's own summaries, against BestFit,
-say the same: on Weibull the rule saves 3.180 % in mean and 3.185 % in median against 3.172 and 3.168 % for c14; on uniform
+2067.0 and c14 2001.4; BestFit 212.0 and c12 207.45, `results/setup.json`). Summarised as the source does, against
+BestFit, this run says the same: on Weibull the rule saves 3.180 % in mean and 3.185 % in median against 3.172 and 3.168 % for c14; on uniform
 2.145 and 2.326 % against 2.013 and 1.932 % for c12.
 
 **The status is a decision taken after the results.** The frozen sheet names not-reproduced when T1 is contradicted and
@@ -210,8 +210,8 @@ bins as DeepMind's own loop for every rule, c14 included (`tests/`).
   this case found no publication of that comparison.
 - 2026-12-27, asked by the judge after the results: integers chosen for each draw with hindsight, sizes rounded to the
   nearest integer. The three Weibull gaps become 0.122 % against c14, 0.146 % against EoH and 3.372 % against BestFit, for
-  0.12, 0.15 and 3.39 % in the source (`results/post_hoc.json`). Hindsight and rounding together explain what each leaves
-  open alone.
+  0.12, 0.15 and 3.39 % in the source (`results/post_hoc.json`). Together, hindsight and rounding are enough to
+  recover the three gaps: a likely explanation, the authors' procedure being unconfirmed.
 
 ## Lessons
 
@@ -228,8 +228,8 @@ bins as DeepMind's own loop for every rule, c14 included (`tests/`).
 - The size law is known and constant, and every bin stays open; closing bins or a drifting law would need new runs.
 - The truncation of Weibull sizes is inferred from DeepMind's public instances (mean 39.75, computed from the
   fetched notebook; truncation gives 39.68). The source may have rounded (see Post hoc).
-- WorstFit uses 8.6 % more bins than Best Fit here and seems to sit near it in the source's Fig. 10d, read by eye: its
-  variant is described nowhere.
+- WorstFit uses 8.6 % more bins than Best Fit here and seems to sit near it in the source's Fig. 10d, read by eye: this
+  case found no description of its variant.
 - The interval of T1 reaches 0 by a hair; more instances would settle its sign, far below the 0.12 % claimed.
 - A published result with Sum-of-Squares on these two distributions may exist and have escaped the search.
 - The authors' code (gitlab.inria.fr) would settle how the integers were chosen.

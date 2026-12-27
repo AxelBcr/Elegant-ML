@@ -213,11 +213,11 @@ git-ignored folders and keep their own licences, stated in each case's data sect
 
 ## Contributing
 
-The skills grew out of the case library (the 0.3 changes came from the first twelve cases), and twelve cases cover a
+The skills grew out of the case library (the 0.3 changes came from the first twelve cases), and thirteen cases cover a
 small part of ML, optimisation and AI. The most
 valuable pull request proposes a new elegant solution: a closed form, a statistical law, a model with a handful of
 meaningful parameters, a well-chosen loss, in any field, that matches or beats a strong baseline on the metric the
-problem is judged on. Claims that may fail are welcome too; six of the twelve cases did not reproduce, and each one
+problem is judged on. Claims that may fail are welcome too; seven of the thirteen cases did not reproduce, and each one
 taught something about the rubric.
 
 A pull request can stop at either level:
@@ -277,6 +277,11 @@ Exceptions:
   (Daqing Chen, UCI Machine Learning Repository), CC BY 4.0, reduced to 50 products and daily totals.
 - `projects/clothes-doubt/` contains images from [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist),
   MIT, © 2017 Zalando SE ([its notice](projects/clothes-doubt/README.md)).
+- `cases/bin-packing-two-thresholds/` contains packing rules and five Weibull instances from
+  [FunSearch](https://github.com/google-deepmind/funsearch), © 2023 DeepMind Technologies Limited: the rules (`rules.py`, ported
+  in `report/`) are Apache-2.0 ([the licence](cases/bin-packing-two-thresholds/LICENSE-APACHE-2.0)), modified; the instances
+  (in `report/`) are CC BY 4.0. Its other rules come from [arXiv 2510.27353](https://arxiv.org/abs/2510.27353) (Herrmann and
+  Pallez), CC BY 4.0.
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may
 contact Retrosheet at "www.retrosheet.org".

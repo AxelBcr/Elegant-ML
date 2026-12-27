@@ -1,7 +1,7 @@
 """Packing rules as priority functions: priority(item, rooms) gives one number per bin that has room, the first highest wins.
 
 `c12`, `c14` and `best_fit` come from the FunSearch notebook, Copyright 2023 DeepMind Technologies Limited, Apache-2.0
-(https://github.com/google-deepmind/funsearch), renamed. `eoh` and `two_thresholds` come from arXiv 2510.27353v2
+(https://github.com/google-deepmind/funsearch), renamed, c14 split in two functions. `eoh` and `two_thresholds` come from arXiv 2510.27353v2
 (CC BY 4.0), Algorithms 3 to 6.
 """
 
