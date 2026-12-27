@@ -3,6 +3,7 @@
     uv run python report/data.py
 """
 
+import base64
 import csv
 import json
 from pathlib import Path
@@ -11,9 +12,10 @@ import numpy as np
 from clothes_doubt import data, evaluate
 from clothes_doubt.doubt import ask_person, doubt, fit_temperature
 from clothes_doubt.train import SEEDS, forward
+from sklearn.manifold import TSNE
 
 HERE = Path(__file__).parent
-SEED, PHOTOS, PRICE = 0, 40, 10
+SEED, PHOTOS, COLUMNS, PRICE = 0, 400, 20, 10
 COSTS = evaluate.COSTS[:, None]
 OFF_CENTRE = range(4)  # pixels, of 28
 
@@ -45,7 +47,8 @@ def main() -> None:
     arms, shaken, off_centre = [], [], []
     for seed in SEEDS:
         weights = list(np.load(data.ROOT / f"out/net{seed}.npz").values())
-        outputs = lambda photos: forward(list(zip(weights[::2], weights[1::2])), data.scale(photos))[1].astype(float)
+        net = list(zip(weights[::2], weights[1::2]))
+        outputs = lambda photos: forward(net, data.scale(photos))[1].astype(float)
         rows = data.split(seed)["calibration"]
         kept, y = outputs(images[rows]), labels[rows]
         z = outputs(test)
@@ -62,7 +65,7 @@ def main() -> None:
                 name: evaluate.price(ask_person(doubt(z, heat), PRICE), z.argmax(1) != y, PRICE).mean()
                 for name, heat in (("kept", T), ("again", again))})
         if seed == 0:
-            page = play(outputs, images[rows], y, T)
+            page = live(net, images[rows], y, T)
 
     arms = np.array(arms).swapaxes(0, 1)  # arm, seed, c, photo
     arm = dict(zip(evaluate.ARMS, arms))
@@ -74,7 +77,7 @@ def main() -> None:
         "rivals": {"a threshold tuned for each price": gap(arm["tuned"]), "a staircase from doubt to errors": gap(arm["isotonic"])},
         "pieces": {"the number: doubt as the network gives it": gap(arm["raw"]),
                    "the price: threshold kept from 10": gap(arm["tuned at 10"]),
-                   "placebo: outputs shaken by 5 %": gap(np.array(shaken))},
+                   "placebo: scores shaken by 5 %": gap(np.array(shaken))},
         "few": [[row["arm"], int(row["images"]), float(row["cost"])] for row in result("few_calibration.csv")],
         "sure": [[row["when"], float(row["confidence"]), float(row["correct"])] for row in result("reliability.csv")
                  if int(row["photos"]) >= 100],
@@ -86,23 +89,35 @@ def main() -> None:
     print(content["rivals"], content["pieces"], *off_centre[:4], sep="\n")
 
 
-def play(outputs, images: np.ndarray, y: np.ndarray, T: float) -> dict:
-    """For the page: photos asked about and wrong labels left, at each T, price and framing; and 40 photos, all of them
-    calibration photos of training 0, the ones that set T."""
+def pack(values: np.ndarray, kind: str) -> str:
+    """Numbers as base64, little-endian: new Int16Array(Uint8Array.from(atob(text), c => c.charCodeAt(0)).buffer)."""
+    return base64.b64encode(values.astype(kind).tobytes()).decode()
+
+
+def live(net: list, images: np.ndarray, y: np.ndarray, T: float) -> dict:
+    """What a page needs to redo the decision itself, on the calibration photos of training 0, the ones that set T.
+
+    scores: 10,000 photos by 10 classes, times 100. asked, left: photos sent to a person and wrong labels trusted, by framing,
+    price and T, counted on these rounded scores. photos: 400 drawn at random, on one sheet; row finds them in scores;
+    place: neighbours are photos the network sees as alike (t-SNE of its last layer), from 0 to 1, without a unit.
+    """
     heats = sorted({*np.arange(1, 6.01, 0.1).round(1).tolist(), round(T, 2)} - {round(T, 1)})
-    z = [outputs(moved(images, pixels)) for pixels in OFF_CENTRE]
+    scores = [(100 * forward(net, data.scale(moved(images, pixels)))[1]).round() for pixels in OFF_CENTRE]
     asked, left = [], []
-    for each in z:
-        doubts, wrong = np.array([doubt(each, heat) for heat in heats]), each.argmax(1) != y
+    for each in scores:
+        doubts, wrong = np.array([doubt(each / 100, heat) for heat in heats]), each.argmax(1) != y
         asked.append([ask_person(doubts, c).sum(1).tolist() for c in evaluate.COSTS])
         left.append([(~ask_person(doubts, c) & wrong).sum(1).tolist() for c in evaluate.COSTS])
-    drawn = np.random.default_rng(SEED).choice(len(y), PHOTOS, replace=False)
-    drawn = drawn[np.argsort(doubt(z[0][drawn], T))]
+    rows = np.random.default_rng(SEED).choice(len(y), PHOTOS, replace=False)
+    sheet = images[rows].reshape(-1, COLUMNS, 28, 28).swapaxes(1, 2)
+    place = TSNE(init="pca", random_state=SEED).fit_transform(forward(net, data.scale(images[rows]))[0][-1])
+    place = (place - place.min(0)) / np.ptp(place, axis=0)
     return {
         "T": round(T, 2), "heats": heats, "prices": evaluate.COSTS.tolist(), "count": len(y), "asked": asked, "left": left,
-        "classes": data.CLASSES,
-        "photos": [{"image": data.png(images[i]), "truth": int(y[i]), "outputs": [each[i].round(2).tolist() for each in z]}
-                   for i in drawn],
+        "classes": data.CLASSES, "scores": pack(scores[0], "<i2"), "truth": pack(y, "u1"),
+        "photos": {"sheet": data.png(sheet, COLUMNS * 28), "columns": COLUMNS, "row": rows.tolist(), "truth": y[rows].tolist(),
+                   "place": place.astype(float).round(3).tolist(),
+                   "off_centre": [pack(each[rows], "<i2") for each in scores]},
     }
 
 

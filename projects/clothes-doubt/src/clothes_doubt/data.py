@@ -49,12 +49,14 @@ def scale(images):
     return images.astype(np.float32) / 255
 
 
-def png(image):
-    """A 28 by 28 image as a PNG data URI."""
+def png(image, width=28):
+    """Grey pixels as a PNG data URI."""
+    lines = image.reshape(-1, width)
+
     def chunk(kind, body):
         return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
 
-    lines = b"".join(b"\0" + line.tobytes() for line in image.reshape(28, 28))
-    header = struct.pack(">IIBBBBB", 28, 28, 8, 0, 0, 0, 0)
-    data = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(lines, 9)) + chunk(b"IEND", b"")
+    pixels = b"".join(b"\0" + line.tobytes() for line in lines)
+    header = struct.pack(">IIBBBBB", width, len(lines), 8, 0, 0, 0, 0)
+    data = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(pixels, 9)) + chunk(b"IEND", b"")
     return "data:image/png;base64," + base64.b64encode(data).decode()

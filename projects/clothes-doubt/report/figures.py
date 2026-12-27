@@ -135,11 +135,10 @@ def framing() -> None:
 
 def missed() -> None:
     worst = sheet["errors"][:12]
-    least = int(1000 * min(photo["sure_scaled"] for photo in worst)) / 10  # rounded down
+    least = int(1000 * min(photo["sure_scaled"] for photo in worst)) / 10  # with the rule, rounded down
     fig, tiles = pictures(worst, 3, 4, 5)
     for ax, photo in tiles:
         ax.set_title(f"called {photo['said']}", fontsize=9, color=look.BAD, pad=3)
         ax.set_xlabel(photo["truth"], fontsize=9, color=look.INK)
-    fig.suptitle(f"The 12 surest mistakes: over {least} % sure, even with the rule", x=0.01, ha="left", fontsize=11,
-                 fontweight="bold")
+    fig.suptitle(f"The 12 surest mistakes: over {least} % sure", x=0.01, ha="left", fontsize=11, fontweight="bold")
     look.show(fig, "Twelve wrong labels: " + ", ".join(f"{photo['truth']} called {photo['said']}" for photo in worst))
