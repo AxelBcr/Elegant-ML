@@ -238,30 +238,63 @@ def silent(log):
     return [log["steps"][-1]["step"] if log["steps"] else 0]
 
 
-# (level, rule, curve that carries the dot, text with its action), the most urgent first
+# (level, rule, curve that carries the dot, fact, action), the most urgent first
 ALARMS = [
-    ("Stop", not_finite, "loss", "loss or gradient is not a number. Find the bad batch, lower the learning rate"),
-    ("Stop", loss_grew, "loss", "loss is 3 times its start. Lower the learning rate"),
-    ("Look", silent, "loss", "no news. Check that the training process is alive"),
-    ("Look", too_good, "val_error", "too good, check for a leak"),
-    ("Look", overfitting, "val_loss", "overfitting. Keep the best checkpoint, add data or regularise"),
-    ("Look", no_progress, "loss", "no progress. Check the labels, then change the learning rate"),
-    ("Look", rate_collapsed, "lr", "learning rate fell to nothing too early. Check the schedule"),
-    ("Look", gradient_jump, "grad_norm", "gradient jumped. Check that batch, clip the gradient"),
-    ("Look", slower, "speed", "half the usual speed. Check data loading and the machine"),
-    ("Look", odd_start, "loss", "first loss is far from ln(classes). Check labels, input scale and last layer"),
+    ("Stop", not_finite, "loss", "loss or gradient not a number", "Find the bad batch, lower the learning rate"),
+    ("Stop", loss_grew, "loss", "loss above 3 times its start", "Lower the learning rate"),
+    ("Look", silent, "loss", "no news", "Check that the training process is alive"),
+    ("Look", too_good, "val_error", "too good", "Check for a leak"),
+    ("Look", overfitting, "val_loss", "overfitting", "Keep the best checkpoint, add data or regularise"),
+    ("Look", no_progress, "loss", "no progress", "Check the labels, then change the learning rate"),
+    ("Look", rate_collapsed, "lr", "learning rate near zero too early", "Check the schedule"),
+    ("Look", gradient_jump, "grad_norm", "gradient jump", "Check that batch, clip the gradient"),
+    ("Look", slower, "speed", "half the usual speed", "Check data loading and the machine"),
+    ("Look", odd_start, "loss", "first loss far from ln(classes)", "Check labels, input scale and last layer"),
 ]
 
 
 def alarms(log):
     """Every alarm that fired, at its first step, the standing ones first. One stands until an evaluation is clean."""
     checked = log["evals"][-1]["step"] if log["evals"] else 0
+    rates = series(log, "lr")
     found = []
-    for level, rule, curve, text in ALARMS:
+    for level, rule, curve, fact, action in ALARMS:
         if hits := rule(log):
-            alarm = {"level": level, "text": text, "rule": rule.__name__, "curve": curve}
+            if peak := max((lr for step, lr in rates if step <= hits[0]), default=0):
+                action = action.replace("learning rate", f"learning rate (peak {shown(peak)})")
+            alarm = {"level": level, "rule": rule.__name__, "curve": curve, "fact": fact, "action": action}
             found.append(alarm | {"step": hits[0], "stands": hits[-1] >= checked})
     return sorted(found, key=lambda alarm: not alarm["stands"])
+
+
+def state(log, found):
+    """The colour and the words on top of the page: the first standing alarm, or a verdict once the run has ended."""
+    if found and found[0]["stands"]:
+        level, advice = found[0]["level"], f"{found[0]['fact']}. {found[0]['action']}"
+        if level == "Stop" and over(log):
+            return level, f"Broke at step {found[0]['step']:,.0f}: {advice}"
+        return level, f"Finished, look: {advice}" if log["ended"] else f"{level}: {advice}"
+    if not log["ended"]:
+        return "Fine", "Fine"
+    errors, bar = series(log, "val_error"), rival(log)
+    if not errors:
+        return "ink", "Finished"
+    error, percent = errors[-1][1], bool(log["start"].get("classes"))
+    if not bar:
+        return "ink", f"Finished: {shown(error, percent)} error, no rival given"
+    level, place = ("Fine", "ahead of") if error < bar[1] else ("Look", "behind") if error > bar[1] else ("ink", "level with")
+    return level, f"Finished, {place} {bar[0]}: {shown(error, percent)} against {shown(bar[1], percent)}"
+
+
+def over(log):
+    return log["ended"] or bool(silent(log))
+
+
+def shown(value, percent=False):
+    """A number as the page writes it: 3.06% or 0.0121."""
+    if percent:  # the small term rounds a tie upwards, as JavaScript does
+        return f"{100 * value + 1e-9:.{2 if value < 0.1 else 1}f}".rstrip("0").rstrip(".") + "%"
+    return f"{float(f'{value:.3g}'):,g}"
 
 
 def duration(seconds):
@@ -282,30 +315,37 @@ def view(log):
     step = int(events[-1]["step"]) if events else 0
     planned = finite(log["start"].get("steps"))
 
-    found = [alarm | {"time": when.get(alarm["step"], 0)} for alarm in alarms(log)]
-    standing = found[0] if found and found[0]["stands"] else None
+    found = alarms(log)
+    level, words = state(log, found)
+    for i, alarm in enumerate(found):
+        moment = f"since step {alarm['step']:,.0f}" if alarm["stands"] else f"at step {alarm['step']:,.0f}, passed"
+        in_the_state_line = i == 0 and alarm["stands"]
+        alarm["said"] = f"{alarm['fact']} {moment}" + ("" if in_the_state_line else f". {alarm['action']}")
+        alarm["time"] = when.get(alarm["step"], 0)
     progress = [f"step {step:,}" + (f" of {planned:,.0f}" if planned else ""), duration(elapsed)]
-    if log["ended"]:
-        progress.append("finished")
-    elif planned and step:
+    if planned and step and not over(log):
         progress.append(f"{duration(elapsed / step * max(0, planned - step))} left")
 
     names = ("val_error", "val_loss", "train_loss", "loss", "grad_norm", "lr")
     curves = {name: [(e["time"] - origin, e[name]) for e in events if name in e] for name in names}
     curves["speed"] = [(when[step], speed) for step, speed in speeds(log)]
-    latest, previous = (log["evals"][-1:-3:-1] + [{}, {}])[:2]
+    # Once the network is broken it gives one answer to everything: its last real mistakes are the ones to show.
+    broke = next((alarm["step"] for alarm in found if alarm["level"] == "Stop" and alarm["stands"]), math.inf)
+    latest, previous = ([e for e in log["evals"] if e["step"] < broke][-1:-3:-1] + [{}, {}])[:2]
     known = {example["id"] for example in examples(previous)}
     return {
         "name": str(log["start"].get("run", "training")),
-        "state": f"{standing['level']}: {standing['text']}" if standing else "Fine",
-        "level": standing["level"] if standing else "Fine",
+        "state": words,
+        "level": level,
         "progress": ", ".join(progress),
+        "over": over(log),
         "elapsed": elapsed,
         "percent": bool(log["start"].get("classes")),
         "rival": rival(log),
         "alarms": found,
         "curves": {name: thin(points) for name, points in curves.items()},
         "worst": [example | {"again": example["id"] in known} for example in examples(latest)],
+        "before_break": f"{latest['step']:,.0f}" if latest and broke < math.inf else None,
     }
 
 
@@ -383,8 +423,7 @@ def main():
         page = view(read(args.log))
         print(f"{page['state']} ({page['progress']})")
         for alarm in page["alarms"]:
-            since = "stands" if alarm["stands"] else "passed"
-            print(f"  {alarm['level']}, step {alarm['step']:.0f}, {since}: {alarm['text']}")
+            print(f"  {alarm['level']}: {alarm['said']}")
         sys.exit(page["level"] == "Stop")
     if args.save:
         args.save.write_text(saved_page(args.log, args.against), encoding="utf-8")
@@ -402,10 +441,8 @@ PAGE = r"""<!doctype html>
 <link rel="icon" href="data:,">
 <title>Training</title>
 <style>
-:root { color-scheme: light dark; --paper: #fbfbfa; --ink: #1b1d1f; --soft: #5c6166; --line: #dcdee0;
+:root { color-scheme: light; --paper: #fff; --ink: #1b1d1f; --soft: #5c6166; --line: #dcdee0;
   --val: #1f5fbf; --train: #b8500c; --ghost: #858b92; --Fine: #1d7a43; --Look: #8f5600; --Stop: #b3261e }
-@media (prefers-color-scheme: dark) { :root { --paper: #15171a; --ink: #eceef0; --soft: #a3a9b0; --line: #34393f;
-  --val: #7db0ff; --train: #ffab66; --ghost: #7f868e; --Fine: #7fd6a0; --Look: #ffc46b; --Stop: #ff8a80 } }
 * { box-sizing: border-box }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.4 system-ui, sans-serif }
 main { max-width: 1180px; margin: auto; padding: 20px 16px 40px; display: grid; gap: 28px }
@@ -419,7 +456,7 @@ ul { list-style: none }
 .badge { display: inline-block; min-width: 1.35em; border-radius: 1em; text-align: center; font-weight: 700;
   font-size: .8em; line-height: 1.35em; color: var(--paper) }
 .pair, .trio { display: grid; gap: 28px }
-.keys { display: flex; flex-wrap: wrap; gap: 0 20px; align-items: baseline; align-content: end }
+.keys { display: flex; flex-wrap: wrap; gap: 0 20px; align-items: baseline; align-content: start }
 .keys b { color: var(--ink); font-size: 1.5rem; font-variant-numeric: tabular-nums }
 #error span:first-child b { font-size: 2.2rem }
 .keys i { display: inline-block; width: 20px; border-top: 3px solid; vertical-align: middle; margin-right: 6px }
@@ -431,9 +468,10 @@ svg .number { fill: var(--paper); font-weight: 700; font-size: 11px }
 #worst ul.texts { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)) }
 #worst li { border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-wrap: anywhere }
 #worst li.again { border: 2px solid var(--soft); padding: 9px }
+#worst i { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--soft); border-radius: 3px; vertical-align: -2px }
 #worst img { display: block; width: 96px; max-width: 100%; aspect-ratio: 1; object-fit: contain; image-rendering: pixelated }
 #worst li > :first-child { margin-bottom: 6px }
-#worst em { font-style: normal; font-weight: 600 }
+.spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 @media (min-width: 860px) {
   .pair { grid-template-columns: 1fr 1fr; row-gap: 0 }
   .pair figure { display: grid; grid-row: span 3; grid-template-rows: subgrid }
@@ -452,7 +490,7 @@ svg .number { fill: var(--paper); font-weight: 700; font-size: 11px }
     <figure id="error"><h2>Validation error</h2><p class="keys"></p><svg role="img"></svg></figure>
     <figure id="loss"><h2>Loss</h2><p class="keys"></p><svg role="img"></svg></figure>
   </div>
-  <section id="worst"><h2>Worst examples</h2><ul></ul></section>
+  <section id="worst"><h2></h2><p class="soft"><i></i> also here at the previous evaluation</p><ul></ul></section>
   <div class="trio">
     <figure id="grad_norm"><h2>Gradient norm</h2><p class="keys"></p><svg role="img"></svg></figure>
     <figure id="lr"><h2>Learning rate</h2><p class="keys"></p><svg role="img"></svg></figure>
@@ -466,7 +504,7 @@ const space = document.querySelector('svg').namespaceURI;
 
 // Logged text only ever enters the page through append and setAttribute, which never read it as HTML.
 function make(tag, attributes = {}, ...children) {
-  const drawn = ['path', 'line', 'circle', 'text'].includes(tag);
+  const drawn = ['path', 'line', 'circle', 'text', 'clipPath', 'rect'].includes(tag);
   const node = drawn ? document.createElementNS(space, tag) : document.createElement(tag);
   for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
   node.append(...children);
@@ -518,12 +556,13 @@ function chart(id, page, series, {unit = plain, top = Infinity, log = false} = {
   log = log && low > 0 && high / low > 30;
   heading.textContent = title + (log ? ', log scale' : '');
   if (!log) { low = Math.min(0, low); high = high > low ? low + (high - low) * 1.05 : low + 1; }
-  const width = svg.clientWidth, height = svg.clientHeight, left = 52, right = 12, above = 12, below = 24;
+  const cut = series.filter(s => s.points.some(p => p[1] > high));
+  const width = svg.clientWidth, height = svg.clientHeight, left = 52, right = 12, above = cut.length ? 28 : 12, below = 24;
   const end = Math.max(...series.flatMap(s => s.points.map(p => p[0]))) || 1;
   const f = log ? Math.log10 : v => v;
   const x = t => left + (width - left - right) * t / end;
   const y = v => above + (height - above - below) * (1 - (f(v) - f(low)) / (f(high) - f(low)));
-  svg.replaceChildren();
+  svg.replaceChildren(make('clipPath', {id: `${id}-plot`}, make('rect', {x: 0, y: above - 3, width, height})));
 
   let ticks = log ? decades(low, high) : evenTicks(low, high, height > 200 ? 5 : 3);
   for (const v of ticks) svg.append(
@@ -539,9 +578,17 @@ function chart(id, page, series, {unit = plain, top = Infinity, log = false} = {
       path += `${pen}${x(t).toFixed(1)} ${y(v).toFixed(1)}`;
       pen = 'L';
     }
-    svg.append(make('path', {d: path, fill: 'none', stroke: `var(--${s.colour})`, 'stroke-width': s.faint ? 1 : 2.5,
+    svg.append(make('path', {d: path, 'clip-path': `url(#${id}-plot)`, fill: 'none', stroke: `var(--${s.colour})`, 'stroke-width': s.faint ? 1 : 2.5,
       opacity: s.faint ? .45 : 1, 'stroke-dasharray': s.dash ? '7 5' : 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}));
   }
+  const marks = cut.map(s => {
+    const [t0, v0] = s.points.findLast(p => p[1] > high), [t1, v1] = s.points.find(p => p[0] > t0 && p[1] !== null) || [t0, 0];
+    const mark = x(t0 + (t1 - t0) * (v0 - high) / (v0 - v1));
+    svg.append(make('path', {d: `M${mark - 6} ${above - 5}l6 -10l6 10z`, fill: `var(--${s.colour})`}));
+    return mark;
+  });
+  if (cut.includes(series[0])) svg.append(make('text', {x: Math.min(Math.max(...marks) + 12, width - 100), y: above - 5,
+    style: `fill: var(--${series[0].colour})`}, `up to ${unit(Math.max(...series[0].points.map(p => p[1])))}`));
   page.alarms.forEach((alarm, i) => {
     const curve = series.find(s => s.key === alarm.curve);
     if (!curve) return;
@@ -559,25 +606,22 @@ const laterHalf = points => points.slice(points.length >> 1).map(p => p[1]);
 function show(page) {
   const {curves, ghost, rival} = page;
   document.title = `${page.state} (${page.name})`;
-  at('name').textContent = page.name;
+  at('name').textContent = page.name + (ghost ? `, against ${ghost.name}` : '');
   if (at('state').dataset.said !== page.state) {
     at('state').dataset.said = page.state;
     at('state').style.color = `var(--${page.level})`;
     at('state').replaceChildren(page.state);
   }
   at('progress').textContent = page.progress;
-  at('alarms').replaceChildren(...page.alarms.map((a, i) => {
-    const step = `step ${a.step.toLocaleString('en')}`;
-    return make('li', {}, badge(a, i), a.stands && !i ? ` since ${step}` : ` ${step}: ${a.text}`, a.stands ? '' : ' (passed)');
-  }));
+  at('alarms').replaceChildren(...page.alarms.map((a, i) => make('li', {}, badge(a, i), ' ' + a.said)));
 
   const unit = page.percent ? percent : plain;
-  const error = [{key: 'val_error', name: page.name, points: curves.val_error, colour: 'val', value: last(curves.val_error)}];
+  const error = [{key: 'val_error', name: 'this run', points: curves.val_error, colour: 'val', value: last(curves.val_error)}];
   const end = Math.max(page.elapsed, ghost ? ghost.elapsed : 0);
   if (rival) error.push({name: rival[0], points: [[0, rival[1]], [end, rival[1]]], colour: 'ink', dash: true, value: rival[1]});
-  if (ghost) error.push({name: ghost.name, points: ghost.curves.val_error, colour: 'ghost',
+  if (ghost) error.push({name: 'earlier run', points: ghost.curves.val_error, colour: 'ghost',
     value: last(ghost.curves.val_error.filter(p => p[0] <= page.elapsed))});
-  // The early errors leave through the top, so that the gap to the rival stays readable above a visible zero.
+  // The early errors are cut at the top, with a mark, so that the gap to the rival stays readable above a visible zero.
   const top = Math.max(rival ? 4 * rival[1] : 0, ...[page, ghost].flatMap(run => run ? laterHalf(run.curves.val_error) : []).map(v => 1.2 * v));
   chart('error', page, error, {unit, top: top || Infinity});
 
@@ -587,17 +631,22 @@ function show(page) {
     ...(curves.val_loss.length ? [{key: 'val_loss', name: 'validation', points: curves.val_loss, colour: 'val', value: last(curves.val_loss)}] : []),
     {key: 'loss', name: 'train', points: curves.loss, colour: 'train', faint: strong, value: last(curves.loss)},
   ], {log: true});
-  for (const id of ['grad_norm', 'lr', 'speed'])
-    chart(id, page, [{key: id, name: '', points: curves[id], colour: 'ink', value: last(curves[id])}], {log: id === 'grad_norm'});
+  for (const id of ['grad_norm', 'lr', 'speed']) {
+    const peak = id === 'lr' && page.over && curves.lr.length;
+    chart(id, page, [{key: id, name: peak ? 'peak' : '', points: curves[id], colour: 'ink',
+      value: peak ? Math.max(...curves.lr.map(p => p[1])) : last(curves[id])}], {log: id === 'grad_norm'});
+  }
 
   at('worst').hidden = !page.worst.length;
+  at('worst').querySelector('h2').textContent = 'Worst examples' + (page.before_break ? ` before the break, step ${page.before_break}` : '');
+  at('worst').querySelector('p').hidden = !page.worst.some(w => w.again);
   at('worst').querySelector('ul').className = page.worst.some(w => w.text) ? 'texts' : '';
   at('worst').querySelector('ul').replaceChildren(...page.worst.map(w => make('li', {class: w.again ? 'again' : ''},
     ...(/^data:image\//.test(w.image) ? [make('img', {src: w.image, alt: `example ${w.id}`})] : w.text ? [make('p', {}, w.text)] : []),
     make('p', {}, 'truth ', make('b', {}, w.truth)),
     make('p', {}, 'said ', make('b', {}, w.said)),
     ...(w.sure !== null ? [make('p', {class: 'soft'}, `${Math.round(100 * w.sure)}% sure`)] : []),
-    ...(w.again ? [make('em', {}, 'still there')] : []))));
+    ...(w.again ? [make('span', {class: 'spoken'}, 'also here at the previous evaluation')] : []))));
 }
 
 let page = saved, text = '';

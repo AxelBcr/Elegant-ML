@@ -2,100 +2,498 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How many days of stock?</title>
-{{look}}
+<meta name="color-scheme" content="light">
+<title>The valley of the right stock</title>
 <style>
-#later { display: grid; grid-template-columns: 1fr max-content max-content; gap: 8px 14px; font-size: 15px; }
-#later span:nth-child(3n + 2), #later span:nth-child(3n) { text-align: right; font-variant-numeric: tabular-nums; }
-#later .rule { font-weight: 700; color: var(--ours); }
+:root { --ground: #fff; --ink: #141a24; --soft: #5a6576; --line: #e4e9f0; --well: #f3f6fa; --ours: #1467d8; --given: #b45500; --fill: #f0881a; --bad: #d23326; color-scheme: light; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--ground); color: var(--ink); font: 16px/1.3 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-text-size-adjust: 100%; font-variant-numeric: tabular-nums; }
+body { display: flex; flex-direction: column; max-width: 860px; margin: auto; }
+section { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 16px 20px 12px; overflow: hidden auto; } section[hidden] { display: none; }
+h1 { flex: none; height: 34px; font-size: 26px; line-height: 34px; letter-spacing: -.025em; font-weight: 720; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } h1 b { color: var(--ours); }
+.sub { flex: none; height: 20px; line-height: 20px; margin-top: -8px; font-size: 15px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage { position: relative; flex: 1; min-height: 170px; } .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#hill { margin-inline: -20px; touch-action: pan-y; cursor: pointer; }
+#grip { position: absolute; width: 92px; height: 92px; margin: -46px; border-radius: 50%; touch-action: none; cursor: grab; } #grip:active { cursor: grabbing; }
+button { font: inherit; color: var(--ink); min-height: 44px; border: 0; border-radius: 99px; background: var(--well); cursor: pointer; } button svg { width: 18px; fill: currentColor; display: block; margin: auto; }
+#roll { position: absolute; right: 20px; bottom: 0; padding: 0 18px; background: var(--ink); color: #fff; font-weight: 650; transition: opacity .25s; } #roll[disabled], #again[disabled] { opacity: 0; pointer-events: none; }
+#again { position: absolute; left: 20px; bottom: 0; width: 44px; transition: opacity .25s; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } input[type=range]:focus-visible { outline: none; }
+input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ink); outline-offset: 2px; } input:focus-visible::-moz-range-thumb { outline: 2px solid var(--ink); outline-offset: 2px; }
+#nights:has(#evening:focus-visible) #strip, #nights:has(#product:focus-visible) .stage { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+.kpis { flex: none; height: 48px; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, .8fr) minmax(0, 1.1fr); gap: 8px; } .kpis b { display: block; height: 28px; line-height: 28px; font-size: 20px; letter-spacing: -.02em; white-space: nowrap; } .kpis div > span { font-size: 13px; color: var(--soft); white-space: nowrap; } .kpis small { font-size: 13px; letter-spacing: 0; font-weight: 400; color: var(--soft); }
+.mine { background: var(--ink); color: #fff; border-radius: 99px; padding: 0 11px; font-weight: 700; width: max-content; }
+.dials { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .dials.one { grid-template-columns: minmax(0, 1fr); } .dials.wide { grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); } .dials.late { grid-template-columns: minmax(0, 1fr) minmax(0, 1.28fr); } .dials label { display: block; height: 20px; line-height: 20px; font-size: 15px; white-space: nowrap; } .dials b { color: var(--given); } .dials .own b { color: var(--ink); }
+input[type=range] { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 44px; margin: -4px 0 0; background: none; color: var(--fill); cursor: pointer; } .own input[type=range] { color: var(--ink); }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, currentColor var(--at, 0%), #c3ccd9 0); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, currentColor var(--at, 0%), #c3ccd9 0); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: #fff; border: 7px solid currentColor; box-shadow: 0 2px 6px #141a2440; }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 7px solid currentColor; box-shadow: 0 2px 6px #141a2440; }
+.hidden { position: absolute !important; opacity: 0; pointer-events: none; width: 1px !important; height: 1px !important; }
+.row { flex: none; display: flex; align-items: center; gap: 8px; } .row h1 { flex: 1; font-size: 23px; } .row button { width: 44px; flex: none; }
+#go .on, #go[aria-pressed=true] .off { display: none; } #go[aria-pressed=true] .on { display: block; }
+#late { flex: none; width: 92px; text-align: right; color: var(--bad); font-weight: 650; white-space: nowrap; } #late.none { color: var(--ours); }
+#strip { flex: none; display: block; width: 100%; height: 82px; cursor: ew-resize; touch-action: pan-y; } #jars { cursor: pointer; touch-action: pan-y; }
+.sum { flex: none; display: grid; grid-template-columns: minmax(0, 4.6fr) minmax(0, 1fr) minmax(0, 3.6fr) minmax(0, 1fr) minmax(0, 4.6fr) minmax(0, 1fr) minmax(0, 3.8fr); text-align: center; } .sum b { height: 36px; line-height: 36px; font-size: 24px; letter-spacing: -.03em; font-weight: 680; } .sum .mine { font-size: 18px; letter-spacing: -.02em; width: 52px; padding: 0; height: 32px; line-height: 32px; margin: 2px auto; } .sum b { position: relative; } .sum .dash::after, .sum .full::after, .sum .pale::after { content: ""; position: absolute; left: 50%; bottom: -3px; width: 30px; height: 5px; margin-left: -15px; border-radius: 3px; background: #1f6fe0; } .sum .pale::after { background: #a8d0fb; } .sum .dash::after { height: 0; border-top: 2px dashed var(--ink); border-radius: 0; background: none; } .sum i { font-style: normal; color: var(--soft); font-size: 19px; line-height: 36px; } .sum span { grid-row: 2; height: 39px; padding-top: 5px; font-size: 13px; color: var(--soft); }
+fieldset { flex: none; border: 0; padding: 0; min-width: 0; } legend { padding: 0; font-size: 15px; height: 24px; } fieldset div { display: flex; background: var(--well); border-radius: 14px; padding: 3px; }
+fieldset label { flex: 1 1 0; min-width: 0; height: 46px; border-radius: 11px; display: grid; place-content: center; text-align: center; line-height: 1.2; cursor: pointer; } fieldset small { font-size: 13px; color: var(--soft); } fieldset small.more { color: var(--bad); }
+fieldset input { position: absolute; opacity: 0; } fieldset label:has(:checked) { background: #fff; box-shadow: 0 1px 4px #141a2426; } fieldset label:has(:focus-visible) { outline: 2px solid var(--ink); }
+#bars { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; min-height: 330px; } .bar p { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; } .bar b { white-space: nowrap; } .bar small { display: block; height: 18px; font-size: 13px; color: var(--soft); }
+.bar i { display: block; height: 12px; border-radius: 12px; background: #a9b5c6; margin: 5px 0 4px; transform-origin: left; animation: grow .9s cubic-bezier(.2, .8, .2, 1); } .bar.rule i { background: var(--ours); } .bar.rule p { color: var(--ours); font-weight: 650; } 
+@keyframes grow { from { transform: scaleX(0); } }
+.source { flex: none; font-size: 13px; color: var(--soft); }
+nav { order: 1; flex: none; display: flex; border-top: 1px solid var(--line); padding: 4px 6px; } nav button { flex: 1; min-width: 0; min-height: 50px; padding: 5px 0 3px; background: none; border-radius: 12px; font-size: 13px; color: var(--soft); } nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 1px; } nav [aria-selected=true] { color: var(--ours); font-weight: 650; }
+@media (min-width: 700px) { nav { order: -1; border: 0; padding-top: 12px; } nav button { font-size: 15px; } h1 { font-size: 32px; } }
+@media (max-width: 375px) { .dials label { font-size: 14px; } .row h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
-<main>
+<nav role="tablist">
+  <button role="tab" id="to-stock" aria-controls="stock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6c4 0 5 12 9 12s5-9 9-9"/><circle cx="12" cy="13" r="2.500"/></svg><span data-t="tabStock"></span></button>
+  <button role="tab" id="to-why" aria-controls="why"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M4 7h16M4 7l-2 6h4zM20 7l-2 6h4z"/></svg><span data-t="tabWhy"></span></button>
+  <button role="tab" id="to-nights" aria-controls="nights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v14H4zM14 5h6v14h-6zM4 12h6M14 9h6"/></svg><span data-t="tabNights"></span></button>
+  <button role="tab" id="to-rule" aria-controls="rule"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h6M7 5v6M14 8h6M5 15l4 4M9 15l-4 4M14 16h6M14 19h6"/></svg><span data-t="tabRule"></span></button>
+  <button role="tab" id="to-test" aria-controls="test"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h9"/></svg><span data-t="tabTest"></span></button>
+</nav>
+<section id="stock" role="tabpanel" aria-labelledby="to-stock">
   <h1 id="title" aria-live="polite"></h1>
-  <div class="controls">
-    <div><label for="days">Stock held: <b id="held"></b></label><input id="days" type="range" min="0"></div>
-    <div><label for="price">A missing unit hurts as much as <b id="worth"></b> unsold</label>
-      <input id="price" class="given" type="range" min="0"></div>
-    <div><label for="delay">A delivery takes <b id="wait"></b></label>
-      <input id="delay" class="given" type="range" min="1"></div>
-  </div>
-  <div class="kpis">
-    <div class="kpi"><b id="cost"></b><span>unsold units, or as bad, per evening</span></div>
-    <div class="kpi"><b id="extra"></b><span>above the cheapest</span></div>
-    <div class="kpi"><b id="out"></b><span>evenings out of stock</span></div>
-  </div>
-  <h2>Cost per evening</h2>
-  <svg id="u" role="img"></svg>
-  <h2>Chance of running out</h2>
-  <svg id="risk" role="img"></svg>
-  <h2 id="later-title"></h2>
-  <div id="later"></div>
-  <p class="note" id="source"></p>
-</main>
+  <div class="stage" id="hill"><canvas id="land" aria-hidden="true"></canvas><canvas id="over" role="img"></canvas>
+    <label class="hidden" for="days" data-t="days"></label><input class="hidden" id="days" data-bind="days" type="range">
+    <div id="grip"></div>
+    <button id="again"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3a6 6 0 1 0 6 6h-2.200A3.800 3.800 0 1 1 9 5.200V8l5-4-5-4z"/></svg></button><button id="roll" data-t="roll"></button></div>
+  <div class="kpis"><div><b><span id="cost"></span> <small data-t="unitOf"></small></b><span id="at"></span></div><div><b id="extra"></b><span data-t="extra"></span></div><div><b id="out"></b><span data-t="out"></span></div></div>
+  <div class="dials wide"><div><label for="price"><span data-t="price"></span> <b></b></label><input id="price" data-bind="price" type="range"></div><div><label for="delay"><span data-t="delay"></span> <b></b></label><input id="delay" data-bind="delay" type="range"></div></div>
+</section>
+<section id="why" role="tabpanel" aria-labelledby="to-why" hidden>
+  <h1 id="verdict" aria-live="polite"></h1><p class="sub" data-t="last"></p>
+  <div class="stage"><canvas id="scale" role="img"></canvas></div>
+  <div class="dials late"><div class="own"><label for="days-why"><span data-t="held"></span> <b></b></label><input id="days-why" data-bind="days" type="range"></div><div><label for="price-why"><span data-t="price"></span> <b></b></label><input id="price-why" data-bind="price" type="range"></div></div>
+</section>
+<section id="nights" role="tabpanel" aria-labelledby="to-nights" hidden>
+  <div class="row"><h1 id="date"></h1><button id="step"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 2v14l9-7zM13 2h3v14h-3z"/></svg></button><button id="go" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="off" d="M4 1.500v15l12-7.500z"/><path class="on" d="M3 2h4v14H3zM11 2h4v14h-4z"/></svg></button></div>
+  <div class="row"><p class="sub" style="flex:1;margin:0" data-t="late"></p><p id="late"></p></div>
+  <canvas id="strip" role="img"></canvas><label class="hidden" for="evening" data-t="evening"></label><input class="hidden" id="evening" type="range" min="0">
+  <div class="stage"><canvas id="jars" role="img"></canvas></div><label class="hidden" for="product" data-t="product"></label><input class="hidden" id="product" type="range" min="0">
+  <div class="dials one"><div class="own"><label for="days-nights"><span data-t="held"></span> <b></b></label><input id="days-nights" data-bind="days" type="range"></div></div>
+</section>
+<section id="rule" role="tabpanel" aria-labelledby="to-rule" hidden>
+  <div class="row"><h1 id="order"></h1><button id="before"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M12 2 5 9l7 7z"/></svg></button><button id="after"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m6 2 7 7-7 7z"/></svg></button></div>
+  <p class="sub" id="name" style="margin:0"></p>
+  <div class="stage" style="min-height:110px"><canvas id="picture" role="img"></canvas></div>
+  <div class="sum"><b id="mean" class="dash"></b><i>×</i><b id="times" class="mine"></b><i id="sign"></i><b id="have" class="full"></b><i>=</i><b id="buy" class="pale"></b><span data-t="mean"></span><span></span><span data-t="times"></span><span></span><span id="stocked"></span><span></span><span id="left"></span></div>
+  <fieldset id="windows"><legend data-t="window"></legend><div></div></fieldset>
+  <fieldset id="owns"><legend data-t="own"></legend><div></div></fieldset>
+</section>
+<section id="test" role="tabpanel" aria-labelledby="to-test" hidden>
+  <h1 id="unseen"></h1><p class="sub" id="total"></p><div id="bars"></div><p class="source" data-t="source"></p>
+</section>
 <script>
 const data = {{data}};
-const days = data.days.filter(d => d <= 24);
-const prices = [2, 3, 4, 5, 7, 9, 12, 15, 19, 25, 30, 40];
-const oneIn = share => share > .4 ? Math.round(share * 100) + " %" : "1 in " + Math.round(1 / share);
-const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-const costs = (price, delay) => days.map((_, k) => {
-  const end = data.delays[delay - 1];
-  return (end.left[k] + price * end.short[k]) / data.count;
-});
+const FR = (navigator.language || "en").startsWith("fr"), $ = id => document.getElementById(id);
+const T = FR ? {
+  tabStock: "Stock", tabWhy: "Pourquoi", tabNights: "Soirs", tabRule: "Règle", tabTest: "Test",
+  title: (d, n) => `Garde <b>${d}</b> jour${n >= 2 ? "s" : ""} de stock`, at: "à", cost: "coût d'un soir", unitOf: "en invendus", extra: "surcoût", out: "soirs en rupture", oneIn: n => `1 sur ${n}`,
+  days: "Jours de stock gardés", held: "Stock gardé", price: "Vente ratée =", worth: n => `${n} invendus`, delay: "Livraison en", roll: "Lâche la bille", again: "Revenir au départ",
+  day: n => `${n} jour${n >= 2 ? "s" : ""}`, unit: "j", few: "pas assez", many: "trop", floor: "le moins cher", edge: p => `ratée = ${p}`,
+  even: d => `Équilibre à ${d}`, little: d => `${d} : pas assez`, much: d => `${d} : trop`, last: "Une pièce de plus, sur 100 soirs", saved: n => `${n} vente${n >= 2 ? "s" : ""} sauvée${n >= 2 ? "s" : ""}`, lefts: n => `${n} invendu${n >= 2 ? "s" : ""}`,
+  late: "Produits en rupture, soir par soir", count: n => n ? `${n} sur 50` : "aucun", play: "Lecture", step: "Soir suivant", evening: "Soir affiché", product: "Produit affiché",
+  buyNow: n => n > 0 ? `À commander : ${num(n)}` : "Rien à commander", mean: "vente par jour", times: "jours gardés", have: "en stock ou en route", buy: "à commander", spare: "de trop", owed: "dus aux clients", before: "Produit précédent", after: "Produit suivant",
+  window: "Moyenne sur, et surcoût", own: "Une moyenne pour", owns: ["chaque produit", "tous ensemble"],
+  unseen: gap => `8 jours au lieu de 4 : \u2212${gap} %`, total: n => `${n} soirs mis de côté, coût en millions`, names: ["4 jours, moyenne sur 20", "8 jours, moyenne sur 40", "8 jours, moyenne sur 20", "Modèle de 150 arbres"], notes: ["l'habitude", "la règle : 2 nombres", "essayé après coup", "à égalité avant ce test, donc la règle a été gardée"],
+  source: "Coût compté en pièces invendues. Ventes réelles (UCI Online Retail II, CC BY 4.0), stock et livraisons simulés.",
+} : {
+  tabStock: "Stock", tabWhy: "Why", tabNights: "Evenings", tabRule: "Rule", tabTest: "Test",
+  title: (d, n) => `Keep <b>${d}</b> day${n >= 2 ? "s" : ""} of stock`, at: "at", cost: "evening cost", unitOf: "in unsold units", extra: "extra cost", out: "evenings short", oneIn: n => `1 in ${n}`,
+  days: "Days of stock kept", held: "Stock kept", price: "Lost sale =", worth: n => `${n} unsold`, delay: "Delivery in", roll: "Let the ball go", again: "Back to the start",
+  day: n => `${n} day${n >= 2 ? "s" : ""}`, unit: "d", few: "too little", many: "too much", floor: "cheapest", edge: p => `lost = ${p}`,
+  even: d => `Level at ${d}`, little: d => `${d}: too little`, much: d => `${d}: too much`, last: "One more unit, over 100 evenings", saved: n => `${n} sale${n >= 2 ? "s" : ""} saved`, lefts: n => `${n} unsold`,
+  late: "Products out of stock, each evening", count: n => n ? `${n} of 50` : "none", play: "Play", step: "Next evening", evening: "Evening shown", product: "Product shown",
+  buyNow: n => n > 0 ? `To order: ${num(n)}` : "Nothing to order", mean: "sales per day", times: "days kept", have: "in stock or on the way", buy: "to order", spare: "too many", owed: "owed to customers", before: "Previous product", after: "Next product",
+  window: "Average over, and extra cost", own: "One average for", owns: ["each product", "all together"],
+  unseen: gap => `8 days instead of 4: \u2212${gap} %`, total: n => `${n} evenings set aside, cost in millions`, names: ["4 days, average over 20", "8 days, average over 40", "8 days, average over 20", "Model of 150 trees"], notes: ["the habit", "the rule: 2 numbers", "tried afterwards", "level before this test, so the rule was kept"],
+  source: "Cost counted in unsold units. Real sales (UCI Online Retail II, CC BY 4.0), simulated stock and deliveries.",
+};
+const LOCALE = FR ? "fr-FR" : "en-GB", num = (n, d = 0) => n.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
+const nice = d => num(d, d % 1 ? (d * 2 % 1 ? 2 : 1) : 0), dateOf = (day, o) => new Date(day + "T12:00").toLocaleDateString(LOCALE, o);
+document.documentElement.lang = FR ? "fr" : "en";
+for (const node of document.querySelectorAll("[data-t]")) node.textContent = T[node.dataset.t];
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-$("days").max = days.length - 1;
-$("days").value = days.indexOf(data.held);
-$("price").max = prices.length - 1;
-$("price").value = prices.indexOf(19);
-$("delay").max = data.delays.length;
-$("delay").value = 3;
-
-function draw() {
-  const k = +$("days").value, price = prices[$("price").value], delay = +$("delay").value;
-  const cost = costs(price, delay), best = cost.indexOf(Math.min(...cost)), allowed = 1 / (1 + price);
-  const chance = data.delays[delay - 1].chance;
-
-  $("title").textContent = `Hold ${days[best]} days of stock`;
-  $("held").textContent = plural(days[k], "day");
-  $("worth").textContent = price;
-  $("wait").textContent = plural(delay, "day");
-  $("days").setAttribute("aria-valuetext", plural(days[k], "day"));
-  $("price").setAttribute("aria-valuetext", plural(price, "unsold unit"));
-  $("delay").setAttribute("aria-valuetext", plural(delay, "day"));
-  $("cost").textContent = Math.round(cost[k]).toLocaleString("en");
-  $("extra").textContent = "+" + Math.round((cost[k] / cost[best] - 1) * 100) + " %";
-  $("out").textContent = oneIn(chance[k]);
-
-  // The scale ignores the delivery, so that a slower one is seen to lift the curve.
-  const x = [0, 24], xTicks = [4, 8, 12, 16, 20, 24].map(d => [d, d === 24 ? "24 days" : d]);
-  const top = Math.max(Math.min(...costs(price, 3)) * 3.6, cost[k] * 1.05), step = [1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5, 2e5].find(s => top / s <= 4);
-  const u = chart($("u"), { x, y: [0, top], xTicks, height: 210,
-    yTicks: Array.from({ length: Math.floor(top / step) + 1 }, (_, i) => [i * step, i ? i * step / 1000 + "k" : "0"]) });
-  const risk = chart($("risk"), { x, y: [0, .6], xTicks, height: 170, yTicks: [[0, "0"], [.2, "20 %"], [.4, "40 %"], [.6, "60 %"]] });
-  risk.horizontal(allowed, "given");
-  for (const [plot, line] of [[u, cost], [risk, chance]]) {
-    plot.vertical(days[best]);
-    plot.curve(days.map((d, i) => [d, line[i]]), "ours");
-    plot.dot(days[best], line[best], "ours", 4);
-    plot.dot(days[k], line[k], "ours", 8);
+/* ---- the shop, recomputed here from the real sales ---- */
+const N = data.products, WARM = data.warm, COUNT = data.count, WINDOWS = [5, 10, 20, 40, 60];
+const sales = new Uint16Array(Uint8Array.from(atob(data.sales), c => c.charCodeAt(0)).buffer);
+const sums = new Float64Array(sales.length + N);
+for (let i = 0; i < sales.length; i++) sums[i + N] = sums[i] + sales[i];
+const DAYS = Array.from({ length: 95 }, (_, i) => .5 + i / 4), PRICES = Array.from({ length: 41 }, (_, i) => 2 * 20 ** (i / 40));
+const means = {};
+function meanOf(window, own) { // average day of each product, each evening
+  return means[window + own] ??= (() => {
+    const out = new Float64Array(COUNT * N);
+    for (let t = 0; t < COUNT; t++) {
+      let all = 0;
+      for (let k = 0; k < N; k++) { const i = (t + WARM + 1) * N + k; all += out[t * N + k] = (sums[i] - sums[i - window * N]) / window; }
+      if (!own) out.fill(all / N, t * N, (t + 1) * N);
+    }
+    return out;
+  })();
+}
+function simulate(days, mean, delay, keep) {
+  let left = 0, short = 0, out = 0, all = 0;
+  for (let k = 0; k < N; k++) for (let t = 0, position = 0; t < COUNT; t++) {
+    const at = t * N + k, i = (t + WARM) * N + k, level = Math.ceil(days * mean[at] - 1e-9), before = t ? position - sales[i] : level;
+    position = Math.max(before, level);
+    const end = position - (sums[i + (delay + 1) * N] - sums[i + N]);
+    if (end > 0) left += end; else if (end < 0) { short -= end; out += mean[at]; }
+    all += mean[at];
+    if (keep) { keep.end[at] = end; keep.before[at] = before; keep.level[at] = level; }
   }
-  u.label(days[best], 0, `cheapest: ${days[best]}`, { dx: 8, dy: -10, name: "strong" });
-  risk.label(24, allowed, `the price allows ${oneIn(allowed)}`, { dx: 0, dy: -8, name: "given" });
-  $("u").ariaLabel = `Cost per evening: ${Math.round(cost[k])} when holding ${days[k]} days, lowest ${Math.round(cost[best])} at ${days[best]} days`;
-  $("risk").ariaLabel = `Chance of running out: ${(chance[k] * 100).toFixed(1)} % when holding ${days[k]} days, ${(chance[best] * 100).toFixed(1)} % at the cheapest stock; the price allows ${(allowed * 100).toFixed(1)} %`;
+  return { left, short, chance: out / all };
+}
+const runs = {};
+const runsOf = (window, own, delay) => runs[[window, own, delay]] ??= DAYS.map(d => simulate(d, meanOf(window, own), delay));
+const costOf = (run, price) => (run.left + price * run.short) / COUNT;
+const floorOf = (all, price) => { let best = 0; all.forEach((run, i) => { if (costOf(run, price) < costOf(all[best], price)) best = i; }); return best; };
+
+/* ---- state ---- */
+const FIRST = { price: 19, delay: 3, window: 40, own: true }, state = { days: calm ? 8 : 4, ...FIRST, t: 232, product: 3, playing: false, touched: false, placed: false, tab: "stock" };
+const now = { end: new Float64Array(COUNT * N), before: new Float64Array(COUNT * N), level: new Float64Array(COUNT * N), late: new Uint8Array(COUNT) };
+let table, best, floor, run, ball = { x: 0, z: 0, y: 0, v: 0, rolling: false }, trail = [];
+
+/* ---- the land: height and colour are what a choice adds to the cheapest cost, so that the valley floor never changes level ---- */
+const NX = DAYS.length, NZ = PRICES.length, GX = NX + 2, GZ = NZ + 2, DEEP = -.24;
+const xOf = d => (d - .5) / 23.5 * 2 - 1, dOf = x => (x + 1) / 2 * 23.5 + .5, zOf = p => .62 - Math.log(p / 2) / Math.log(20) * 1.24, pOf = z => 2 * 20 ** ((.62 - z) / 1.24);
+const shape = { y: new Float32Array(NX * NZ), regret: new Float32Array(NX * NZ), law: new Float32Array(NZ) }, goal = { y: new Float32Array(NX * NZ), regret: new Float32Array(NX * NZ), law: new Float32Array(NZ) };
+let moving = 1;
+function survey() {
+  table = runsOf(state.window, state.own, state.delay);
+  best = runsOf(40, true, state.delay);
+  PRICES.forEach((price, j) => {
+    const low = costOf(best[floorOf(best, price)], price), allowed = 1 / (1 + price);
+    table.forEach((run, i) => { const c = costOf(run, price); const rise = (c / low) ** 1.4; goal.y[j * NX + i] = .84 * rise / (rise + 1.6) - .34; goal.regret[j * NX + i] = 1 - Math.min(1, low / c); });
+    let i = table.findIndex(run => run.chance <= allowed); if (i < 1) i = NX - 1;
+    const a = table[i - 1].chance, b = table[i].chance;
+    goal.law[j] = xOf(DAYS[i - 1] + .25 * Math.min(1, Math.max(0, (a - allowed) / (a - b || 1))));
+  });
+  moving = 1;
+}
+function heightAt(x, z, field = shape.y) {
+  const u = Math.min(NX - 1.001, Math.max(0, (x + 1) / 2 * (NX - 1))), v = Math.min(NZ - 1.001, Math.max(0, (.62 - z) / 1.24 * (NZ - 1)));
+  const i = u | 0, j = v | 0, a = u - i, b = v - j, at = j * NX + i;
+  return (field[at] * (1 - a) + field[at + 1] * a) * (1 - b) + (field[at + NX] * (1 - a) + field[at + NX + 1] * a) * b;
+}
+const gl = $("land").getContext("webgl2", { antialias: true, alpha: true });
+let draw3d = () => {};
+if (gl) {
+  const make = (type, source) => { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; };
+  const program = gl.createProgram();
+  gl.attachShader(program, make(gl.VERTEX_SHADER, `#version 300 es
+    in vec3 p; in vec4 q; uniform mat4 m; out vec4 v; out vec3 w;
+    void main() { v = q; w = p; gl_Position = m * vec4(p, 1.); }`));
+  gl.attachShader(program, make(gl.FRAGMENT_SHADER, `#version 300 es
+    precision highp float; in vec4 v; in vec3 w; out vec4 o; uniform vec2 ball;
+    vec3 ramp(float t) {
+      vec3 a = vec3(.05, .40, .90), b = vec3(.20, .55, .98), c = vec3(.62, .80, .99), d = vec3(.95, .91, .93), e = vec3(.98, .69, .60), f = vec3(.90, .33, .24);
+      if (t < .035) return mix(a, b, t / .035); if (t < .16) return mix(b, c, (t - .035) / .125);
+      if (t < .38) return mix(c, d, (t - .16) / .22); if (t < .66) return mix(d, e, (t - .38) / .28); return mix(e, f, min(1., (t - .66) / .3)); }
+    float ring(float t, float at) { float w = fwidth(t); return 1. - smoothstep(.4, 1.3, abs(t - at) / max(w, 1e-5)); }
+    void main() {
+      vec3 n = normalize(vec3(-v.y, 1., -v.z)), sun = normalize(vec3(-.55, .8, .45));
+      float light = max(0., dot(n, sun)), t = v.x, sheen = pow(max(0., dot(reflect(-sun, n), normalize(vec3(0., .8, 1.)))), 18.);
+      vec3 c = ramp(t) * (.66 + .42 * light) + sheen * .10;
+      float lines = ring(t, .0909) + ring(t, .2) + ring(t, .3333) + ring(t, .5) + ring(t, .6667);
+      c = mix(c, vec3(.08, .14, .26), .20 * min(1., lines));
+      c *= 1. - .22 * exp(-dot(w.xz - ball, w.xz - ball) * 90.);
+      if (v.w > .001) { float k = smoothstep(1., 0., v.w); c = mix(vec3(1.), ramp(t) * .8, k); o = vec4(c * k, k); return; }
+      o = vec4(c, 1.); }`));
+  gl.linkProgram(program); gl.useProgram(program);
+  const points = new Float32Array(GX * GZ * 7), index = new Uint16Array((GX - 1) * (GZ - 1) * 6);
+  for (let j = 0, n = 0; j < GZ - 1; j++) for (let i = 0; i < GX - 1; i++) { const a = j * GX + i; index.set([a, a + 1, a + GX, a + 1, a + GX + 1, a + GX], n); n += 6; }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, points.byteLength, gl.DYNAMIC_DRAW);
+  gl.bindAttribLocation(program, 0, "p"); gl.bindAttribLocation(program, 1, "q"); gl.linkProgram(program); gl.useProgram(program);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 12);
+  gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const uM = gl.getUniformLocation(program, "m"), uBall = gl.getUniformLocation(program, "ball");
+  draw3d = (matrix, fresh) => {
+    if (fresh) {
+      for (let j = 0, n = 0; j < GZ; j++) for (let i = 0; i < GX; i++) {
+        const a = Math.min(NX - 1, Math.max(0, i - 1)), b = Math.min(NZ - 1, Math.max(0, j - 1)), at = b * NX + a, edge = i === 0 || j === 0 || i === GX - 1 || j === GZ - 1;
+        const l = b * NX + Math.max(0, a - 1), r = b * NX + Math.min(NX - 1, a + 1), u = Math.max(0, b - 1) * NX + a, d = Math.min(NZ - 1, b + 1) * NX + a;
+        points.set([a / (NX - 1) * 2 - 1, edge ? DEEP - .12 : shape.y[at], .62 - b / (NZ - 1) * 1.24, shape.regret[at],
+          (shape.y[r] - shape.y[l]) / (4 / (NX - 1)), (shape.y[u] - shape.y[d]) / (2.48 / (NZ - 1)), edge ? 1 : 0], n); n += 7;
+      }
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, points);
+    }
+    gl.viewport(0, 0, $("land").width, $("land").height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniformMatrix4fv(uM, false, matrix); gl.uniform2f(uBall, ball.x, ball.z); gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_SHORT, 0);
+  };
+}
+/* camera */
+let view, eye, size = { w: 1, h: 1 };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const unit = a => { const l = Math.hypot(...a); return a.map(v => v / l); };
+let axes, zoom;
+function aim(sway) {
+  const fov = Math.tan(.27), aspect = size.w / size.h, tilt = aspect < 1.5 ? .96 : .86, deep = Math.max(1, Math.min(1.5, 1.75 / aspect)), far = Math.max(1.1 / (fov * aspect) + .62 * deep * Math.cos(tilt), .72 / fov);
+  const at = [0, .075, .03];
+  eye = [Math.sin(sway) * far * Math.cos(tilt), at[1] + far * Math.sin(tilt), at[2] + far * Math.cos(sway) * Math.cos(tilt)];
+  const f = unit(at.map((v, i) => v - eye[i])), r = unit(cross(f, [0, 1, 0])), u = cross(r, f), a = .1, b = 20;
+  axes = { f, r, u }; zoom = { x: 1 / (fov * aspect), y: 1 / fov };
+  const V = [r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -dot(r, eye), -dot(u, eye), dot(f, eye), 1];
+  const k = (b + a) / (a - b), q = 2 * a * b / (a - b), M = new Float32Array(16);
+  for (let c = 0; c < 4; c++) { M[c * 4] = zoom.x * V[c * 4]; M[c * 4 + 1] = zoom.y * V[c * 4 + 1]; M[c * 4 + 2] = k * V[c * 4 + 2] + q * V[c * 4 + 3]; M[c * 4 + 3] = -V[c * 4 + 2]; }
+  for (let r = 8; r < 12; r++) M[r] *= deep;
+  return view = M;
+}
+function toScreen(x, y, z) {
+  const M = view, w = M[3] * x + M[7] * y + M[11] * z + M[15];
+  return [((M[0] * x + M[4] * y + M[8] * z + M[12]) / w + 1) / 2 * size.w, (1 - (M[1] * x + M[5] * y + M[9] * z + M[13]) / w) / 2 * size.h, w];
+}
+function under(px) { // the days under the finger, along the orange line
+  let low = -1, high = 1;
+  for (let i = 0; i < 18; i++) { const x = (low + high) / 2; if (toScreen(x, heightAt(x, ball.z), ball.z)[0] < px) low = x; else high = x; }
+  return low;
 }
 
-const names = { "rule of thumb": "4 days of the 20-day average, by habit", "simple rule": "8 days of the 40-day average, the rule",
-  "rule of thumb at 8 days (added after the test)": "8 days of the 20-day average, added after" };
-const rule = data.test.find(row => row.candidate === "simple rule");
-$("later-title").textContent = `Tried on ${rule.rows / data.products} later evenings, cost in millions`;
-$("later").append(...data.test.flatMap(row => {
-  const gap = Math.round((row.cost / rule.cost - 1) * 100);
-  return [names[row.candidate] ?? "boosted trees, a learned model", (row.cost / 1e6).toFixed(2), row === rule ? "" : (gap > 0 ? "+" : "\u2212") + Math.abs(gap) + " %"]
-    .map(text => Object.assign(document.createElement("span"), { textContent: text, className: row === rule ? "rule" : "" }));
-}));
-$("source").textContent = `The trees tied with the rule on the evenings used to choose. Curves: those ${data.count} evenings, ${data.evenings.join(" to ")}. Sales of ${data.products} products are real (UCI Online Retail II, CC BY 4.0); stock, shortages and deliveries are simulated.`;
+/* ---- what the settings give ---- */
+const named = k => data.names[k].toLowerCase().replace(/\s+/g, " ").replace(/\W$/, "").replace(/^./, c => c.toUpperCase()), local = d => nice(d), plain = d => T.day(d).replace(String(d), local(d));
+function settle() { // everything that follows the choice of days
+  run = simulate(state.days, meanOf(state.window, state.own), state.delay, now);
+  now.late.fill(0);
+  for (let t = 0; t < COUNT; t++) for (let k = 0; k < N; k++) if (now.end[t * N + k] < 0) now.late[t]++;
+  floor = floorOf(table, state.price);
+  const cost = costOf(run, state.price), low = costOf(best[floorOf(best, state.price)], state.price), extra = Math.round((cost / low - 1) * 100);
+  $("title").innerHTML = T.title(local(DAYS[floor]), DAYS[floor]); $("at").textContent = `${T.cost} ${T.at} ${local(state.days)} ${T.unit}`;
+  $("cost").textContent = num(cost); $("extra").textContent = "+" + num(extra) + " %"; $("extra").style.color = extra > 9 ? "var(--bad)" : "";
+  $("out").textContent = run.chance > .4 ? Math.round(run.chance * 100) + " %" : T.oneIn(Math.round(1 / Math.max(run.chance, .001)));
+  $("over").ariaLabel = `${plain(state.days)}, ${T.price} ${T.worth(state.price)}: ${$("cost").textContent} ${T.cost}, ${$("extra").textContent} ${T.extra}`;
+  $("roll").disabled = ball.rolling || Math.abs(state.days - DAYS[floor]) < .13; $("again").disabled = Object.keys(FIRST).every(name => state[name] === FIRST[name]);
+  weigh(); dials(); evening(); draw.strip = true;
+}
+function world() { survey(); settle(); clearTimeout(world.later); world.later = setTimeout(options, 60); }
+function options() { // what each other way to average would cost, its days tuned again
+  const low = costOf(best[floorOf(best, state.price)], state.price);
+  const more = (window, own) => { const all = runsOf(window, own, state.delay); return Math.round((costOf(all[floorOf(all, state.price)], state.price) / low - 1) * 100); };
+  const write = (id, n) => { $(id).textContent = "+" + num(n) + " %"; $(id).className = n > 1 ? "more" : ""; };
+  const jobs = [...WINDOWS.map(w => () => write("w" + w, more(w, state.own))), ...[true, false].map(o => () => write("o" + o, more(state.window, o)))];
+  const next = () => { jobs.shift()?.(); if (jobs.length) world.later = setTimeout(next, 16); }; next();
+}
 
-for (const id of ["days", "price", "delay"]) $(id).addEventListener("input", draw);
-live(draw);
+/* ---- the dials: several inputs, one state ---- */
+const dial = {
+  days: { max: 94, read: () => (state.days - .5) * 4, text: () => plain(state.days), write: n => { ball.rolling = false; wait = 0; state.touched = state.placed = true; glide = [xOf(.5 + n / 4), ball.z]; if (state.tab !== "stock") place(...glide); } },
+  price: { max: 40, read: () => Math.round((.62 - zOf(state.price)) / .031), text: () => T.worth(state.price), write: n => { wait = 0; trail = []; place(ball.x, .62 - n * .031); follow(); } },
+  delay: { max: 7, read: () => state.delay - 1, text: () => plain(state.delay), write: n => { wait = 0; state.delay = n + 1; world(); follow(); } },
+};
+const inputs = [...document.querySelectorAll("[data-bind]")];
+for (const input of inputs) { const d = dial[input.dataset.bind]; input.min = 0; input.max = d.max; input.addEventListener("input", () => d.write(+input.value)); }
+function dials() {
+  for (const input of inputs) {
+    const d = dial[input.dataset.bind], out = input.labels[0].querySelector("b");
+    if (document.activeElement !== input || !glide) input.value = d.read();
+    input.style.setProperty("--at", d.read() / d.max * 100 + "%"); input.setAttribute("aria-valuetext", d.text()); if (out) out.textContent = d.text();
+  }
+}
+
+/* ---- drawing ---- */
+const sizes = new Map(), draw = { strip: true };
+function pen(id) { // the size of a canvas is read when the window changes, and only then
+  const canvas = $(id), ratio = Math.min(2, devicePixelRatio || 1);
+  if (!sizes.has(id)) { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w) return null; sizes.set(id, [w, h]); canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
+  const [w, h] = sizes.get(id), c = canvas.getContext("2d"); c.setTransform(ratio, 0, 0, ratio, 0, 0); c.clearRect(0, 0, w, h); return [c, w, h];
+}
+const FONT = "system-ui, sans-serif", say = (c, text, x, y, { size = 13, weight = 400, fill = "#5a6576", align = "left" } = {}) => { c.font = `${weight} ${size}px ${FONT}`; c.fillStyle = fill; c.textAlign = align; c.fillText(text, x, y); };
+
+/* the balance: one more unit saves a sale on the evenings that end short, and stays unsold on the others */
+const beam = { tilt: 0, goal: 0, miss: 5, left: 95 };
+function weigh() {
+  beam.miss = Math.round(run.chance * 100); beam.left = 100 - beam.miss;
+  const pull = Math.log(run.chance * state.price / (1 - run.chance || 1e-3) || 1e-3), level = Math.abs(state.days - DAYS[floor]) < .3;
+  beam.goal = level ? 0 : Math.max(-1, Math.min(1, pull / 2)) || 0; if (!level && Math.abs(beam.goal) < .12) beam.goal = state.days < DAYS[floor] ? .12 : -.12;
+  $("verdict").textContent = (level ? T.even : beam.goal > 0 ? T.little : T.much)(plain(state.days)); $("verdict").style.color = level ? "var(--ours)" : "";
+  $("scale").ariaLabel = `${$("verdict").textContent}. ${T.last}: ${T.saved(beam.miss)} × ${state.price}, ${T.lefts(beam.left)} × 1`;
+}
+function drawScale(dt) {
+  const p = pen("scale"); if (!p) return; const [c, w, h] = p, cx = w / 2, arm = Math.min(w * .29, 150), top = h * .68, unit = Math.min(10, arm / 11.5, h * .68 / 26);
+  for (let k = 0; k < 6; k++) { beam.v = ((beam.v ?? 0) + (beam.goal - beam.tilt) * 10 * dt) * Math.exp(-dt * .8); beam.tilt = calm ? beam.goal : beam.tilt + beam.v * dt / 6; }
+  const angle = -beam.tilt * .17, dx = Math.cos(angle) * arm, dy = Math.sin(angle) * arm;
+  c.fillStyle = "#c3ccd9"; c.beginPath(); c.moveTo(cx, top + 4); c.lineTo(cx - 24, h - 36); c.lineTo(cx + 24, h - 36); c.fill();
+  c.strokeStyle = "#141a24"; c.lineWidth = 5; c.lineCap = "round"; c.beginPath(); c.moveTo(cx - dx - unit * 6, top - dy - Math.sin(angle) * unit * 6); c.lineTo(cx + dx + unit * 6, top + dy + Math.sin(angle) * unit * 6); c.stroke();
+  c.fillStyle = "#141a24"; c.beginPath(); c.arc(cx, top, 6, 0, 7); c.fill();
+  c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip();
+  c.save(); c.translate(cx - dx, top - dy - 3); c.rotate(angle); // each missing evening weighs as much as `price` unsold ones
+  const tall = state.price / 10 * unit, room = top - 26, shown = Math.min(beam.miss, Math.floor(room / tall));
+  c.fillStyle = "#3f8df0"; for (let i = 0; i < shown; i++) c.fillRect(-5 * unit, -(i + 1) * tall, 10 * unit, Math.max(.8, tall - 1.2));
+  if (shown < beam.miss) { c.fillStyle = "#fff"; for (const lift of [16, 26]) { c.beginPath(); for (let i = 0; i <= 10; i++) c.lineTo((i - 5) * unit, -shown * tall + lift + (i % 2) * 6); for (let i = 10; i >= 0; i--) c.lineTo((i - 5) * unit, -shown * tall + lift + 4 + (i % 2) * 6); c.fill(); } } // a pile too high for the page is drawn broken
+  c.restore(); c.save(); c.translate(cx + dx, top + dy - 3); c.rotate(angle);
+  c.fillStyle = "#e0483a"; for (let i = 0; i < beam.left; i++) c.fillRect((i % 10 - 5) * unit, -(Math.floor(i / 10) + 1) * unit, unit - 1.2, unit - 1.2);
+  c.restore(); c.restore();
+  say(c, `${T.saved(beam.miss)} × ${state.price}`, 0, h - 10, { size: 15, weight: 650, fill: "#1467d8" });
+  say(c, `${T.lefts(beam.left)} × 1`, w, h - 10, { size: 15, weight: 650, fill: "#d23326", align: "right" });
+}
+
+/* the jars */
+const jars = Array.from({ length: N }, () => ({ level: .4, shake: 0, wave: Math.random() * 6 }));
+let cell = { w: 36, h: 40, columns: 10 }, touch = 0;
+function evening() {
+  const t = state.t, k = state.product, at = t * N + k, mean = meanOf(state.window, state.own), late = now.late[t], buy = now.level[at] - now.before[at];
+  $("date").textContent = dateOf(data.dates[t], { day: "numeric", month: "long", year: "numeric" }); $("late").textContent = T.count(late); $("late").className = late ? "" : "none";
+  $("evening").value = t; $("evening").setAttribute("aria-valuetext", data.dates[t] + ", " + T.count(late)); $("product").value = k; $("product").setAttribute("aria-valuetext", data.names[k]);
+  $("jars").ariaLabel = $("strip").ariaLabel = `${data.dates[t]}, ${T.late}: ${T.count(late)}`;
+  $("name").textContent = `${named(k)}, ${dateOf(data.dates[t], { day: "numeric", month: "long" })}`;
+  $("order").textContent = T.buyNow(buy); $("mean").textContent = num(mean[at], mean[at] < 1000 ? 1 : 0); $("times").textContent = local(state.days); $("have").textContent = num(Math.abs(now.before[at])); $("sign").textContent = now.before[at] < 0 ? "+" : "\u2212"; $("stocked").textContent = now.before[at] < 0 ? T.owed : T.have; $("buy").textContent = num(buy).replace("-", "\u2212"); $("left").textContent = buy < 0 ? T.spare : T.buy; $("buy").style.color = buy > 0 ? "" : "var(--soft)";
+  $("picture").ariaLabel = `${$("mean").textContent} × ${$("times").textContent} ${$("sign").textContent} ${$("have").textContent} = ${$("buy").textContent}`;
+}
+function advance() {
+  state.t = (state.t + 1) % COUNT;
+  for (let k = 0; k < N; k++) if (now.end[state.t * N + k] < 0 && !(state.t && now.end[(state.t - 1) * N + k] < 0)) jars[k].shake = 1;
+  evening(); draw.strip = true;
+}
+function drawJars(time, dt) {
+  const p = pen("jars"); if (!p) return; const [c, wide, tall] = p, w = wide / cell.columns, h = tall / (N / cell.columns); cell = { ...cell, w, h };
+  for (let k = 0; k < N; k++) {
+    const jar = jars[k], end = now.end[state.t * N + k], mean = Math.max(.2, meanOf(40, true)[state.t * N + k]), goal = Math.max(0, Math.min(1, end / mean / 15));
+    jar.level += (goal - jar.level) * Math.min(1, calm ? 1 : dt * 7); jar.shake = Math.max(0, jar.shake - dt * 2.2);
+    const x = (k % cell.columns) * w + 3 + Math.sin(time * 46) * jar.shake * 2.2, y = Math.floor(k / cell.columns) * h + 3, bw = w - 6, bh = h - 6, empty = end < 0;
+    c.beginPath(); c.roundRect(x, y, bw, bh, 8); c.fillStyle = empty ? "#fbd5d0" : "#eef2f8"; c.fill(); c.save(); c.clip();
+    if (jar.level > .004) {
+      const top = y + bh * (1 - jar.level); c.beginPath(); c.moveTo(x, y + bh);
+      for (let s = 0; s <= 8; s++) c.lineTo(x + bw * s / 8, top + Math.sin(time * 2.4 + jar.wave + s * .9) * 1.2);
+      c.lineTo(x + bw, y + bh); const g = c.createLinearGradient(0, y, 0, y + bh); g.addColorStop(0, "#6db1fb"); g.addColorStop(1, "#1f6fe0"); c.fillStyle = g; c.fill();
+    }
+    c.restore(); c.lineWidth = k === state.product ? 2.5 : 1; c.strokeStyle = k === state.product ? "#141a24" : empty ? "#d23326" : "#cfd8e4"; c.beginPath(); c.roundRect(x, y, bw, bh, 8); c.stroke();
+  }
+  if ((touch -= dt) > 0) { // the product just touched answers in place
+    const k = state.product, text = `${named(k)} : ${num(Math.max(0, now.level[state.t * N + k] - now.before[state.t * N + k]))} ${T.buy}`; c.font = `600 13px ${FONT}`;
+    const tw = Math.min(wide - 4, c.measureText(text).width + 22), row = Math.floor(k / cell.columns), y = row ? row * h - 27 : h + 3, x = Math.max(2, Math.min(wide - tw - 2, (k % cell.columns + .5) * w - tw / 2));
+    c.globalAlpha = Math.min(1, touch * 3); c.fillStyle = "#141a24"; c.beginPath(); c.roundRect(x, y, tw, 28, 14); c.fill(); c.fillStyle = "#fff"; c.textAlign = "left"; c.fillText(text, x + 11, y + 18.5, tw - 22); c.globalAlpha = 1;
+  }
+}
+function drawStrip() {
+  const p = pen("strip"); if (!p) return; draw.strip = false; const [c, w, h] = p, foot = 18, step = w / COUNT;
+  c.fillStyle = "#e0483a"; for (let t = 0; t < COUNT; t++) if (now.late[t]) { const b = Math.min(1, now.late[t] / 30) * (h - foot - 10); c.fillRect(t * step, h - foot - b, Math.max(1, step * .8), b); }
+  c.fillStyle = "#cfd8e4"; c.fillRect(0, h - foot, w, 1);
+  let last = "", edge = -99;
+  data.dates.forEach((day, t) => { const m = day.slice(0, 7); if (m !== last) { last = m; if (t * step > edge && t * step < w - 34 && t) { say(c, dateOf(day, { month: "short" }), t * step, h - 3); edge = t * step + 62; } } });
+  const x = Math.max(5, Math.min(w - 5, state.t * step)); c.fillStyle = "#141a24"; c.fillRect(x - .75, 5, 1.5, h - foot - 4); c.beginPath(); c.arc(x, 6, 5, 0, 7); c.fill();
+}
+/* one product: its last 60 days, their average, and the jar it fills. Scales are those of its whole history. */
+const tops = Array.from({ length: N }, (_, k) => { let top = 1; for (let i = k; i < sales.length; i += N) top = Math.max(top, sales[i]); return top; });
+function drawRule(time) {
+  const p = pen("picture"); if (!p) return; const [c, w, h] = p, t = state.t, k = state.product, at = t * N + k, jar = 62, right = w - jar, plot = right - 50, foot = h - 4, mean = meanOf(state.window, state.own)[at], step = plot / 60, level = now.level[at], have = Math.max(0, now.before[at]);
+  let peak = 1; for (let i = k; i < COUNT * N; i += N) peak = Math.max(peak, now.level[i]);
+  const high = n => Math.sqrt(Math.min(1, n / tops[k])) * (foot - 10), water = n => 6 + (h - 12) * (1 - .92 * Math.sqrt(Math.min(1, n / peak)));
+  for (let i = 0; i < 60; i++) { const b = Math.max(2, high(sales[(t + WARM - 59 + i) * N + k])); c.fillStyle = i >= 60 - state.window ? "#5ea3f5" : "#d5dde8"; c.beginPath(); c.roundRect(i * step, foot - b, Math.max(1.5, step - 1.5), b, 2); c.fill(); }
+  const y = foot - high(mean), aimed = water(level);
+  c.save(); c.beginPath(); c.roundRect(right + 6, 6, jar - 12, h - 12, 12); c.fillStyle = "#eef2f8"; c.fill(); c.clip();
+  const wave = (from, style) => { c.beginPath(); c.moveTo(right, h); for (let s = 0; s <= 8; s++) c.lineTo(right + jar * s / 8, from + Math.sin(time * 2.4 + s) * 1.2); c.lineTo(w, h); c.fillStyle = style; c.fill(); };
+  if (level > have) wave(aimed, "#a8d0fb"); wave(water(have), "#1f6fe0"); c.restore();
+  c.strokeStyle = "#aab6c6"; c.lineWidth = 1.5; c.beginPath(); c.roundRect(right + 6, 6, jar - 12, h - 12, 12); c.stroke();
+  c.strokeStyle = "#141a24"; c.lineWidth = 2; c.setLineDash([6, 6]); c.beginPath(); c.moveTo((60 - state.window) * step, y); c.lineTo(plot, y); c.bezierCurveTo(plot + 26, y, right - 26, aimed, right + 6, aimed); c.lineTo(w - 6, aimed); c.stroke(); c.setLineDash([]);
+}
+
+/* over the land: the law, the ball, the scales */
+function drawOver(time) {
+  const [c] = pen("over"), line = (points, style, width, dash) => { c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.strokeStyle = style; c.lineWidth = width; c.setLineDash(dash ?? []); c.stroke(); c.setLineDash([]); };
+  c.lineCap = "round"; c.lineJoin = "round";
+  const taken = [], free = (x, y, w, h) => !taken.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 && Math.abs(b[1] - y) < (b[3] + h) / 2) && taken.push([x, y, w, h]);
+  const tag = (text, x, y, fill, ink, size) => { c.font = `700 ${size}px ${FONT}`; const w = c.measureText(text).width + 20, h = size + 13, left = Math.max(4, Math.min(size_.w - w - 4, x - w / 2)); taken.push([left + w / 2, y, w + 4, h + 4]); c.beginPath(); c.roundRect(left, y - h / 2, w, h, 15); c.fillStyle = fill; c.fill(); c.fillStyle = ink; c.textAlign = "left"; c.fillText(text, left + 10, y + size * .36); };
+  const mark = toScreen(ball.x, ball.y, ball.z), law = PRICES.map((p, j) => toScreen(shape.law[j], heightAt(shape.law[j], zOf(p)) + .006, zOf(p)));
+  line(law, "#fff", 2.4, [7, 8]);
+  line(Array.from({ length: 60 }, (_, i) => { const x = i / 59 * 2 - 1; return toScreen(x, heightAt(x, ball.z) + .004, ball.z); }), "#f0881a", 2.2);
+  const r = Math.max(11, Math.min(18, size_.w / 32)), [x, y] = [mark[0], mark[1] - r * .82], [px, py] = toScreen(1, heightAt(1, ball.z), ball.z);
+  taken.push([x, y + 6, r * 2 + 6, r * 2 + 18], y - r > 36 ? [x, y - r - 20, 96, 32] : [x + r + 52, y, 96, 32]);
+  for (const [z, drop] of [[-.62, -16], [.62, -20]]) { const [x, y] = toScreen(1, heightAt(1, z), z), left = Math.min(size_.w - 46, x - 38); if (free(left, y + drop, 84, 26)) { tag(T.edge(z < 0 ? 40 : 2), left, y + drop, "#fff", "#b45500", 12); taken.pop(); } }
+  { const j = PRICES.findIndex(p => p >= 3.6), [x, y] = toScreen(shape.law[j], heightAt(shape.law[j], zOf(PRICES[j])), zOf(PRICES[j])); if (free(x + 58, y, 92, 24)) { tag(T.floor, x + 58, y, "#fff", "#1467d8", 12); taken.pop(); } }
+  for (const d of [4, 8, 12, 16, 20]) { const [x, y] = toScreen(xOf(d), heightAt(xOf(d), ball.z), ball.z); c.fillStyle = "#141a24"; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); if (free(x, y + 14, 30, 16)) say(c, d + " " + T.unit, x, y + 18, { fill: "#141a24", align: "center", weight: 600 }); }
+  for (const [text, days, prices] of [[T.few, 1.7, [9, 24, 4]], [T.many, 19.2, [4, 14, 30]]]) for (const price of prices) { const away = days - dOf(shape.law[PRICES.findIndex(p => p >= price)]); if (text === T.few ? away > -2 : away < 2) continue; const [x, y] = toScreen(xOf(days), heightAt(xOf(days), zOf(price)), zOf(price)); if (free(Math.max(36, x), y - 4, 66, 18)) { say(c, text, Math.max(36, x), y, { fill: "#141a24", align: "center", weight: 600 }); break; } }
+  for (let i = 1; i < trail.length; i++) line([toScreen(...trail[i - 1]), toScreen(...trail[i])], `rgba(20,26,36,${i / trail.length * .35})`, 1 + i / trail.length * 5);
+  c.fillStyle = "rgba(20,26,36,.28)"; c.beginPath(); c.ellipse(mark[0] + r * .35, mark[1] + 1, r * 1.05, r * .45, 0, 0, 7); c.fill();
+  if (!state.touched && !ball.rolling && !calm) { const s = time * .8 % 1; c.strokeStyle = `rgba(20,26,36,${.7 * (1 - s)})`; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r + s * 20, 0, 7); c.stroke(); for (const side of [-1, 1]) { const at = x + side * (r + 9 + 5 * s); line([[at, y - 6], [at + side * 6, y], [at, y + 6]], "#141a24", 2.6); } }
+  const g = c.createRadialGradient(x - r * .35, y - r * .42, r * .1, x, y, r); g.addColorStop(0, "#8fa0ba"); g.addColorStop(.45, "#3b475b"); g.addColorStop(1, "#141a24"); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  if ($("days") === document.activeElement) { c.strokeStyle = "#141a24"; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r + 5, 0, 7); c.stroke(); }
+  tag(plain(state.days), y - r > 36 ? x : x + r + 52, y - r > 36 ? y - r - 20 : y, "#141a24", "#fff", 15);
+  $("grip").style.transform = `translate(${x}px, ${y}px)`;
+}
+
+/* ---- time ---- */
+let last = 0, clock = 0, wait = calm ? 0 : .9, glide;
+function place(x, z) { ball.x = x; ball.z = z; const days = Math.round(dOf(x) * 4) / 4, price = Math.min(40, Math.max(2, Math.round(pOf(z)))); if (days !== state.days || price !== state.price) { const other = price !== state.price; state.days = days; state.price = price; settle(); if (other) { clearTimeout(world.later); world.later = setTimeout(options, 120); } } }
+const follow = () => { if (state.tab === "stock" && !state.placed) release(); };
+function release() { state.placed = false; glide = null; if (!ball.rolling) ball.v = 0; ball.rolling = true; if (calm) place(xOf(DAYS[floor]), ball.z); $("roll").disabled = true; }
+function frame(ms) {
+  const time = calm ? 0 : ms / 1000, dt = Math.min(.12, ms / 1000 - last); last = ms / 1000;
+  if (state.tab === "stock") {
+    if (!sizes.has("land")) { const box = $("hill"), ratio = Math.min(2, devicePixelRatio || 1); size_ = size = { w: box.clientWidth, h: box.clientHeight }; sizes.set("land", 1); $("land").width = size.w * ratio; $("land").height = size.h * ratio; moving = 1; }
+    if (moving > .002) { const s = calm ? 1 : Math.min(1, dt * 7); for (const name in shape) for (let i = 0; i < shape[name].length; i++) shape[name][i] += (goal[name][i] - shape[name][i]) * s; moving *= 1 - s; }
+    if (wait > 0 && (wait -= dt) <= 0) release();
+    if (glide) {
+      const s = calm ? 1 : Math.min(1, dt * (dragging ? 24 : 9)), near = Math.hypot(glide[0] - ball.x, glide[1] - ball.z) < .004, to = glide;
+      if (near) glide = null; place(...(near ? to : [ball.x + (to[0] - ball.x) * s, ball.z + (to[1] - ball.z) * s]));
+    }
+    if (ball.rolling) {
+      const target = xOf(DAYS[floor]); let x = ball.x;
+      for (let k = 0; k < 6; k++) { const slope = (heightAt(x + .01, ball.z) - heightAt(x - .01, ball.z)) / .02; ball.v = (ball.v - (slope * 7 + (x - target) * 20) * dt / 6) * Math.exp(-dt * .95); x = Math.max(-1, Math.min(1, x + ball.v * dt / 6)); }
+      place(x, ball.z);
+      if (Math.abs(ball.v) < .02 && Math.abs(x - target) < .012) { ball.rolling = false; place(target, ball.z); settle(); }
+    }
+    ball.y = heightAt(ball.x, ball.z);
+    if (ball.rolling || glide) trail.push([ball.x, ball.y + .02, ball.z]); else trail.shift(); if (trail.length > 26) trail.shift();
+    draw3d(aim(0), moving > .0015); drawOver(time);
+  }
+  if (state.tab === "why") drawScale(dt);
+  if (state.tab === "nights") { if (state.playing && (clock += dt) > .34) { clock = 0; advance(); } if (draw.strip) drawStrip(); drawJars(time, dt); }
+  if (state.tab === "rule") drawRule(time);
+  requestAnimationFrame(frame);
+}
+let size_ = size;
+addEventListener("resize", () => { sizes.clear(); draw.strip = true; });
+
+/* ---- hands ---- */
+let dragging = false, offset = 0;
+const across = event => event.clientX - $("hill").getBoundingClientRect().left;
+const grab = event => { dragging = true; ball.rolling = false; wait = 0; state.touched = state.placed = true; offset = event.currentTarget === $("grip") ? toScreen(ball.x, ball.y, ball.z)[0] - across(event) : 0; };
+const pull = event => { if (dragging) glide = [under(across(event) + offset), ball.z]; };
+$("grip").addEventListener("pointerdown", event => { event.stopPropagation(); $("grip").setPointerCapture(event.pointerId); grab(event); });
+$("grip").addEventListener("pointermove", pull);
+$("hill").addEventListener("pointerdown", event => { if (event.pointerType === "mouse" && !event.target.closest("button")) { $("hill").setPointerCapture(event.pointerId); grab(event); pull(event); } });
+$("hill").addEventListener("pointermove", event => { if (event.pointerType === "mouse") pull(event); });
+for (const name of ["pointerup", "pointercancel"]) for (const id of ["grip", "hill"]) $(id).addEventListener(name, () => { dragging = false; });
+$("hill").addEventListener("click", event => { if (!event.target.closest("button, #grip")) { grab(event); pull(event); dragging = false; } });
+$("roll").addEventListener("click", () => { state.touched = true; release(); });
+$("again").addEventListener("click", () => { Object.assign(state, FIRST); ball.z = zOf(FIRST.price); for (const id of ["w40", "otrue"]) $(id).parentElement.querySelector("input").checked = true; world(); release(); });
+for (const id of ["again", "step", "before", "after"]) $(id).ariaLabel = T[id];
+$("go").ariaLabel = T.play;
+$("go").addEventListener("click", () => { state.playing = !state.playing; $("go").setAttribute("aria-pressed", state.playing); });
+$("step").addEventListener("click", () => { state.playing = false; $("go").setAttribute("aria-pressed", false); advance(); });
+$("evening").max = COUNT - 1; $("evening").addEventListener("input", event => { state.t = +event.target.value; evening(); draw.strip = true; });
+const seek = event => { const box = $("strip").getBoundingClientRect(); state.t = Math.max(0, Math.min(COUNT - 1, Math.floor((event.clientX - box.left) / box.width * COUNT))); evening(); draw.strip = true; };
+$("strip").addEventListener("pointerdown", event => { $("strip").setPointerCapture(event.pointerId); seek(event); }); $("strip").addEventListener("pointermove", event => { if (event.buttons) seek(event); });
+const pick = k => { state.product = (k + N) % N; touch = 2.4; evening(); };
+$("product").max = N - 1; $("product").addEventListener("input", event => pick(+event.target.value)); $("before").addEventListener("click", () => pick(state.product - 1)); $("after").addEventListener("click", () => pick(state.product + 1));
+const point = event => { const box = $("jars").getBoundingClientRect(), k = Math.floor((event.clientY - box.top) / cell.h) * cell.columns + Math.floor((event.clientX - box.left) / cell.w); if (k >= 0 && k < N) pick(k); };
+$("jars").addEventListener("pointerdown", event => { $("jars").setPointerCapture(event.pointerId); point(event); }); $("jars").addEventListener("pointermove", event => { if (event.buttons) point(event); });
+const choice = (group, text, id, checked, act) => {
+  const label = document.createElement("label"), input = Object.assign(document.createElement("input"), { type: "radio", name: group, checked }), small = Object.assign(document.createElement("small"), { id });
+  label.append(input, text, small); input.addEventListener("change", act); $(group).querySelector("div").append(label);
+};
+WINDOWS.forEach(w => choice("windows", `${w} ${T.unit}`, "w" + w, w === state.window, () => { state.window = w; world(); }));
+[true, false].forEach((o, i) => choice("owns", T.owns[i], "o" + o, o, () => { state.own = o; world(); }));
+
+/* ---- tabs ---- */
+const tabs = [...document.querySelectorAll("[role=tab]")];
+function show(tab) { state.tab = tab.getAttribute("aria-controls"); for (const other of tabs) { const on = other === tab; other.setAttribute("aria-selected", on); other.tabIndex = on ? 0 : -1; $(other.getAttribute("aria-controls")).hidden = !on; } if (state.tab !== "stock" && (wait > 0 || ball.rolling)) { wait = 0; ball.rolling = false; place(xOf(DAYS[floor]), ball.z); } draw.strip = true; }
+tabs.forEach((tab, i) => { tab.addEventListener("click", () => show(tab)); tab.addEventListener("keydown", event => { const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key]; if (move) { const next = tabs[(i + move + tabs.length) % tabs.length]; show(next); next.focus(); } }); });
+
+/* ---- the later evenings, fixed ---- */
+const habit = data.test[0].cost;
+$("unseen").textContent = T.unseen(Math.round((1 - data.test[1].cost / habit) * 100)); $("total").textContent = T.total(data.test[0].rows / N);
+$("bars").innerHTML = [0, 2, 1, 3].map(i => { const row = data.test[i], gap = Math.round((1 - row.cost / habit) * 100); return `<div class="bar${i === 1 ? " rule" : ""}"><p><span>${T.names[i]}</span><b>${num(row.cost / 1e6, 2)}${gap ? ` &nbsp;&minus;${gap} %` : ""}</b></p><i style="width:${row.cost / habit * 100}%"></i><small>${T.notes[i]}</small></div>`; }).join("");
+
+ball.x = xOf(state.days); ball.z = zOf(state.price);
+show(tabs[0]); world();
+for (const name in shape) shape[name].set(goal[name]);
+const check = costOf(table[DAYS.indexOf(data.held)], 19) * COUNT;
+if (Math.abs(check / data.cost - 1) > 1e-4) document.title = `This page and data.py disagree: ${check} against ${data.cost}`;
+requestAnimationFrame(frame);
 </script>
 </html>

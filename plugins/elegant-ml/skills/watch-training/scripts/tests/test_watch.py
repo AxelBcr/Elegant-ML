@@ -75,9 +75,49 @@ def test_silence_is_an_alarm_until_the_run_ends():
 
 
 def test_an_alarm_passes_once_an_evaluation_is_clean():
-    [jump] = watch.alarms(a_log(**SICK["gradient_jump"]))
-    assert jump["step"] == 60 and not jump["stands"]
-    assert watch.view(a_log(**SICK["gradient_jump"]))["state"] == "Fine"
+    log = a_log(ended=False, **SICK["gradient_jump"])
+    [jump] = watch.view(log)["alarms"]
+    assert jump["said"] == "gradient jump at step 60, passed. Check that batch, clip the gradient"
+    assert watch.view(log)["state"] == "Fine"
+
+
+@pytest.mark.parametrize(
+    "start, curves, words",
+    [
+        ({}, {}, "Finished, ahead of r: 3.21% against 5%"),
+        ({"rival": {"name": "r", "val_error": 0.0111}}, {}, "Finished, behind r: 3.21% against 1.11%"),
+        ({}, {"val_error": lambda n: 0.05}, "Finished, level with r: 5% against 5%"),
+        ({"rival": None}, {}, "Finished: 3.21% error, no rival given"),
+        ({}, SICK["overfitting"], "Finished, look: overfitting. Keep the best checkpoint, add data or regularise"),
+        (
+            {},
+            SICK["not_finite"],
+            "Broke at step 50: loss or gradient not a number. Find the bad batch, lower the learning rate (peak 0.1)",
+        ),
+    ],
+)
+def test_a_finished_run_gets_a_verdict(start, curves, words):
+    assert watch.view(a_log(start=start, **curves))["state"] == words
+
+
+def test_a_broken_run_whose_process_died_is_over():
+    log = a_log(ended=False, **SICK["not_finite"])
+    assert watch.view(log)["state"].startswith("Stop: loss or gradient not a number.")
+    assert watch.view(log | {"now": 500.0})["state"].startswith("Broke at step 50:")
+
+
+def test_the_worst_examples_come_from_before_the_break():
+    log = a_log(**SICK["not_finite"])
+    for e in log["evals"]:
+        e["worst"] = [{"id": "always"}, {"id": e["step"]}]
+    page = watch.view(log)
+    assert page["before_break"] == "45"
+    assert [(w["id"], w["again"]) for w in page["worst"]] == [("always", True), ("45", False)]
+
+
+def test_numbers_read_as_on_the_page():
+    assert [watch.shown(v, percent=True) for v in (0, 0.0306, 0.05, 0.3125, 1)] == ["0%", "3.06%", "5%", "31.3%", "100%"]
+    assert [watch.shown(v) for v in (0.012088, 2.0, 12345)] == ["0.0121", "2", "12,300"]
 
 
 def test_standing_alarms_come_first():
@@ -105,7 +145,8 @@ def test_log_round_trip_with_nan_and_a_cut_last_line(tmp_path):
 
     log = watch.read(path)
     assert len(log["steps"]) == 2 and math.isnan(log["steps"][1]["loss"]) and not log["ended"]
-    [example] = json.loads(watch.data(path), parse_constant=pytest.fail)["worst"]
+    assert json.loads(watch.data(path), parse_constant=pytest.fail)["worst"] == []
+    [example] = watch.examples(log["evals"][0])
     assert example["truth"] == "0" and example["said"] == "3" and example["sure"] is None
 
     again = watch.Run(path, name="second")
@@ -143,4 +184,4 @@ def test_check_exits_1_when_a_stop_alarm_stands(tmp_path, loss, code):
     run.step(loss=loss)
     run.end()
     result = subprocess.run([sys.executable, str(SCRIPT), str(run.file.name), "--check"], capture_output=True, text=True)
-    assert result.returncode == code and result.stdout.startswith("Stop" if code else "Fine")
+    assert result.returncode == code and result.stdout.startswith("Broke at step 1:" if code else "Finished (")

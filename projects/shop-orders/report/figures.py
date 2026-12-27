@@ -97,7 +97,7 @@ def without() -> None:
     look.gaps(ax, [(piece["without"], *(value / 1e6 for value in (piece["extra"], *piece["interval"])))
                    for piece in data["pieces"]], look.OURS)
     look.title(ax, "Cost added by taking a piece out, in millions",
-               f"Whole rule: {data['cost'] / 1e6:.1f}. Days tuned again. Grey: may be chance.")
+               f"Whole rule: {data['cost'] / 1e6:.1f} on the {data['count']} evenings that set it. Grey: may be chance.")
     look.show(fig, "Cost added without each piece: " + ", ".join(
         f"{piece['without']} {piece['extra'] / 1e6:+.2f} million" for piece in data["pieces"]))
 
@@ -120,12 +120,12 @@ def breaks() -> None:
 
 
 def missed() -> None:
-    missing = np.array(data["missing"])
-    grid = np.full((-(-len(missing) // 32), 32), np.nan)
-    grid.flat[:len(missing)] = missing
-    fig, ax = look.figure(2.2)
-    image = ax.imshow(grid, cmap=look.REDS, vmin=0, vmax=missing.max())
-    ax.set_axis_off()
-    fig.colorbar(image, ax=ax, shrink=0.7, aspect=8, pad=0.02, ticks=[0, missing.max()]).outline.set_visible(False)
+    missing, dates = np.array(data["missing"]), data["dates"]
+    starts = [i for i, day in enumerate(dates) if i and day[:7] != dates[i - 1][:7]][1::3]
+    fig, ax = look.figure(2.4)
+    ax.bar(np.arange(len(missing)), missing, width=1, color=look.BAD)
+    ax.set_yticks([0, 5, 10])
+    ax.set_xticks(starts, [np.datetime64(dates[i]).astype(object).strftime("%b %Y") for i in starts])
     look.title(ax, f"Products missing per evening, of {data['products']}")
-    look.show(fig, f"On average {missing.mean():.1f} products are missing per evening, at worst {missing.max()}")
+    look.show(fig, f"On average {missing.mean():.1f} products are missing per evening, at worst {missing.max()}, on "
+                   f"{dates[int(missing.argmax())]}")

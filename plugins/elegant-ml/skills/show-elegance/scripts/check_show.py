@@ -14,6 +14,7 @@ import make_page
 
 PARTS = {"rivals": r"against|rival", "the idea": r"\bidea\b", "each piece taken out": r"without",
          "where it breaks": r"falls? if|breaks?", "what it misses": r"miss"}
+FILES = ("data.json", "report.py", "report.ipynb", "play.src.html", "play.html")
 WORDS_PER_FIGURE = 45
 LINES_PER_CELL = 3
 
@@ -32,7 +33,7 @@ class Page(HTMLParser):
         elif tag in ("input", "select", "textarea"):
             self.controls.append((attributes.get("id"), "aria-label" in attributes))
         elif tag in ("svg", "canvas"):
-            self.drawings.append((attributes.get("id"), attributes.get("role") == "img"))
+            self.drawings.append((attributes.get("id"), attributes.get("role") == "img" or attributes.get("aria-hidden") == "true"))
 
 
 def notebook(folder: Path) -> list[str]:
@@ -76,10 +77,12 @@ def page(folder: Path) -> list[str]:
     if re.search(r"""(?:src|href)\s*=\s*["']?(?:https?:)?//(?!www\.w3\.org)|url\(\s*["']?https?:|@import|\bfetch\(|XMLHttpRequest|\bimport\(""",
                  re.sub(r"<a\s[^>]*>", "", built)):
         problems.append("play.html asks another site or file for something: put it inside the page")
+    if re.search(r"prefers-color-scheme:\s*dark|color-scheme:[\w\s]*\bdark", built):
+        problems.append("play.html turns dark with the phone: keep one white ground")
     seen = Page()
     seen.feed(built)
     problems += [f'control {name} has no label: <label for="{name}">' for name, named in seen.controls if not named and name not in seen.targets]
-    problems += [f'drawing {name} has no role="img"' for name, named in seen.drawings if not named]
+    problems += [f'drawing {name} has no role="img" (or aria-hidden, for an icon)' for name, named in seen.drawings if not named]
     if not seen.controls:
         problems.append("play.html has no control: a page nobody can play with is a figure for the notebook")
     return problems
@@ -87,7 +90,7 @@ def page(folder: Path) -> list[str]:
 
 def main() -> int:
     folder = Path(sys.argv[1])
-    problems = notebook(folder) + page(folder)
+    problems = [f"{name} is missing" for name in FILES if not (folder / name).exists()] or notebook(folder) + page(folder)
     print("\n".join(problems) or f"{folder}: every rule holds. Now look at both files yourself.")
     return bool(problems)
 

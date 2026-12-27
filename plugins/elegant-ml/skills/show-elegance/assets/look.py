@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 from IPython.display import Image, display
 from matplotlib.colors import LinearSegmentedColormap
 
-OURS, GIVEN, SOFT, LIGHT, INK, BAD = "#0b62b8", "#c4560a", "#6b7076", "#d5d2ca", "#1c1e21", "#b3261e"
+OURS, GIVEN, SOFT, LIGHT, INK, BAD = "#0b62b8", "#b04c07", "#6b7076", "#d5d2ca", "#1c1e21", "#b3261e"
 REDS = LinearSegmentedColormap.from_list("reds", ["#efece5", BAD])
 
 
