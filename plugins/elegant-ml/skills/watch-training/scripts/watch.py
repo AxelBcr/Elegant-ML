@@ -604,14 +604,11 @@ let page = saved, text = '';
 addEventListener('resize', () => page && show(page));
 async function refresh() {
   const began = performance.now();
-  try {
-    const answer = await (await fetch('/data')).text();
-    if (answer !== text) show(page = JSON.parse(text = answer));
-  } catch {
+  const answer = await fetch('/data').then(reply => reply.text()).catch(() => null);
+  if (answer === null) {
     text = '';
-    at('state').dataset.said = document.title = at('state').textContent = 'Look: this page lost its watcher, start watch.py again';
-    at('state').style.color = 'var(--Look)';
-  }
+    if (page) show(page = {...page, level: 'Look', state: 'Look: this page lost its watcher. Start watch.py again'});
+  } else if (answer !== text) show(page = JSON.parse(text = answer));
   setTimeout(refresh, Math.max(2000, 10 * (performance.now() - began)));  // a long log must not slow the training
 }
 saved ? show(saved) : refresh();

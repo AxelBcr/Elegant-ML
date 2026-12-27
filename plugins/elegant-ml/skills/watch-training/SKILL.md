@@ -68,9 +68,8 @@ one run on fresh seeds (`scripts/bench.csv`).
 - 20 sabotaged runs, 2 for each of 10 faults: 19 caught. The miss is a label leaked into the inputs.
 - A fault that starts midway is named within a few percent of the run. A learning rate too low or shuffled labels take
   20% of the run, a rate 100 times too high 30%, 40 training examples 44%.
-
-- The speed alarm depends on the machine: the same seeds rerun on a busier PC added one "half the usual speed" on a
-  healthy run.
+- The speed alarm follows the machine, so its count varies: a later rerun of the same seeds on a shared PC added one
+  "half the usual speed" on a healthy run.
 
 These counts are small and come from one kind of problem: read "Fine" as "none of these ten signs so far".
 
