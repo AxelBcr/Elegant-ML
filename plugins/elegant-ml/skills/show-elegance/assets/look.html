@@ -1,17 +1,18 @@
 <style>
 :root { color-scheme: light dark; --paper: #fbfaf7; --ink: #1c1e21; --soft: #6b7076; --line: #dcd9d1;
-  --ours: #0b62b8; --given: #c4560a; --rival: #6b7076; --bad: #b3261e; --band: #0b62b822; --empty: #e8e5dd; }
+  --ours: #0b62b8; --given: #b04c07; --rival: #6b7076; --bad: #b3261e; --band: #0b62b822; --empty: #e8e5dd; }
 @media (prefers-color-scheme: dark) { :root { --paper: #15171a; --ink: #eceae4; --soft: #9da3aa; --line: #34383d;
   --ours: #6db3ff; --given: #ff9d54; --rival: #9da3aa; --bad: #ff7a70; --band: #6db3ff2e; --empty: #282c31; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
 main { max-width: 860px; margin: 0 auto; padding: 28px 18px 48px; }
 h1 { font-size: clamp(28px, 6vw, 44px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 12px; }
+h1 + p { margin: 0 0 8px; }
 h2 { font-size: 17px; margin: 22px 0 4px; }
 .controls { display: grid; gap: 4px; position: sticky; top: 0; z-index: 1; background: var(--paper); padding: 6px 0 10px; }
 .controls label { display: block; }
 .controls b, .kpi b { font-variant-numeric: tabular-nums; }
-input[type=range] { width: 100%; height: 32px; margin: 0; accent-color: var(--ours); }
+input[type=range] { width: 100%; height: 28px; margin: 0; accent-color: var(--ours); }
 input.given { accent-color: var(--given); }
 button { font: inherit; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--ours); background: none;
   color: var(--ours); cursor: pointer; }

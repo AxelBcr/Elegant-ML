@@ -60,11 +60,11 @@ def main() -> None:
     }
     shown = sorted(draw.choice(values.shape[1], 6, replace=False).tolist())
     result = {
-        "evenings": [table.index[first], table.index[last - 1]], "count": last - first, "products": values.shape[1],
+        "count": last - first, "products": values.shape[1],
         "days": DAYS.tolist(), "delays": delays, "held": held, "cost": float(ours.sum()),
         "pieces": [{"without": name, "extra": float((cost - ours).sum()), "interval": interval(cost - ours)}
                    for name, cost in pieces.items()],
-        "missing": (end_stock(held * base, sales, need) < 0).sum(axis=1).tolist(),
+        "dates": table.index[first:last].tolist(), "missing": (end_stock(held * base, sales, need) < 0).sum(axis=1).tolist(),
         "sample": [{"product": table.columns[k], "sold": values[first - WINDOW + 1:last, k].tolist()} for k in shown],
         "test": pd.read_csv(evaluate.RESULTS / "test.csv").to_dict("records"),
     }

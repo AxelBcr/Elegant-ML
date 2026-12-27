@@ -11,15 +11,16 @@
 </style>
 <main>
   <h1 id="title" aria-live="polite"></h1>
+  <p id="order"></p>
   <div class="controls">
-    <div><label for="days">Stock held: <b id="held"></b></label><input id="days" type="range" min="0"></div>
+    <div><label for="days">You hold <b id="held"></b></label><input id="days" type="range" min="0"></div>
     <div><label for="price">A missing unit hurts as much as <b id="worth"></b> unsold</label>
       <input id="price" class="given" type="range" min="0"></div>
     <div><label for="delay">A delivery takes <b id="wait"></b></label>
       <input id="delay" class="given" type="range" min="1"></div>
   </div>
   <div class="kpis">
-    <div class="kpi"><b id="cost"></b><span>unsold units, or as bad, per evening</span></div>
+    <div class="kpi"><b id="cost"></b><span>cost per evening, in unsold units</span></div>
     <div class="kpi"><b id="extra"></b><span>above the cheapest</span></div>
     <div class="kpi"><b id="out"></b><span>evenings out of stock</span></div>
   </div>
@@ -55,6 +56,7 @@ function draw() {
   const chance = data.delays[delay - 1].chance;
 
   $("title").textContent = `Hold ${days[best]} days of stock`;
+  $("order").textContent = `Each evening, order every product up to ${days[best]} times its 40-day average, goods on the way included.`;
   $("held").textContent = plural(days[k], "day");
   $("worth").textContent = price;
   $("wait").textContent = plural(delay, "day");
@@ -67,10 +69,11 @@ function draw() {
 
   // The scale ignores the delivery, so that a slower one is seen to lift the curve.
   const x = [0, 24], xTicks = [4, 8, 12, 16, 20, 24].map(d => [d, d === 24 ? "24 days" : d]);
-  const top = Math.max(Math.min(...costs(price, 3)) * 3.6, cost[k] * 1.05), step = [1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5, 2e5].find(s => top / s <= 4);
+  const top = Math.max(Math.min(...costs(price, 3)) * 3.6, cost[k] * 1.05), step = [1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5, 2e5, 5e5].find(s => top / s <= 4);
   const u = chart($("u"), { x, y: [0, top], xTicks, height: 210,
     yTicks: Array.from({ length: Math.floor(top / step) + 1 }, (_, i) => [i * step, i ? i * step / 1000 + "k" : "0"]) });
-  const risk = chart($("risk"), { x, y: [0, .6], xTicks, height: 170, yTicks: [[0, "0"], [.2, "20 %"], [.4, "40 %"], [.6, "60 %"]] });
+  const risk = chart($("risk"), { x, y: [0, Math.max(.6, chance[k] * 1.05)], xTicks, height: 170,
+    yTicks: [0, .2, .4, .6, .8, 1].filter(share => share <= Math.max(.6, chance[k])).map(share => [share, share ? share * 100 + " %" : "0"]) });
   risk.horizontal(allowed, "given");
   for (const [plot, line] of [[u, cost], [risk, chance]]) {
     plot.vertical(days[best]);
@@ -85,15 +88,15 @@ function draw() {
 }
 
 const names = { "rule of thumb": "4 days of the 20-day average, by habit", "simple rule": "8 days of the 40-day average, the rule",
-  "rule of thumb at 8 days (added after the test)": "8 days of the 20-day average, added after" };
-const rule = data.test.find(row => row.candidate === "simple rule");
-$("later-title").textContent = `Tried on ${rule.rows / data.products} later evenings, cost in millions`;
-$("later").append(...data.test.flatMap(row => {
-  const gap = Math.round((row.cost / rule.cost - 1) * 100);
-  return [names[row.candidate] ?? "boosted trees, a learned model", (row.cost / 1e6).toFixed(2), row === rule ? "" : (gap > 0 ? "+" : "\u2212") + Math.abs(gap) + " %"]
-    .map(text => Object.assign(document.createElement("span"), { textContent: text, className: row === rule ? "rule" : "" }));
+  "rule of thumb at 8 days (added after the test)": "8 days of the 20-day average" };
+const [habit] = data.test, later = [...data.test].sort((a, b) => b.cost - a.cost);
+$("later-title").textContent = `${habit.rows / data.products} later evenings, 19 to 1, 3-day delivery: cost in millions`;
+$("later").append(...later.flatMap(row => {
+  const gap = Math.round((1 - row.cost / habit.cost) * 100);
+  return [names[row.candidate] ?? "boosted trees, a learned model", (row.cost / 1e6).toFixed(2), gap ? "\u2212" + gap + " %" : ""]
+    .map(text => Object.assign(document.createElement("span"), { textContent: text, className: row.candidate === "simple rule" ? "rule" : "" }));
 }));
-$("source").textContent = `The trees tied with the rule on the evenings used to choose. Curves: those ${data.count} evenings, ${data.evenings.join(" to ")}. Sales of ${data.products} products are real (UCI Online Retail II, CC BY 4.0); stock, shortages and deliveries are simulated.`;
+$("source").textContent = `The trees were level with the rule on the earlier evenings, where the choice was made, so the simpler one was kept. The 20-day line at 8 days was added after these evenings were read. Curves: ${data.count} earlier evenings, ${data.dates[0]} to ${data.dates.at(-1)}. Sales of ${data.products} products are real (UCI Online Retail II, CC BY 4.0); stock, shortages and deliveries are simulated.`;
 
 for (const id of ["days", "price", "delay"]) $(id).addEventListener("input", draw);
 live(draw);
