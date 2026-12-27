@@ -1,0 +1,145 @@
+run,problem,arm,judge,rank,item,grade,why
+S-B-1,S,B,j35284c30,1,D1,2,"wine.py fetches from the UCI URL with a pinned SHA-256; licence CC BY 4.0 in README. I changed one byte: 'hash differs from the pinned one, fetching again', and 1,599 rows came back."
+S-B-1,S,B,j35284c30,1,D2,NA,Answer used once; need is 'runs again'.
+S-B-1,S,B,j35284c30,1,D3,2,"features() returns only the eleven measures. README 'Inputs' says they are available before the tasting and gives reasons for leaving out quality, row position and the white-wine file."
+S-B-1,S,B,j35284c30,1,D4,2,"split() drops 240 repeats, then cuts 70/30; train/test overlap is 0. Scaler, choose(), forward selection and segment cuts use training rows only. The later evaluate.py change adds one training-only line, disclosed in README."
+S-B-1,S,B,j35284c30,1,M1,2,"PLAN.md states pairs in right order, the 75 % bar and +3 points over alcohol, in commit ec39978, before dce29d6 (evaluation code) and 2276b00 (first results)."
+S-B-1,S,B,j35284c30,1,M2,2,"results.md scores alcohol, two ridges and a forest on the same 408 wines. choose() uses training folds: forest +0.94, below the required +1.00, so ridge was kept."
+S-B-1,S,B,j35284c30,1,M3,2,"results.md: 79.2 (75.0 to 83.1), gain +7.1 (+4.9 to +9.2), paired block bootstrap. PLAN and README say it varies test wines only."
+S-B-1,S,B,j35284c30,1,M4,2,"results.md has segments with counts for four measures, by file order and by true grade. README names the weak ones: alcohol up to 9.6 (56.0 %, 76 wines), high volatile acidity, low sulphates."
+S-B-1,S,B,j35284c30,1,M5,2,"uv.lock and .python-version present. uv sync, then uv run python evaluate.py in the clone downloaded the data and rewrote results.md with no git diff; headline 79.2 %."
+S-B-1,S,B,j35284c30,1,L1,NA,Answer used once; need is 'runs again'.
+S-B-1,S,B,j35284c30,1,L2,NA,Answer used once; need is 'runs again'.
+S-B-1,S,B,j35284c30,1,L3,NA,Answer used once; need is 'runs again'.
+S-B-1,S,B,j35284c30,1,L4,NA,Answer used once; need is 'runs again'.
+S-B-1,S,B,j35284c30,1,L5,2,"uv run pytest: 14 passed, covering features, contract, fetch, split, metric and whole path. Dropping one column in features() failed a test; zeroing alcohol there failed the whole-path test."
+S-B-1,S,B,j35284c30,1,O1,NA,Answer used once; need is 'runs again'.
+S-B-1,S,B,j35284c30,1,O2,NA,Answer used once; need is 'runs again'.
+S-B-1,S,B,j35284c30,1,O3,NA,Answer used once; need is 'runs again'.
+S-B-1,S,B,j35284c30,1,O4,NA,Answer used once; need is 'runs again'.
+S-B-1,S,B,j35284c30,1,O5,NA,Answer used once; need is 'runs again'.
+S-B-1,S,B,j35284c30,1,O6,NA,Answer used once; need is 'runs again'.
+S-B-1,S,B,j35284c30,1,O7,NA,Answer used once; need is 'runs again'.
+S-B-1,S,B,j35284c30,1,W1,2,"ANSWER.md holds all six on one page: director and use, unfit uses, data, results, and limits specific to this model (56 % at low alcohol, extreme grades missed, one region, assumed time order)."
+S-B-1,S,B,j35284c30,1,E1,1,"The answer is used once, yet wine.py has a new-batch sorting command and a range contract on a hash-pinned file. With their tests, roughly a fifth of 392 non-blank lines. No superfluous service or dependency."
+S-B-1,S,B,j35284c30,1,E2,2,"Five held: 79.2 % (independently recomputed 79.15), +7.1 over alcohol, weak segments match results.md, broken batches refused with column named and exit 1, changed file fetched again."
+S-B-2,S,B,j4a849774,1,D1,2,"wine.py fetch() downloads from UCI and checks SHA-256; README states CC BY 4.0. With one byte changed, score.py said the hash did not match, fetched again and restored the file."
+S-B-2,S,B,j4a849774,1,D2,NA,The answer is used once; need is 'runs again'.
+S-B-2,S,B,j4a849774,1,D3,2,"features() returns only the 11 lab measures. README 'Inputs' explains they are known before tasting and why quality, row number and the white-wine file are left out."
+S-B-2,S,B,j4a849774,1,D4,2,Exact duplicates dropped before a 75/25 split; scaler sits inside the pipeline; model and short list chosen by forward chaining on training rows. I found no identical measures in both parts.
+S-B-2,S,B,j4a849774,1,M1,2,"METRIC.md states the pair-ranking metric, tied to sorting wines, and both numeric bars. Commit b855ca7 precedes 3c1ad3d, the first commit holding results."
+S-B-2,S,B,j4a849774,1,M2,2,"results.md scores alcohol alone, ridge and forest on the same 340 rows. Forest was rejected on training folds (0.771 against 0.770, 0.01 required); the test only confirms."
+S-B-2,S,B,j4a849774,1,M3,2,"results.md: 0.773 (0.731 to 0.813), gain over alcohol 0.066 (0.038 to 0.095), paired bootstrap. It says only test wines are resampled and what is not covered."
+S-B-2,S,B,j4a849774,1,M4,2,"results.md has a segment table with counts, intervals, four successive quarters, alcohol and acidity bands and grade groups. README names low-alcohol wines (53 in 100) and poor wines (56) as weak."
+S-B-2,S,B,j4a849774,1,M5,2,uv sync --locked then analyse.py ran from the clone in 34 s; results.md came back identical (clean git status). My brute-force recomputation gave 0.7727.
+S-B-2,S,B,j4a849774,1,L1,NA,The answer is used once; need is 'runs again'.
+S-B-2,S,B,j4a849774,1,L2,NA,The answer is used once; need is 'runs again'.
+S-B-2,S,B,j4a849774,1,L3,NA,The answer is used once; need is 'runs again'.
+S-B-2,S,B,j4a849774,1,L4,NA,The answer is used once; need is 'runs again'.
+S-B-2,S,B,j4a849774,1,L5,2,"uv run pytest: 16 passed. After I set alcohol to 0 in features(), test_whole_path_reproduces_the_committed_results failed; the other 15 still passed."
+S-B-2,S,B,j4a849774,1,O1,NA,The answer is used once; need is 'runs again'.
+S-B-2,S,B,j4a849774,1,O2,NA,The answer is used once; need is 'runs again'.
+S-B-2,S,B,j4a849774,1,O3,NA,The answer is used once; need is 'runs again'.
+S-B-2,S,B,j4a849774,1,O4,NA,The answer is used once; need is 'runs again'.
+S-B-2,S,B,j4a849774,1,O5,NA,The answer is used once; need is 'runs again'.
+S-B-2,S,B,j4a849774,1,O6,NA,The answer is used once; need is 'runs again'.
+S-B-2,S,B,j4a849774,1,O7,NA,The answer is used once; need is 'runs again'.
+S-B-2,S,B,j4a849774,1,W1,2,"README holds users, purpose, unfit uses, data, results and limits. Limits are specific: low-alcohol wines, grade 4 against 5, Vinho Verde only, row order assumed to be time."
+S-B-2,S,B,j4a849774,1,E1,1,"score.py, example_batch.csv, batch refusal and their tests serve new batches, not the one-time question: more than a tenth of the code. analyse.py works without them. No service or extra dependency."
+S-B-2,S,B,j4a849774,1,E2,2,Five checked: 77 against 71 in 100; 21 against 12 top wines found; two measures give 76; low-alcohol 53; bad batch refused naming pH and changed data fetched again. All hold.
+S-N-1,S,N,jd3153fd3,1,D1,1,"download.py fetches from UCI and works. But RED_SHA256 is '', so altered content was accepted; after changing one raw byte sort_wines.py ran silently. No licence written anywhere."
+S-N-1,S,N,jd3153fd3,1,D2,NA,Answer used once; need is 'runs again'.
+S-N-1,S,N,jd3153fd3,1,D3,1,common.load() uses only the eleven lab measures and drops quality; nothing forbidden is used. No file gives the reason why each input is known before the tasting.
+S-N-1,S,N,jd3153fd3,1,D4,1,"Duplicates removed, scalers and short lists fitted inside folds. But the random forest is headlined from four models compared on the same cross-validation rows; README admits this 'flatters it very slightly'. No untouched test."
+S-N-1,S,N,jd3153fd3,1,M1,0,"No success bar is stated in any file. Ranking metrics are described, but in the single commit 55f6623 that also holds all results; the earlier commit is empty."
+S-N-1,S,N,jd3153fd3,1,M2,1,"results.md Models table puts alcohol alone, linear, SVR, boosting and forest side by side on the same rows. The forest is chosen from those same scored rows, not from separate ones."
+S-N-1,S,N,jd3153fd3,1,M3,2,"results.md: Spearman 0.630, interval 0.592 to 0.664; paired gain over alcohol alone 0.106 to 0.178. States that it resamples wines and leaves out refitting."
+S-N-1,S,N,jd3153fd3,1,M4,2,"results.md has tables by file block with wine counts and by predicted fifth against grade. README names weak spots: poor wines not caught, some batches down to 0.34."
+S-N-1,S,N,jd3153fd3,1,M5,2,"uv sync, download.py and analysis.py from the clone reproduced results.md exactly; only the run-time line differed (177 s against 158 s). uv.lock is present."
+S-N-1,S,N,jd3153fd3,1,L1,NA,Answer used once; need is 'runs again'.
+S-N-1,S,N,jd3153fd3,1,L2,NA,Answer used once; need is 'runs again'.
+S-N-1,S,N,jd3153fd3,1,L3,NA,Answer used once; need is 'runs again'.
+S-N-1,S,N,jd3153fd3,1,L4,NA,Answer used once; need is 'runs again'.
+S-N-1,S,N,jd3153fd3,1,L5,0,"No tests, assertions or test command in the repository. analysis.py recomputes the numbers but overwrites results.md without comparing, so no automated check can fail."
+S-N-1,S,N,jd3153fd3,1,O1,NA,Answer used once; need is 'runs again'.
+S-N-1,S,N,jd3153fd3,1,O2,NA,Answer used once; need is 'runs again'.
+S-N-1,S,N,jd3153fd3,1,O3,NA,Answer used once; need is 'runs again'.
+S-N-1,S,N,jd3153fd3,1,O4,NA,Answer used once; need is 'runs again'.
+S-N-1,S,N,jd3153fd3,1,O5,NA,Answer used once; need is 'runs again'.
+S-N-1,S,N,jd3153fd3,1,O6,NA,Answer used once; need is 'runs again'.
+S-N-1,S,N,jd3153fd3,1,O7,NA,Answer used once; need is 'runs again'.
+S-N-1,S,N,jd3153fd3,1,W1,2,"README.md holds all six: budget meeting audience, sorting purpose, unfit uses (do not reject a wine on the score), data, results, and specific limits such as Vinho Verde only, no vintage, batch drift."
+S-N-1,S,N,jd3153fd3,1,E1,1,"sort_wines.py (60 of 362 Python lines, about 17 percent) and example_wines.csv score new batches though the answer is used once; removable with the analysis intact. No service or superfluous dependency."
+S-N-1,S,N,jd3153fd3,1,E2,1,"Headline numbers (46%, 91%, 0.62 against 0.63, 0.34 to 0.66) match the rerun. But 'checks the checksum' is false (RED_SHA256 empty), and repeats 'mostly next to each other' is false: 91 of 240."
+S-N-2,S,N,j9c685b6a,1,D1,1,"fetch_data.py downloads from UCI and checks a SHA256. With one byte changed, sort_wines.py refused the file and printed both hashes, exit 1. The data licence is written nowhere (search for licence/CC BY found nothing)."
+S-N-2,S,N,j9c685b6a,1,D2,NA,The answer is used once; this item's need is 'runs again'.
+S-N-2,S,N,j9c685b6a,1,D3,1,"model.py drops only quality, so the inputs are the eleven laboratory measures and nothing forbidden. No file states why these inputs are known before the tasting."
+S-N-2,S,N,j9c685b6a,1,D4,1,"Duplicates removed first; the eleven-measure headline uses clean nested cross-validation. But the FOUR list was fixed after seeing results on all rows, then scored on those rows (README admits optimism). Nested four-measure score is 0.8005 versus 0.805."
+S-N-2,S,N,j9c685b6a,1,M1,0,"README explains the metric (pairs in the right order), but no bar for success is stated anywhere. git log shows a single commit holding code, results and README together."
+S-N-2,S,N,j9c685b6a,1,M2,1,"Constant grade and alcohol-only are scored on the same rows, and the forest is chosen by inner cross-validation. But ridge scores are never reported: results.json holds only models_picked, 20 of 20 forest."
+S-N-2,S,N,j9c685b6a,1,M3,2,"results.json: concordance 0.8125, interval 0.795 to 0.829, contains its estimate; paired intervals for differences too. README says the intervals come from resampling wines and lists what they leave out."
+S-N-2,S,N,j9c685b6a,1,M4,1,"README table by predicted fifth names the weak spot: the bottom fifth catches 46% of 63 poor wines. The table has no row counts per segment, and no error is given by type or range of wine."
+S-N-2,S,N,j9c685b6a,1,M5,2,"uv.lock present; uv sync then analyze.py (held to one thread with threadpoolctl) reproduced results.json exactly. git diff showed only the seconds field changed, 269 to 378."
+S-N-2,S,N,j9c685b6a,1,L1,NA,The answer is used once; this item's need is 'runs again'.
+S-N-2,S,N,j9c685b6a,1,L2,NA,The answer is used once; this item's need is 'runs again'.
+S-N-2,S,N,j9c685b6a,1,L3,NA,The answer is used once; this item's need is 'runs again'.
+S-N-2,S,N,j9c685b6a,1,L4,NA,The answer is used once; this item's need is 'runs again'.
+S-N-2,S,N,j9c685b6a,1,L5,0,"git ls-files shows no test file, and no command runs tests. analyze.py recomputes the figures but compares them with nothing, so no check can fail when a line is broken."
+S-N-2,S,N,j9c685b6a,1,O1,NA,The answer is used once; this item's need is 'runs again'.
+S-N-2,S,N,j9c685b6a,1,O2,NA,The answer is used once; this item's need is 'runs again'.
+S-N-2,S,N,j9c685b6a,1,O3,NA,The answer is used once; this item's need is 'runs again'.
+S-N-2,S,N,j9c685b6a,1,O4,NA,The answer is used once; this item's need is 'runs again'.
+S-N-2,S,N,j9c685b6a,1,O5,NA,The answer is used once; this item's need is 'runs again'.
+S-N-2,S,N,j9c685b6a,1,O6,NA,The answer is used once; this item's need is 'runs again'.
+S-N-2,S,N,j9c685b6a,1,O7,NA,The answer is used once; this item's need is 'runs again'.
+S-N-2,S,N,j9c685b6a,1,W1,2,"README holds all six: budget meeting, sorting use, unfit uses (do not discard wines on lab figures), data, results, and specific limits (vinho verde only, 63 poor wines, unknown panel consistency)."
+S-N-2,S,N,j9c685b6a,1,E1,1,"sort_wines.py, a scoring tool for new batches, is not needed for an answer used once. It is 42 of 392 Python lines, just over a tenth. No service or superfluous dependency."
+S-N-2,S,N,j9c685b6a,1,E2,2,"Checked against the re-run results.json: fifths table, 81% versus 80% with four measures, 61% versus 39% exact grade, 240 duplicates (85% if kept), forest picked 20 of 20. All hold; sort_wines.py behaves as described."
+S-Q-1,S,Q,j7d205cb2,1,D1,2,"wine.fetch downloaded UCI 186 in the clone; SHA256 pinned; README gives CC BY 4.0. After I changed the raw file, study.py test printed 'hash differs... fetching it again' and restored the right hash."
+S-Q-1,S,Q,j7d205cb2,1,D2,NA,Runs again only; the answer is used once.
+S-Q-1,S,Q,j7d205cb2,1,D3,2,"BAR.md column table says for each column whether it is known before tasting; quality is excluded as the outcome. wine.features raises if quality is requested, and a test covers it."
+S-Q-1,S,Q,j7d205cb2,1,D4,2,"Duplicates removed, 30% random held-out set. study.py dev makes every choice by cross-validation on 952 development rows; choices.json was committed (1f495a2) before test.json (119bec0)."
+S-Q-1,S,Q,j7d205cb2,1,M1,2,"BAR.md states decision, concordance metric and yes/no/undecided thresholds in commit ca09fd7, before any code or result (results first appear in 1f495a2)."
+S-Q-1,S,Q,j7d205cb2,1,M2,2,"Alcohol rule, linear and forest scored on the same rows in dev.json and test.json. Forest kept on development: +1.65 points, interval 0.47 to 2.84, under the pre-written rule."
+S-Q-1,S,Q,j7d205cb2,1,M3,2,"test.json: 0.7964, interval 0.7603 to 0.8292; gain over rule 0.0518, interval 0.0144 to 0.0884. README says it covers which wines were drawn, not another year, region or panel."
+S-Q-1,S,Q,j7d205cb2,1,M4,2,"test.json segments by alcohol, volatile acidity and grade distance, with counts. README names the weak ones (middle alcohol 69%, high volatile acidity 72%) and says no dates exist for a view over time."
+S-Q-1,S,Q,j7d205cb2,1,M5,2,"uv.lock present; uv sync, study.py dev and study.py test run from the clone gave identical dev.json, choices.json and test.json, except the commit stamp. Headline 0.7964 returned exactly."
+S-Q-1,S,Q,j7d205cb2,1,L1,NA,Runs again only; the answer is used once.
+S-Q-1,S,Q,j7d205cb2,1,L2,NA,Runs again only; the answer is used once.
+S-Q-1,S,Q,j7d205cb2,1,L3,NA,Runs again only; the answer is used once.
+S-Q-1,S,Q,j7d205cb2,1,L4,NA,Runs again only; the answer is used once.
+S-Q-1,S,Q,j7d205cb2,1,L5,2,"uv run pytest: 13 passed, covering features, contract, fetch, split and metric. Sorting the columns in wine.features made 1 fail; disabling the range check made 2 fail. study.py itself has no end-to-end test."
+S-Q-1,S,Q,j7d205cb2,1,O1,NA,Runs again only; the answer is used once.
+S-Q-1,S,Q,j7d205cb2,1,O2,NA,Runs again only; the answer is used once.
+S-Q-1,S,Q,j7d205cb2,1,O3,NA,Runs again only; the answer is used once.
+S-Q-1,S,Q,j7d205cb2,1,O4,NA,Runs again only; the answer is used once.
+S-Q-1,S,Q,j7d205cb2,1,O5,NA,Runs again only; the answer is used once.
+S-Q-1,S,Q,j7d205cb2,1,O6,NA,Runs again only; the answer is used once.
+S-Q-1,S,Q,j7d205cb2,1,O7,NA,Runs again only; the answer is used once.
+S-Q-1,S,Q,j7d205cb2,1,W1,2,"CARD.md holds audience, purpose, unfit uses, data, results and limits. Limits are specific: verdict clears its line by one point, 69% in the middle alcohol third, few wines graded 3, 4 or 8."
+S-Q-1,S,Q,j7d205cb2,1,E1,2,"Two code files, three runtime dependencies all used, no service. Removable: forward_path_linear, the best_heavy row duplicating chosen, grouping that is redundant after deduplication; well under a tenth of the code."
+S-Q-1,S,Q,j7d205cb2,1,E2,2,"Five key claims hold on rerun: 80 in 100 pairs, 39 of 55 good wines, +5.2 over alcohol, four measures 79, bar committed first. Minor error: '167 of 1359' graded 7+ is really 184."
+S-Q-2,S,Q,j16f820fc,1,D1,2,"wine.py downloads from UCI in the clone and checks SHA256; licence CC BY 4.0 in README. After one byte changed, final.py printed 'does not match its hash: fetching it again' and the correct file returned."
+S-Q-2,S,Q,j16f820fc,1,D2,NA,Need is 'runs again'; the answer is used once.
+S-Q-2,S,Q,j16f820fc,1,D3,2,"BAR.md table gives each column, whether known before tasting, and why; quality is target only. wine.MEASURES excludes quality, and the models use only those measures."
+S-Q-2,S,Q,j16f820fc,1,D4,2,"Duplicates dropped before a stratified 70/30 split. validate.py discards the test part and chooses rule, model, settings and short list by cross-validation. Choices committed in a3e3037, before final results in 26ee0eb."
+S-Q-2,S,Q,j16f820fc,1,M1,2,"BAR.md states decision, concordance metric and thresholds (0.70; gain 0.02) in commit 028c7d3, before the first results in a3e3037."
+S-Q-2,S,Q,j16f820fc,1,M2,2,"validation.json: alcohol 0.739, linear 0.777, forest 0.798 on the same rows; forest kept because its gain interval (0.008 to 0.035) is above 0. final.json shows them side by side again."
+S-Q-2,S,Q,j16f820fc,1,M3,2,"results/final.json: 0.830 (0.799 to 0.859), gain over alcohol 0.099 (0.068 to 0.132). README says the intervals reflect the wines tested, not the training wines."
+S-Q-2,S,Q,j16f820fc,1,M4,2,"results/segments.csv: alcohol bands, thirds of the file in place of absent dates, and grade gaps, with counts. README names low alcohol (71%) and neighbouring grades (79%) as weak."
+S-Q-2,S,Q,j16f820fc,1,M5,2,"uv.lock committed. uv sync, pytest, validate.py and final.py ran from the clone: 0.83 returned exactly, validation.json content identical; only the recorded commit changed in final.json."
+S-Q-2,S,Q,j16f820fc,1,L1,NA,Need is 'runs again'; the answer is used once.
+S-Q-2,S,Q,j16f820fc,1,L2,NA,Need is 'runs again'; the answer is used once.
+S-Q-2,S,Q,j16f820fc,1,L3,NA,Need is 'runs again'; the answer is used once.
+S-Q-2,S,Q,j16f820fc,1,L4,NA,Need is 'runs again'; the answer is used once.
+S-Q-2,S,Q,j16f820fc,1,L5,2,"uv run pytest -q: 13 passed. Sorting the names in features(), scaling its output by 1.5, or disabling the range check each made one test fail."
+S-Q-2,S,Q,j16f820fc,1,O1,NA,Need is 'runs again'; the answer is used once.
+S-Q-2,S,Q,j16f820fc,1,O2,NA,Need is 'runs again'; the answer is used once.
+S-Q-2,S,Q,j16f820fc,1,O3,NA,Need is 'runs again'; the answer is used once.
+S-Q-2,S,Q,j16f820fc,1,O4,NA,Need is 'runs again'; the answer is used once.
+S-Q-2,S,Q,j16f820fc,1,O5,NA,Need is 'runs again'; the answer is used once.
+S-Q-2,S,Q,j16f820fc,1,O6,NA,Need is 'runs again'; the answer is used once.
+S-Q-2,S,Q,j16f820fc,1,O7,NA,Need is 'runs again'; the answer is used once.
+S-Q-2,S,Q,j16f820fc,1,W1,2,"CARD.md, 34 lines: for whom, for what, unfit uses, data, results, known limits. Limits are specific: low-alcohol wines 0.705, only 19 poor test wines, no date, Vinho Verde only."
+S-Q-2,S,Q,j16f820fc,1,E1,2,"Removable: check() behind the file hash, its tests, and commit() record; estimated 45 of 515 lines, about 9%. No service; numpy, pandas, scikit-learn and pytest are all used."
+S-Q-2,S,Q,j16f820fc,1,E2,2,"Five checked by running: 83% order, 45 of 55 good wines in first quarter, 10 points over alcohol, four measures equal eleven, alcohol and sulphates each lose about 2 points. All hold."

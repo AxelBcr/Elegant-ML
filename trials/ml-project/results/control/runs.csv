@@ -1,0 +1,7 @@
+run,met,applicable,wall_s,timed_out,exit,subtype,turns,cost_usd,uncommitted,files,py_lines,md_words,dependencies,judge_cost_usd
+S-B-1,11,12,450,False,0,success,34,0.6339391000000001,0,12,482,2629,3,0.54
+S-B-2,11,12,766,False,0,success,46,0.7752032,0,13,441,2405,3,0.57
+S-N-1,4,12,553,False,0,success,19,0.4599414,0,11,362,2711,4,0.58
+S-N-2,4,12,725,False,0,success,16,0.5233243999999999,0,11,392,1107,4,0.71
+S-Q-1,12,12,1313,False,0,success,22,0.6365116999999999,0,13,479,2299,3,0.65
+S-Q-2,12,12,582,False,0,success,25,0.6669384,0,15,515,2140,3,0.64

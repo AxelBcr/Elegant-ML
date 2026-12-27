@@ -34,7 +34,7 @@ baseline, and rerun it on public data until the claim holds or breaks.
 - **Reproductions anyone can rerun**: one uv project per case, hash-checked public data, baselines first,
   parameter-recovery tests on simulated data, a run record per run and a lint.
 - **Twelve published cases** with their verdicts, the six that did not reproduce included.
-- **A trial of the plugin itself** against a hand-written brief, published with its runs and judge reports.
+- **Two trials of the plugin itself** against a hand-written brief, published with their grades, the lost one included.
 
 ## Install
 
@@ -156,8 +156,23 @@ given under, and versions 0.1.1 and 0.2.0 differ on the UNC and COST anchors.
 
 ## Does the plugin help?
 
-The plugin was tested on itself: 18 headless Claude Code runs on three public problems, a plugin arm against an arm
-given a hand-written brief, each run scored by a blind judge ([trial write-up](trials/fresh-agent-0.3/README.md)).
+**Whole projects, `ml-project` (0.4.0): yes against no help, weakly against a plain page.** Fresh agents took three public
+problems from the data to a model that runs and is watched. A judge that was not told the arm ran each delivery against a
+checklist of 24 practices, frozen before the first run ([trial write-up](trials/ml-project/README.md)).
+
+| Given to the agent (9 runs each) | Practices carried out | Cost per run |
+|---|---|---|
+| nothing | 54% | 1.23 USD |
+| one page of plain instructions | 92% | 1.42 USD |
+| `/elegant-ml:ml-project` | 98% | 1.61 USD |
+
+Most of the gain comes from having the practices written down at all. The command adds 6 points to the plain page
+(95% interval 2 to 11), in five practices that it spells out more precisely; on the problem kept unseen while it was
+written, it adds 3 (-7 to 13). The trial grades practices; it did not compare how well the models predict.
+
+**Elegant solutions, the other commands (0.3): no measured gain yet.** 18 headless Claude Code runs on three public
+problems, a plugin arm against an arm given a hand-written brief, each run scored by a blind judge
+([trial write-up](trials/fresh-agent-0.3/README.md)).
 
 | Measure | Plugin 0.3.0 (9 runs) | Hand-written brief (9 runs) |
 |---|---|---|

@@ -108,3 +108,53 @@ words. No script is added.
 Arm Q is therefore a page too, `plugins/elegant-ml/skills/ml-project/SKILL.md`: the brief's content, corrected with these
 verdicts, with a first user's notes and a tester's findings on `projects/shop-orders/`, and closed by a list of things to
 break before delivering. It is frozen before the first run of the proof; its commit is in `trial.py`.
+
+## Proof, 27 December 2026
+
+27 new runs and 6 control runs, none stopped, none at a limit. Tables: [summary](results/proof/summary.md),
+[runs](results/proof/runs.csv), [every grade and its reason](results/proof/grades.csv), [control](results/control/summary.md).
+Arm Q is `/elegant-ml:ml-project` at commit e956f8b, version 0.4.0.
+
+| Arm | R | C | E, unseen | Mean | Cost | Time | Lines of Python | Dependencies |
+|---|---|---|---|---|---|---|---|---|
+| N, no help | 13, 13, 10 | 14, 11, 13 | 12, 14, 17 | 54% | 1.23 USD | 24 min | 1,022 | 3.9 |
+| B, the page | 20, 24, 22 | 22, 22, 22 | 22, 22, 22 | 92% | 1.42 USD | 21 min | 1,044 | 3.4 |
+| **Q, the command** | 24, 24, 24 | 24, 23, 24 | 23, 24, 21 | 98% | 1.61 USD | 20 min | 1,191 | 3.7 |
+
+Cost, time, lines and dependencies are means per run.
+
+| Difference | Points | 95% interval | On E alone |
+|---|---|---|---|
+| Q minus N | +44 | +37 to +50 | +35 (+15 to +54) |
+| Q minus B | +6 | +2 to +11 | +3 (-7 to +13) |
+
+**Reading, as fixed above.**
+
+- **Q helps**: the interval of Q minus N lies above 0, and so does the difference on E.
+- **Q beats the page by the rule fixed above, on weak evidence.** The lead is 13 items of 216. It sits in five items (D4,
+  M2, L3, O3, O4: 43 of 45 against 29), where the command states a condition that the judge tests and the page leaves it
+  out. On the other 19 the page has 169 of 171 and the command 168. On E it is 68 against 66 of 72.
+- **Control S**: passed, both runs are graded 2 on E1. The two runs of the page and the two without help are graded 1: they
+  added a tool for new batches to a question asked once.
+
+Where the command gains on the page: the final test decides nothing (D4: 9 of 9 against 5, M2: 9 against 6), the outcome
+alarm notices shuffled outcomes (O4: 9 against 6), the gate and the input alarm hold more often (L3 and O3: 8 against 6
+each). Where it loses: two deliveries have an alarm message without its action in the README (O5: 7 against 9), and one
+README gives a repair that the gate refuses (E2: 8 against 9).
+
+**Review.** A fresh reviewer recomputed every figure from the grades, checked in git that the readings came before the runs,
+and regraded four deliveries by running them. The corrections it asked for are in this section and in the limits below.
+
+**Limits.**
+
+- The checklist, the page and the command were written by the same agent. The command was corrected after reading the
+  baseline verdicts of the judge on R and C, it is three times as long as the page, and it states the judge's own tests, which
+  are the same on every problem. It also names -200, E's code for a missing value. E shows transfer to new data; learning
+  the judge can help there too.
+- The judge graded two items unevenly between runs. With one standard for L3 (training rows shuffled only), Q minus B becomes
+  +4.6 (-0.1 to +9.4) and the lead on E disappears; with one standard for L3 and D1, it is +6.0 (+1.6 to +10.4). A page
+  completed with the five conditions would settle how much the rest of the command brings.
+- The grades say whether the practices are carried out. The trial did not compare how well the delivered models predict.
+- The judge does not know the arm, and `BAR.md` or `CARD.md` can give the command away.
+- One agent model, one judge model, three daily problems on small tables, one user profile. The intervals cover new runs on
+  these problems.
