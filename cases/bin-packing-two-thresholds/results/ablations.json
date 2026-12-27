@@ -1,0 +1,164 @@
+{
+ "weibull": {
+  "integers": [
+   1,
+   21,
+   "worst"
+  ],
+  "arms": {
+   "no_band": [
+    1,
+    1,
+    "worst"
+   ],
+   "exact_fit_only": [
+    0,
+    21,
+    "worst"
+   ],
+   "then_first": [
+    1,
+    21,
+    "first"
+   ],
+   "then_best": [
+    1,
+    21,
+    "best"
+   ]
+  },
+  "rule": {
+   "bins": 1998.031,
+   "excess": 0.6925,
+   "mean_saved": 3.1803,
+   "median_saved": 3.1853
+  },
+  "rivals": {
+   "no_band": {
+    "bins": 2055.101,
+    "excess": 3.5686,
+    "mean_saved": 0.4153,
+    "median_saved": 0.3924,
+    "gap": 2.777,
+    "low": 2.7646,
+    "high": 2.7893,
+    "fewer": 1.0,
+    "equal": 0.0
+   },
+   "exact_fit_only": {
+    "bins": 2000.033,
+    "excess": 0.7934,
+    "mean_saved": 3.0834,
+    "median_saved": 3.087,
+    "gap": 0.1001,
+    "low": 0.0901,
+    "high": 0.1099,
+    "fewer": 0.643,
+    "equal": 0.131
+   },
+   "then_first": {
+    "bins": 2034.376,
+    "excess": 2.5241,
+    "mean_saved": 1.4189,
+    "median_saved": 1.4153,
+    "gap": 1.7865,
+    "low": 1.7643,
+    "high": 1.8088,
+    "fewer": 1.0,
+    "equal": 0.0
+   },
+   "then_best": {
+    "bins": 2079.632,
+    "excess": 4.8048,
+    "mean_saved": -0.7741,
+    "median_saved": -0.7744,
+    "gap": 3.9238,
+    "low": 3.8998,
+    "high": 3.9476,
+    "fewer": 1.0,
+    "equal": 0.0
+   }
+  }
+ },
+ "uniform": {
+  "integers": [
+   5,
+   23,
+   "first"
+  ],
+  "arms": {
+   "no_band": [
+    5,
+    5,
+    "first"
+   ],
+   "exact_fit_only": [
+    0,
+    23,
+    "first"
+   ],
+   "then_best": [
+    5,
+    23,
+    "best"
+   ],
+   "then_worst": [
+    5,
+    23,
+    "worst"
+   ]
+  },
+  "rule": {
+   "bins": 206.371,
+   "excess": 2.8892,
+   "mean_saved": 2.1449,
+   "median_saved": 2.3256
+  },
+  "rivals": {
+   "no_band": {
+    "bins": 210.474,
+    "excess": 4.9348,
+    "mean_saved": 0.1973,
+    "median_saved": 0.0,
+    "gap": 1.9494,
+    "low": 1.9079,
+    "high": 1.9909,
+    "fewer": 0.991,
+    "equal": 0.007
+   },
+   "exact_fit_only": {
+    "bins": 219.927,
+    "excess": 9.6477,
+    "mean_saved": -4.2782,
+    "median_saved": -4.2654,
+    "gap": 6.1639,
+    "low": 6.098,
+    "high": 6.2263,
+    "fewer": 1.0,
+    "equal": 0.0
+   },
+   "then_best": {
+    "bins": 206.75,
+    "excess": 3.0781,
+    "mean_saved": 1.9663,
+    "median_saved": 1.9231,
+    "gap": 0.1833,
+    "low": 0.1529,
+    "high": 0.2132,
+    "fewer": 0.43,
+    "equal": 0.397
+   },
+   "then_worst": {
+    "bins": 209.776,
+    "excess": 4.5868,
+    "mean_saved": 0.536,
+    "median_saved": 0.9112,
+    "gap": 1.6232,
+    "low": 1.5405,
+    "high": 1.7049,
+    "fewer": 0.844,
+    "equal": 0.114
+   }
+  }
+ }
+}
