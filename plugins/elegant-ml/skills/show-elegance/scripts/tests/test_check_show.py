@@ -12,7 +12,7 @@ import make_page
 
 HEADINGS = ["Against its rivals", "The idea", "Without each piece", "It falls if", "What it misses"]
 PAGE = """<!doctype html><title>t</title>{{look}}
-<label for="days">Days <output>8</output></label><input id="days" type="range"><svg id="u" role="img"></svg>
+<label for="days">Days <output>8</output></label><input id="days" type="range"><svg id="u" role="img"></svg><button>Play<svg aria-hidden="true"></svg></button>
 <p>Source: <a href="https://example.org">site</a></p><script>const data = {{data}};</script>"""
 
 
@@ -79,6 +79,12 @@ def test_each_page_rule(report: Path, old: str, new: str, said: str) -> None:
     source.write_text(PAGE.replace(old, new), encoding="utf-8")
     make_page.build(source)
     assert said in problems(report)
+
+
+def test_a_missing_file_is_named(report: Path, monkeypatch, capsys) -> None:
+    (report / "play.html").unlink()
+    monkeypatch.setattr(sys, "argv", ["check_show.py", str(report)])
+    assert check_show.main() == 1 and "play.html is missing" in capsys.readouterr().out
 
 
 def test_a_stale_page_is_named(report: Path) -> None:

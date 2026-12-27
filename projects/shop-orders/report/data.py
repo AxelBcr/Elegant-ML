@@ -3,6 +3,7 @@
     uv run python report/data.py
 """
 
+import base64
 import json
 from pathlib import Path
 
@@ -65,6 +66,8 @@ def main() -> None:
         "pieces": [{"without": name, "extra": float((cost - ours).sum()), "interval": interval(cost - ours)}
                    for name, cost in pieces.items()],
         "dates": table.index[first:last].tolist(), "missing": (end_stock(held * base, sales, need) < 0).sum(axis=1).tolist(),
+        "warm": first, "sales": base64.b64encode(values.astype("<u2").tobytes()).decode(),
+        "names": [json.loads((HERE / "names.json").read_text(encoding="utf-8"))[code] for code in table.columns],
         "sample": [{"product": table.columns[k], "sold": values[first - WINDOW + 1:last, k].tolist()} for k in shown],
         "test": pd.read_csv(evaluate.RESULTS / "test.csv").to_dict("records"),
     }

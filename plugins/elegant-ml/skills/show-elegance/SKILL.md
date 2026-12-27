@@ -52,22 +52,41 @@ be a good fit without being elegant.
 
 A failed or tied result gets the same report, at the same size.
 
-## 3. The page
+## 3. The page: a playground
 
-- **On opening, the answer, its number and its curve are on screen**, before any gesture and without scrolling on a phone. The
-  controls come next to the curves they move. Nothing important waits behind a button.
-- Three controls at most: the number the idea is about, the one the user owns (a price, a budget), and **the condition that
-  breaks the solution**. That last one answers "when do I stop using this?".
-- The title is the answer for the current settings, and changes with them.
-- **One number everywhere**: the page, the notebook and the delivered setting agree. Draw the curves on the rows that set the
-  number; on other rows the best point moves and the reader sees two answers.
-- **Real numbers only**: precomputed on a grid, or recomputed exactly in the page from the data it carries. A state that was
-  never computed is greyed and says so.
-- **Controls act on validation rows.** The test result is fixed text: a slider wired to it would let the reader tune on it.
-- Start from `{{look}}` (styles, `chart()`, `live()`) and `{{data}}` as the example does. Native `<input>` and `<button>`, each
-  with its `<label for>`; every drawing has `role="img"` and an `aria-label` that states the current numbers.
+A form with sliders above two charts is a report with extra steps. TensorFlow Playground pleases because the reader touches
+the model itself and everything answers at once. Build that:
+
+- **One scene, and it is the idea.** Turn the picture of step 1 into a place: a relief whose valley is the best setting, a map
+  of examples that change side, a network that fades as pieces leave. The reader acts inside it, with a finger, on the very
+  thing the title names. A slider stays for what the world decides (a price, a delay), next to the scene, two at most.
+- **Everything moves together.** One gesture changes the scene, the title, the numbers and the real cases underneath in the same
+  frame. Changes glide and things have weight: a ball rolls to the best point, water settles. Motion always carries a
+  meaning (time that passes, stock that arrives); a decoration that moves goes.
+- **Real cases live under the scene.** The products, photos or patients themselves, each one a small object whose state can be
+  read without a legend, with time that plays, pauses and can be scrubbed. Touching one shows the rule at work on it, with its numbers.
+- **The whole method in one line.** Write the solution as the sum it is, with tonight's numbers in it, and let the reader change
+  each piece: beside every other choice, what it would cost.
+- **On opening, the answer, its number and the scene are on screen**, without a gesture or scrolling on a phone (390 x 640). The
+  scene plays its own demonstration once, in two seconds: from the usual practice to the best point.
+- The title is the best setting for the world as set. The tag on the reader's hand and the numbers under the title are the
+  reader's own setting.
+- **The condition that breaks the solution is one of the controls**: it answers "when do I stop using this?".
+- **One number everywhere**: the page, the notebook and the delivered setting agree. Draw the scene on the rows that set the
+  number, and let the page compare its own total with the one in the results file when it opens.
+- **Real numbers only**: recomputed exactly in the page from the data it carries (a few million sums take milliseconds), or
+  precomputed on a grid. The method's prediction is drawn over the measured result, so that the reader sees them meet.
+- **Controls act on validation rows.** The test result is fixed, further down, rivals at the same size.
 - Colours keep one meaning, in the notebook too: blue is the solution, orange is what the problem gives (a price, a law),
-  grey is everything else, rivals included, red is what goes missing or wrong.
+  grey is everything else, rivals included, red is what goes missing or is paid too much. One dark ground, no frames
+  around parts, one typeface, two text sizes besides the title.
+- Finger and keyboard: targets of 44 px, the page still scrolls when a finger lands on the scene, every gesture has a native
+  `<input>` or `<button>` with its `<label for>`, every canvas has `role="img"` and an `aria-label` with the current numbers,
+  and `prefers-reduced-motion` opens on the final state.
+
+`projects/shop-orders/report/play.src.html` holds the parts to start from, without any library: a WebGL relief with its camera and
+its finger ray, the rolling ball, the jars, the time strip. `{{data}}` receives `data.json`; `{{look}}` brings the plain
+styles and the `chart()` helper for a page that needs one curve only.
 
 ## 4. Few words
 
@@ -89,6 +108,6 @@ average" says more than "our rule", "a missing unit hurts as much as 19 unsold" 
 
 `check_show.py` refuses a notebook that did not run from top to bottom, figures without a text alternative, long cells, too
 many words, a stale page, a request to another site, a control without a label, and a missing part. Then open both files
-yourself, at 390 pixels wide too (`look.figure` draws for that width), the page in light and dark, and use it with the keyboard. Look at every figure and fix what
+yourself, at 390 pixels wide too (`look.figure` draws for that width), and use the page with a finger and with the keyboard. Look at every figure and fix what
 overlaps, is cut or needs an explanation. Last, give the page alone to someone who has not seen the work (a fresh agent if
 nobody is there) and ask three things: what to do, why it works, when to stop using it. A wrong answer is a figure to redo.
