@@ -218,6 +218,19 @@ def part_hindsight():
     return out
 
 
+def part_post_hoc():
+    """After the results: Sum-of-Squares against FunSearch's c14 directly, on the test draws and on DeepMind's own five."""
+    _, capacity, _ = draws.LAWS["weibull"]
+    public = json.loads((DATA / "instances.json").read_text(encoding="utf-8"))["Weibull 5k"]
+    public = np.array([x["items"] for x in public])
+    drawn = rivals("weibull", draws.draw("weibull", 1000), capacity)
+    own = rivals("weibull", public, capacity)
+    return {"squares_against_c14": gap(drawn["SumOfSquares"], drawn["c14"]),
+            "squares_against_best_fit": gap(drawn["SumOfSquares"], drawn["BestFit"]),
+            "deepmind_instances": {k: own[k].tolist() for k in ("SumOfSquares", "c14", "BestFit")},
+            "deepmind_lower_bounds": np.ceil(public.sum(1) / capacity).astype(int).tolist()}
+
+
 PARTS = {k.removeprefix("part_"): v for k, v in globals().items() if k.startswith("part_")}
 
 
