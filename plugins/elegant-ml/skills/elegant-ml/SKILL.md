@@ -33,10 +33,16 @@ Scoring anchors, bands, gates and the scorecard format are in the `judge-eleganc
    supplies what a few hundred observations cannot. Capacity wins when data is plentiful and the mechanism unknown;
    the elegant move is to tell which regime you are in.
 3. **The strongest baseline decides.** A simple method that loses to a tuned gradient-boosted model has dropped part
-   of the problem. Matching it within noise with a tenth of the parameters is already elegant.
+   of the problem. Matching it within noise with a tenth of the parameters is already elegant. Name the rival before the
+   elegant method runs, and give it the same data and the same tuning effort.
 4. **A claim counts once it is rerun.** Read primary sources, then reproduce. Reported numbers drift, baselines are
    often weak, leakage is common.
 5. **Uncertainty is part of the answer** whenever a decision depends on it. Calibrate it and check the coverage.
+6. **An elegant solution says where it falls.** Write "it falls if ..." with a threshold someone can test, then push the
+   condition until it breaks. An idea that nothing can break explains nothing.
+7. **One of five verdicts**: ahead, behind, tied (the whole interval of the difference sits inside a margin set
+   beforehand), undecided (the interval is too wide to say), never compared. A tie at a tenth of the cost is written as a
+   tie, with the cost beside it.
 
 ## Patterns worth looking for
 
@@ -57,6 +63,10 @@ it. Use it to generate search angles and to recognise elegance in a candidate.
 | 6. Reproduce | `reproduce-case` | `case-reproducer` | uv project, `results/runs.jsonl`, results, verdict, lint |
 | 7. Score again (verified) | `judge-elegance` | `case-judge` | verified scorecard with alternative readings, saved in `reviews/judge.md` |
 | 8. Finish the case | `write-case` | | card, final write-up, cases index, `cases/DROPPED.md` |
+| 9. Show it | `show-elegance` | | `report/`: a mostly visual notebook and one interactive page |
+
+Two commands stand beside this path: `ml-project` delivers a model that runs again and again, and `watch-training` follows a
+training while it runs.
 
 Keep the judge independent: the agent that scores a candidate should be a different one from the agent that found or
 built it, and should get the sources without the others' reasoning.

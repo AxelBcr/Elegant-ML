@@ -34,6 +34,8 @@ A wide scan comes from many angles, decided before searching:
   control (inventory: "replenishment", "stock control", "newsvendor", "lot sizing", "base-stock"). Use each.
 - **The judged metric**: search by the metric itself ("expected cost", "CRPS", "quadratic weighted kappa").
 - **The mechanism**: search by the law or model family ("Ornstein-Uhlenbeck demand", "queueing staffing").
+- **The repeated calculation**: name what the usual method computes again and again (a refit per left-out row, a retuning per
+  price, a simulation per setting), then search for the identity that gives it in one pass ("leave-one-out closed form").
 - **Reality checks**: search for critiques and failed reproductions of the leading approach.
 
 Write the angles down; at least five per source family.
