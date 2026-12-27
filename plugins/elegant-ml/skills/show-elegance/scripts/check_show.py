@@ -23,21 +23,16 @@ class Page(HTMLParser):
 
     def __init__(self) -> None:
         super().__init__()
-        self.in_label, self.targets, self.controls, self.drawings = 0, set(), [], []
+        self.targets, self.controls, self.drawings = set(), [], []
 
     def handle_starttag(self, tag: str, pairs: list) -> None:
         attributes = dict(pairs)
         if tag == "label":
-            self.in_label += 1
             self.targets.add(attributes.get("for"))
         elif tag in ("input", "select", "textarea"):
-            named = self.in_label or "aria-label" in attributes
-            self.controls.append((attributes.get("id"), bool(named)))
+            self.controls.append((attributes.get("id"), "aria-label" in attributes))
         elif tag in ("svg", "canvas"):
             self.drawings.append((attributes.get("id"), attributes.get("role") == "img"))
-
-    def handle_endtag(self, tag: str) -> None:
-        self.in_label -= tag == "label"
 
 
 def notebook(folder: Path) -> list[str]:
@@ -83,7 +78,7 @@ def page(folder: Path) -> list[str]:
         problems.append("play.html asks another site or file for something: put it inside the page")
     seen = Page()
     seen.feed(built)
-    problems += [f"control {name} has no label" for name, named in seen.controls if not named and name not in seen.targets]
+    problems += [f'control {name} has no label: <label for="{name}">' for name, named in seen.controls if not named and name not in seen.targets]
     problems += [f'drawing {name} has no role="img"' for name, named in seen.drawings if not named]
     if not seen.controls:
         problems.append("play.html has no control: a page nobody can play with is a figure for the notebook")

@@ -6,19 +6,18 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
 main { max-width: 860px; margin: 0 auto; padding: 28px 18px 48px; }
-h1 { font-size: clamp(28px, 6vw, 44px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 20px; }
-h2 { font-size: 17px; margin: 30px 0 6px; }
-.controls { display: grid; gap: 14px; position: sticky; top: 0; z-index: 1; background: var(--paper); padding: 6px 0 10px; }
+h1 { font-size: clamp(28px, 6vw, 44px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 12px; }
+h2 { font-size: 17px; margin: 22px 0 4px; }
+.controls { display: grid; gap: 4px; position: sticky; top: 0; z-index: 1; background: var(--paper); padding: 6px 0 10px; }
 .controls label { display: block; }
-.controls output, .kpi b { font-variant-numeric: tabular-nums; }
-.controls output { font-weight: 700; }
-input[type=range] { width: 100%; height: 32px; margin: 2px 0 0; accent-color: var(--ours); }
+.controls b, .kpi b { font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; height: 32px; margin: 0; accent-color: var(--ours); }
 input.given { accent-color: var(--given); }
 button { font: inherit; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--ours); background: none;
   color: var(--ours); cursor: pointer; }
 button[aria-pressed=true] { background: var(--ours); color: var(--paper); }
 :focus-visible { outline: 3px solid var(--ours); outline-offset: 2px; }
-.kpis { display: flex; gap: 10px clamp(14px, 5vw, 44px); margin: 18px 0 0; }
+.kpis { display: flex; gap: 10px clamp(14px, 5vw, 44px); margin: 10px 0 0; }
 .kpi b { display: block; font-size: clamp(22px, 6vw, 30px); line-height: 1.15; white-space: nowrap; }
 .kpi span { display: block; line-height: 1.25; }
 .kpi span, .note, figcaption { color: var(--soft); font-size: 14px; }
@@ -27,6 +26,8 @@ svg text { fill: var(--soft); font: 13px system-ui, sans-serif; paint-order: str
 svg .axis { stroke: var(--line); stroke-width: 1; }
 svg .curve { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 svg .strong { fill: var(--ink); font-weight: 600; }
+svg text.given { fill: var(--given); font-weight: 600; stroke: var(--paper); }
+svg line.given { stroke-width: 2; }
 .ours { stroke: var(--ours); } .rival { stroke: var(--rival); } .given { stroke: var(--given); } .guide { stroke: var(--soft); stroke-dasharray: 4 4; }
 circle.ours { fill: var(--ours); stroke: var(--paper); stroke-width: 2; }
 circle.rival { fill: var(--rival); stroke: var(--paper); stroke-width: 2; }
@@ -62,10 +63,10 @@ function chart(svg, { x, y, height = 240, xTicks = [], yTicks = [], left = 46 })
     dot: (a, b, name, r = 7) => add("circle", { class: name, cx: X(a), cy: clamp(Y(b), top - 9, bottom), r }),
     vertical: (a, name = "guide") => add("line", { class: name, x1: X(a), x2: X(a), y1: top - 8, y2: bottom }),
     horizontal: (b, name = "guide") => add("line", { class: name, x1: left, x2: right, y1: Y(b), y2: Y(b) }),
-    label: (a, b, text, { dx = 10, dy = -10, strong = false } = {}) => {
+    label: (a, b, text, { dx = 10, dy = -10, name = "" } = {}) => {
       const end = X(a) > (left + right) / 2;
       return add("text", { x: X(a) + (end ? -dx : dx), y: clamp(Y(b), top, bottom) + dy,
-        "text-anchor": end ? "end" : "start", ...(strong && { class: "strong" }) }, text);
+        "text-anchor": end ? "end" : "start", class: name }, text);
     },
   };
 }

@@ -12,7 +12,7 @@ import make_page
 
 HEADINGS = ["Against its rivals", "The idea", "Without each piece", "It falls if", "What it misses"]
 PAGE = """<!doctype html><title>t</title>{{look}}
-<label>Days <input id="days" type="range"></label><svg id="u" role="img"></svg>
+<label for="days">Days <output>8</output></label><input id="days" type="range"><svg id="u" role="img"></svg>
 <p>Source: <a href="https://example.org">site</a></p><script>const data = {{data}};</script>"""
 
 
@@ -68,7 +68,7 @@ def test_each_notebook_rule(report: Path, change, said: str) -> None:
 
 
 @pytest.mark.parametrize("old, new, said", [
-    ("<label>Days <input", "<label>Days</label><input", "control days has no label"),
+    (' for="days"', "", "control days has no label"),
     (' role="img"', "", "drawing u has no role"),
     ("<svg", '<script src="https://cdn.example/x.js"></script><svg', "asks another site"),
     ("const data", 'fetch("x.json"); const data', "asks another site"),

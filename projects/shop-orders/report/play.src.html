@@ -5,112 +5,97 @@
 <title>How many days of stock?</title>
 {{look}}
 <style>
-#evenings { display: grid; grid-template-columns: repeat(auto-fill, minmax(15px, 1fr)); gap: 3px; }
-#evenings i { aspect-ratio: 1; border-radius: 3px; background: color-mix(in oklab, var(--bad) calc(var(--short) * 1%), var(--empty)); }
-#later { display: grid; grid-template-columns: max-content 1fr max-content; gap: 7px 12px; align-items: center; font-size: 15px; }
-#later i { height: 12px; border-radius: 3px; background: var(--soft); }
-#later i.ours { background: var(--ours); }
-@media (max-width: 480px) { #later { font-size: 14px; gap: 7px 8px; } }
+#later { display: grid; grid-template-columns: 1fr max-content max-content; gap: 8px 14px; font-size: 15px; }
+#later span:nth-child(3n + 2), #later span:nth-child(3n) { text-align: right; font-variant-numeric: tabular-nums; }
+#later .rule { font-weight: 700; color: var(--ours); }
 </style>
 <main>
-  <h1 id="title" aria-live="polite">How many days of stock?</h1>
+  <h1 id="title" aria-live="polite"></h1>
   <div class="controls">
-    <label>Stock held: <output id="held"></output> days of sales
-      <input id="days" type="range"></label>
-    <label>One missing unit costs as much as <output id="worth"></output> left over
-      <input id="price" class="given" type="range"></label>
+    <div><label for="days">Stock held: <b id="held"></b></label><input id="days" type="range" min="0"></div>
+    <div><label for="price">A missing unit hurts as much as <b id="worth"></b> unsold</label>
+      <input id="price" class="given" type="range" min="0"></div>
+    <div><label for="delay">A delivery takes <b id="wait"></b></label>
+      <input id="delay" class="given" type="range" min="1"></div>
   </div>
-  <button id="answer" aria-pressed="false">Show the cheapest</button>
   <div class="kpis">
-    <div class="kpi"><b id="cost"></b><span>cost per evening</span></div>
-    <div class="kpi"><b id="against"></b><span>against holding 4 days</span></div>
-    <div class="kpi"><b id="out"></b><span>a product runs out</span></div>
+    <div class="kpi"><b id="cost"></b><span>unsold units, or as bad, per evening</span></div>
+    <div class="kpi"><b id="extra"></b><span>above the cheapest</span></div>
+    <div class="kpi"><b id="out"></b><span>evenings out of stock</span></div>
   </div>
   <h2>Cost per evening</h2>
   <svg id="u" role="img"></svg>
   <h2>Chance of running out</h2>
   <svg id="risk" role="img"></svg>
-  <h2 id="squares"></h2>
-  <div id="evenings" role="img"></div>
   <h2 id="later-title"></h2>
   <div id="later"></div>
   <p class="note" id="source"></p>
 </main>
 <script>
 const data = {{data}};
-const { days, prices, left, short, weighted, squares, count, products } = data;
-const habit = days.indexOf(4);
-const seen = new Set([habit]);
-const money = v => Math.round(v).toLocaleString("en");
+const days = data.days.filter(d => d <= 24);
+const prices = [2, 3, 4, 5, 7, 9, 12, 15, 19, 25, 30, 40];
 const oneIn = share => share > .4 ? Math.round(share * 100) + " %" : "1 in " + Math.round(1 / share);
-const costs = price => days.map((_, k) => (left[k] + price * short[k]) / count);
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const costs = (price, delay) => days.map((_, k) => {
+  const end = data.delays[delay - 1];
+  return (end.left[k] + price * end.short[k]) / data.count;
+});
 
 $("days").max = days.length - 1;
-$("days").value = habit;
+$("days").value = days.indexOf(data.held);
 $("price").max = prices.length - 1;
 $("price").value = prices.indexOf(19);
-$("evenings").append(...squares[0].map(() => document.createElement("i")));
+$("delay").max = data.delays.length;
+$("delay").value = 3;
 
 function draw() {
-  const k = +$("days").value, price = prices[$("price").value], shown = $("answer").getAttribute("aria-pressed") === "true";
-  const cost = costs(price), best = cost.indexOf(Math.min(...cost)), target = 1 / (1 + price);
-  seen.add(k);
+  const k = +$("days").value, price = prices[$("price").value], delay = +$("delay").value;
+  const cost = costs(price, delay), best = cost.indexOf(Math.min(...cost)), allowed = 1 / (1 + price);
+  const chance = data.delays[delay - 1].chance;
 
-  $("title").textContent = k === best ? `Hold ${days[k]} days` : shown ? `Hold ${days[best]} days, not ${days[k]}` : "How many days of stock?";
-  $("held").textContent = days[k];
+  $("title").textContent = `Hold ${days[best]} days of stock`;
+  $("held").textContent = plural(days[k], "day");
   $("worth").textContent = price;
-  $("days").setAttribute("aria-valuetext", days[k] + " days");
-  $("price").setAttribute("aria-valuetext", price + " units");
-  $("cost").textContent = money(cost[k]);
-  $("out").textContent = oneIn(weighted[k]);
-  const change = Math.round((cost[k] / cost[habit] - 1) * 100);
-  $("against").textContent = (change > 0 ? "+" : change < 0 ? "\u2212" : "") + Math.abs(change) + " %";
+  $("wait").textContent = plural(delay, "day");
+  $("days").setAttribute("aria-valuetext", plural(days[k], "day"));
+  $("price").setAttribute("aria-valuetext", plural(price, "unsold unit"));
+  $("delay").setAttribute("aria-valuetext", plural(delay, "day"));
+  $("cost").textContent = Math.round(cost[k]).toLocaleString("en");
+  $("extra").textContent = "+" + Math.round((cost[k] / cost[best] - 1) * 100) + " %";
+  $("out").textContent = oneIn(chance[k]);
 
-  const x = [days[0], days.at(-1)], xTicks = [4, 8, 12, 16, 20].map(d => [d, d === 20 ? "20 days" : d]);
-  const top = cost[best] * 2.6, step = [500, 1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5].find(s => top / s <= 5);
-  const u = chart($("u"), { x, y: [0, top], xTicks, height: 250,
+  // The scale ignores the delivery, so that a slower one is seen to lift the curve.
+  const x = [0, 24], xTicks = [4, 8, 12, 16, 20, 24].map(d => [d, d === 24 ? "24 days" : d]);
+  const top = Math.max(Math.min(...costs(price, 3)) * 3.6, cost[k] * 1.05), step = [1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5, 2e5].find(s => top / s <= 4);
+  const u = chart($("u"), { x, y: [0, top], xTicks, height: 210,
     yTicks: Array.from({ length: Math.floor(top / step) + 1 }, (_, i) => [i * step, i ? i * step / 1000 + "k" : "0"]) });
-  u.vertical(days[k]);
-  if (shown) u.curve(days.map((d, i) => [d, cost[i]]), "ours");
-  else for (const i of seen) u.dot(days[i], cost[i], "ours", 3);
-  u.dot(4, cost[habit], "rival");
-  u.label(4, cost[habit], "4 days, by habit", { dy: -12 });
-  if (shown || k === best) { u.dot(days[best], cost[best], "ours", 5); u.label(days[best], cost[best], `cheapest: ${days[best]}`, { dx: -20, dy: 24, strong: true }); }
-  if (k !== habit) u.dot(days[k], cost[k], "ours");
-
-  const risk = chart($("risk"), { x, y: [0, .6], xTicks, height: 190, yTicks: [[0, "0"], [.2, "20 %"], [.4, "40 %"], [.6, "60 %"]] });
-  risk.vertical(days[k]);
-  risk.horizontal(target, "given");
-  risk.label(20, target, `what the price asks for: ${oneIn(target)}`, { dx: 0, dy: -8, strong: true });
-  if (shown) risk.curve(days.map((d, i) => [d, weighted[i]]), "ours");
-  else for (const i of seen) risk.dot(days[i], weighted[i], "ours", 3);
-  if (shown) risk.dot(days[best], weighted[best], "ours", 5);
-  risk.dot(days[k], weighted[k], "ours");
-
-  [...$("evenings").children].forEach((square, i) => square.style.setProperty("--short", Math.min(100, squares[k][i] / products * 220)));
-  $("squares").textContent = `${count} real evenings, redder when more products are missing`;
-  $("u").ariaLabel = `Cost per evening: ${money(cost[k])} when holding ${days[k]} days, ${money(cost[habit])} when holding 4 days` + (shown ? `, lowest ${money(cost[best])} at ${days[best]} days` : "");
-  $("risk").ariaLabel = `Chance of running out: ${(weighted[k] * 100).toFixed(1)} % when holding ${days[k]} days; the price asks for ${(target * 100).toFixed(1)} %`;
-  $("evenings").ariaLabel = `On average ${(squares[k].reduce((a, b) => a + b) / count).toFixed(1)} of ${products} products are missing per evening`;
+  const risk = chart($("risk"), { x, y: [0, .6], xTicks, height: 170, yTicks: [[0, "0"], [.2, "20 %"], [.4, "40 %"], [.6, "60 %"]] });
+  risk.horizontal(allowed, "given");
+  for (const [plot, line] of [[u, cost], [risk, chance]]) {
+    plot.vertical(days[best]);
+    plot.curve(days.map((d, i) => [d, line[i]]), "ours");
+    plot.dot(days[best], line[best], "ours", 4);
+    plot.dot(days[k], line[k], "ours", 8);
+  }
+  u.label(days[best], 0, `cheapest: ${days[best]}`, { dx: 8, dy: -10, name: "strong" });
+  risk.label(24, allowed, `the price allows ${oneIn(allowed)}`, { dx: 0, dy: -8, name: "given" });
+  $("u").ariaLabel = `Cost per evening: ${Math.round(cost[k])} when holding ${days[k]} days, lowest ${Math.round(cost[best])} at ${days[best]} days`;
+  $("risk").ariaLabel = `Chance of running out: ${(chance[k] * 100).toFixed(1)} % when holding ${days[k]} days, ${(chance[best] * 100).toFixed(1)} % at the cheapest stock; the price allows ${(allowed * 100).toFixed(1)} %`;
 }
 
-const later = data.test, names = { "rule of thumb": "4 days, by habit", "simple rule": "this rule" };
-$("later-title").textContent = `${later[0].rows / products} later evenings: total cost, in millions`;
-$("later").append(...later.flatMap(row => {
-  const name = document.createElement("span"), bar = document.createElement("i"), value = document.createElement("b");
-  name.textContent = names[row.candidate] ?? (row.candidate.startsWith("trees") ? "boosted trees" : "8 days, by hand (added after)");
-  bar.className = row.candidate === "simple rule" ? "ours" : "";
-  bar.style.width = row.cost / Math.max(...later.map(r => r.cost)) * 100 + "%";
-  value.textContent = (row.cost / 1e6).toFixed(2);
-  return [name, bar, value];
+const names = { "rule of thumb": "4 days of the 20-day average, by habit", "simple rule": "8 days of the 40-day average, the rule",
+  "rule of thumb at 8 days (added after the test)": "8 days of the 20-day average, added after" };
+const rule = data.test.find(row => row.candidate === "simple rule");
+$("later-title").textContent = `Tried on ${rule.rows / data.products} later evenings, cost in millions`;
+$("later").append(...data.test.flatMap(row => {
+  const gap = Math.round((row.cost / rule.cost - 1) * 100);
+  return [names[row.candidate] ?? "boosted trees, a learned model", (row.cost / 1e6).toFixed(2), row === rule ? "" : (gap > 0 ? "+" : "\u2212") + Math.abs(gap) + " %"]
+    .map(text => Object.assign(document.createElement("span"), { textContent: text, className: row === rule ? "rule" : "" }));
 }));
-$("source").textContent = `Curves: ${data.evenings.join(" to ")}, ${products} products, UCI Online Retail II (CC BY 4.0). Sales are real; stock and three-day deliveries are simulated. Cost 1 = one unit left over for a day.`;
+$("source").textContent = `The trees tied with the rule on the evenings used to choose. Curves: those ${data.count} evenings, ${data.evenings.join(" to ")}. Sales of ${data.products} products are real (UCI Online Retail II, CC BY 4.0); stock, shortages and deliveries are simulated.`;
 
-for (const id of ["days", "price"]) $(id).addEventListener("input", draw);
-$("answer").addEventListener("click", event => {
-  event.target.setAttribute("aria-pressed", event.target.getAttribute("aria-pressed") !== "true");
-  draw();
-});
+for (const id of ["days", "price", "delay"]) $(id).addEventListener("input", draw);
 live(draw);
 </script>
 </html>

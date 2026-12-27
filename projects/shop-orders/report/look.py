@@ -1,4 +1,4 @@
-"""One look for every figure of a report. Copy it beside report.py."""
+"""One look for every figure of a report. Copy it beside report.py. Figures are 4.8 inches wide: readable on a phone."""
 
 import io
 
@@ -12,7 +12,7 @@ REDS = LinearSegmentedColormap.from_list("reds", ["#efece5", BAD])
 
 def style() -> None:
     plt.rcParams.update({
-        "figure.dpi": 130, "figure.constrained_layout.use": True, "figure.facecolor": "white", "font.size": 11,
+        "figure.dpi": 200, "figure.constrained_layout.use": True, "figure.facecolor": "white", "font.size": 10,
         "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False, "axes.edgecolor": LIGHT,
         "axes.grid": True, "axes.grid.axis": "y", "grid.color": "#ebe8e1", "axes.axisbelow": True,
         "xtick.color": SOFT, "ytick.color": SOFT, "axes.labelcolor": SOFT, "xtick.major.size": 0, "ytick.major.size": 0,
@@ -20,25 +20,28 @@ def style() -> None:
 
 
 def figure(height: float) -> tuple[plt.Figure, plt.Axes]:
-    return plt.subplots(figsize=(9, height))
+    return plt.subplots(figsize=(4.8, height))
 
 
 def title(ax: plt.Axes, text: str, small: str = "") -> None:
-    ax.set_title(text, loc="left", fontsize=12, fontweight="bold", color=INK, pad=24 if small else 10)
+    ax.set_title(text, loc="left", fontsize=11, fontweight="bold", color=INK, pad=22 if small else 9)
     if small:
-        ax.annotate(small, (0, 1), (0, 8), xycoords="axes fraction", textcoords="offset points", fontsize=9.5, color=SOFT)
+        ax.annotate(small, (0, 1), (0, 7), xycoords="axes fraction", textcoords="offset points", fontsize=9, color=SOFT)
 
 
-def gaps(ax: plt.Axes, rows: list[tuple[str, float, float, float]]) -> None:
+def gaps(ax: plt.Axes, rows: list[tuple[str, float, float, float]], color: str = SOFT) -> None:
     """Paired differences to our solution: name, gap, low, high. Grey when the interval holds zero."""
-    for line, (_, gap, low, high) in enumerate(rows):
-        color = SOFT if low <= 0 <= high else OURS if gap > 0 else BAD
-        ax.plot([low, high], [line, line], color=color, lw=3, solid_capstyle="round")
-        ax.plot(gap, line, "o", color=color, ms=9)
-        ax.annotate(f"{gap:+.2f}", (gap, line), (0, 9), textcoords="offset points", ha="center", color=color, fontweight="bold")
-    ax.axvline(0, color=INK, lw=1.2)
-    ax.set_yticks(range(len(rows)), [name for name, *_ in rows], color=INK)
-    ax.set_ylim(len(rows) - 0.4, -0.7)
+    text = {"textcoords": "offset points", "bbox": {"facecolor": "white", "edgecolor": "none", "pad": 1}}
+    for line, (name, gap, low, high) in enumerate(rows):
+        shade = SOFT if low <= 0 <= high else color
+        ax.plot([low, high], [line, line], color=shade, lw=3, solid_capstyle="round")
+        ax.plot(gap, line, "o", color=shade, ms=8)
+        ax.annotate(name, (0, line), (0, 9), xycoords=("axes fraction", "data"), color=INK, **text)
+        ax.annotate(f"{gap:+.2f}", (1, line), (0, 9), xycoords=("axes fraction", "data"), ha="right", color=shade,
+                    fontweight="bold", **text)
+    ax.axvline(0, color=INK, lw=1.2, zorder=0)
+    ax.set_yticks([])
+    ax.set_ylim(len(rows) - 0.6, -0.75)
     ax.grid(False)
 
 

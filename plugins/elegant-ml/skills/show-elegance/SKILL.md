@@ -41,7 +41,7 @@ be a good fit without being elegant.
 
 1. **Title**: the decision and what it is worth, in one line, with the rival it is measured against.
 2. **Against its rivals**: the paired difference to each rival with its interval and the zero line, on rows no choice has
-   seen. A rival that wins stays in the figure, in red. Equal within the interval is written as equal.
+   seen. A rival that wins stays in the figure at the same size, and one line says why the solution was still kept.
 3. **The data**: images, series or rows as they are, drawn by a written seed. For images, a random sheet, then the errors.
 4. **The idea**: the picture of step 1, then the proof that it holds beyond one case (other prices, seeds, sizes).
 5. **Without each piece**: every piece taken out in turn, the rest tuned again. Add a **placebo**, a piece that should not
@@ -54,34 +54,40 @@ A failed or tied result gets the same report, at the same size.
 
 ## 3. The page
 
-- One question in the title, one gesture to answer it. Two or three controls at most, on the numbers the user owns (a price,
-  a budget) or the one the idea is about. Every control must be able to change the answer.
-- **Let the reader guess first**: they move the control and leave a trail, then a button shows the answer. Every conclusion of
-  the page is also in the notebook, for the reader who touches nothing.
+- **On opening, the answer, its number and its curve are on screen**, before any gesture and without scrolling on a phone. The
+  controls come next to the curves they move. Nothing important waits behind a button.
+- Three controls at most: the number the idea is about, the one the user owns (a price, a budget), and **the condition that
+  breaks the solution**. That last one answers "when do I stop using this?".
+- The title is the answer for the current settings, and changes with them.
+- **One number everywhere**: the page, the notebook and the delivered setting agree. Draw the curves on the rows that set the
+  number; on other rows the best point moves and the reader sees two answers.
 - **Real numbers only**: precomputed on a grid, or recomputed exactly in the page from the data it carries. A state that was
   never computed is greyed and says so.
 - **Controls act on validation rows.** The test result is fixed text: a slider wired to it would let the reader tune on it.
 - Start from `{{look}}` (styles, `chart()`, `live()`) and `{{data}}` as the example does. Native `<input>` and `<button>`, each
-  with its label; every drawing has `role="img"` and an `aria-label` that states the current numbers.
-- Colours keep one meaning: blue is the solution, orange is what the problem gives (a price, a law), grey is everything else,
-  red is a loss.
+  with its `<label for>`; every drawing has `role="img"` and an `aria-label` that states the current numbers.
+- Colours keep one meaning, in the notebook too: blue is the solution, orange is what the problem gives (a price, a law),
+  grey is everything else, rivals included, red is what goes missing or wrong.
 
 ## 4. Few words
 
 The reader sees the curve: leave out the sentence that reads it to them. Under a figure, write only what it cannot show: how
-the examples were drawn, what is simulated, the interval's kind. Leave nothing important behind a click.
+the examples were drawn, what is simulated, the interval's kind. Name things as the user does: "8 days of the 40-day
+average" says more than "our rule", "a missing unit hurts as much as 19 unsold" more than "the price ratio".
 
 ## 5. Honest figures
 
 - Zero is on the axis when a difference is shown. All seeds are drawn. No line joins points across values nobody computed.
 - Every interval says what was drawn again; days or groups that move together are drawn together.
 - Rivals had the same data and the same tuning effort. If one did not, the figure says it.
-- What is simulated is called simulated on the figure's page.
+- What is simulated is called simulated in the title or the axis; "seen" and "real" are kept for what was observed.
+- The solution without a piece, and the best setting, are searched on a grid wider than the best point. Points piled on one
+  value are the grid's edge.
 
 ## 6. Check, then look
 
 `check_show.py` refuses a notebook that did not run from top to bottom, figures without a text alternative, long cells, too
 many words, a stale page, a request to another site, a control without a label, and a missing part. Then open both files
-yourself, the page at 390 pixels wide too, in light and dark, and use it with the keyboard. Look at every figure and fix what
+yourself, at 390 pixels wide too (`look.figure` draws for that width), the page in light and dark, and use it with the keyboard. Look at every figure and fix what
 overlaps, is cut or needs an explanation. Last, give the page alone to someone who has not seen the work (a fresh agent if
 nobody is there) and ask three things: what to do, why it works, when to stop using it. A wrong answer is a figure to redo.
