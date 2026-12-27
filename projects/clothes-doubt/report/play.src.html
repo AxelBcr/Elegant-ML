@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Which photos a person reads again</title>
+<style>
+:root { --ground: #fff; --ink: #141a24; --soft: #5a6576; --line: #e4e9f0; --well: #f3f6fa; --ours: #1467d8; --given: #b45500; --fill: #f0881a; --bad: #d23326; color-scheme: light; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--ground); color: var(--ink); font: 16px/1.3 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-text-size-adjust: 100%; font-variant-numeric: tabular-nums; }
+body { display: flex; flex-direction: column; max-width: 860px; margin: auto; }
+section { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px 20px 10px; overflow: hidden auto; } section[hidden] { display: none; }
+h1 { flex: none; height: 34px; font-size: clamp(18px, 5.4vw, 30px); line-height: 34px; letter-spacing: -.025em; font-weight: 720; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } h1 b { color: var(--ours); } h1 b.given { color: var(--given); }
+.sub { flex: none; height: 20px; line-height: 20px; margin-top: -8px; font-size: 15px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage { position: relative; flex: 1; min-height: 170px; } .stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+button { font: inherit; color: var(--ink); min-height: 44px; border: 0; border-radius: 99px; background: var(--well); cursor: pointer; } button svg { width: 18px; fill: currentColor; display: block; margin: auto; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } input[type=range]:focus-visible { outline: none; }
+input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ink); outline-offset: 2px; } input:focus-visible::-moz-range-thumb { outline: 2px solid var(--ink); outline-offset: 2px; }
+section:has(.hidden:focus-visible) .stage { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+.kpis { flex: none; height: 50px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr) minmax(0, .9fr); gap: 6px; } .kpis b { display: block; height: 30px; line-height: 30px; font-size: 24px; letter-spacing: -.02em; white-space: nowrap; } .kpis span { display: flex; align-items: center; gap: 5px; height: 20px; font-size: 13px; color: var(--soft); white-space: nowrap; }
+.kpis i { flex: none; width: 11px; height: 11px; } i.ring { border: 2.5px solid var(--fill); border-radius: 3px; } i.red { background: var(--bad); border-radius: 3px; } i.blue { background: var(--ours); border-radius: 3px; } i.tick { height: 3px; background: var(--ink); }
+.dials label { display: block; height: 20px; line-height: 20px; font-size: 15px; white-space: nowrap; } .dials b { color: var(--given); } .dials .ours b { color: var(--ours); }
+.dials { flex: none; }
+input[type=range] { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 44px; margin: -4px 0 0; background: none; color: var(--fill); cursor: pointer; } .ours input[type=range] { color: var(--ours); }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, currentColor var(--at, 0%), #c3ccd9 0); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, currentColor var(--at, 0%), #c3ccd9 0); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: #fff; border: 7px solid currentColor; box-shadow: 0 2px 6px #141a2440; }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 7px solid currentColor; box-shadow: 0 2px 6px #141a2440; }
+.hidden { position: absolute !important; opacity: 0; pointer-events: none; width: 1px !important; height: 1px !important; }
+.row { flex: none; display: flex; align-items: center; gap: 8px; } .row h1 { flex: 1; min-width: 0; } .row button { width: 44px; flex: none; }
+.dials.split { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 12px; align-items: end; } #back { padding: 0; font-weight: 650; transition: opacity .25s; } #back[disabled] { opacity: 0; pointer-events: none; }
+#map { margin-inline: -12px; } #map canvas, #wall canvas { cursor: pointer; } #chart canvas { cursor: ew-resize; touch-action: pan-y; }
+#card { position: absolute; left: 0; right: 0; height: 128px; display: flex; gap: 12px; align-items: center; padding: 10px; background: #fff; border-radius: 18px; box-shadow: 0 8px 30px #141a2440, 0 0 0 1px var(--line); transition: transform .28s cubic-bezier(.2, .9, .3, 1.15), opacity .2s; }
+#card.shut { transform: scale(.2); opacity: 0; visibility: hidden; transition: transform .2s, opacity .2s, visibility 0s .2s; }
+#card canvas { flex: none; width: 96px; height: 96px; } #card div { flex: 1; min-width: 0; } #card p { font-size: 15px; height: 20px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #card p:last-child { font-size: 20px; font-weight: 720; height: 28px; }
+#shut { position: absolute; right: 2px; top: 2px; width: 44px; background: none; font-size: 22px; color: var(--soft); }
+.who { flex: none; display: flex; gap: 14px; align-items: center; height: 56px; } .who canvas { flex: none; width: 56px; height: 56px; } .who p { font-size: 15px; height: 22px; white-space: nowrap; }
+.head, .score { display: grid; grid-template-columns: 78px minmax(0, 1fr) 50px; gap: 8px; align-items: center; }
+.head { flex: none; height: 18px; font-size: 13px; color: var(--soft); white-space: nowrap; } .head span:nth-child(2) { text-align: center; } .head span:last-child { text-align: right; }
+#scores { flex: 1; min-height: 190px; display: flex; flex-direction: column; margin-top: -6px; } .score { flex: 1; min-height: 0; font-size: 13px; } .score span:first-child { white-space: nowrap; color: var(--soft); } .score b { text-align: right; font-weight: 400; color: var(--soft); }
+.score > i { position: relative; height: 72%; max-height: 18px; } .score u, .score s { position: absolute; top: 0; bottom: 0; border-radius: 3px; text-decoration: none; transition: left .35s cubic-bezier(.3, 1.4, .5, 1), width .35s cubic-bezier(.3, 1.4, .5, 1); }
+.score u { border: 1.5px solid #c3ccd9; } .score s { top: 3px; bottom: 3px; background: #8fbaf0; border-radius: 2px; } .score i::after { content: ""; position: absolute; left: var(--zero); top: -3px; bottom: -3px; width: 1px; background: #aab6c6; }
+.score.top span:first-child, .score.top b { color: var(--ink); font-weight: 700; } .score.top s { background: var(--ours); }
+.weigh { flex: none; display: grid; grid-template-columns: 92px minmax(0, 1fr) 62px; gap: 4px 8px; align-items: center; height: 56px; font-size: 15px; white-space: nowrap; } .weigh i { height: 14px; position: relative; } .weigh s { position: absolute; left: 0; top: 0; bottom: 0; min-width: 2px; border-radius: 4px; background: var(--ours); transition: width .35s cubic-bezier(.3, 1.3, .5, 1); } .weigh s.price { background: var(--fill); } .weigh b { text-align: right; }
+.raw { flex: none; height: 18px; font-size: 13px; color: var(--soft); white-space: nowrap; margin-top: -6px; }
+.facts { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; text-align: center; } .facts > div { padding: 8px 4px; background: var(--well); border-radius: 16px; } .facts p { height: 20px; line-height: 20px; font-size: 13px; color: var(--soft); white-space: nowrap; overflow: hidden; } .facts b { display: block; height: 44px; line-height: 44px; font-size: 36px; letter-spacing: -.03em; } .facts p.big { font-size: 15px; color: var(--ink); }
+.source { flex: none; font-size: 13px; color: var(--soft); }
+nav { order: 1; flex: none; display: flex; border-top: 1px solid var(--line); padding: 4px 6px; } nav button { flex: 1; min-width: 0; min-height: 50px; padding: 5px 0 3px; background: none; border-radius: 12px; font-size: 13px; color: var(--soft); } nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 1px; } nav [aria-selected=true] { color: var(--ours); font-weight: 650; }
+@media (min-width: 700px) { nav { order: -1; border: 0; padding-top: 12px; } nav button { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+<nav role="tablist">
+  <button role="tab" id="to-sort" aria-controls="sort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4v4H4zM4 15h4v4H4zM11 13h4v4h-4z"/><circle cx="17" cy="7" r="3.500"/></svg><span data-t="tabSort"></span></button>
+  <button role="tab" id="to-why" aria-controls="why"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-4M10 20v-7M15 20v-11M20 20V6M3 15 20 3"/></svg><span data-t="tabWhy"></span></button>
+  <button role="tab" id="to-photos" aria-controls="photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span data-t="tabPhotos"></span></button>
+  <button role="tab" id="to-rule" aria-controls="rule"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h6M7 5v6M14 8h6M5 15l4 4M9 15l-4 4M14 16h6M14 19h6"/></svg><span data-t="tabRule"></span></button>
+  <button role="tab" id="to-test" aria-controls="test"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h9"/></svg><span data-t="tabTest"></span></button>
+</nav>
+<section id="sort" role="tabpanel" aria-labelledby="to-sort">
+  <h1 id="cut" aria-live="polite"></h1><p class="sub" id="shown"></p>
+  <div class="stage" id="map"><canvas id="dots" role="img"></canvas></div><label class="hidden" for="chosen" data-t="chosen"></label><input class="hidden" id="chosen" type="range" min="0">
+  <div class="kpis"><div><b id="asked"></b><span><i class="ring"></i><span data-t="asked"></span></span></div><div><b id="left"></b><span><i class="red"></i><span data-t="left"></span></span></div><div><b id="cost"></b><span data-t="cost"></span></div></div>
+  <div class="dials"><label for="price"><span data-t="price"></span> <b></b></label><input id="price" type="range"></div>
+</section>
+<section id="why" role="tabpanel" aria-labelledby="to-why" hidden>
+  <h1 id="verdict" aria-live="polite"></h1><p class="sub" data-t="same"></p>
+  <div class="stage" id="chart"><canvas id="columns" role="img"></canvas></div>
+  <div class="kpis"><div><b id="says"></b><span><i class="tick"></i><span data-t="says"></span></span></div><div><b id="right"></b><span><i class="blue"></i><span data-t="right"></span></span></div><div><b id="gap"></b><span><i class="red"></i><span data-t="gap"></span></span></div></div>
+  <div class="dials split"><div class="ours"><label for="heat"><span data-t="heat"></span> <b></b></label><input id="heat" type="range" min="100" max="400"></div><button id="back"></button></div>
+</section>
+<section id="photos" role="tabpanel" aria-labelledby="to-photos" hidden>
+  <h1 id="above" aria-live="polite"></h1><p class="sub" id="line"></p>
+  <div class="stage" id="wall"><canvas id="grid" role="img"></canvas>
+    <div id="card" class="shut"><canvas id="big" width="96" height="96" role="img"></canvas><div aria-live="polite"><p id="is"></p><p id="said"></p><p id="doubt-raw"></p><p id="doubt-now"></p><p id="fate"></p></div><button id="shut">×</button></div></div><label class="hidden" for="opened" data-t="opened"></label><input class="hidden" id="opened" type="range" min="0">
+  <div class="dials"><label for="price-photos"><span data-t="price"></span> <b></b></label><input id="price-photos" type="range"></div>
+</section>
+<section id="rule" role="tabpanel" aria-labelledby="to-rule" hidden>
+  <div class="row"><h1 id="order" aria-live="polite"></h1><button id="before"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M12 2 5 9l7 7z"/></svg></button><button id="after"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m6 2 7 7-7 7z"/></svg></button></div>
+  <div class="who"><canvas id="one" width="112" height="112" role="img"></canvas><div><p id="one-is"></p><p id="one-said"></p></div></div>
+  <div class="head"><span></span><span id="divided"></span><span data-t="chance"></span></div>
+  <div id="scores"></div>
+  <div class="weigh"><span data-t="doubt"></span><i><s id="doubt-bar"></s></i><b id="doubt"></b><span id="limit-name"></span><i><s id="limit-bar" class="price"></s></i><b id="limit"></b></div>
+  <p class="raw" id="raw"></p>
+</section>
+<section id="test" role="tabpanel" aria-labelledby="to-test" hidden>
+  <h1 data-t="unseen"></h1>
+  <div class="facts"><div><p class="big" data-t="few"></p><b id="gain" style="color:var(--ours)"></b><p data-t="gainNote"></p><p id="gain-of"></p><p data-t="per"></p></div><div><p class="big" data-t="many"></p><b id="loss"></b><p data-t="lossWho"></p><p id="loss-of"></p><p id="loss-note"></p></div></div>
+  <div class="stage"><canvas id="sizes" role="img"></canvas></div>
+  <p class="source" data-t="source"></p>
+</section>
+<script>
+const data = {{data}};
+const FR = (navigator.language || "en").startsWith("fr"), $ = id => document.getElementById(id);
+const T = FR ? {
+  tabSort: "Tri", tabWhy: "Doute", tabPhotos: "Photos", tabRule: "Règle", tabTest: "Test",
+  cut: p => `Relis au-dessus de <b class="given">${p}</b> de doute`, shown: h => `400 photos sur 10 000${h ? `, ÷ ${h}` : ""}`, asked: "relues sur 100", left: "erreurs sur 1 000", cost: "coût sur 1 000", price: "Une erreur =", worth: n => `${n} relectures`, chosen: "Photo choisie",
+  sure: h => `Divisé par <b>${h}</b>, il dit vrai`, bold: "Trop sûr de lui", shy: "Trop hésitant", same: "Ses réponses restent, son assurance bouge", says: "il se dit sûr", right: "il a juste", gap: "écart", heat: "Scores divisés par", back: h => `À ${h}`,
+  axis: "sûr à", count: "photos par colonne",
+  above: (n, of) => `<b class="given">${n}</b> à relire sur ${of}`, line: p => `Au-dessus du trait : plus de ${p} de doute`, opened: "Photo ouverte", close: "Fermer",
+  is: c => `C'est : ${c}`, said: c => `Réseau : ${c}`, doubtRaw: a => `Doute brut : ${a}`, doubtNow: b => `Divisé : ${b}`, ask: "À relire", keep: "Gardée",
+  divided: h => `score ÷ ${h}`, chance: "chance", doubt: "Doute", limit: n => `1 ÷ ${n}`, raw: p => `Sans diviser, le doute était de ${p}`, before: "Photo précédente", after: "Photo suivante",
+  unseen: "Gagne à 100 photos, perd à 10 000", few: "100 étiquetées", many: "10 000 étiquetées", of: (a, b) => `${a} contre ${b}`, gainNote: "un nombre gagne", lossWho: "le seuil gagne", per: "pour 1 000 photos", lossNote: (a, b) => `90 % : de ${a} à ${b}`, ours: "un nombre", tuned: "seuil réglé", perK: "coût / 1 000 photos", labelled: "photos étiquetées",
+  source: "Test : 10 000 photos, 8 prix choisis (2 à 100), moyenne de 5 entraînements (les points). Fashion-MNIST, licence MIT.",
+  names: ["T-shirt", "Pantalon", "Pull", "Robe", "Manteau", "Sandale", "Chemise", "Basket", "Sac", "Bottine"],
+} : {
+  tabSort: "Sort", tabWhy: "Doubt", tabPhotos: "Photos", tabRule: "Rule", tabTest: "Test",
+  cut: p => `Read again above <b class="given">${p}</b> doubt`, shown: h => `400 photos of 10,000${h ? `, ÷ ${h}` : ""}`, asked: "read per 100", left: "errors per 1,000", cost: "cost per 1,000", price: "One error =", worth: n => `${n} readings`, chosen: "Chosen photo",
+  sure: h => `Divided by <b>${h}</b>, it is true`, bold: "Too sure of itself", shy: "Too hesitant", same: "Same answers, other confidence", says: "says it is sure", right: "is right", gap: "gap", heat: "Scores divided by", back: h => `To ${h}`,
+  axis: "sure at", count: "photos per column",
+  above: (n, of) => `<b class="given">${n}</b> to read of ${of}`, line: p => `Above the line: over ${p} doubt`, opened: "Opened photo", close: "Close",
+  is: c => `It is: ${c}`, said: c => `Network: ${c}`, doubtRaw: a => `Raw doubt: ${a}`, doubtNow: b => `Divided: ${b}`, ask: "Read again", keep: "Kept",
+  divided: h => `score ÷ ${h}`, chance: "chance", doubt: "Doubt", limit: n => `1 ÷ ${n}`, raw: p => `Undivided, the doubt was ${p}`, before: "Previous photo", after: "Next photo",
+  unseen: "Wins at 100 photos, loses at 10,000", few: "100 labelled", many: "10,000 labelled", of: (a, b) => `${a} against ${b}`, gainNote: "one number wins", lossWho: "the threshold wins", per: "per 1,000 photos", lossNote: (a, b) => `90 %: ${a} to ${b}`, ours: "one number", tuned: "tuned threshold", perK: "cost / 1,000", labelled: "labelled photos",
+  source: "Test: 10,000 photos, 8 chosen prices (2 to 100), mean of 5 trainings (the dots). Fashion-MNIST, MIT licence.",
+  names: data.classes,
+};
+const LOCALE = FR ? "fr-FR" : "en-GB", num = (n, d = 0) => n.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
+const percent = (v, d = 0) => num(v, d) + (FR ? " %" : "%"), doubtText = d => d < .001 ? "< " + percent(.1, 1) : percent(d * 100, d < .2 ? 1 : 0);
+document.documentElement.lang = FR ? "fr" : "en";
+for (const node of document.querySelectorAll("[data-t]")) node.textContent = T[node.dataset.t];
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---- the network's ten outputs, and the rule, recomputed here ---- */
+const bytes = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+const Z = new Int16Array(bytes(data.scores).buffer), truth = bytes(data.truth), N = truth.length, photos = data.photos, P = photos.row.length;
+const said = new Uint8Array(N), wrong = new Uint8Array(N);
+for (let i = 0; i < N; i++) { let best = 0; for (let k = 1; k < 10; k++) if (Z[i * 10 + k] > Z[i * 10 + best]) best = k; said[i] = best; wrong[i] = +(best !== truth[i]); }
+function doubtsAt(heat, out) { // the sum of the others keeps the digits that 1 minus the highest loses
+  for (let i = 0; i < N; i++) {
+    const high = Z[i * 10 + said[i]]; let others = 0;
+    for (let k = 0; k < 10; k++) if (k !== said[i]) others += Math.exp((Z[i * 10 + k] - high) / (100 * heat));
+    out[i] = others / (1 + others);
+  }
+  return out;
+}
+function countAt(doubt, price) { let asked = 0, left = 0; for (let i = 0; i < N; i++) if (doubt[i] > 1 / price) asked++; else left += wrong[i]; return { asked, left }; }
+const RAW = doubtsAt(1, new Float64Array(N)), D = new Float64Array(N);
+const bins = { n: new Float64Array(10), says: new Float64Array(10), right: new Float64Array(10), mean: 0 }, accuracy = 1 - wrong.reduce((a, b) => a + b, 0) / N;
+const LOW = .4, WIDE = .06; // ten columns of 6 points, the few photos under 40 % in the first
+const state = { heat: data.T, price: 10, photo: 0, open: -1, tab: "sort" };
+function heated(heat) {
+  state.heat = heat; doubtsAt(heat, D);
+  bins.n.fill(0); bins.says.fill(0); bins.right.fill(0); bins.mean = 0;
+  for (let i = 0; i < N; i++) { const sure = 1 - D[i], b = Math.max(0, Math.min(9, Math.floor((sure - LOW) / WIDE))); bins.n[b]++; bins.says[b] += sure; bins.right[b] += 1 - wrong[i]; bins.mean += sure / N; }
+  for (let b = 0; b < 10; b++) if (bins.n[b]) { bins.says[b] /= bins.n[b]; bins.right[b] /= bins.n[b]; }
+}
+heated(data.T);
+state.photo = Math.max(0, photos.row.findIndex(r => wrong[r] && RAW[r] <= .1 && D[r] > .1));
+
+/* ---- the 400 photos, dark on white, and the same in red ---- */
+const inks = [];
+const sheet = new Image();
+sheet.onload = () => {
+  for (const colour of ["#141a24", "#d23326"]) {
+    const canvas = Object.assign(document.createElement("canvas"), { width: sheet.width, height: sheet.height }), c = canvas.getContext("2d", { willReadFrequently: true });
+    c.drawImage(sheet, 0, 0);
+    const pixels = c.getImageData(0, 0, sheet.width, sheet.height), d = pixels.data, rgb = [1, 3, 5].map(at => parseInt(colour.slice(at, at + 2), 16));
+    for (let i = 0; i < d.length; i += 4) { d[i + 3] = d[i]; d[i] = rgb[0]; d[i + 1] = rgb[1]; d[i + 2] = rgb[2]; }
+    c.putImageData(pixels, 0, 0); inks.push(canvas);
+  }
+  texts();
+};
+sheet.src = photos.sheet;
+const thumb = (c, i, red, x, y, size) => c.drawImage(inks[+red], i % photos.columns * 28, Math.floor(i / photos.columns) * 28, 28, 28, x, y, size, size);
+
+/* ---- words that follow the settings ---- */
+const dirty = {};
+const cutText = () => percent(100 / state.price, 100 / state.price % 1 && state.price > 10 ? 1 : 0);
+const heatText = () => num(state.heat, 2);
+function texts() {
+  const cut = 1 / state.price, { asked, left } = countAt(D, state.price), cost = (asked + state.price * left) / N * 1000;
+  $("cut").innerHTML = T.cut(cutText()); $("shown").textContent = T.shown(Math.abs(state.heat - data.T) > .001 ? heatText() : "");
+  $("asked").textContent = num(asked / N * 100, 1); $("left").textContent = num(left / N * 1000, 1); $("cost").textContent = num(cost);
+  $("dots").ariaLabel = `${$("cut").textContent}. ${num(asked / N * 100, 1)} ${T.asked}, ${num(left / N * 1000, 1)} ${T.left}, ${num(cost)} ${T.cost}`;
+  for (const id of ["price", "price-photos"]) { const input = $(id), at = data.prices.indexOf(state.price); input.value = at; input.style.setProperty("--at", at / (data.prices.length - 1) * 100 + "%"); input.setAttribute("aria-valuetext", T.worth(state.price)); input.labels[0].querySelector("b").textContent = T.worth(state.price); }
+
+  const gap = (bins.mean - accuracy) * 100;
+  $("verdict").innerHTML = gap > 1.5 ? T.bold : gap < -1.5 ? T.shy : T.sure(heatText());
+  $("says").textContent = percent(bins.mean * 100, 1); $("right").textContent = percent(accuracy * 100, 1);
+  $("gap").textContent = (gap > .05 ? "+" : gap < -.05 ? "\u2212" : "") + num(Math.abs(gap), 1) + " pt"; $("gap").style.color = Math.abs(gap) > 1.5 ? "var(--bad)" : "";
+  $("heat").value = Math.round(state.heat * 100); $("heat").style.setProperty("--at", (state.heat - 1) / 3 * 100 + "%"); $("heat").setAttribute("aria-valuetext", heatText()); $("heat").labels[0].querySelector("b").textContent = heatText();
+  $("back").disabled = Math.abs(state.heat - data.T) < .001;
+  $("columns").ariaLabel = `${$("verdict").textContent}. ${T.says} ${$("says").textContent}, ${T.right} ${$("right").textContent}`;
+
+  wall(); card(); ruleTexts();
+  for (const id of ["sort", "why", "photos"]) dirty[id] = true;
+}
+function ruleTexts() {
+  const i = state.photo, r = photos.row[i], cut = 1 / state.price, d = D[r], ask = d > cut;
+  $("order").textContent = ask ? T.ask : T.keep; $("order").style.color = ask ? "var(--given)" : "var(--ours)";
+  $("one-is").textContent = T.is(T.names[truth[r]]); $("one-said").textContent = T.said(T.names[said[r]]); $("one-said").style.color = wrong[r] ? "var(--bad)" : "";
+  $("one").ariaLabel = `${$("one-is").textContent}, ${$("one-said").textContent}`;
+  if (inks.length) { const c = $("one").getContext("2d"); c.clearRect(0, 0, 112, 112); thumb(c, i, false, 0, 0, 112); }
+  $("divided").textContent = T.divided(heatText());
+  const z = Array.from(Z.subarray(r * 10, r * 10 + 10), v => v / 100), low = Math.min(0, ...z), span = Math.max(0, ...z) - low, zero = -low / span * 100;
+  const high = z[said[r]], sum = z.reduce((a, v) => a + Math.exp((v - high) / state.heat), 0);
+  z.forEach((v, k) => {
+    const row = $("scores").children[k], [ghost, solid] = row.children[1].children, share = Math.exp((v - high) / state.heat) / sum;
+    for (const [bar, value] of [[ghost, v], [solid, v / state.heat]]) { bar.style.left = (zero + Math.min(0, value) / span * 100) + "%"; bar.style.width = Math.abs(value) / span * 100 + "%"; }
+    row.style.setProperty("--zero", zero + "%"); row.classList.toggle("top", k === said[r]);
+    row.lastElementChild.textContent = share < .005 ? "<" + percent(1) : percent(share * 100);
+  });
+  const most = Math.max(d, cut) * 1.08;
+  $("doubt").textContent = doubtText(d); $("doubt-bar").style.width = d / most * 100 + "%";
+  $("limit-name").textContent = T.limit(state.price); $("limit").textContent = cutText(); $("limit-bar").style.width = cut / most * 100 + "%";
+  $("raw").textContent = T.raw(doubtText(RAW[r]));
+}
+T.names.forEach(name => {
+  const row = document.createElement("div"); row.className = "score"; row.innerHTML = "<span></span><i><u></u><s></s></i><b></b>"; row.firstElementChild.textContent = name; $("scores").append(row);
+});
+
+/* ---- canvases: sized when the window changes, and only then ---- */
+const sizes = new Map();
+function pen(id) {
+  const canvas = $(id), ratio = Math.min(2, devicePixelRatio || 1);
+  if (!sizes.has(id)) { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w) return null; sizes.set(id, [w, h]); canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
+  const [w, h] = sizes.get(id), c = canvas.getContext("2d"); c.setTransform(ratio, 0, 0, ratio, 0, 0); c.clearRect(0, 0, w, h); return [c, w, h];
+}
+const FONT = "system-ui, sans-serif", say = (c, text, x, y, { size = 13, weight = 400, fill = "#5a6576", align = "left" } = {}) => { c.font = `${weight} ${size}px ${FONT}`; c.fillStyle = fill; c.textAlign = align; c.fillText(text, x, y); };
+const box = (c, x, y, w, h, r, fill, stroke, width) => { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = width; c.stroke(); } };
+
+/* the map: photos the network sees as alike stay neighbours, one cell each */
+const lift = new Float32Array(P), speed = new Float32Array(P);
+let cells = null, bubble = 0;
+function arrange(w, h) {
+  let cell = 0, columns = 1;
+  for (let n = 12; n <= 32; n++) { const size = Math.min(w / n, (h - 5) / Math.ceil(P / n)); if (size > cell) { cell = size; columns = n; } }
+  const rows = Math.ceil(P / columns), at = new Array(P), down = [...photos.place.keys()].sort((a, b) => photos.place[a][1] - photos.place[b][1]);
+  const wide = w / columns, tall = (h - 5) / rows;
+  for (let row = 0; row < rows; row++) down.slice(row * columns, (row + 1) * columns).sort((a, b) => photos.place[a][0] - photos.place[b][0]).forEach((i, column) => { at[i] = [column * wide + (wide - cell) / 2, 5 + row * tall + (tall - cell) / 2]; });
+  cells = { at, cell, wide, tall, columns, w, h };
+}
+function drawMap(dt) {
+  const p = pen("dots"); if (!p || !inks.length) return true; const [c, w, h] = p;
+  if (!cells || cells.w !== w || cells.h !== h) arrange(w, h);
+  let moving = false; const cut = 1 / state.price, size = cells.cell - 2.5;
+  const order = [];
+  for (let i = 0; i < P; i++) {
+    const goal = +(D[photos.row[i]] > cut);
+    if (calm) lift[i] = goal; else { speed[i] = (speed[i] + (goal - lift[i]) * 260 * dt) * Math.exp(-dt * 17); lift[i] += speed[i] * dt; if (Math.abs(goal - lift[i]) > .004 || Math.abs(speed[i]) > .02) moving = true; else { lift[i] = goal; speed[i] = 0; } }
+    order.push(i);
+  }
+  for (const up of [false, true]) for (const i of order) { // the ones sent to a person are drawn over the others
+    const l = lift[i]; if ((l > .02) !== up) continue;
+    const red = !up && wrong[photos.row[i]], [x, y] = cells.at[i], grow = l * 1.2, X = x + 1.25 - grow / 2, Y = y + 1.25 - l * 3 - grow / 2, s = size + grow;
+    if (up) { box(c, X, Y + l * 3.5, s, s, 4, `rgba(20,26,36,${.13 * l})`); box(c, X, Y, s, s, 4, "#fff"); }
+    else if (red) box(c, x + .5, y + .5, cells.cell - 1, cells.cell - 1, 3, "#f9c9c3");
+    thumb(c, i, red, X, Y, s);
+    if (up) box(c, X, Y, s, s, 4, null, `rgba(240,136,26,${Math.min(1, l)})`, 1.6);
+  }
+  if ((bubble -= dt) > 0) {
+    const i = state.photo, r = photos.row[i], [x, y] = cells.at[i], text = `${D[r] > cut ? T.ask : T.keep} : ${T.names[truth[r]]}, ${doubtText(D[r])}`; c.font = `650 13px ${FONT}`;
+    const wide = c.measureText(text).width + 22, X = Math.max(2, Math.min(w - wide - 2, x + size / 2 - wide / 2)), Y = y > 40 ? y - 34 : y + size + 6;
+    box(c, x, y - (D[r] > cut ? 3 : 0), size + 2, size + 2, 4, null, "#141a24", 2.5);
+    c.globalAlpha = Math.min(1, bubble * 3); box(c, X, Y, wide, 28, 14, "#141a24"); say(c, text, X + 11, Y + 18.5, { fill: "#fff", weight: 650 }); c.globalAlpha = 1; moving = true;
+  }
+  return moving;
+}
+
+/* why one number: what it says it is sure of, against how often it is right */
+const drawn = { says: Float64Array.from(bins.says), right: Float64Array.from(bins.right), n: Float64Array.from(bins.n) };
+let plot = null, held = false;
+function drawColumns(dt, time) {
+  const p = pen("columns"); if (!p) return true; const [c, w, h] = p;
+  const left = 30, up = 14, foot = 62, pw = w - left - 4, ph = h - up - foot, X = v => left + (v - LOW) / (1 - LOW) * pw, Y = v => up + (1 - v) * ph, step = pw / 10;
+  plot = { pw };
+  let moving = false; const s = calm ? 1 : Math.min(1, dt * 16);
+  for (const name in drawn) for (let b = 0; b < 10; b++) { const gap = bins[name][b] - drawn[name][b]; drawn[name][b] += gap * s; if (Math.abs(gap) > (name === "n" ? 2 : .001)) moving = true; }
+  for (const v of [0, .5, 1]) { c.fillStyle = "#e4e9f0"; c.fillRect(left, Y(v), pw, 1); say(c, num(v * 100), left - 7, Y(v) + 4.5, { align: "right" }); }
+  for (let b = 0; b < 10; b++) {
+    const x = left + b * step + 2, wide = step - 4, right = drawn.right[b], says = drawn.says[b];
+    if (bins.n[b]) {
+      const over = says > right;
+      box(c, x, Y(right), wide, Y(0) - Y(right), [4, 4, 0, 0], "#1467d8");
+      if (over) { box(c, x, Y(says), wide, Y(right) - Y(says), 0, "#f6b3ab"); c.fillStyle = "#d23326"; c.fillRect(x, Y(right) - 1, wide, 2); }
+      else if (right - says > .003) box(c, x, Y(right), wide, Y(says) - Y(right), [4, 4, 0, 0], "#8fbaf0");
+      c.fillStyle = "#141a24"; c.fillRect(x - 1, Y(says) - 1.75, wide + 2, 3.5);
+    }
+    const many = Math.round(drawn.n[b]);
+    say(c, many < 1000 ? num(many) : num(many / 1000, 1) + "k", x + wide / 2, h - 3, { align: "center", fill: "#141a24" });
+  }
+  c.strokeStyle = "#141a24"; c.globalAlpha = .55; c.lineWidth = 1.5; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(X(LOW), Y(LOW)); c.lineTo(X(1), Y(1)); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+  say(c, `${T.axis} ${percent(40)}`, left, Y(0) + 17);
+  for (const v of [.7, 1]) say(c, percent(v * 100), X(v), Y(0) + 17, { align: v === 1 ? "right" : "center" });
+  say(c, T.count, left, h - 21);
+  // the number itself, held in the hand
+  const knob = { x: left + pw / 2 - 74, y: Y(0) - 52, w: 148, h: 44 }; // low on the columns: their tops are what is read
+  if (!held && !playing && !calm) { const beat = time * .7 % 1; box(c, knob.x - beat * 8, knob.y - beat * 8, knob.w + beat * 16, knob.h + beat * 16, 30, null, `rgba(255,255,255,${.9 * (1 - beat)})`, 2.5); moving = true; }
+  box(c, knob.x, knob.y + 3, knob.w, knob.h, 22, "rgba(20,26,36,.2)"); box(c, knob.x, knob.y, knob.w, knob.h, 22, "#fff", "#141a24", 2.5);
+  say(c, "÷ " + heatText(), knob.x + knob.w / 2, knob.y + 31, { size: 26, weight: 720, fill: "#1467d8", align: "center" });
+  c.strokeStyle = "#141a24"; c.lineWidth = 2.5; c.lineCap = "round"; c.lineJoin = "round";
+  for (const side of [-1, 1]) { const at = knob.x + knob.w / 2 + side * 60; c.beginPath(); c.moveTo(at, knob.y + 15); c.lineTo(at + side * 6, knob.y + 22); c.lineTo(at, knob.y + 29); c.stroke(); }
+  return moving;
+}
+
+/* the photos by doubt, the cut across them */
+const COLUMNS = 8;
+let shelf = { list: [], rows: 0, w: 0, h: 0, cell: 1, tall: 1 }, above = 0, edge = -1;
+function wall() {
+  const canvas = $("grid");
+  if (!sizes.has("grid") && !canvas.clientWidth) return;
+  pen("grid"); const [w, h] = sizes.get("grid"), cell = w / COLUMNS, rows = Math.max(4, Math.floor((h - 6) / cell));
+  const n = COLUMNS * rows, sorted = [...photos.row.keys()].sort((a, b) => D[photos.row[b]] - D[photos.row[a]]);
+  const list = Array.from({ length: n }, (_, j) => sorted[Math.floor((j + .5) * P / n)]);
+  shelf = { list, rows, w, h, cell, tall: Math.min((h - 6) / rows, cell * 1.15) };
+  above = list.filter(i => D[photos.row[i]] > 1 / state.price).length;
+  $("above").innerHTML = T.above(above, n); $("line").textContent = T.line(cutText()); $("opened").max = n - 1;
+  canvas.ariaLabel = `${$("above").textContent}. ${$("line").textContent}`;
+}
+function drawWall(dt) {
+  if (!shelf.list.length || !sizes.has("grid")) wall();
+  const p = pen("grid"); if (!p || !inks.length) return true; const [c] = p, { list, cell, tall, rows } = shelf, size = Math.min(cell, tall) - 8;
+  if (edge < 0 || calm) edge = above; else edge += (above - edge) * Math.min(1, dt * 14);
+  list.forEach((i, j) => {
+    const r = photos.row[i], x = j % COLUMNS * cell + (cell - size) / 2, y = 3 + Math.floor(j / COLUMNS) * tall + (tall - size) / 2, ask = j < above;
+    if (wrong[r]) box(c, x - 1, y - 1, size + 2, size + 2, 7, "#f9c9c3");
+    thumb(c, i, wrong[r], x + 1, y + 1, size - 2);
+    if (ask) box(c, x - 1, y - 1, size + 2, size + 2, 7, null, "#f0881a", 1.8);
+    if (j === state.open) box(c, x - 3, y - 3, size + 6, size + 6, 9, null, "#141a24", 2.5);
+  });
+  const k = Math.round(edge), row = Math.floor(k / COLUMNS), column = k % COLUMNS, Y = n => 3 + n * tall, width = COLUMNS * cell;
+  c.strokeStyle = "#f0881a"; c.lineWidth = 3.5; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath();
+  if (!column) { c.moveTo(2, Math.min(Y(rows), Math.max(2, Y(row)))); c.lineTo(width - 2, Math.min(Y(rows), Math.max(2, Y(row)))); }
+  else { c.moveTo(2, Y(row + 1)); c.lineTo(column * cell, Y(row + 1)); c.lineTo(column * cell, Y(row)); c.lineTo(width - 2, Y(row)); }
+  c.stroke();
+  return Math.abs(above - edge) > .05;
+}
+function card() {
+  const j = state.open; $("card").classList.toggle("shut", j < 0); if (j < 0 || !shelf.list.length) return;
+  const i = shelf.list[j], r = photos.row[i], ask = D[r] > 1 / state.price, row = Math.floor(j / COLUMNS), low = row < shelf.rows / 2;
+  $("card").style.top = low ? "auto" : "0"; $("card").style.bottom = low ? "0" : "auto"; $("card").style.transformOrigin = `${(j % COLUMNS + .5) / COLUMNS * 100}% ${low ? "0%" : "100%"}`;
+  $("is").textContent = T.is(T.names[truth[r]]); $("said").textContent = T.said(T.names[said[r]]); $("said").style.color = wrong[r] ? "var(--bad)" : "";
+  $("doubt-raw").textContent = T.doubtRaw(doubtText(RAW[r])); $("doubt-now").textContent = T.doubtNow(doubtText(D[r])); $("fate").textContent = ask ? T.ask : T.keep; $("fate").style.color = ask ? "var(--given)" : "var(--ours)";
+  $("big").ariaLabel = `${$("is").textContent}, ${$("said").textContent}`;
+  if (inks.length) { const c = $("big").getContext("2d"); c.clearRect(0, 0, 96, 96); thumb(c, i, wrong[r], 0, 0, 96); }
+}
+
+/* the test: fixed, no control moves it */
+const SIZES = [100, 300, 1000, 3000, 10000], seeds = (arm, size) => data.few.filter(row => row[0] === arm && row[1] === size).map(row => row[2]), mean = list => list.reduce((a, v) => a + v, 0) / list.length;
+const small = [mean(seeds("temperature", 100)), mean(seeds("tuned", 100))], large = [mean(seeds("temperature", 10000)), mean(seeds("tuned", 10000))], beaten = data.rivals["a threshold tuned for each price"];
+$("gain").textContent = "\u2212" + percent(Math.round((1 - small[0] / small[1]) * 100)); $("gain-of").textContent = T.of(num(small[0]), num(small[1]));
+$("loss").textContent = "+" + num(-beaten.extra); $("loss-of").textContent = T.of(num(large[0]), num(large[1])); $("loss-note").textContent = T.lossNote(num(-beaten.interval[1]), num(-beaten.interval[0]));
+function drawSizes() {
+  const p = pen("sizes"); if (!p) return true; const [c, w, h] = p, up = 42, foot = 56, ph = h - up - foot, step = w / SIZES.length, wide = Math.min(30, step / 2 - 5), Y = v => up + ph * (1 - v / 800);
+  say(c, T.perK, 0, 12, { fill: "#141a24", weight: 650 });
+  c.font = `650 13px ${FONT}`; const second = c.measureText(T.tuned).width, first = c.measureText(T.ours).width;
+  say(c, T.tuned, w, 12, { align: "right", weight: 650 }); box(c, w - second - 16, 3, 11, 11, 3, "#aab6c6");
+  say(c, T.ours, w - second - 28, 12, { align: "right", fill: "#1467d8", weight: 650 }); box(c, w - second - 28 - first - 16, 3, 11, 11, 3, "#1467d8");
+  c.fillStyle = "#e4e9f0"; c.fillRect(0, Y(0), w, 1);
+  SIZES.forEach((size, i) => {
+    const middle = (i + .5) * step, ends = i === 0 || i === SIZES.length - 1;
+    ["temperature", "tuned"].forEach((arm, a) => {
+      const all = seeds(arm, size), m = mean(all), x = middle + (a ? 1.5 : -wide - 1.5);
+      box(c, x, Y(m), wide, Y(0) - Y(m), [5, 5, 0, 0], a ? "#c3ccd9" : "#1467d8");
+      for (const v of all) { c.beginPath(); c.arc(x + wide / 2, Y(v), 2.6, 0, 7); c.fillStyle = "#141a24"; c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 1; c.stroke(); }
+      say(c, num(m), x + wide / 2, Y(0) + 15, { align: "center", fill: a ? "#5a6576" : "#1467d8", weight: 650 });
+    });
+    say(c, num(size), middle, h - 21, { size: 15, align: "center", fill: "#141a24", weight: ends ? 720 : 400 });
+  });
+  say(c, T.labelled, w / 2, h - 3, { align: "center" });
+  c.canvas.ariaLabel = `${T.perK}. ${SIZES.map(size => `${num(size)} ${T.labelled}: ${T.ours} ${num(mean(seeds("temperature", size)))}, ${T.tuned} ${num(mean(seeds("tuned", size)))}`).join("; ")}`;
+  return false;
+}
+
+/* ---- time ---- */
+let last = 0, playing = null, played = false;
+function frame(ms) {
+  const dt = Math.min(.05, (ms - last) / 1000), time = ms / 1000; last = ms;
+  if (playing) {
+    playing.from ??= ms; const k = Math.min(1, (ms - playing.from) / 2000), eased = k < .5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2;
+    const heat = k < 1 ? Math.round((1 + (data.T - 1) * eased) * 100) / 100 : data.T;
+    if (k === 1) playing = null; if (heat !== state.heat) { heated(heat); texts(); }
+  }
+  const draw = { sort: () => drawMap(dt), why: () => drawColumns(dt, time), photos: () => drawWall(dt), test: drawSizes }[state.tab];
+  if (draw && dirty[state.tab]) dirty[state.tab] = draw();
+  requestAnimationFrame(frame);
+}
+addEventListener("resize", () => { sizes.clear(); state.open = -1; for (const id of ["sort", "why", "photos", "test"]) dirty[id] = true; wall(); card(); });
+
+/* ---- hands ---- */
+const setPrice = price => { state.price = price; texts(); };
+for (const id of ["price", "price-photos"]) { $(id).min = 0; $(id).max = data.prices.length - 1; $(id).addEventListener("input", event => setPrice(data.prices[+event.target.value])); }
+const setHeat = heat => { playing = null; heat = Math.round(Math.max(1, Math.min(4, heat)) * 100) / 100; if (heat !== state.heat) { heated(heat); texts(); } };
+$("heat").addEventListener("input", event => { held = true; setHeat(event.target.value / 100); });
+$("back").textContent = T.back(num(data.T, 2)); $("back").addEventListener("click", () => setHeat(data.T));
+let drag = null;
+$("columns").addEventListener("pointerdown", event => { $("columns").setPointerCapture(event.pointerId); playing = null; held = true; drag = { x: event.clientX, heat: state.heat }; dirty.why = true; });
+$("columns").addEventListener("pointermove", event => { if (drag) setHeat(drag.heat + (event.clientX - drag.x) / plot.pw * 3); });
+for (const name of ["pointerup", "pointercancel"]) $("columns").addEventListener(name, () => { drag = null; });
+const pick = i => { state.photo = (i + P) % P; bubble = 2.4; ruleTexts(); dirty.sort = true; $("chosen").value = state.photo; $("chosen").setAttribute("aria-valuetext", T.names[truth[photos.row[state.photo]]]); };
+$("chosen").max = P - 1; $("chosen").addEventListener("input", event => pick(+event.target.value));
+$("dots").addEventListener("click", event => {
+  const b = $("dots").getBoundingClientRect(), x = event.clientX - b.left - cells.cell / 2, y = event.clientY - b.top - cells.cell / 2;
+  let best = 0; cells.at.forEach((at, i) => { if (Math.hypot(at[0] - x, at[1] - y) < Math.hypot(cells.at[best][0] - x, cells.at[best][1] - y)) best = i; }); pick(best);
+});
+const open = j => { state.open = j; if (j >= 0) { state.photo = shelf.list[j]; ruleTexts(); $("opened").value = j; } card(); dirty.photos = true; };
+$("grid").addEventListener("click", event => {
+  const b = $("grid").getBoundingClientRect(), j = Math.floor((event.clientY - b.top - 3) / shelf.tall) * COLUMNS + Math.floor((event.clientX - b.left) / shelf.cell);
+  if (j >= 0 && j < shelf.list.length) open(j === state.open ? -1 : j);
+});
+$("opened").addEventListener("input", event => open(+event.target.value));
+$("shut").ariaLabel = T.close; $("shut").addEventListener("click", () => open(-1)); $("card").addEventListener("click", event => { if (!event.target.closest("button")) open(-1); });
+addEventListener("keydown", event => { if (event.key === "Escape") open(-1); });
+for (const id of ["before", "after"]) $(id).ariaLabel = T[id];
+$("before").addEventListener("click", () => pick(state.photo - 1)); $("after").addEventListener("click", () => pick(state.photo + 1));
+
+/* ---- tabs ---- */
+const tabs = [...document.querySelectorAll("[role=tab]")];
+function show(tab) {
+  state.tab = tab.getAttribute("aria-controls");
+  for (const other of tabs) { const on = other === tab; other.setAttribute("aria-selected", on); other.tabIndex = on ? 0 : -1; $(other.getAttribute("aria-controls")).hidden = !on; }
+  dirty[state.tab] = true; bubble = 0;
+  if (state.tab === "why" && !played) { played = true; if (!calm && state.heat === data.T) { heated(1); for (const name in drawn) drawn[name].set(bins[name]); texts(); playing = {}; } }
+  else if (state.tab !== "why" && playing) setHeat(data.T);
+  if (state.tab === "photos") { wall(); card(); }
+}
+tabs.forEach((tab, i) => { tab.addEventListener("click", () => show(tab)); tab.addEventListener("keydown", event => { const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key]; if (move) { const next = tabs[(i + move + tabs.length) % tabs.length]; show(next); next.focus(); } }); });
+
+show(tabs[0]); texts();
+requestAnimationFrame(frame);
+
+/* ---- the page against the results file: its own T, its own counts, its own cost at price 10 ---- */
+setTimeout(() => {
+  let low = .01, high = 100;
+  for (let step = 0; step < 24; step++) {
+    const heat = Math.sqrt(low * high); let excess = 0;
+    for (let i = 0; i < N; i++) {
+      const most = Z[i * 10 + said[i]]; let sum = 0, expected = 0;
+      for (let k = 0; k < 10; k++) { const e = Math.exp((Z[i * 10 + k] - most) / (100 * heat)); sum += e; expected += e * Z[i * 10 + k]; }
+      excess += expected / sum - Z[i * 10 + truth[i]];
+    }
+    if (excess > 0) low = heat; else high = heat;
+  }
+  const price = data.prices.indexOf(10), off = [], mine = new Float64Array(N);
+  if (Math.abs(low - data.T) > .006) off.push(`T ${low.toFixed(3)} against ${data.T}`);
+  for (const heat of [1, data.T]) {
+    const at = data.heats.indexOf(heat), got = countAt(doubtsAt(heat, mine), 10), asked = data.asked[0][price][at], left = data.left[0][price][at];
+    if (got.asked !== asked || got.left !== left) off.push(`at T ${heat}, ${got.asked} read and ${got.left} errors against ${asked} and ${left}`);
+    if (heat === data.T) { const cost = (got.asked + 10 * got.left) / N * 1000, stored = data.off_centre[0].kept; if (Math.abs(cost - stored) > 1) off.push(`cost ${cost.toFixed(1)} against ${stored}`); }
+  }
+  if (off.length) document.title = `This page and data.py disagree: ${off.join("; ")}`;
+  document.documentElement.dataset.check = off.length ? off.join("; ") : `T ${low.toFixed(3)}, counts equal`;
+}, 300);
+</script>
+</html>
