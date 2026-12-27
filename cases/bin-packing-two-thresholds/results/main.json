@@ -1,0 +1,208 @@
+{
+ "weibull": {
+  "integers": [
+   1,
+   21,
+   "worst"
+  ],
+  "items": 5000,
+  "weights": [
+   0.5,
+   0
+  ],
+  "strongest_rival": "WeightedSquares",
+  "forecast": {
+   "low": 1976.1,
+   "high": 2020.9,
+   "covered": 0.96
+  },
+  "rule": {
+   "bins": 1998.031,
+   "excess": 0.6925,
+   "mean_saved": 3.1803,
+   "median_saved": 3.1853
+  },
+  "rivals": {
+   "BestFit": {
+    "bins": 2063.672,
+    "excess": 4.0005,
+    "mean_saved": 0.0,
+    "median_saved": 0.0,
+    "gap": 3.1808,
+    "low": 3.1692,
+    "high": 3.1923,
+    "fewer": 1.0,
+    "equal": 0.0
+   },
+   "FirstFit": {
+    "bins": 2070.1,
+    "excess": 4.3245,
+    "mean_saved": -0.3115,
+    "median_saved": -0.293,
+    "gap": 3.4814,
+    "low": 3.4702,
+    "high": 3.4932,
+    "fewer": 1.0,
+    "equal": 0.0
+   },
+   "WorstFit": {
+    "bins": 2240.57,
+    "excess": 12.9155,
+    "mean_saved": -8.5722,
+    "median_saved": -8.5652,
+    "gap": 10.8249,
+    "low": 10.8093,
+    "high": 10.8403,
+    "fewer": 1.0,
+    "equal": 0.0
+   },
+   "SumOfSquares": {
+    "bins": 1995.029,
+    "excess": 0.5412,
+    "mean_saved": 3.3258,
+    "median_saved": 3.3285,
+    "gap": -0.1505,
+    "low": -0.1571,
+    "high": -0.144,
+    "fewer": 0.045,
+    "equal": 0.066
+   },
+   "WeightedSquares": {
+    "bins": 1993.028,
+    "excess": 0.4404,
+    "mean_saved": 3.4228,
+    "median_saved": 3.4217,
+    "gap": -0.251,
+    "low": -0.2577,
+    "high": -0.2443,
+    "fewer": 0.005,
+    "equal": 0.007
+   },
+   "c14": {
+    "bins": 1998.199,
+    "excess": 0.701,
+    "mean_saved": 3.1722,
+    "median_saved": 3.1681,
+    "gap": 0.0084,
+    "low": -0.0001,
+    "high": 0.0171,
+    "fewer": 0.422,
+    "equal": 0.151
+   },
+   "EoH": {
+    "bins": 1998.895,
+    "excess": 0.736,
+    "mean_saved": 3.1385,
+    "median_saved": 3.134,
+    "gap": 0.0432,
+    "low": 0.0359,
+    "high": 0.0506,
+    "fewer": 0.551,
+    "equal": 0.167
+   }
+  }
+ },
+ "uniform": {
+  "integers": [
+   5,
+   23,
+   "first"
+  ],
+  "items": 500,
+  "weights": [
+   0,
+   64
+  ],
+  "strongest_rival": "c12",
+  "forecast": {
+   "low": 197.2,
+   "high": 214.4,
+   "covered": 0.958
+  },
+  "rule": {
+   "bins": 206.371,
+   "excess": 2.8892,
+   "mean_saved": 2.1449,
+   "median_saved": 2.3256
+  },
+  "rivals": {
+   "BestFit": {
+    "bins": 210.893,
+    "excess": 5.1437,
+    "mean_saved": 0.0,
+    "median_saved": 0.0,
+    "gap": 2.1442,
+    "low": 2.104,
+    "high": 2.1853,
+    "fewer": 0.993,
+    "equal": 0.005
+   },
+   "FirstFit": {
+    "bins": 211.719,
+    "excess": 5.5555,
+    "mean_saved": -0.392,
+    "median_saved": -0.4695,
+    "gap": 2.526,
+    "low": 2.4868,
+    "high": 2.5652,
+    "fewer": 0.998,
+    "equal": 0.002
+   },
+   "WorstFit": {
+    "bins": 229.66,
+    "excess": 14.5002,
+    "mean_saved": -8.8914,
+    "median_saved": -8.8372,
+    "gap": 10.1406,
+    "low": 10.0728,
+    "high": 10.2093,
+    "fewer": 1.0,
+    "equal": 0.0
+   },
+   "SumOfSquares": {
+    "bins": 214.125,
+    "excess": 6.755,
+    "mean_saved": -1.5276,
+    "median_saved": -1.4423,
+    "gap": 3.6212,
+    "low": 3.5703,
+    "high": 3.6718,
+    "fewer": 1.0,
+    "equal": 0.0
+   },
+   "SumOfSquaresPrime": {
+    "bins": 214.841,
+    "excess": 7.112,
+    "mean_saved": -1.8635,
+    "median_saved": -1.8692,
+    "gap": 3.9425,
+    "low": 3.8778,
+    "high": 4.0057,
+    "fewer": 1.0,
+    "equal": 0.0
+   },
+   "WeightedSquares": {
+    "bins": 212.112,
+    "excess": 5.7514,
+    "mean_saved": -0.5767,
+    "median_saved": -0.4785,
+    "gap": 2.7066,
+    "low": 2.6686,
+    "high": 2.744,
+    "fewer": 0.999,
+    "equal": 0.001
+   },
+   "c12": {
+    "bins": 206.65,
+    "excess": 3.0283,
+    "mean_saved": 2.0125,
+    "median_saved": 1.9324,
+    "gap": 0.135,
+    "low": 0.1035,
+    "high": 0.166,
+    "fewer": 0.421,
+    "equal": 0.366
+   }
+  }
+ }
+}
