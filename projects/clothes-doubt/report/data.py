@@ -76,8 +76,8 @@ def main() -> None:
                  for name in evaluate.ARMS},
         "rivals": {"a threshold tuned for each price": gap(arm["tuned"]), "a staircase from doubt to errors": gap(arm["isotonic"])},
         "pieces": {"the number: doubt as the network gives it": gap(arm["raw"]),
-                   "the price: threshold kept from 10": gap(arm["tuned at 10"]),
-                   "placebo: scores shaken by 5 %": gap(np.array(shaken))},
+                   "the price: threshold set for 10, kept for all": gap(arm["tuned at 10"]),
+                   "control: 5 % of random noise on the scores": gap(np.array(shaken))},
         "few": [[row["arm"], int(row["images"]), float(row["cost"])] for row in result("few_calibration.csv")],
         "sure": [[row["when"], float(row["confidence"]), float(row["correct"])] for row in result("reliability.csv")
                  if int(row["photos"]) >= 100],

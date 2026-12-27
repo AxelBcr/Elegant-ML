@@ -70,7 +70,7 @@ def idea() -> None:
     ax.set(xscale="log", ylim=(0, 850), xlim=(70, 14000), xlabel="labelled photos to learn from")
     ax.set_xticks(sizes, [f"{size:,}" for size in sizes])
     ax.xaxis.set_minor_locator(NullLocator())
-    look.title(ax, "Cost per 1,000 photos", "Dots: 5 trainings. Bars: their mean.")
+    look.title(ax, "Cost per 1,000 photos", "1 per look by a person, plus the price of each wrong label kept.\nDots: 5 trainings. Bars: their mean.")
     look.show(fig, "Mean cost with " + "; ".join(
         f"{size:,} labelled photos: one number {a:.0f}, tuned threshold {b:.0f}" for size, a, b in zip(sizes, ours, tuned)))
 
@@ -127,18 +127,18 @@ def framing() -> None:
     ax.annotate("a person every time", (0, 1000), (0, 6), textcoords="offset points", color=look.INK)
     ax.annotate("same number", (2.5, ends["kept"][2:].mean()), (-12, 4), ha="right", color=look.OURS, **side)
     ax.annotate("fitted again", (x[-1], ends["again"][-1]), (0, -20), ha="right", color=look.SOFT, **side)
-    ax.set(ylim=(0, None), xticks=x, xlabel="pixels off centre, of 28")
-    look.title(ax, "Cost per 1,000 photos", "A wrong label costs 10 looks. Small dots: 5 trainings.")
+    ax.set(ylim=(0, None), xticks=x, xlabel="shift to the right, in pixels of 28")
+    look.title(ax, "Cost per 1,000 photos", "Calibration photos, shifted right. A wrong label costs 10 looks.\nSmall dots: 5 trainings.")
     look.show(fig, "Cost when photos are framed off centre: " + "; ".join(
         f"{a} pixels: {b:.0f} with the same number, {c:.0f} fitted again" for a, b, c in zip(x, ends["kept"], ends["again"])))
 
 
 def missed() -> None:
-    worst = sheet["errors"][:12]
+    worst = sorted(sheet["errors"], key=lambda photo: -photo["sure_scaled"])[:12]
     least = int(1000 * min(photo["sure_scaled"] for photo in worst)) / 10  # with the rule, rounded down
     fig, tiles = pictures(worst, 3, 4, 5)
     for ax, photo in tiles:
         ax.set_title(f"called {photo['said']}", fontsize=9, color=look.BAD, pad=3)
         ax.set_xlabel(photo["truth"], fontsize=9, color=look.INK)
-    fig.suptitle(f"The 12 surest mistakes: over {least} % sure", x=0.01, ha="left", fontsize=11, fontweight="bold")
+    fig.suptitle(f"The 12 surest mistakes, over {least} % sure\nred: the network's label, black: the true one", x=0.01, ha="left", fontsize=11, fontweight="bold")
     look.show(fig, "Twelve wrong labels: " + ", ".join(f"{photo['truth']} called {photo['said']}" for photo in worst))

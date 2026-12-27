@@ -24,7 +24,7 @@ def figure(height: float) -> tuple[plt.Figure, plt.Axes]:
 
 
 def title(ax: plt.Axes, text: str, small: str = "") -> None:
-    ax.set_title(text, loc="left", fontsize=11, fontweight="bold", color=INK, pad=22 if small else 9)
+    ax.set_title(text, loc="left", fontsize=11, fontweight="bold", color=INK, pad=9 + 13 * len(small.splitlines()))
     if small:
         ax.annotate(small, (0, 1), (0, 7), xycoords="axes fraction", textcoords="offset points", fontsize=9, color=SOFT)
 
